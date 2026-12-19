@@ -74,3 +74,51 @@
     color: #ff0;
     cursor: default;
 }
+
+/* 雷达记号：相对定位容器，供人数角标绝对定位 */
+.map-token-radar {
+    position: relative;
+}
+
+/* 雷达人数角标：贴在记号右侧的小字，不改变字符画原有宽度、不遮蔽记号本体 */
+.map-radar-count {
+    position: absolute;
+    left: 100%;
+    top: -2px;
+    margin-left: 1px;
+    font-size: 12px;
+    line-height: 1;
+    color: #9fdc9f;
+    pointer-events: none;
+}
+
+/* 当前房间在场舰娘标签：头像行上方的小标题（空时整区省略） */
+.map-nearby-label {
+    font-size: 13px;
+    color: var(--color-text-main);
+    margin-top: 12px;
+}
+
+/* 当前房间在场舰娘头像行：横向排列可换行 */
+.map-nearby {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 8px 0 12px;
+}
+
+.map-nearby-item {
+    text-align: center;
+}
+
+.map-nearby-avatar {
+    width: 48px;
+    height: 48px;
+    object-fit: cover;
+    border-radius: 4px;
+}
+
+.map-nearby-name {
+    font-size: 12px;
+    color: var(--color-text-main);
+}

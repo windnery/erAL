@@ -103,6 +103,62 @@ def test_map_view_without_art():
     assert view['lines'] == []
 
 
+@pytest.mark.parametrize('region', ['canteen', 'library', 'shop_street'])
+def test_public_map_has_clickable_tokens_for_every_room(region):
+    mm = MapManager()
+    view = mm.get_map_view(region)
+    assert view['has_art']
+    nodes = [meta['node'] for meta in view['tokens'].values() if 'node' in meta]
+    assert sorted(nodes) == sorted(mm.maps[region])
+    assert view['tokens']['离开'] == {'exit': True, 'label': '离开'}
+    for token in view['tokens']:
+        assert sum(line.count(f'[{token}]') for line in view['lines']) == 1
+
+
+def test_map_radar_tracks_helena_relationship_and_real_occupancy(world):
+    nm = world.npc_manager
+    helena = nm.shipgirls['helena']
+    player = world.player
+    player.location = {'region': 'canteen', 'node': 'hall'}
+    nm.set_loc('javelin', 'canteen', 'hall')
+    nm.set_loc('laffey', 'canteen', 'hall')
+    nm.set_loc('Z23', 'canteen', 'food_window')
+    nm.shipgirls['javelin'].favor = 30
+    nm.shipgirls['javelin'].trust = 10
+    nm.shipgirls['laffey'].favor = 30
+    nm.shipgirls['laffey'].trust = 20
+    nm.shipgirls['Z23'].cflag['have_encountered'] = False
+    nm.shipgirls['Z23'].cflag['sleeping'] = True
+
+    before = world.get_map_view()
+    assert 'radar_counts' not in before
+    ids = [npc['id'] for npc in before['nearby_npcs']]
+    assert ids.index('laffey') < ids.index('javelin')
+    assert 'Z23' not in ids
+    assert all(npc['avatar'] for npc in before['nearby_npcs'])
+
+    helena.set_talent('lover', '1')
+    view = world.get_map_view()
+    expected = {node: len(nm.get_npcs_at('canteen', node)) for node in world.map_manager.maps['canteen']}
+    assert view['radar_counts'] == expected
+    assert view['radar_counts']['food_window'] >= 1
+    assert view['radar_counts']['private_room'] == 0
+    assert view['current_node'] == 'hall'
+
+    nm.set_loc('Z23', 'canteen', 'private_room')
+    after = world.get_map_view()['radar_counts']
+    assert after['food_window'] == expected['food_window'] - 1
+    assert after['private_room'] == expected['private_room'] + 1
+
+    dorm = world.get_map_view('eagle_union_dorm')
+    assert not dorm['has_art']
+    assert 'current_node' not in dorm
+    assert dorm['nearby_npcs'] == []
+    assert set(dorm['radar_counts']) == set(world.map_manager.maps['eagle_union_dorm'])
+    helena.talent.pop('lover')
+    assert 'radar_counts' not in world.get_map_view()
+
+
 def test_load_maps_strips_meta_keys():
     """load_maps 剥离 lines/tokens 元数据，节点遍历不会混入伪节点"""
     maps = load_maps()
