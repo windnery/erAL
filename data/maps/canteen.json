@@ -26,7 +26,8 @@
     "tags": [
       "can_sit",
       "can_eat",
-      "can_canteen_chat"
+      "can_canteen_chat",
+      "can_snack"
     ]
   },
   "private_room": {
@@ -39,7 +40,8 @@
       "hall": 1
     },
     "tags": [
-      "can_sit"
+      "can_sit",
+      "can_snack"
     ]
   }
 }

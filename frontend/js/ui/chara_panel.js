@@ -97,6 +97,16 @@ export function renderCharaPanel(npcs, selectedId, palamDefs, palamLvMap, cflagD
             name.appendChild(flagSpan);
         }
     }
+    // 饥饿数值：仅在后端下发有效数值时追加；is_hungry 为 true 时用疲倦红强调
+    if (Number.isFinite(npc.hungry)) {
+        const hungrySpan = document.createElement('span');
+        if (npc.is_hungry === true) {
+            hungrySpan.style.color = '#ff4d4f';
+        }
+        hungrySpan.textContent = ` 饥饿 ${npc.hungry}`;
+        name.appendChild(hungrySpan);
+    }
+
     name.appendChild(document.createTextNode(')'));
     el.appendChild(name);
 
@@ -219,7 +229,14 @@ export function renderActivitiesStatus(npcs) {
     }
     el.style.display = 'flex';
 
+    // 群聊场景下同组成员会收到完全相同的 activity_desc，用 Set 去重，仅展示一行群文案
+    const seenDescs = new Set();
+
     for (const npc of activeNpcs) {
+        // 已渲染过相同文案则跳过
+        if (seenDescs.has(npc.activity_desc)) continue;
+        seenDescs.add(npc.activity_desc);
+
         const item = document.createElement('div');
         item.className = 'chara-activity-desc';
         for (const node of parseColoredMessage(npc.activity_desc)) {

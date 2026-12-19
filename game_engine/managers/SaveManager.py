@@ -44,6 +44,7 @@ class SaveManager:
                 'is_talk_fatigue': sg.is_talk_fatigue,
                 'body_slots': dict(sg.body_slots),
                 'cmd_cooldowns': dict(sg.cmd_cooldowns),
+                'hungry': sg.hungry,
             }
         return {
             'version': SAVE_VERSION,
@@ -181,6 +182,11 @@ class SaveManager:
                 sg.mark = st.get('mark', sg.mark)
                 sg.talk_fatigue = st.get('talk_fatigue', 0)
                 sg.is_talk_fatigue = st.get('is_talk_fatigue', False)
+                # 旧存档无饥饿度时默认0，有效整数限制在0~1440。
+                hungry = st.get('hungry', 0)
+                if not isinstance(hungry, int) or isinstance(hungry, bool):
+                    hungry = 0
+                sg.hungry = min(max(hungry, 0), 1440)
                 sg.body_slots = dict(
                     st.get('body_slots', sg.DEFAULT_BODY_SLOTS)
                 )

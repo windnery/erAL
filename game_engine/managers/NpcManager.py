@@ -92,6 +92,7 @@ class NpcManager:
             sg.emotion_natural_change(elapsed_minutes)
             sg.rationality_natural_change(elapsed_minutes)
             sg.mood_natural_change(elapsed_minutes)
+            sg.hunger_natural_change(elapsed_minutes)
 
             # 会话疲劳值衰减 1分钟减2点
             sg.talk_fatigue_decay(elapsed_minutes * 2)
@@ -249,6 +250,7 @@ class NpcManager:
             will_id = activities.will_activities[sg.id]
             if (
                 will_id != "free"
+                and will_id != "canteen_chat"
                 and activities.activities[sg.id].id == "free"
                 and not sg.move_steps
                 and activities.pending_valid(sg.id)
@@ -258,6 +260,18 @@ class NpcManager:
 
         mes_lst = activities.tick_all(player, elapsed_minutes)
         activity_msgs.extend([m for m in mes_lst if m])
+
+        # 多人闲聊须在全部NPC位置调度和 tick_all 完成后再激活，避免新加入当轮被扣时
+        for sg in self.shipgirls.values():
+            if (
+                not self.world.is_training()
+                and activities.will_activities[sg.id] == "canteen_chat"
+                and activities.activities[sg.id].id == "free"
+                and not sg.move_steps
+                and activities.pending_valid(sg.id)
+            ):
+                activity_msgs.extend(activities.activate_activity(sg.id))
+
         return activity_msgs
 
     @staticmethod

@@ -15,6 +15,7 @@ class ShipGirl(Character):
     mark: dict[str, int] = field(default_factory=dict)  # 刻印
     talk_fatigue: int = 0  # 会话疲劳值
     is_talk_fatigue: bool = False  # 是否会话疲劳
+    hungry: int = 0  # 饥饿度（每游戏分钟增1，上限1440）
     schedule: dict[str, Any] = field(default_factory=dict)  # 作息时间表
     color: str = '#ffffff'
     DEFAULT_BODY_SLOTS: ClassVar[dict[str, int]] = {
@@ -52,6 +53,8 @@ class ShipGirl(Character):
             "mood": self.get_mood(),
             "mood_label": self.get_mood_label(),
             "mood_color": self.get_mood_color(),
+            "hungry": self.hungry,
+            "is_hungry": self.is_hungry(),
         }
 
     def get_emotion(self):
@@ -138,3 +141,12 @@ class ShipGirl(Character):
     def talk_fatigue_decay(self, dt: int):
         """会话疲劳值衰减"""
         self.talk_fatigue = max(self.talk_fatigue - dt, 0)
+
+    def is_hungry(self) -> bool:
+        """是否处于饥饿状态（饥饿度达到300及以上）"""
+        return self.hungry >= 300
+
+    def hunger_natural_change(self, dt: int):
+        """饥饿度自然变化：每游戏分钟增1，上限1440"""
+        if dt > 0:
+            self.hungry = min(self.hungry + dt, 1440)

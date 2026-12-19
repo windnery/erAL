@@ -47,7 +47,7 @@ class Relax(Activity):
         return mes
 
     @classmethod
-    def get_weight(cls, sg: ShipGirl):
+    def get_weight(cls, sg: ShipGirl, hour: int | None = None):
         """获取活动权重"""
         # 体力和气力低于50%权重增加
         stamina_ratio = sg.get_stamina() / sg.get_max_stamina()
@@ -72,4 +72,3 @@ class Relax(Activity):
         if sg.id == "laffey":
             return f"{sg.name} 正在打哈欠zzz…"
         return f"{sg.name} 正在放松"
-        

@@ -22,6 +22,8 @@ class TestDailyActivities:
         self.nm.shipgirls = {"Z23": self.z23}
         self.nm.secretary_ship = None
         self.z23.schedule["works"] = []
+        # 饭点有食欲，非饭点尚未达到180的用餐阈值。
+        self.z23.hungry = 100
         self.world.time_manager.hour = 12
         self.world.time_manager.minute = 0
 
@@ -32,6 +34,8 @@ class TestDailyActivities:
     def test_queue_cross_region_move_then_eat_cycle(self):
         """跨区前往窗口，排队后再前往大厅就餐，同餐次只完成一次。"""
         self.nm.set_loc("Z23", "eagle_union_dorm", "corridor")
+        self.z23.set_stamina(500)
+        self.z23.set_energy(500)
         self.am.add_activity("Z23", "queue_for_food")
         self.advance(2)
         assert self.z23.location == {"region": "eagle_union_dorm", "node": "corridor"}
@@ -49,11 +53,17 @@ class TestDailyActivities:
         self.advance(1)
         assert self.z23.location == {"region": "canteen", "node": "hall"}
         assert self.am.activities["Z23"].id == "eat"
-        assert self.am.activities["Z23"].duration == 25
+        # 吃饭时长在区间内随机，断言范围并按实际时长推进。
+        duration = self.am.activities["Z23"].duration
+        assert 20 <= duration <= 40
 
-        self.advance(25)
+        self.advance(duration)
         assert self.am.activities["Z23"].id == "free"
         assert self.am.meal_history["Z23"] == self.am.meal_slot()
+        # 吃饭结算后饥饿清零。
+        assert self.z23.hungry == 0
+        assert self.z23.get_stamina() == 500 + self.z23.get_max_stamina() // 10
+        assert self.z23.get_energy() == 500 + self.z23.get_max_energy() // 5
 
     def test_expired_meal_intent_cancels_route(self):
         self.nm.set_loc("Z23", "eagle_union_dorm", "corridor")
@@ -174,10 +184,15 @@ def test_canteen_chat_requires_companion(world):
     assert am.can_chat(sg)
     am.add_activity(sg.id, "canteen_chat")
     am.activate_activity(sg.id)
-    assert "闲聊" in am.get_description(sg)
+    laffey = nm.shipgirls["laffey"]
+    # 两人加入同一聊天组，共享同一个活动实例。
+    assert am.activities[sg.id] is am.activities[laffey.id]
+    assert am.get_description(sg) == f"{sg.name}正在和{laffey.name}聊天"
     nm.set_loc("laffey", "home", "living_room")
     am.tick_all(world.player, 1)
+    # 拉菲离开后两人均回到空闲状态。
     assert am.activities[sg.id].id == "free"
+    assert am.activities[laffey.id].id == "free"
 
 
 def test_unreachable_activity_route_returns_none(world, monkeypatch):

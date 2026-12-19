@@ -22,7 +22,7 @@
       "shiratsuyu_room": 1,
       "kagerou_room": 1
     },
-    "tags": []
+    "tags": ["can_exercise"]
   },
   "ayanami_room": {
     "name": "绫波的房间",

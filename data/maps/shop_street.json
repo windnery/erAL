@@ -4,7 +4,7 @@
     "links": {
       "shop": 3
     },
-    "tags": []
+    "tags": ["can_snack", "can_exercise"]
   },
   "shop": {
     "name": "商店",

@@ -58,6 +58,7 @@
 - 指令以 `register_cmd` 注册，复用 `CommandContext` 和已有数值管线处理时间、数值及消息。新增或修改口上 action 时遵守 `config/dialogue_config.py` 的 `ACTION_CONTRACT`。
 - 全屏消息通过 `game_engine/models/presentation.py`、API 序列化以及 `frontend/js/ui/presentation.js` 的统一机制展示。组织顺序通常为场景与口上、数值变化、时间和其他结算信息；结果触发的口上放在相应结果处。保留完整数值信息，跳过空分区，分区间使用分隔线，省略分区小标题，支持鼠标点击与 Enter 逐段推进。
 - 舰娘活动区分自由活动与日程安排，固定日程优先于自由活动。复用 `ScheduleEntry`、`ActivityManager` 和活动注册机制。角色在途路径属于舰娘对象（`ShipGirl.move_steps`），活动实例负责活动生命周期。兼容的普通会话允许活动持续。
+- 日常活动须有明确动机、持续时间和实际效果，正常完成时按实际数值变化结算；排队等衔接行为通过后续活动发挥作用。多人活动使用真实参与者与共享生命周期，处理加入、退出、日程打断和存档恢复。同一闲聊组仅展示一条描述。
 - 新增地图区域时同步维护 `data/maps/_regions.json`、区域节点的 `links` 与 `tags`、`data/time/leave_time.json`，通过现有 MapManager 和 MovementManager 完成寻路与移动。活动地点标签使用现有地图标签索引。
 - 新增运行时状态时评估 `SaveManager` 的序列化与恢复需求，检查缺省字段和旧存档兼容。需要改变存档兼容策略时先与项目所有者讨论。
 - 口上试写重视自然语气、角色辨识度、随机差分与情境响应；优先建立经过试玩的质量样例，再扩大覆盖范围。玩家数值成长节奏、批量执行和重大 UI 变化依据既有需求及试玩反馈决定。

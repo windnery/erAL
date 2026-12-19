@@ -277,6 +277,10 @@ class World:
 
             # 舰娘回家睡觉
             for sg_id in self.npc_manager.shipgirls:
+                sg = self.npc_manager.shipgirls[sg_id]
+                # 睡眠时间计入自然饥饿结算；同时保底早晨起床时饥饿至少300（旧版规则）
+                sg.hunger_natural_change(sleep_minutes)
+                sg.hungry = max(sg.hungry, 300)
                 sleep_loc = self.npc_manager.shipgirls_db[sg_id]['location']
                 self.npc_manager.set_loc(sg_id, sleep_loc['region'], sleep_loc['node'])
                 self.activity_manager.reset_activity(sg_id)
@@ -341,6 +345,7 @@ class World:
             npc.reset_emotion()
             npc.reset_rationality()
             npc.set_mood(roll_daily_mood())
+        self.activity_manager.last_activities.clear()
         talent.extend(talent_check(self, self.player))
 
         # 生成新的一天的工作量

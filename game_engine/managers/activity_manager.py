@@ -2,13 +2,14 @@ from random import choices
 
 import game_engine.activities
 from config.cflag_config import NOT_MAPPING
+from game_engine.activities.daily import CanteenChat
 from game_engine.activities.free import Free
 from game_engine.managers import ACTIVITY_REGISTRY
+from game_engine.managers.chat_groups import ChatGroups
 from game_engine.managers.MapManager import MapManager
 from game_engine.managers.NpcManager import NpcManager
 from game_engine.managers.TimeManager import TimeManager
 from game_engine.models.activity import Activity
-from game_engine.models.activity_route import is_activity_location
 from game_engine.models.player import Player
 from game_engine.models.schedule import ScheduleEntry, current_schedule
 from game_engine.models.shipgirl import ShipGirl
@@ -27,9 +28,11 @@ class ActivityManager:
         self.meal_history: dict[str, int] = {}
         self.pending_meals: dict[str, int] = {}
         self.library_visits: dict[str, int] = {}
+        self.last_activities: dict[str, str] = {}
         self.newly_started: set[str] = set()
         self.time_manager = time_manager
         self.npc_manager = npc_manager
+        self.chat_groups = ChatGroups(self)
         self.ex_init()
 
     def ex_init(self):
@@ -40,15 +43,20 @@ class ActivityManager:
         self.meal_history.clear()
         self.pending_meals.clear()
         self.library_visits.clear()
+        self.last_activities.clear()
         self.newly_started.clear()
         for sg in self.npc_manager.get_all_npcs():
             self.reset_activity(sg.id)
             self.reset_will_activity(sg.id)
 
-    def reset_activity(self, sg_id: str):
+    def _reset_activity(self, sg_id: str):
         """重置指定舰娘正在进行的自由活动。"""
         self.activities[sg_id] = Free("free", self.time_manager.get_total_minutes())
         self.newly_started.discard(sg_id)
+
+    def reset_activity(self, sg_id: str):
+        """重置指定舰娘的活动，聊天组状态由 ChatGroups 统一处理。"""
+        self.chat_groups.remove(sg_id)
 
     def reset_will_activity(self, sg_id: str):
         """重置指定舰娘即将开始的活动。"""
@@ -73,40 +81,73 @@ class ActivityManager:
                 return day * len(self.MEAL_SLOTS) + slot
         return None
 
+    def meal_weight(self, sg: ShipGirl) -> float:
+        """根据饥饿度和餐次计算排队取餐的抽取权重。"""
+        if sg.hungry < 60:
+            return 0.0
+        slot = self.meal_slot()
+        if 60 <= sg.hungry < 180 and (slot is None or self.meal_history.get(sg.id) == slot):
+            # 低饥饿时只在未吃过的饭点排队，非饭点不产生动机。
+            return 0.0
+        weight = 1.0
+        if sg.hungry >= 300:
+            weight += 3
+        elif sg.hungry >= 240:
+            weight += 1
+        if slot is not None:
+            # 饭点内取餐更顺畅，额外加权。
+            weight += 1.5
+        if sg.hungry >= 300:
+            # 严重饥饿时整体权重翻三倍，相对 free 的默认权重产生强烈取餐动机。
+            return weight * 3
+        return weight
+
     def pending_valid(self, sg_id: str) -> bool:
-        """用餐候选只在产生该需求的餐次有效。"""
+        """校验候选活动在当前时刻是否仍然成立。"""
         will_id = self.will_activities.get(sg_id, "free")
-        if will_id in ("queue_for_food", "eat"):
+        sg = self.npc_manager.get_npc_by_id(sg_id)
+        hour = self.time_manager.hour
+        if will_id == "queue_for_food":
+            # 排队取餐的动机由饥饿度和餐次决定。
             slot = self.meal_slot()
-            return (
-                slot is not None
-                and self.pending_meals.get(sg_id, slot) == slot
-                and self.meal_history.get(sg_id) != slot
+            return self.meal_weight(sg) > 0 and (
+                sg.hungry >= 180 or self.pending_meals.get(sg_id, slot) == slot
             )
+        if will_id == "eat":
+            # 已取餐候选：只要还没吃饱就有效，可跨饭点进食。
+            return sg.hungry >= 60
         if will_id == "canteen_chat":
-            return self.can_chat(self.npc_manager.get_npc_by_id(sg_id))
+            return self.can_chat(sg)
         if will_id in ("read", "study"):
-            return 7 <= self.time_manager.hour < 22
-        return True
+            # 保留原有图书室时段限制，并叠加活动自身的开始条件。
+            return 7 <= hour < 22 and ACTIVITY_REGISTRY[will_id].can_start(sg, hour)
+        return ACTIVITY_REGISTRY[will_id].can_start(sg, hour)
 
     def can_chat(self, sg: ShipGirl) -> bool:
-        """食堂大厅有其他清醒舰娘时才会闲聊。"""
-        return is_activity_location(sg, ACTIVITY_REGISTRY["canteen_chat"]) and any(
-            other.id != sg.id and not other.is_sleeping()
-            for other in self.npc_manager.get_npcs_at(sg.location["region"], sg.location["node"])
-        )
+        """闲聊资格判定委托给聊天组管理器。"""
+        return self.chat_groups.can_chat(sg)
 
     def activate_activity(self, sg_id: str, defer_tick: bool = False):
         """激活候选，移动抵达后开始的活动从下次推进扣时。"""
         activity_id = self.will_activities[sg_id]
         if activity_id == "free":
             return []
+        if activity_id == "canteen_chat":
+            # 闲聊走聊天组流程：加入已有组或开新组。
+            messages = self.chat_groups.activate(sg_id)
+            if self.activities[sg_id].id == "canteen_chat":
+                # 记录每位参与者的最近活动，用于防重复抽取。
+                for member_id in self.activities[sg_id].participants:
+                    self.last_activities[member_id] = "canteen_chat"
+            return messages
         sg = self.npc_manager.get_npc_by_id(sg_id)
         activity = ACTIVITY_REGISTRY[activity_id](
             activity_id, self.time_manager.get_total_minutes()
         )
         message = activity.on_start(sg)
         self.activities[sg_id] = activity
+        # 记录最近一次实际开始的活动，供 roll_activity 降权使用。
+        self.last_activities[sg_id] = activity_id
         if activity_id in ("read", "study"):
             self.library_visits[sg_id] = self.time_manager.get_total_minutes()
         self.reset_will_activity(sg_id)
@@ -121,7 +162,12 @@ class ActivityManager:
             description = "工作" if entry.kind == "work" else entry.description
             return f"{sg.name} 正在{description}"
         activity = self.activities.get(sg.id)
-        return activity.get_description(sg) if activity else ""
+        if activity is None:
+            return ""
+        if activity.id == "canteen_chat":
+            # 聊天组描述由 ChatGroups 解析真实成员名字。
+            return self.chat_groups.describe(sg)
+        return activity.get_description(sg)
 
     def update_schedule(self, sg: ShipGirl) -> ScheduleEntry | None:
         """统一解析当前时刻的日程并缓存结果。"""
@@ -137,15 +183,13 @@ class ActivityManager:
         """推进活动生命周期，仅向玩家显示同地点的文字。"""
         messages: list[str] = []
         for sg_id, activity in self.activities.items():
-            if activity.id == "free":
+            # 闲聊由 ChatGroups.tick 统一处理，这里只推进单人活动。
+            if activity.id in ("free", "canteen_chat"):
                 continue
             sg = self.npc_manager.get_npc_by_id(sg_id)
             if sg_id in self.scheduled or any(
                 sg.cflag.get(key, False) for key in NOT_MAPPING["activity"]
             ):
-                self.reset_activity(sg_id)
-                continue
-            if activity.id == "canteen_chat" and not self.can_chat(sg):
                 self.reset_activity(sg_id)
                 continue
             if sg_id in self.newly_started:
@@ -162,24 +206,29 @@ class ActivityManager:
             if message and same_loc:
                 messages.append(message)
             if activity.id == "queue_for_food":
-                if self.meal_slot() is not None and self.meal_slot() == self.meal_slot(activity.start_time):
+                # 排到队时只要饥饿度达标即可取餐，不再强制同一餐次。
+                if sg.hungry >= 60:
                     self.add_activity(sg_id, "eat")
             elif activity.id == "eat":
                 slot = self.meal_slot(activity.start_time)
                 if slot is not None:
                     self.meal_history[sg_id] = slot
             self.reset_activity(sg_id)
+        messages.extend(self.chat_groups.tick(player, minutes))
         return messages
 
     def roll_activity(self, sg_id: str):
         """根据角色状态、餐次、时段和地点抽取自由活动。"""
         sg = self.npc_manager.get_npc_by_id(sg_id)
-        weights: dict[str, float] = {
-            activity_id: max(0, activity_cls.get_weight(sg))
-            for activity_id, activity_cls in ACTIVITY_REGISTRY.items()
-        }
-        slot = self.meal_slot()
-        weights["queue_for_food"] = 3 if slot is not None and self.meal_history.get(sg_id) != slot else 0
+        hour = self.time_manager.hour
+        weights: dict[str, float] = {}
+        for activity_id, activity_cls in ACTIVITY_REGISTRY.items():
+            # 不满足开始条件的活动权重直接置零。
+            if not activity_cls.can_start(sg, hour):
+                weights[activity_id] = 0.0
+            else:
+                weights[activity_id] = max(0, activity_cls.get_weight(sg, hour))
+        weights["queue_for_food"] = self.meal_weight(sg)
         weights["eat"] = 0
         last_visit = self.library_visits.get(sg_id, -self.LIBRARY_REVISIT_MINUTES)
         if (
@@ -193,6 +242,13 @@ class ActivityManager:
             weights["study"] *= 0.25
         if not self.can_chat(sg):
             weights["canteen_chat"] = 0
+        last = self.last_activities.get(sg_id)
+        # 旧版防重复机制：连续相同活动权重下降80%，但不阻断饥饿相关的取餐。
+        if (
+            last in weights
+            and last not in ("free", "queue_for_food", "eat")
+        ):
+            weights[last] *= 0.2
         activity_id = choices(list(weights), weights=list(weights.values()))[0]
         self.add_activity(sg_id, activity_id)
 
@@ -209,8 +265,14 @@ class ActivityManager:
                 "meal_history": self.meal_history.get(sg.id),
                 "pending_meal": self.pending_meals.get(sg.id),
                 "library_visit": self.library_visits.get(sg.id),
+                "last_activity": self.last_activities.get(sg.id),
                 "move_steps": [dict(step) for step in sg.move_steps],
             }
+            if isinstance(activity, CanteenChat):
+                members = [member.id for member in self.chat_groups.active_members(activity)]
+                if sg.id in members and len(members) >= 2:
+                    result[sg.id]["chat_members"] = members
+                    result[sg.id]["chat_location"] = list(activity.location)
         return result
 
     def deserialize(self, data: dict[str, dict] | None):
@@ -237,10 +299,15 @@ class ActivityManager:
             if isinstance(will_id, str) and will_id in ACTIVITY_REGISTRY:
                 self.will_activities[sg.id] = will_id
 
+            # 恢复最近活动记录，旧存档缺省该字段时不记录。
+            last_activity = entry.get("last_activity")
+            if isinstance(last_activity, str) and last_activity in ACTIVITY_REGISTRY:
+                self.last_activities[sg.id] = last_activity
+
             activity_id = entry.get("activity_id")
             duration = entry.get("duration")
             if (
-                isinstance(activity_id, str) and activity_id != "free"
+                isinstance(activity_id, str) and activity_id not in ("free", "canteen_chat")
                 and activity_id in ACTIVITY_REGISTRY
                 and type(duration) is int and duration > 0
             ):
@@ -266,3 +333,6 @@ class ActivityManager:
             schedule = self.update_schedule(sg)
             if schedule is not None and schedule.location != sg.location:
                 self.scheduled.pop(sg.id, None)
+
+        # 多人聊天必须在所有角色和路径恢复后重建共享实例。
+        self.chat_groups.restore(records)

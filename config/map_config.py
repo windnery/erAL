@@ -32,6 +32,8 @@ CAN_EAT_LOC = locations_with_tag("can_eat")
 CAN_CANTEEN_CHAT_LOC = locations_with_tag("can_canteen_chat")
 CAN_READ_LOC = locations_with_tag("can_read")
 CAN_STUDY_LOC = locations_with_tag("can_study")
+CAN_SNACK_LOC = locations_with_tag("can_snack")
+CAN_EXERCISE_LOC = locations_with_tag("can_exercise")
 
 # CAN_SIT_LOC: dict[str, list[str]] = {
 #     'home': ['living_room', 'bedroom', 'kitchen'],

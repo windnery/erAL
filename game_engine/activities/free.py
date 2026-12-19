@@ -29,7 +29,6 @@ class Free(Activity):
         return ""
 
     @classmethod
-    def get_weight(cls, sg: ShipGirl):
+    def get_weight(cls, sg: ShipGirl, hour: int | None = None):
         """获取活动权重"""
         return cls.weight
-        

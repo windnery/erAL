@@ -26,7 +26,12 @@ class Activity:
         return ""
 
     @classmethod
-    def get_weight(cls, sg: ShipGirl) -> int:
+    def can_start(cls, sg: ShipGirl, hour: int) -> bool:
+        """判断角色状态和时段是否允许开始活动。"""
+        return True
+
+    @classmethod
+    def get_weight(cls, sg: ShipGirl, hour: int | None = None) -> float:
         """获取活动权重"""
         return cls.weight
 
