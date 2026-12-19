@@ -75,6 +75,26 @@ function makeCmdSpan(cmd, callbacks, type) {
             }
             return;
         }
+        // 餐饮专用指令：拉取商品菜单后走全屏选项幕
+        if (cmd.key === 'buy_refreshment' || cmd.key === 'treat_refreshment') {
+            const targetId = cmd.needs_target ? callbacks.getSelectedNpc() : null;
+            const options = await callbacks.getCmdOptions(cmd.key, targetId);
+            if (!options || options.length === 0) {
+                // 空菜单：直接刷新，避免执行无效指令
+                callbacks.refresh();
+                return;
+            }
+            callbacks.showFullscreenOptions(options, async (option) => {
+                // 返回键：仅刷新界面
+                if (option.key === 'return') {
+                    callbacks.refresh();
+                    return;
+                }
+                const result = await callbacks.doCmd(cmd.key, option.value);
+                show_text_result(result, callbacks);
+            }, cmd.key === 'treat_refreshment' ? '选择请客商品' : '选择商品');
+            return;
+        }
         if (cmd.needs_target) {
             let result = await callbacks.doCmd(cmd.key, callbacks.getSelectedNpc());
             show_text_result(result, callbacks);

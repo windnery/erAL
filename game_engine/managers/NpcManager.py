@@ -184,6 +184,11 @@ class NpcManager:
                 sg.move_steps = []
                 continue
 
+            if sg.id in activities.hosted_guests:
+                # 同步请客托管期间由请客流程接管，跳过自由行动调度。
+                sg.move_steps = []
+                continue
+
             if not activities.pending_valid(sg.id):
                 activities.reset_will_activity(sg.id)
                 sg.move_steps = []

@@ -51,8 +51,8 @@ export async function getMapView(regionId = null) {
     return await call('world', 'get_map_view', regionId);
 }
 
-export async function getCmdOptions(cmd) {
-    return await call('command_manager', 'get_cmd_options', cmd);
+export async function getCmdOptions(cmd, targetId = null) {
+    return await call('command_manager', 'get_cmd_options', cmd, targetId);
 }
 
 export async function doCmd(cmd, option = null) {

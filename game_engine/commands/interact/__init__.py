@@ -19,6 +19,7 @@ from . import (
     pussy_caress_i,
     relax_together,
     push_down,
+    refreshment,
     request_a_lap_pillow,
     rub_the_belly,
     rub_the_butt,

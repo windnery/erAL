@@ -59,9 +59,27 @@ class CommandManager:
         return [{'key': k, 'name': REGISTER_CMD_NAME[k], 'cat': '菜单'}
                 for k in REGISTER_CMD if REGISTER_CAT.get(k) == '菜单']
 
-    def get_cmd_options(self, command: str):
+    def get_cmd_options(self, command: str, target_id: str | None = None):
         # 根据指令名 返回这个指令所需的选项列表
-        if command == 'move':
+        if command == 'buy_refreshment':
+            # 购买餐饮：全局资格校验后返回菜单选项
+            from game_engine.commands.interact.refreshment import can_buy, get_refreshment_options
+            if not can_buy(self.world):
+                return []
+            return get_refreshment_options(self.world)
+        elif command == 'treat_refreshment':
+            # 请客餐饮：必须携带有效目标 id，且目标存在、满足请客资格（含同室校验）
+            from game_engine.commands.interact.refreshment import can_treat, get_refreshment_options
+            if not isinstance(target_id, str) or not target_id:
+                return []
+            npc = self.world.npc_manager.get_npcs_at(
+                self.world.player.location['region'],
+                self.world.player.location['node'])
+            target = next((n for n in npc if n.id == target_id), None)
+            if target is None or not can_treat(self.world, target):
+                return []
+            return get_refreshment_options(self.world, target)
+        elif command == 'move':
             player = self.world.player
             region = player.location['region']
             options = self.world.map_manager.get_available_nodes(region, player.location['node'])
@@ -154,8 +172,14 @@ class CommandManager:
         if is_target_command:
             if option is None:
                 return ''
+            # 请客餐饮：option 为 {target_id, product_id}，先提取目标 id 走原有资格校验
+            target_id = option
+            if command == 'treat_refreshment' and isinstance(option, dict):
+                target_id = option.get('target_id')
+            if not isinstance(target_id, str) or not target_id:
+                return ''
             try:
-                npc = self.world.npc_manager.get_npc_by_id(option)
+                npc = self.world.npc_manager.get_npc_by_id(target_id)
                 target_chara = npc
             except KeyError:
                 return ''

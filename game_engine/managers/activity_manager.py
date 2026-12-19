@@ -4,6 +4,7 @@ import game_engine.activities
 from config.cflag_config import NOT_MAPPING
 from game_engine.activities.daily import CanteenChat, DailyActivity
 from game_engine.activities.free import Free
+from game_engine.activities.refreshment import RefreshmentActivity
 from game_engine.managers import ACTIVITY_REGISTRY
 from game_engine.managers.chat_groups import ChatGroups
 from game_engine.managers.MapManager import MapManager
@@ -30,6 +31,8 @@ class ActivityManager:
         self.library_visits: dict[str, int] = {}
         self.last_activities: dict[str, str] = {}
         self.newly_started: set[str] = set()
+        # 同步请客期间托管的舰娘，仅在当轮推进中使用，无需存档。
+        self.hosted_guests: set[str] = set()
         self.time_manager = time_manager
         self.npc_manager = npc_manager
         self.chat_groups = ChatGroups(self)
@@ -45,6 +48,7 @@ class ActivityManager:
         self.library_visits.clear()
         self.last_activities.clear()
         self.newly_started.clear()
+        self.hosted_guests.clear()
         for sg in self.npc_manager.get_all_npcs():
             self.reset_activity(sg.id)
             self.reset_will_activity(sg.id)
@@ -107,6 +111,12 @@ class ActivityManager:
         will_id = self.will_activities.get(sg_id, "free")
         sg = self.npc_manager.get_npc_by_id(sg_id)
         hour = self.time_manager.hour
+        if will_id.startswith("refreshment_"):
+            # 自主消费候选在冷却期内视为无效，避免重复抽取；
+            # 移动途中饥饿或状态变化时还需重新校验活动自身的开始条件。
+            return not sg.is_cmd_cooling_down(
+                "refreshment_visit", self.time_manager.get_total_minutes()
+            ) and ACTIVITY_REGISTRY[will_id].can_start(sg, hour)
         if will_id in ("queue_for_food", "home_eat"):
             # 排队取餐与回房进食的动机都由饥饿度和餐次决定。
             slot = self.meal_slot()
@@ -146,6 +156,12 @@ class ActivityManager:
         )
         message = activity.on_start(sg)
         self.activities[sg_id] = activity
+        if isinstance(activity, RefreshmentActivity):
+            # 新店自主消费结束后共享再访冷却，覆盖活动时长再加60分钟。
+            sg.set_cmd_cooldown(
+                "refreshment_visit",
+                self.time_manager.get_total_minutes() + activity.duration + 60,
+            )
         # 记录最近一次实际开始的活动，供 roll_activity 降权使用。
         self.last_activities[sg_id] = activity_id
         if activity_id in ("read", "study"):
@@ -222,12 +238,20 @@ class ActivityManager:
         sg = self.npc_manager.get_npc_by_id(sg_id)
         hour = self.time_manager.hour
         weights: dict[str, float] = {}
+        now = self.time_manager.get_total_minutes()
         for activity_id, activity_cls in ACTIVITY_REGISTRY.items():
             # 不满足开始条件的活动权重直接置零。
             if not activity_cls.can_start(sg, hour):
                 weights[activity_id] = 0.0
             else:
-                weights[activity_id] = max(0, activity_cls.get_weight(sg, hour))
+                weight = max(0, activity_cls.get_weight(sg, hour))
+                if (
+                    issubclass(activity_cls, RefreshmentActivity)
+                    and sg.is_cmd_cooling_down("refreshment_visit", now)
+                ):
+                    # 自主消费处于再访冷却时权重置零。
+                    weight = 0.0
+                weights[activity_id] = weight
         # 总取餐动机按食堂2/3与自己居住房间1/3拆分。
         total_meal_weight = self.meal_weight(sg)
         weights["queue_for_food"] = total_meal_weight * (2 / 3)

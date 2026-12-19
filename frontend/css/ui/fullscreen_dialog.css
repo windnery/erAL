@@ -79,6 +79,16 @@
     color: var(--color-hover);
 }
 
+/* 禁用选项：灰色显示，悬停保持灰色 */
+#fullscreen_options .option-item.option-disabled {
+    color: #808080;
+    cursor: default;
+}
+
+#fullscreen_options .option-item.option-disabled:hover {
+    color: #808080;
+}
+
 #fullscreen_options .option-hint {
     color: #ff0;
     font-size: 13px;

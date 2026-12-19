@@ -98,12 +98,18 @@ function showFullscreenOptions(options, onPick, promptText = null) {
     for (let option of options) {
         const span = document.createElement('span');
         span.className = 'option-item';
+        if (option.disabled === true) {
+            // 禁用选项：置灰且不可点击
+            span.classList.add('option-disabled');
+            span.setAttribute('aria-disabled', 'true');
+        } else {
+            span.onclick = function () {
+                el.style.display = 'none';
+                el.innerHTML = '';
+                onPick(option);
+            };
+        }
         span.textContent = option.name + (option.time ? ` (${option.time}分钟)` : '');
-        span.onclick = function () {
-            el.style.display = 'none';
-            el.innerHTML = '';
-            onPick(option);
-        };
         list.appendChild(span);
     }
     el.appendChild(list);

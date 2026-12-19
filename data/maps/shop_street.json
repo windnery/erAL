@@ -2,7 +2,10 @@
   "street": {
     "name": "街道",
     "links": {
-      "shop": 3
+      "shop": 3,
+      "cafe": 3,
+      "snack_shop": 3,
+      "dessert_shop": 3
     },
     "tags": ["can_snack", "can_exercise"]
   },
@@ -12,5 +15,26 @@
       "street": 3
     },
     "tags": ["can_sit"]
+  },
+  "cafe": {
+    "name": "咖啡馆",
+    "links": {
+      "street": 3
+    },
+    "tags": ["can_sit", "can_cafe"]
+  },
+  "snack_shop": {
+    "name": "小吃店",
+    "links": {
+      "street": 3
+    },
+    "tags": ["can_sit", "can_snack_shop"]
+  },
+  "dessert_shop": {
+    "name": "甜品店",
+    "links": {
+      "street": 3
+    },
+    "tags": ["can_sit", "can_dessert_shop"]
   }
 }
