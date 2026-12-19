@@ -4,6 +4,7 @@ from game_engine.logging_config import (
     report_frontend_error,
     set_runtime_context,
 )
+from game_engine.models.presentation import serialize_presentation
 from game_engine.setting import SettingManager
 from world import World
 
@@ -41,7 +42,7 @@ class Api:
             if func is None or not callable(func):
                 raise ValueError(f'{func_name!r} not found on {manager_name!r}')
 
-            return func(*args, **kwargs)
+            return serialize_presentation(func(*args, **kwargs))
         except Exception as error:
             report_crash(error, source='api.call')
             raise

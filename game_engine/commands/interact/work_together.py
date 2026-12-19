@@ -65,7 +65,7 @@ def work_together(world, option=None):
     n_energy_cost = 150
     ctx.consume(p_stamina_cost, p_energy_cost, world.player)
     ctx.consume(n_stamina_cost, n_energy_cost, npc)
-    ctx.say(f"在{npc.name}的协作下完成了{works}工作量，还剩{work_manager.works}工作量")
+    ctx.say_block('work', f"在{npc.name}的协作下完成了{works}工作量，还剩{work_manager.works}工作量")
 
     # 处理好感和信赖
     favor_trust_proc(new_source({}), npc, ctx, ex_favor=randint(1, 3), ex_trust=randint(1, 2))

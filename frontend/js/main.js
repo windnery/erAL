@@ -10,7 +10,7 @@ import { openInventory } from './ui/inventory.js';
 import { showPlayerInfo } from './ui/player_info.js';
 import { openJuus } from './ui/juus.js';
 import { openMap } from './ui/map_panel.js';
-import { parseColoredMessage } from './ui/colored_text.js';
+import { normalizePresentation, createPresentationBlock, appendPresentationText } from './ui/presentation.js';
 import { showNewGameSetup } from './ui/new_game_setup.js';
 
 // 当前选中的舰娘 id（前端 UI 态，不进后端）
@@ -40,37 +40,13 @@ window.addEventListener('unhandledrejection', (event) => {
 let textBlocks = [];
 let currentBlock = 0;
 
-// 将消息数组按空行切成块（空行是分区边界，由后端 result() 生成）
-function splitBlocks(pages) {
-    const blocks = [];
-    let cur = [];
-    for (const p of pages) {
-        if (p === '') {
-            if (cur.length) blocks.push(cur);
-            cur = [];
-        } else {
-            cur.push(p);
-        }
-    }
-    if (cur.length) blocks.push(cur);
-    return blocks;
-}
-
 // 在全屏文字区追加渲染第 idx 个块的消息
 function appendBlock(el, idx) {
     const block = textBlocks[idx];
-    if (!block || block.length === 0) return;
+    if (!block) return;
 
-    // 非首块追加前插入一个空行分隔
-    if (idx > 0) {
-        const spacer = document.createElement('p');
-        spacer.appendChild(document.createElement('br'));
-        el.appendChild(spacer);
-    }
-
-    for (const text of block) {
-        el.appendChild(createPageElement(text));
-    }
+    el.querySelector('.fullscreen_text_hint')?.remove();
+    el.appendChild(createPresentationBlock(block));
 
     // 本次所有消息都显示完毕后立即在最下方打印分界线
     if (idx === textBlocks.length - 1) {
@@ -79,12 +55,19 @@ function appendBlock(el, idx) {
         el.appendChild(divider);
     }
 
+    const hint = document.createElement('div');
+    hint.className = 'fullscreen_text_hint';
+    hint.textContent = idx === textBlocks.length - 1
+        ? '点击或按 Enter 返回'
+        : '点击或按 Enter 继续';
+    el.appendChild(hint);
     el.scrollTop = el.scrollHeight;
 }
 
-function showFullscreenText(pages) {
-    if (pages.length === 0) return;
-    textBlocks = splitBlocks(pages);
+function showFullscreenText(result) {
+    const blocks = normalizePresentation(result);
+    if (blocks.length === 0) return false;
+    textBlocks = blocks;
     currentBlock = 0;
     const el = document.getElementById('fullscreen_text');
     const main_menu = document.getElementById('game_screen');
@@ -94,6 +77,7 @@ function showFullscreenText(pages) {
 
     main_menu.style.display = 'none';
     el.style.display = 'block';
+    return true;
 }
 
 // 全屏选择幕：纯文字选项，悬停变黄，点空白无效（区别于叙事翻页幕）
@@ -105,12 +89,7 @@ function showFullscreenOptions(options, onPick, promptText = null) {
     if (promptText) {
         const prompt = document.createElement('div');
         prompt.className = 'option-prompt';
-        for (const node of parseColoredMessage(promptText)) {
-            const span = document.createElement('span');
-            span.textContent = node.text;
-            if (node.color) span.style.color = node.color;
-            prompt.appendChild(span);
-        }
+        appendPresentationText(prompt, promptText);
         el.appendChild(prompt);
     }
 
@@ -142,24 +121,10 @@ function showEventChoice(pendingChoice, callbacks) {
 
     showFullscreenOptions(options, async (selectedOpt) => {
         const result = await chooseOption(selectedOpt.key);
-        if (result && (typeof result === 'string' || (Array.isArray(result) && result.length > 0))) {
-            const pages = Array.isArray(result) ? result : [result];
-            showFullscreenText(pages);
-        } else {
+        if (!showFullscreenText(result)) {
             refresh();
         }
     }, pendingChoice.title || null);
-}
-
-function createPageElement(text) {
-    const p = document.createElement('p');
-    for (const node of parseColoredMessage(text)) {
-        const span = document.createElement('span');
-        span.textContent = node.text;
-        if (node.color) span.style.color = node.color;
-        p.appendChild(span);
-    }
-    return p;
 }
 
 async function selectNpc(npcId) {
@@ -372,16 +337,30 @@ async function load_game() {
 // WebView初始化完成后刷新一下界面
 document.addEventListener('pywebviewready', refresh);
 
-// 全屏文字区点击追加：每点一次在同页面追加展示下一个分区块（空行分隔），到底后关闭
-document.getElementById('fullscreen_text').addEventListener('click', function() {
+// 全屏文字区追加：每触发一次展示下一个语义分区，到底后关闭。
+function advanceFullscreenText() {
+    const el = document.getElementById('fullscreen_text');
+    if (el.style.display !== 'block') return;
     if (currentBlock + 1 < textBlocks.length) {
         currentBlock++;
-        appendBlock(this, currentBlock);
+        appendBlock(el, currentBlock);
     } else {
-        this.style.display = 'none';
-        this.innerHTML = '';
+        el.style.display = 'none';
+        el.innerHTML = '';
         refresh();
     }
+}
+
+document.getElementById('fullscreen_text').addEventListener('click', advanceFullscreenText);
+
+// Enter 键推进全屏文字区：仅在文字幕打开时生效，忽略长按重复与输入法组合态
+document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Enter') return;
+    if (event.repeat || event.isComposing) return;
+    const el = document.getElementById('fullscreen_text');
+    if (el.style.display !== 'block') return;
+    event.preventDefault();
+    advanceFullscreenText();
 });
 
 // 全屏立绘点击关闭

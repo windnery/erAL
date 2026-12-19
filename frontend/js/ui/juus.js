@@ -271,9 +271,7 @@ async function renderDetailView(container) {
                 closeJuus();
                 if (res && res.success) {
                     if (callbacksRef) {
-                        if (res.messages && res.messages.length > 0 && callbacksRef.showFullscreenText) {
-                            callbacksRef.showFullscreenText(res.messages);
-                        } else if (callbacksRef.refresh) {
+                        if (!callbacksRef.showFullscreenText?.(res.messages) && callbacksRef.refresh) {
                             callbacksRef.refresh();
                         }
                     }

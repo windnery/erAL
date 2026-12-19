@@ -3,6 +3,7 @@ from typing import TYPE_CHECKING, Any
 from data.data_loader import load_items
 from game_engine.items import effect
 from game_engine.models.player import Player
+from game_engine.models.presentation import MessageResult
 
 if TYPE_CHECKING:
     from game_engine.managers.NpcManager import NpcManager
@@ -38,10 +39,11 @@ class ItemManager:
         self.items[item_id] = self.items.get(item_id, 0) + num
 
     def use_items(self, item_id: str, num: int=1, target_id: str|None=None):
-        """使用道具：返回 (是否成功, 消息列表)
+        """使用道具：返回 (是否成功, MessageResult)
         is_usable 校验由前端按钮 disabled 承担，后端不重复校验；
         is_consumable=True 使用时消耗。
         target_id 为舰娘 id 时对舰娘使用，否则默认对自己（玩家）使用。
+        成功时消息分为两类：narrative 为初始使用文本，item 为道具效果输出。
         """
         mes_lst: list[str] = []
         info = self.items_db[item_id]
@@ -57,12 +59,13 @@ class ItemManager:
         if info.get('is_consumable', False):
             self.items[item_id] = self.items.get(item_id, 0) - num
             mes_lst.append(f'使用了 {info["name"]} x{num}')
-        # 道具效果
+        # 道具效果消息单独归类为 item
+        effect_messages: list[str] = []
         effect_func = getattr(effect, item_id, None)
         if effect_func:
-            mes_lst += effect_func(target)
+            effect_messages += effect_func(target)
 
-        return True, mes_lst
+        return True, MessageResult([('narrative', mes_lst), ('item', effect_messages)], separate=False)
 
     def buy_items(self, item_id: str, num: int=1):
         """购买道具"""

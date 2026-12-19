@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
+from game_engine.models.presentation import MessageResult
+
 if TYPE_CHECKING:
     from world import World
 
@@ -225,9 +227,11 @@ class JuusManager:
         # 推进时间并获取沿途/目的地的 NPC 事件
         npc_events = self.world.advance_time_with_events(minutes)
 
-        messages = [f"花费了 {minutes} 分钟，来到了{loc_desc}。"]
-        if npc_events:
-            messages.extend(npc_events)
+        # 使用类型化消息保持原有扁平顺序：先到达叙述，再 NPC 事件
+        messages = MessageResult([
+            ('narrative', [f"花费了 {minutes} 分钟，来到了{loc_desc}。"]),
+            ('npc_events', npc_events),
+        ], separate=False)
 
         return {
             "success": True,

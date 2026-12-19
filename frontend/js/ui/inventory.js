@@ -130,11 +130,8 @@ async function doUse(item, targetId) {
     const result = await call('item_manager', 'use_items', item.item_id, 1, targetId || null);
     // result: [ok, 消息列表]
     if (result && result[0]) {
-        const msgs = result[1] || [];
-        if (msgs.length > 0 && invCallbacks && invCallbacks.showFullscreenText) {
-            // 效果消息复用全屏信息面板展示（与「会话」等指令同款分页幕）
-            invCallbacks.showFullscreenText(msgs);
-        }
+        // 效果消息使用统一全屏信息展示。
+        invCallbacks?.showFullscreenText?.(result[1]);
         // 使用成功：刷新背包（消耗品数量-1 或消失）+ 底层游戏界面（体力/气力等已变化）
         await loadInventory();
         if (invCallbacks && invCallbacks.refresh) await invCallbacks.refresh();

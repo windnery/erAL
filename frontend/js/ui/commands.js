@@ -242,13 +242,7 @@ function show_options(command, options, callbacks) {
 }
 
 function show_text_result(result, callbacks) {
-    if (result === null || result === undefined || (Array.isArray(result) && result.length === 0)) {
+    if (!callbacks.showFullscreenText(result)) {
         if (callbacks.refresh) callbacks.refresh();
-        return;
-    }
-    if (typeof result === 'string') {
-        callbacks.showFullscreenText([result]);
-    } else if (Array.isArray(result)) {
-        callbacks.showFullscreenText(result);
     }
 }

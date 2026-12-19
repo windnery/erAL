@@ -19,6 +19,7 @@ from game_engine.managers.TimeManager import TimeManager
 from game_engine.managers.TrainManager import TrainManager
 from game_engine.managers.WorkManager import WorkManager
 from game_engine.models.player import Player
+from game_engine.models.presentation import MessageResult
 
 
 class World:
@@ -245,9 +246,15 @@ class World:
         """日终结算 
         sleep: 是否是睡觉结算
         exhaustion: 是否是体力耗尽结算
-        返回: 翻页文本列表"""
+        返回: MessageResult（按叙事/体力/财务/能力/天赋/结算分组，separate=False 保持旧版扁平列表语义）"""
 
-        pages = []
+        # 分类收集消息，保持原有顺序与文案不变
+        narrative = []    # 叙事：睡觉准备或昏倒开场
+        stamina = []      # 体力：睡眠/强制休息恢复行
+        finance = []      # 财务：工作奖励与扣款
+        ability = []      # 能力：abl升级消息
+        talent = []       # 天赋：talent_check消息
+        settlement = []   # 结算：新一天工作量提示
 
         # 体力和气力恢复
         if sleep:
@@ -266,8 +273,8 @@ class World:
             for npc in self.npc_manager.get_all_npcs():
                 npc.set_stamina(npc.get_stamina() + npc.base['max_stamina'] * sleep_minutes // 480)
                 npc.set_energy(npc.get_energy() + npc.base['max_energy'] * sleep_minutes // 480)
-            pages.append(f'{self.player.name}准备睡觉……')
-            pages.append(f'睡了一觉（{sleep_minutes // 60}时{sleep_minutes % 60}分）\n体力+{self.player.get_stamina() - current_stamina}　气力+{self.player.get_energy() - current_energy}　精力+{self.player.get_vitality() - current_vitality}')
+            narrative.append(f'{self.player.name}准备睡觉……')
+            stamina.append(f'睡了一觉（{sleep_minutes // 60}时{sleep_minutes % 60}分）\n体力+{self.player.get_stamina() - current_stamina}　气力+{self.player.get_energy() - current_energy}　精力+{self.player.get_vitality() - current_vitality}')
 
             # 舰娘回家睡觉
             for sg_id in self.npc_manager.shipgirls:
@@ -281,7 +288,7 @@ class World:
 
         elif exhaustion:
             # 体力耗尽结算，推进到体力和气力恢复到最大值的时间
-            pages.append(f'{self.player.name}因为体力耗尽昏了过去……')
+            narrative.append(f'{self.player.name}因为体力耗尽昏了过去……')
             exhaustion_minutes = self.time_manager.get_exhaustion_time()
             self.time_manager.advance_time(exhaustion_minutes)
 
@@ -292,7 +299,7 @@ class World:
                 npc.set_stamina(npc.base['max_stamina'])
                 npc.set_energy(npc.base['max_energy'])
 
-            pages.append('强制休息了一段时间，恢复了全部体力与气力')
+            stamina.append('强制休息了一段时间，恢复了全部体力与气力')
             # 体力耗尽也可能推进到深夜/次日，统一走调度，处理约会超时与舰娘回位
             self.npc_manager.update_positions(exhaustion_minutes, self.map_manager, self.player)
 
@@ -304,13 +311,13 @@ class World:
         # 根据工作量结算金钱
         if self.work_manager.works_done > 0:
             self.player.set_money(self.player.money + self.work_manager.works_done)  # 奖励完成的工作量的钱
-            pages.append(f'今日完成了{self.work_manager.works_done}工作量，获得{self.work_manager.works_done}金钱奖励')
+            finance.append(f'今日完成了{self.work_manager.works_done}工作量，获得{self.work_manager.works_done}金钱奖励')
 
         # 检查工作量是否完成
         if self.work_manager.works > 0:
             # 有未完成的工作会扣钱
             self.player.set_money(self.player.money - self.work_manager.works)  # 扣除工作量的钱
-            pages.append(f'由于未完成的工作，被罚了{self.work_manager.works}金钱')
+            finance.append(f'由于未完成的工作，被罚了{self.work_manager.works}金钱')
 
         # 将palam转化为juel
         juel_calc(self.player)
@@ -322,23 +329,23 @@ class World:
             npc.clear_palam()
 
         # 检查abl升级
-        pages.extend(abl_lv_process(self.player, ATTR_DEFS))
+        ability.extend(abl_lv_process(self.player, ATTR_DEFS))
         for npc in self.npc_manager.get_all_npcs():
-            pages.extend(abl_lv_process(npc, ATTR_DEFS))
+            ability.extend(abl_lv_process(npc, ATTR_DEFS))
 
         # 检查talent
         for npc in self.npc_manager.get_all_npcs():
-            pages.extend(talent_check(self, npc))
+            talent.extend(talent_check(self, npc))
             # 在这里重置每个舰娘的情绪、理性和新一天的心情 避免额外一次全遍历
             npc.reset_emotion()
             npc.reset_rationality()
             npc.set_mood(roll_daily_mood())
-        pages.extend(talent_check(self, self.player))
+        talent.extend(talent_check(self, self.player))
 
         # 生成新的一天的工作量
         self.work_manager.set_works()
         self.work_manager.works_done = 0  # 重置已完成工作量
-        pages.append(f'又有了新的工作……今天的工作量是{self.work_manager.works}')
+        settlement.append(f'又有了新的工作……今天的工作量是{self.work_manager.works}')
 
         # 刷新每日明石皮肤商店在售列表
         self.skin_manager.refresh_daily_shop()
@@ -357,5 +364,12 @@ class World:
         for npc in self.npc_manager.get_all_npcs():
             npc.clear_expired_cooldowns(now_minutes)
 
-        return pages
+        return MessageResult([
+            ('narrative', narrative),
+            ('stamina', stamina),
+            ('finance', finance),
+            ('ability', ability),
+            ('talent', talent),
+            ('settlement', settlement),
+        ], separate=False)
 

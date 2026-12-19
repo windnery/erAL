@@ -238,9 +238,7 @@ function renderSecretarySelector() {
         if (selectedOpt && callbacksRef) {
             closeSecretarySelector();
             let result = await callbacksRef.doCmd('set_secretary_ship', { shipgirl_id: selectedShipId });
-            if (result && Array.isArray(result) && result.length > 0) {
-                callbacksRef.showFullscreenText(result);
-            }
+            callbacksRef.showFullscreenText(result);
         }
     };
     actions.appendChild(confirmBtn);

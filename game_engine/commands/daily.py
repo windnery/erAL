@@ -66,7 +66,7 @@ def nap(world: World, option=None):
     energy_recovered = max(0, int(player.get_max_energy() * 0.25) + randint(-80, 100))
     ctx.recover(stamina=stamina_recovered, energy=energy_recovered)
 
-    ctx.say(f"小睡了一会儿，恢复了{stamina_recovered}点体力和{energy_recovered}点气力")
+    ctx.say_block('stamina', f"小睡了一会儿，恢复了{stamina_recovered}点体力和{energy_recovered}点气力")
     return ctx.result()
 
 
@@ -100,9 +100,9 @@ def work(world: World, option=None):
     stamina_cost = 150
     energy_cost = 200
     ctx.consume(stamina_cost, energy_cost, world.player)
-    ctx.say(f"{world.player.name}完成了{works}工作量，还剩{work_manager.works}工作量")
+    ctx.say_block('work', f"{world.player.name}完成了{works}工作量，还剩{work_manager.works}工作量")
 
     # 经验
-    ctx.say(exp_calc('work_exp', world.player))
+    ctx.say_exp(exp_calc('work_exp', world.player))
 
     return ctx.result()

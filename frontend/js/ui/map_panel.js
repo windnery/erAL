@@ -34,10 +34,7 @@ function closeMap() {
 
 function showMoveResult(result, callbacks) {
     closeMap();
-    const pages = Array.isArray(result) ? result : (result ? [result] : []);
-    if (pages.length > 0) {
-        callbacks.showFullscreenText(pages);
-    } else if (callbacks.refresh) {
+    if (!callbacks.showFullscreenText(result) && callbacks.refresh) {
         callbacks.refresh();
     }
 }

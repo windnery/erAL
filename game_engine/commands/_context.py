@@ -4,6 +4,7 @@ import re
 from typing import TYPE_CHECKING, Any
 
 from config.attr_defs import ATTR_DEFS
+from game_engine.models.presentation import MessageResult
 from game_engine.models.player import Player
 from game_engine.models.shipgirl import ShipGirl
 from game_engine.utils.text_color import c_notice, color_text
@@ -17,7 +18,7 @@ class CommandContext:
     """指令执行上下文 - 封装指令的通用流程（推进时间、消耗资源、收集消息）"""
 
     # 输出分区及顺序（= 前端翻页的块顺序）
-    BLOCK_ORDER = ('narrative', 'source', 'stamina', 'palam', 'favor', 'exp', 'ejaculation', 'time')
+    BLOCK_ORDER = ('narrative', 'source', 'stamina', 'palam', 'favor', 'work', 'exp', 'ejaculation', 'time')
 
     def __init__(self, world: World):
         self.world = world
@@ -106,11 +107,9 @@ class CommandContext:
         """添加一条source消息（打印 source 信息，自动过滤 0 值项）
         prefix: 可选前缀，如角色名（train 指令用 f'{tar_name} '）
         """
-        source_list = [prefix] if prefix else []
-        for k, v in source.items():
-            if v != 0:
-                source_list.append(f"{ATTR_DEFS['source'][k]['name']}({v})")
-        self.say_block('source', ' '.join(source_list))
+        source_list = [f"{ATTR_DEFS['source'][k]['name']}({v})" for k, v in source.items() if v != 0]
+        if source_list:
+            self.say_block('source', ' '.join([prefix, *source_list] if prefix else source_list))
 
     def say_exp(self, *msgs: str):
         """添加经验消息（经验获得提示，自动按角色与经验类型累加合并）"""
@@ -138,29 +137,15 @@ class CommandContext:
         """向指定分区添加消息"""
         self.blocks[key].extend(msgs)
 
-    def result(self) -> list[str]:
-        """组装最终返回：按分区顺序（空块跳过），块间用空字符串分隔；末尾追加 NPC 事件、度过时间消息与耗尽结算"""
-        mes: list[str] = []
-        for key in ('narrative', 'source', 'stamina', 'palam', 'favor', 'exp', 'ejaculation'):
-            block = self.blocks[key]
-            if not block:
-                continue
-            if mes:
-                mes.append('')
-            mes.extend(block)
-        if self._npc_events:
-            if mes:
-                mes.append('')
-            mes.extend(self._npc_events)
-        if self.blocks['time']:
-            if mes:
-                mes.append('')
-            mes.extend(self.blocks['time'])
-        if self._exhaustion_mes:
-            if mes:
-                mes.append('')
-            mes.append(self._exhaustion_mes)
-        return mes
+    def result(self) -> MessageResult:
+        """按语义分区组装消息，保留原有列表接口及分区内消息顺序。"""
+        sections = [(key, self.blocks[key]) for key in self.BLOCK_ORDER if key != 'time']
+        sections.extend([
+            ('npc_events', self._npc_events),
+            ('time', self.blocks['time']),
+            ('exhaustion', [self._exhaustion_mes]),
+        ])
+        return MessageResult(sections)
 
     @property
     def messages(self) -> list[str]:
