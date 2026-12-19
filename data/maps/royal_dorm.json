@@ -41,7 +41,7 @@
       "erebus_room": 1,
       "terror_room": 1
     },
-    "tags": ["can_exercise"]
+    "tags": []
   },
   "javelin_room": {
     "name": "标枪的房间",

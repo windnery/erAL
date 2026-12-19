@@ -1,8 +1,10 @@
 """活动情境指令、进行中恢复与住所门禁的回归验证。"""
 
 import json
+import pytest
 
-from game_engine.activities.daily import Eat, Exercise, Read, Study
+from game_engine.activities.daily import Eat, Read
+from game_engine.managers import ACTIVITY_REGISTRY
 
 
 def test_meal_progress_save_and_legacy_restore(world):
@@ -74,84 +76,45 @@ def test_situational_commands_follow_selected_activity(world):
     nm.set_loc(npc.id, 'library', 'reading_room')
     world.player.location = dict(npc.location)
     am.activities[npc.id] = Read('read', world.time_manager.get_total_minutes())
+    before_stamina, before_energy = world.player.get_stamina(), world.player.get_energy()
+    world.player.set_energy(19)
+    assert 'read_together' not in keys()
+    assert world.command_manager.do_cmd('read_together', npc.id) == ''
+    world.player.set_energy(before_energy)
     assert 'read_together' in keys() and 'eat_together' not in keys()
-    world.command_manager.do_cmd('read_together', npc.id)
+    messages = world.command_manager.do_cmd('read_together', npc.id)
+    assert any('体力-15' in line for line in messages)
+    assert any('气力-20' in line for line in messages)
+    assert world.player.get_stamina() == before_stamina - 15
+    assert world.player.get_energy() == before_energy - 20
     assert am.activities[npc.id].duration == 10
     assert world.player.hungry == 30
     world.player.location = {'region': 'library', 'node': 'study_room'}
     assert world.command_manager.do_cmd('read_together', npc.id) == ''
 
 
-def test_exercise_together_uses_elapsed_activity_share(world):
-    nm, am, cm = world.npc_manager, world.activity_manager, world.command_manager
-    npc, player = nm.shipgirls['Z23'], world.player
-    world.time_manager.hour = 12
-    npc.schedule['works'] = []
-    nm.set_loc(npc.id, 'shop_street', 'street')
-    player.location = dict(npc.location)
-    npc.set_stamina(1000)
-    player.set_stamina(499)
-    player.hungry = npc.hungry = 100
-    exercise = Exercise('exercise', world.time_manager.get_total_minutes() - 5)
-    exercise.total_duration, exercise.duration = 40, 35
-    am.activities[npc.id] = exercise
-    keys = lambda: {cmd['key'] for cmd in cm.get_act_com(npc.id)}
-    assert 'exercise_together' not in keys()
-    assert not cm.do_cmd('exercise_together', npc.id)
-    player.set_stamina(1000)
-    assert 'exercise_together' in keys()
-    assert 'study_together' not in keys()
-    start = world.time_manager.get_total_minutes()
-    messages = cm.do_cmd('exercise_together', npc.id)
-    assert any('体力-90' in line for line in messages)
-    assert world.time_manager.get_total_minutes() == start + 30
-    assert player.get_stamina() == 910
-    assert npc.get_stamina() == 910
-    assert player.hungry == 100 + 30 + Exercise.progress_delta(30, 5, 30, 40)
-    assert npc.hungry == 130
-    assert exercise.duration == 5
-    cm.do_cmd('exercise_together', npc.id)
-    assert am.activities[npc.id].id == 'free'
-    assert 'exercise_together' not in keys()
-    assert player.get_stamina() == 895
-    assert npc.get_stamina() == 895
-    assert npc.hungry == 100 + 35 + 30
-
-
-def test_study_together_costs_energy_and_grants_experience_for_longer_session(world):
+@pytest.mark.parametrize('activity_id', ['study', 'exercise'])
+def test_removed_activity_does_not_resume_after_loading(world, activity_id):
     nm, am, cm = world.npc_manager, world.activity_manager, world.command_manager
     player, npc = world.player, nm.shipgirls['Z23']
     world.time_manager.hour = 12
     npc.schedule['works'] = []
-    nm.set_loc(npc.id, 'library', 'study_room')
+    nm.set_loc(npc.id, 'library', 'reading_room')
     player.location = dict(npc.location)
-    player.set_energy(1)
-    npc.set_energy(500)
-    study = Study('study', world.time_manager.get_total_minutes())
-    am.activities[npc.id] = study
-    assert not cm.do_cmd('study_together', npc.id)
-    player.set_energy(500)
-    keys = lambda: {cmd['key'] for cmd in cm.get_act_com(npc.id)}
-    assert 'study_together' in keys()
-    assert 'exercise_together' not in keys()
-    p_exp, n_exp = player.get_exp('work_exp'), npc.get_exp('work_exp')
-    p_total = -study.resource_totals(player)[1]
-    n_total = -study.resource_totals(npc)[1]
-    start = world.time_manager.get_total_minutes()
-    result = cm.do_cmd('study_together', npc.id)
-    assert result
-    assert world.time_manager.get_total_minutes() == start + 30
-    assert player.get_energy() == 500 - p_total * 30 // 45
-    assert npc.get_energy() == 500 - n_total * 30 // 45
-    assert player.get_exp('work_exp') == p_exp + 1
-    assert npc.get_exp('work_exp') == n_exp
-    assert study.duration == 15
-    cm.do_cmd('study_together', npc.id)
+    snapshot = json.loads(json.dumps(world.save_manager.serialize_world()))
+    snapshot['data']['activities'][npc.id].update(
+        activity_id=activity_id, duration=20, total_duration=45, will_id=activity_id,
+        last_activity=activity_id, move_steps=[{'region': 'library', 'node': 'study_room', 'time': 1}],
+    )
+    assert world.save_manager.deserialize_world(snapshot) is None
+    npc = nm.shipgirls[npc.id]
+    assert activity_id not in ACTIVITY_REGISTRY
     assert am.activities[npc.id].id == 'free'
-    assert player.get_energy() == 500 - p_total
-    assert npc.get_energy() == 500 - n_total
-    assert player.get_exp('work_exp') == p_exp + 1
-    assert npc.get_exp('work_exp') == n_exp + 1
+    assert am.will_activities[npc.id] == 'free'
+    assert not npc.move_steps
+    assert 'study_room' in world.map_manager.maps['library']
+    assert f'{activity_id}_together' not in {cmd['key'] for cmd in cm.get_act_com(npc.id)}
+    assert not cm.do_cmd(f'{activity_id}_together', npc.id)
 
 
 def test_commander_home_accepts_only_secretary_and_followers(world):

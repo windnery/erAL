@@ -207,46 +207,6 @@ class Snack(DailyActivity):
         return weight
 
 
-@register_activity("exercise")
-class Exercise(DailyActivity):
-    """锻炼活动类"""
-    loc_tags: ClassVar[list[str]] = ["CAN_EXERCISE_LOC"]  # 可锻炼的地点标签
-    duration_minutes = (20, 40)  # 锻炼持续时间(分钟)，区间随机
-    activity_name = "锻炼"  # 活动名称(用于文案)
-
-    def apply_effect(self, sg: ShipGirl) -> None:
-        """锻炼完成时增加饥饿、心情+1。"""
-        sg.hungry = min(sg.hungry + 30, 1440)  # 饥饿增加30，上限1440
-        sg.apply_mood_change(1)  # 心情+1
-
-    def resource_totals(self, chara) -> tuple[int, int]:
-        return -120, 0
-
-    @classmethod
-    def can_start(cls, sg: ShipGirl, hour: int) -> bool:
-        """锻炼开始条件：体力>=500、非tired、6<=hour<22"""
-        if sg.get_stamina() < 500:
-            return False
-        if sg.cflag.get("tired", False):
-            return False
-        return 6 <= hour < 22
-
-    @classmethod
-    def get_weight(cls, sg: ShipGirl, hour: int | None = None) -> float:
-        """获取活动权重：基础0.7、6-8时+0.8、16-18时+1、体力>1500再+0.5、拉菲减0.8，下限0.1"""
-        weight = 0.7
-        if hour is not None:
-            if 6 <= hour <= 8:
-                weight += 0.8  # 清晨锻炼意愿增加
-            elif 16 <= hour <= 18:
-                weight += 1  # 傍晚锻炼意愿增加
-        if sg.get_stamina() > 1500:
-            weight += 0.5  # 体力充沛时更愿意锻炼
-        if sg.id == "laffey":
-            weight -= 0.8  # 拉菲不喜欢锻炼
-        return max(weight, 0.1)  # 权重下限0.1
-
-
 @register_activity("canteen_chat")
 class CanteenChat(DailyActivity):
     """食堂闲聊活动类（共享实例，支持多人同时参与）"""
@@ -297,35 +257,6 @@ class Read(DailyActivity):
     def apply_effect(self, sg: ShipGirl) -> None:
         """阅读结算：心情+1"""
         sg.apply_mood_change(1)
-
-    @classmethod
-    def get_weight(cls, sg: ShipGirl, hour: int | None = None) -> float:
-        """获取活动权重"""
-        return 1.0
-
-
-@register_activity("study")
-class Study(DailyActivity):
-    """学习活动类"""
-    loc_tags: ClassVar[list[str]] = ["CAN_STUDY_LOC"]  # 可学习的地点标签
-    duration_minutes = 45  # 学习持续时间(分钟)
-    activity_name = "学习"  # 活动名称(用于文案)
-
-    def apply_effect(self, sg: ShipGirl) -> None:
-        """学习完成时获得工作经验。"""
-        sg.set_exp("work_exp", sg.get_exp("work_exp") + 1)  # 获得1点工作经验
-
-    def resource_totals(self, chara) -> tuple[int, int]:
-        return 0, -(chara.get_max_energy() * 5 // 100)
-
-    @classmethod
-    def can_start(cls, sg: ShipGirl, hour: int) -> bool:
-        """学习开始条件：气力足以支付5%最大气力的消耗"""
-        max_energy = sg.get_max_energy()
-        if max_energy <= 0:
-            return True
-        # 气力不足以支付5%消耗时不开始学习
-        return sg.get_energy() >= max_energy * 5 // 100
 
     @classmethod
     def get_weight(cls, sg: ShipGirl, hour: int | None = None) -> float:

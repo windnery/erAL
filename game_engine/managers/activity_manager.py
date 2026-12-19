@@ -128,7 +128,7 @@ class ActivityManager:
             return sg.hungry >= 60
         if will_id == "canteen_chat":
             return self.can_chat(sg)
-        if will_id in ("read", "study"):
+        if will_id == "read":
             # 保留原有图书室时段限制，并叠加活动自身的开始条件。
             return 7 <= hour < 22 and ACTIVITY_REGISTRY[will_id].can_start(sg, hour)
         return ACTIVITY_REGISTRY[will_id].can_start(sg, hour)
@@ -164,7 +164,7 @@ class ActivityManager:
             )
         # 记录最近一次实际开始的活动，供 roll_activity 降权使用。
         self.last_activities[sg_id] = activity_id
-        if activity_id in ("read", "study"):
+        if activity_id == "read":
             self.library_visits[sg_id] = self.time_manager.get_total_minutes()
         self.reset_will_activity(sg_id)
         if defer_tick:
@@ -262,11 +262,10 @@ class ActivityManager:
             not 7 <= self.time_manager.hour < 22
             or self.time_manager.get_total_minutes() - last_visit < self.LIBRARY_REVISIT_MINUTES
         ):
-            weights["read"] = weights["study"] = 0
+            weights["read"] = 0
         elif sg.location["region"] != "library":
             # 在其他区域时主动前往图书室的意愿较低，避免所有人集中于同一地点。
             weights["read"] *= 0.25
-            weights["study"] *= 0.25
         if not self.can_chat(sg):
             weights["canteen_chat"] = 0
         last = self.last_activities.get(sg_id)
@@ -352,6 +351,9 @@ class ActivityManager:
                 self.activities[sg.id] = activity
 
             steps = entry.get("move_steps")
+            # 旧存档中 will_id 为 study/exercise 的候选已删除，不再恢复移动路径，避免继续前往对应地点。
+            if will_id in ("study", "exercise"):
+                steps = []
             if isinstance(steps, list) and all(
                 isinstance(step, dict)
                 and isinstance(step.get("region"), str)

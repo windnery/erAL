@@ -4,7 +4,7 @@ import json
 import pytest
 
 import game_engine.managers.activity_manager as activity_mod
-from game_engine.activities.daily import CanteenChat, Eat, Nap, Snack, Exercise, Read, Study
+from game_engine.activities.daily import CanteenChat, Eat, Nap, Snack, Read
 
 
 def _set_all_loc(world, ids):
@@ -310,25 +310,6 @@ def test_daily_activity_effects_on_complete(world):
     assert javelin.get_energy() - energy_before == javelin.get_max_energy() * 8 // 100
     assert _mood_delta(javelin, mood_before) == 1
 
-    # 锻炼：体力-120、饥饿+30、心情+1。先归零心情，避免之前正餐让心情达上限。
-    z23.set_stamina(1000)
-    z23.hungry = 100
-    z23.set_mood(0)
-    mood_before = z23.get_mood()
-    exercise = Exercise("exercise", am.time_manager.get_total_minutes())
-    exercise.tick(z23, exercise.duration)
-    exercise.on_end(z23)
-    assert z23.get_stamina() == 880
-    assert z23.hungry == 130
-    assert _mood_delta(z23, mood_before) == 1
-
-    # 运动不能把体力加上去：低于保护下限100时不增加，且最多扣至100。
-    z23.set_stamina(50)
-    exercise = Exercise("exercise", am.time_manager.get_total_minutes())
-    exercise.tick(z23, exercise.duration)
-    exercise.on_end(z23)
-    assert z23.get_stamina() == 50
-
     # 阅读：仅心情+1，其余数值不变。
     laffey.set_mood(0)
     stamina_before = laffey.get_stamina()
@@ -339,16 +320,6 @@ def test_daily_activity_effects_on_complete(world):
     assert laffey.get_stamina() == stamina_before
     assert laffey.get_energy() == energy_before
     assert laffey.hungry == hungry_before
-
-    # 学习：消耗5%最大气力、工作经验+1。
-    javelin.set_energy(javelin.get_max_energy())
-    exp_before = javelin.get_exp("work_exp")
-    energy_before = javelin.get_energy()
-    study = Study("study", am.time_manager.get_total_minutes())
-    study.tick(javelin, study.duration)
-    study.on_end(javelin)
-    assert javelin.get_energy() - energy_before == -(javelin.get_max_energy() * 5 // 100)
-    assert javelin.get_exp("work_exp") - exp_before == 1
 
     # 活动不正常完成（被管理器重置）时不结算任何效果。
     z23.hungry = 400

@@ -7,7 +7,7 @@
       "snack_shop": 3,
       "dessert_shop": 3
     },
-    "tags": ["can_snack", "can_exercise"]
+    "tags": ["can_snack"]
   },
   "shop": {
     "name": "商店",

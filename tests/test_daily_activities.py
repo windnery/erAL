@@ -119,7 +119,7 @@ class TestDailyActivities:
 
     @pytest.mark.parametrize(
         ("activity_id", "node", "description", "duration"),
-        [("read", "reading_room", "看书", 40), ("study", "study_room", "学习", 45)],
+        [("read", "reading_room", "看书", 40)],
     )
     def test_library_activity_lifecycle(self, activity_id, node, description, duration):
         self.nm.set_loc("Z23", "office", "desk")
@@ -195,10 +195,10 @@ class TestDailyActivities:
 
         monkeypatch.setattr(activity_mod, "choices", choose)
         self.am.roll_activity("Z23")
-        assert captured["read"] == captured["study"] == 0
+        assert captured["read"] == 0 and "study" not in captured
         self.world.time_manager.advance_time(self.am.LIBRARY_REVISIT_MINUTES)
         self.am.roll_activity("Z23")
-        assert captured["read"] > 0 and captured["study"] > 0
+        assert captured["read"] > 0 and "study" not in captured
 
 
 def test_canteen_chat_requires_companion(world):
@@ -269,7 +269,7 @@ def test_sleep_settlement_clears_previous_activities(world):
     nm, am = world.npc_manager, world.activity_manager
     nm.set_loc("Z23", "library", "reading_room")
     am.activities["Z23"] = Read("read", world.time_manager.get_total_minutes())
-    am.add_activity("laffey", "study")
+    am.add_activity("laffey", "read")
     world.time_manager.hour = 22
     world.settle_day(sleep=True)
     assert am.activities["Z23"].id == "free"
