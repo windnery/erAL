@@ -42,11 +42,28 @@ class NpcManager:
             for sg_id, data in self.shipgirls_db.items()
         }
 
+    def can_access_player_home(self, character) -> bool:
+        """判断角色是否可以进入指挥官家。
+
+        玩家本人、当前秘书舰以及处于跟随状态（普通/约会/秘书舰跟随）的舰娘可以进入。
+        """
+        return (character is self.world.player
+                or (isinstance(character, ShipGirl)
+                    and (character is self.secretary_ship or character.is_following())))
+
     def locked_home_owner(self, character, region: str, node: str,
-                          check_schedule: bool = False) -> ShipGirl | None:
-        """进入睡眠中舰娘的住所时返回房主；本人和已获许可的玩家可以进入。"""
+                          check_schedule: bool = False) -> ShipGirl | Player | None:
+        """进入睡眠中舰娘的住所时返回房主；本人和已获许可的玩家可以进入。
+
+        指挥官家（region == "home"）全时段门禁：无权限角色返回玩家对象。
+        """
         if character.location == {"region": region, "node": node}:
             return None
+        # 指挥官家全时段门禁：任何时刻都只有玩家、秘书舰和跟随者能进入
+        if region == "home":
+            if self.can_access_player_home(character):
+                return None
+            return self.world.player
         owner = self.shipgirls.get(self.home_owners.get((region, node)))
         if owner is None or character.id == owner.id:
             return None
@@ -67,6 +84,33 @@ class NpcManager:
         """设置舰娘位置"""
         self.shipgirls[shipgirl_id].location = {"region": region, "node": node}
         self.shipgirls[shipgirl_id].move_steps = []
+
+    def _advance_move_steps(self, sg: ShipGirl, elapsed_minutes: int,
+                            allow_home_exit: bool = False) -> None:
+        """推进舰娘移动步数，扣减单步耗时并更新位置。
+
+        allow_home_exit=True 时，允许从 home 内部房间走到 home 内出口（仅限此次离家路径）。
+        """
+        temp_time = elapsed_minutes
+        while temp_time > 0 and sg.move_steps:
+            step = sg.move_steps[0]
+            # 门禁检查：allow_home_exit 时豁免 home 内部离开路径
+            if not (allow_home_exit and sg.location["region"] == "home"
+                    and step["region"] == "home"):
+                if self.locked_home_owner(sg, step['region'], step['node'], True):
+                    sg.move_steps = []
+                    self.world.activity_manager.reset_will_activity(sg.id)
+                    break
+            if temp_time >= step["time"]:
+                # 到达下一节点
+                temp_time -= step["time"]
+                sg.location["region"] = step["region"]
+                sg.location["node"] = step["node"]
+                sg.move_steps.pop(0)
+            else:
+                # 尚未到达下一节点，扣减单步耗时，物理位置仍留在原节点
+                step["time"] -= temp_time
+                temp_time = 0
 
     def get_all_npcs(self):
         """获取所有NPC列表"""
@@ -179,6 +223,20 @@ class NpcManager:
                 if not self.locked_home_owner(sg, player.location['region'], player.location['node'], True):
                     self.set_loc(sg.id, player.location["region"], player.location["node"])
 
+            # 旧存档或同行权限取消后，已在指挥官家中的舰娘沿正常路径离开。
+            if sg.location["region"] == "home" and not self.can_access_player_home(sg):
+                activities.reset_activity(sg.id)
+                activities.reset_will_activity(sg.id)
+                # 若无通往 home 以外的移动路径，规划回自己住所的路径
+                if not sg.move_steps or sg.move_steps[-1]["region"] == "home":
+                    home = self.shipgirls_db[sg.id]["location"]
+                    sg.move_steps = map_manager.find_path(
+                        sg.location["region"], sg.location["node"], home["region"], home["node"]
+                    )
+                # 推进离家路径（允许从 home 内部房间走到 home 出口）
+                self._advance_move_steps(sg, elapsed_minutes, allow_home_exit=True)
+                continue
+
             can_act = all(sg.cflag.get(key, False) is False for key in NOT_MAPPING["free"])
             if not can_act:
                 sg.move_steps = []
@@ -242,10 +300,13 @@ class NpcManager:
                         and not sg.move_steps
                     ):
                         # ========== 跨区域移动 ==========
-                        # 随机选取一个跨区域的节点
-                        regions = list(self.world.map_manager.regions.keys())
-                        if sg.location["region"] in regions:
-                            regions.remove(sg.location["region"])
+                        # 随机选取一个跨区域的节点，过滤掉无权限进入的区域入口（如指挥官家）
+                        regions = [
+                            r for r in self.world.map_manager.regions.keys()
+                            if r != sg.location["region"]
+                            and not self.locked_home_owner(
+                                sg, r, self.world.map_manager.regions[r]["entry_node"], True)
+                        ]
                         if regions:
                             target_region = choice(regions)
                             target_node = self.world.map_manager.regions[target_region][
@@ -295,23 +356,7 @@ class NpcManager:
                             sg.move_steps = path
 
             # 处理舰娘移动逻辑（统一被动时间消耗）
-            temp_time = elapsed_minutes
-            while temp_time > 0 and sg.move_steps:
-                step = sg.move_steps[0]
-                if self.locked_home_owner(sg, step['region'], step['node'], True):
-                    sg.move_steps = []
-                    activities.reset_will_activity(sg.id)
-                    break
-                if temp_time >= step["time"]:
-                    # 到达下一节点
-                    temp_time -= step["time"]
-                    sg.location["region"] = step["region"]
-                    sg.location["node"] = step["node"]
-                    sg.move_steps.pop(0)
-                else:
-                    # 尚未到达下一节点，扣减单步耗时，物理位置仍留在原节点
-                    step["time"] -= temp_time
-                    temp_time = 0
+            self._advance_move_steps(sg, elapsed_minutes)
 
             # 候选活动只能在合适地点且移动结束后激活。
             will_id = activities.will_activities[sg.id]

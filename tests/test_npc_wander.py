@@ -17,7 +17,7 @@ from data.time.time_data import LEAVE_TIME_DATA
 
 DORM = "eagle_union_dorm"
 ENTRY = "corridor"  # regions[DORM]["entry_node"]
-COMMUTE = LEAVE_TIME_DATA[DORM]["home"]  # = 3
+COMMUTE = LEAVE_TIME_DATA[DORM]["office"]
 
 
 class TestNpcWander:
@@ -43,7 +43,7 @@ class TestNpcWander:
 
     def _patch_random(self, monkeypatch, randint_values=None):
         """固定 NpcManager 内的随机数：randint 依次返回队列值（用尽后返回 1，
-        即首掷必成功）；choice 恒取第一个候选（同区 → corridor，跨区 → home）"""
+        即首掷必成功）；choice 恒取第一个允许进入的候选（同区 → corridor，跨区 → office）"""
         queue = list(randint_values or [])
         monkeypatch.setattr(npc_mod, "randint", lambda a, b: queue.pop(0) if queue else 1)
         monkeypatch.setattr(npc_mod, "choice", lambda seq: seq[0])
@@ -108,11 +108,11 @@ class TestNpcWander:
 
     def test_cross_region_move_arrives(self, monkeypatch):
         """跨区移动：时间充足时到达目标区入口，region 与路径全部正确"""
-        # 首掷失败 + 二掷成功 → 进入跨区分支；choice 取第一个候选区域 = home
+        # 首掷失败 + 二掷成功 → 进入跨区分支；home 有门禁，第一个合法候选是 office。
         self._patch_random(monkeypatch, [100, 1])
         self.nm.set_loc("Z23", DORM, ENTRY)
-        self._call(10)  # commute=3，一步到达
-        assert self.z23.location == {"region": "home", "node": "living_room"}
+        self._call(10)
+        assert self.z23.location == {"region": "office", "node": "desk"}
         assert self.z23.move_steps == []
 
     def test_cross_region_inflight_counts_down_then_arrives(self, monkeypatch):
@@ -123,10 +123,10 @@ class TestNpcWander:
         # elapsed=2：自由移动概率 2%（跨区 1%），开启跨区移动但走不完
         self._call(2)
         assert self.z23.location == {"region": DORM, "node": ENTRY}
-        assert self.z23.move_steps == [{"region": "home", "node": "living_room", "time": COMMUTE - 2}]
+        assert self.z23.move_steps == [{"region": "office", "node": "desk", "time": COMMUTE - 2}]
 
         self._call(10)  # 时间充足，到达
-        assert self.z23.location == {"region": "home", "node": "living_room"}
+        assert self.z23.location == {"region": "office", "node": "desk"}
         assert self.z23.move_steps == []
 
     def test_cross_region_inflight_not_consumed_by_same_region_branch(self, monkeypatch):
@@ -135,13 +135,13 @@ class TestNpcWander:
         self._patch_random(monkeypatch, [100, 1, 1])  # tick1 开启跨区；tick2 首掷成功
         self.nm.set_loc("Z23", DORM, ENTRY)
 
-        # elapsed=2：进入跨区在途，剩 1 分钟
+        # elapsed=2：进入跨区在途，保留剩余通行时间。
         self._call(2)
         assert self.z23.location == {"region": DORM, "node": ENTRY}
-        assert self.z23.move_steps == [{"region": "home", "node": "living_room", "time": COMMUTE - 2}]
+        assert self.z23.move_steps == [{"region": "office", "node": "desk", "time": COMMUTE - 2}]
 
         self._call(10)  # 时间充足正常落地
-        assert self.z23.location == {"region": "home", "node": "living_room"}
+        assert self.z23.location == {"region": "office", "node": "desk"}
         assert self.z23.move_steps == []
 
     # ==================== 候选活动到达激活 ====================

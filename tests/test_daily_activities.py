@@ -122,7 +122,7 @@ class TestDailyActivities:
         [("read", "reading_room", "看书", 40), ("study", "study_room", "学习", 45)],
     )
     def test_library_activity_lifecycle(self, activity_id, node, description, duration):
-        self.nm.set_loc("Z23", "home", "living_room")
+        self.nm.set_loc("Z23", "office", "desk")
         self.world.player.location = {"region": "library", "node": node}
         self.am.add_activity("Z23", activity_id)
         self.advance(10)

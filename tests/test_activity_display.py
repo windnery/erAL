@@ -18,14 +18,16 @@ from game_engine.commands._context import CommandContext
 
 class TestActivityDisplay:
     @pytest.fixture(autouse=True)
-    def _setup(self, world):
+    def _setup(self, world, monkeypatch):
         self.world = world
         self.nm = world.npc_manager
         self.player = world.player
         self.z23 = self.nm.shipgirls["Z23"]
-        # 将玩家与 Z23 放置在同一地点（如 home, living_room）
-        self.player.location = {"region": "home", "node": "living_room"}
-        self.nm.set_loc("Z23", "home", "living_room")
+        # 在允许自由活动的公共地点验证消息，避免其他舰娘随机活动干扰。
+        self.nm.shipgirls = {"Z23": self.z23}
+        monkeypatch.setattr(type(self.nm), "shipgirls", self.nm.shipgirls)
+        self.player.location = {"region": "office", "node": "desk"}
+        self.nm.set_loc("Z23", "office", "desk")
         # 清除干扰状态
         for key in (
             "secretary_ship", "secretary_ship_following", "dating",
