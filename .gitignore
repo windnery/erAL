@@ -13,7 +13,9 @@ talent_对照表.md
 sav/
 logs/
 /eratohoK/
-/docs/
+/docs/*
+!/docs/requirements.md
+!/docs/completed.md
 .pytest_cache/
 build/
 dist/
