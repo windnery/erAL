@@ -1,4 +1,19 @@
 export async function call(manager_name, func_name, ...args) {
+    // Android WebView 桥接：优先走注入的 window.eralAndroid.request
+    if (window.eralAndroid?.request) {
+        const raw = window.eralAndroid.request(JSON.stringify({
+            kind: "call",
+            manager: manager_name,
+            func: func_name,
+            args,
+        }));
+        const payload = JSON.parse(raw);
+        if (!payload.success) {
+            throw new Error(payload.error || 'Unknown Android bridge error');
+        }
+        return payload.result;
+    }
+
     if (window.pywebview?.api?.call) {
         return await window.pywebview.api.call(manager_name, func_name, ...args);
     }
@@ -81,6 +96,28 @@ export async function applyInitialSettings(name, maxStamina, maxEnergy) {
 }
 
 export async function reportFrontendError(error) {
+    // Android WebView 桥接：优先走注入的 window.eralAndroid.request
+    if (window.eralAndroid?.request) {
+        try {
+            const raw = window.eralAndroid.request(JSON.stringify({
+                kind: "report_error",
+                message: error.message || 'Unknown frontend error',
+                source: error.source || '',
+                line: error.line || null,
+                column: error.column || null,
+                stack: error.stack || '',
+            }));
+            const payload = JSON.parse(raw);
+            if (!payload.success) {
+                return false;
+            }
+            return payload.success !== false;
+        } catch (_) {
+            // 上报失败绝不能引发第二次前端错误
+            return false;
+        }
+    }
+
     if (window.pywebview?.api?.report_frontend_error) {
         try {
             await window.pywebview.api.report_frontend_error(

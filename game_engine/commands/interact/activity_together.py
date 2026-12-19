@@ -24,7 +24,10 @@ def _can_join(world: World, npc: ShipGirl, activity_id: str) -> bool:
 
 
 def can_eat(world: World, npc: ShipGirl) -> bool:
-    return _can_join(world, npc, 'eat')
+    """同时支持普通吃饭(eat)与在家吃饭(home_eat)活动。"""
+    activity = world.activity_manager.activities.get(npc.id)
+    return (global_can(world.player, npc) and MapManager.is_same_loc(world.player, npc)
+            and activity is not None and activity.id in ('eat', 'home_eat') and bool(activity.duration))
 
 
 def can_read(world: World, npc: ShipGirl) -> bool:
@@ -58,11 +61,14 @@ def eat_together(world: World, option: str):
     # 玩家只恢复陪同用餐时长对应的份额，舰娘由自身活动正常结算。
     elapsed = activity.total_duration - activity.duration
     stamina, energy = activity.resource_totals(player)
+    stamina_delta = activity.progress_delta(stamina, elapsed, minutes, activity.total_duration)
+    energy_delta = activity.progress_delta(energy, elapsed, minutes, activity.total_duration)
     before_stamina, before_energy = player.get_stamina(), player.get_energy()
-    player.set_stamina(before_stamina + activity.progress_delta(stamina, elapsed, minutes, activity.total_duration))
-    player.set_energy(before_energy + activity.progress_delta(energy, elapsed, minutes, activity.total_duration))
+    player.set_stamina(before_stamina + stamina_delta)
+    player.set_energy(before_energy + energy_delta)
+    # 显示原始计算恢复量（即使已满值也照常显示）
     ctx.say_block('stamina', f'{player.name} ' + c_recover(
-        f'体力+{player.get_stamina() - before_stamina} 气力+{player.get_energy() - before_energy}'))
+        f'体力+{stamina_delta} 气力+{energy_delta}'))
     return _finish(ctx, npc, minutes)
 
 

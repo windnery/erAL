@@ -259,12 +259,35 @@ class NpcManager:
 
                 elif will_activity != "free" and activity.id == "free" and not sg.move_steps:
                     # 候选活动有明确目的地；已在途中时继续原路线。
-                    path = plan_activity_route(sg, ACTIVITY_REGISTRY[will_activity], map_manager,
-                                               can_enter=lambda r, n: not self.locked_home_owner(sg, r, n, True))
-                    if path is None:
-                        activities.reset_will_activity(sg.id)
+                    if will_activity == "home_eat":
+                        # 回房进食直接以自己住所为目标，不使用 loc_tags。
+                        home = self.shipgirls_db[sg.id]["location"]
+                        at_home = (
+                            sg.location["region"] == home["region"]
+                            and sg.location["node"] == home["node"]
+                        )
+                        path = map_manager.find_path(
+                            sg.location["region"], sg.location["node"], home["region"], home["node"]
+                        )
+                        # find_path 在当前位置即家时返回空列表，这是合法路径而非失败；
+                        # 仅当不在家且路径为空/末步不是住所，或路径门禁被锁住的房主阻塞时取消候选。
+                        last_step = path[-1] if path else None
+                        blocked = any(
+                            self.locked_home_owner(sg, step['region'], step['node'], True) is not None
+                            for step in path
+                        )
+                        if (not at_home and (not path or (
+                                last_step['region'], last_step['node']) != (home['region'], home['node']))) or blocked:
+                            activities.reset_will_activity(sg.id)
+                        else:
+                            sg.move_steps = path
                     else:
-                        sg.move_steps = path
+                        path = plan_activity_route(sg, ACTIVITY_REGISTRY[will_activity], map_manager,
+                                                   can_enter=lambda r, n: not self.locked_home_owner(sg, r, n, True))
+                        if path is None:
+                            activities.reset_will_activity(sg.id)
+                        else:
+                            sg.move_steps = path
 
             # 处理舰娘移动逻辑（统一被动时间消耗）
             temp_time = elapsed_minutes
@@ -293,7 +316,11 @@ class NpcManager:
                 and activities.activities[sg.id].id == "free"
                 and not sg.move_steps
                 and activities.pending_valid(sg.id)
-                and is_activity_location(sg, ACTIVITY_REGISTRY[will_id])
+                and (
+                    is_activity_location(sg, ACTIVITY_REGISTRY[will_id])
+                    if will_id != "home_eat"
+                    else sg.location == self.shipgirls_db[sg.id]["location"]
+                )
             ):
                 activity_msgs.extend(activities.activate_activity(sg.id, defer_tick=True))
 

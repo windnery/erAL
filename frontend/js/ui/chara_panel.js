@@ -99,14 +99,6 @@ export function renderCharaPanel(npcs, selectedId, palamDefs, palamLvMap, cflagD
             name.appendChild(flagSpan);
         }
     }
-    // 饥饿仅作为定性状态展示
-    if (npc.is_hungry === true) {
-        const hungrySpan = document.createElement('span');
-        hungrySpan.style.color = '#ff4d4f';
-        hungrySpan.textContent = ' [饥饿]';
-        name.appendChild(hungrySpan);
-    }
-
     name.appendChild(document.createTextNode(')'));
     el.appendChild(name);
 

@@ -68,7 +68,7 @@ class ActivityManager:
         self.reset_will_activity(sg_id)
         self.will_activities[sg_id] = activity_id
         slot = self.meal_slot()
-        if activity_id in ("queue_for_food", "eat") and slot is not None:
+        if activity_id in ("queue_for_food", "home_eat", "eat") and slot is not None:
             self.pending_meals[sg_id] = slot
 
     def meal_slot(self, total_minutes: int | None = None) -> int | None:
@@ -107,8 +107,8 @@ class ActivityManager:
         will_id = self.will_activities.get(sg_id, "free")
         sg = self.npc_manager.get_npc_by_id(sg_id)
         hour = self.time_manager.hour
-        if will_id == "queue_for_food":
-            # 排队取餐的动机由饥饿度和餐次决定。
+        if will_id in ("queue_for_food", "home_eat"):
+            # 排队取餐与回房进食的动机都由饥饿度和餐次决定。
             slot = self.meal_slot()
             return self.meal_weight(sg) > 0 and (
                 sg.hungry >= 180 or self.pending_meals.get(sg_id, slot) == slot
@@ -209,7 +209,7 @@ class ActivityManager:
                 # 排到队时只要饥饿度达标即可取餐，不再强制同一餐次。
                 if sg.hungry >= 60:
                     self.add_activity(sg_id, "eat")
-            elif activity.id == "eat":
+            elif activity.id in ("home_eat", "eat"):
                 slot = self.meal_slot(activity.start_time)
                 if slot is not None:
                     self.meal_history[sg_id] = slot
@@ -228,7 +228,10 @@ class ActivityManager:
                 weights[activity_id] = 0.0
             else:
                 weights[activity_id] = max(0, activity_cls.get_weight(sg, hour))
-        weights["queue_for_food"] = self.meal_weight(sg)
+        # 总取餐动机按食堂2/3与自己居住房间1/3拆分。
+        total_meal_weight = self.meal_weight(sg)
+        weights["queue_for_food"] = total_meal_weight * (2 / 3)
+        weights["home_eat"] = total_meal_weight * (1 / 3)
         weights["eat"] = 0
         last_visit = self.library_visits.get(sg_id, -self.LIBRARY_REVISIT_MINUTES)
         if (
@@ -246,7 +249,7 @@ class ActivityManager:
         # 旧版防重复机制：连续相同活动权重下降80%，但不阻断饥饿相关的取餐。
         if (
             last in weights
-            and last not in ("free", "queue_for_food", "eat")
+            and last not in ("free", "queue_for_food", "home_eat", "eat")
         ):
             weights[last] *= 0.2
         activity_id = choices(list(weights), weights=list(weights.values()))[0]

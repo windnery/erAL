@@ -86,11 +86,14 @@ def test_chat_group_join_and_shared_instance(world, monkeypatch):
     moods_before = {sg.id: sg.get_mood() for sg in (z23, laffey, javelin)}
     rolls = iter([0.49, 0.5, 0.8])
     monkeypatch.setattr('game_engine.activities.daily.random.random', lambda: next(rolls))
-    am.tick_all(player, 10)
+    messages = am.tick_all(player, 10)
+    assert any('结束了聊天' in message for message in messages)
+    assert all('心情' not in message for message in messages)
 
     assert group.duration == 0
     for sg, delta in zip((z23, laffey, javelin), (1, 0, -1)):
         assert am.activities[sg.id].id == "free"
+        # 共享群聊结束文案不含心情数值，但各成员独立结算心情变化。
         assert _mood_delta(sg, moods_before[sg.id]) == delta
 
 
@@ -253,7 +256,8 @@ def test_daily_activity_effects_on_complete(world):
     eat.tick(z23, eat.duration)
     message = eat.on_end(z23)
     assert "结束了吃饭" in message
-    assert '饥饿' not in message
+    # 结束文案不展示心情与饥饿，但实际结算仍包含心情+1。
+    assert '心情' not in message and '饥饿' not in message
     assert z23.hungry == 0
     assert z23.get_stamina() - stamina_before == z23.get_max_stamina() * 10 // 100
     assert z23.get_energy() - energy_before == z23.get_max_energy() * 20 // 100
@@ -263,8 +267,21 @@ def test_daily_activity_effects_on_complete(world):
     z23.set_stamina(z23.get_max_stamina())
     z23.set_energy(z23.get_max_energy())
     full_meal = Eat("eat", am.time_manager.get_total_minutes())
-    assert full_meal.tick(z23, full_meal.duration) == ''
+    # 满值时 tick 仍显示体力/气力的目标恢复量，只是实际数值不溢出。
+    msg = full_meal.tick(z23, full_meal.duration)
+    assert f'体力+{z23.get_max_stamina() // 10}' in msg
+    assert f'气力+{z23.get_max_energy() // 5}' in msg
     full_meal.on_end(z23)
+    assert z23.get_stamina() == z23.get_max_stamina()
+    assert z23.get_energy() == z23.get_max_energy()
+
+    # 临近上限的分段恢复：显示目标恢复量，实际数值截断到最大值。
+    z23.set_stamina(z23.get_max_stamina() - 5)
+    z23.set_energy(z23.get_max_energy())
+    near_meal = Eat("eat", am.time_manager.get_total_minutes())
+    msg = near_meal.tick(z23, near_meal.duration // 2)
+    assert f'体力+{z23.get_max_stamina() // 10 * (near_meal.total_duration // 2) // near_meal.total_duration}' in msg
+    assert f'气力+{z23.get_max_energy() // 5 * (near_meal.total_duration // 2) // near_meal.total_duration}' in msg
     assert z23.get_stamina() == z23.get_max_stamina()
     assert z23.get_energy() == z23.get_max_energy()
 

@@ -145,6 +145,10 @@ class SaveManager:
             self.world.time_manager.minute = tm['minute']
 
             p = d['player']
+            metadata = data.get('meta')
+            player_name = metadata.get('player_name') if isinstance(metadata, dict) else None
+            if isinstance(player_name, str) and player_name:
+                self.world.player.name = player_name
             self.world.player.location = p['location']
             player_base = p['base']
             # 旧存档没有精力字段时，按玩家最大精力初始化。

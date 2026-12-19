@@ -263,17 +263,18 @@ class World:
             self.player.cflag['caffeine'] = False
 
             # 体力和气力恢复，按8小时为满值恢复
-            current_stamina = self.player.get_stamina()
-            current_energy = self.player.get_energy()
             current_vitality = self.player.get_vitality()
-            self.change_stamina(self.player.base['max_stamina'] * sleep_minutes // 480)
-            self.change_energy(self.player.base['max_energy'] * sleep_minutes // 480)
+            # 睡眠时长对应的原始恢复值（体力/气力），显示时直接使用而非实际差值
+            stamina_gain = self.player.base['max_stamina'] * sleep_minutes // 480
+            energy_gain = self.player.base['max_energy'] * sleep_minutes // 480
+            self.change_stamina(stamina_gain)
+            self.change_energy(energy_gain)
             self.change_vitality(self.player.base.get('max_vitality', 2000) * sleep_minutes // 480)
             for npc in self.npc_manager.get_all_npcs():
                 npc.set_stamina(npc.get_stamina() + npc.base['max_stamina'] * sleep_minutes // 480)
                 npc.set_energy(npc.get_energy() + npc.base['max_energy'] * sleep_minutes // 480)
             narrative.append(f'{self.player.name}准备睡觉……')
-            stamina.append(f'睡了一觉（{sleep_minutes // 60}时{sleep_minutes % 60}分）\n体力+{self.player.get_stamina() - current_stamina}　气力+{self.player.get_energy() - current_energy}　精力+{self.player.get_vitality() - current_vitality}')
+            stamina.append(f'睡了一觉（{sleep_minutes // 60}时{sleep_minutes % 60}分）\n体力+{stamina_gain}　气力+{energy_gain}　精力+{self.player.get_vitality() - current_vitality}')
 
             # 舰娘回家睡觉
             for sg_id in self.npc_manager.shipgirls:

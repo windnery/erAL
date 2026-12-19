@@ -33,7 +33,7 @@ class DailyActivity(Activity):
         pass
 
     def effect_message(self, sg: ShipGirl) -> str:
-        """结算活动后展示实际数值变化，包括上限截断后的恢复量。"""
+        """完成效果正常结算，只展示适合公开的数值变化。"""
         before = self._snapshot(sg)
         self.apply_effect(sg)
         after = self._snapshot(sg)
@@ -42,10 +42,10 @@ class DailyActivity(Activity):
 
     @staticmethod
     def _snapshot(sg: ShipGirl) -> dict[str, int]:
+        # 完成结算反馈只展示体力、气力和工作经验的变化
         return {
             "体力": sg.get_stamina(),
             "气力": sg.get_energy(),
-            "心情": sg.get_mood(),
             "工作经验": sg.get_exp("work_exp"),
         }
 
@@ -56,7 +56,7 @@ class DailyActivity(Activity):
         return f"{message}（{suffix}）" if suffix else message
 
     def tick(self, sg: ShipGirl, minutes: int) -> str:
-        """按实际推进时间结算持续资源效果，并显示实际差值。"""
+        """按实际推进时间结算，恢复显示原始量，消耗显示实际差值。"""
         if minutes <= 0 or not self.duration:
             return ""
         minutes = min(minutes, self.duration)
@@ -70,11 +70,15 @@ class DailyActivity(Activity):
         sg.set_energy(before_energy + energy_delta)
         self.duration -= minutes
         changes = []
-        for name, delta in (("体力", sg.get_stamina() - before_stamina),
-                            ("气力", sg.get_energy() - before_energy)):
-            if delta:
-                label = f"{name}{delta:+d}"
-                changes.append(c_recover(label) if delta > 0 else label)
+        # 正恢复显示原始计算量（即使已满值也照常显示），负数消耗仍显示实际变化
+        for name, delta, actual in (
+            ("体力", stamina_delta, sg.get_stamina() - before_stamina),
+            ("气力", energy_delta, sg.get_energy() - before_energy),
+        ):
+            if delta > 0:
+                changes.append(c_recover(f"{name}{delta:+d}"))
+            elif actual < 0:
+                changes.append(f"{name}{actual:+d}")
         return f"{sg.name} 正在{self.activity_name} {' '.join(changes)}" if changes else ""
 
     def resource_totals(self, chara) -> tuple[int, int]:
@@ -125,6 +129,12 @@ class Eat(DailyActivity):
     def get_weight(cls, sg: ShipGirl, hour: int | None = None) -> float:
         """获取活动权重"""
         return 0.0
+
+
+@register_activity("home_eat")
+class HomeEat(Eat):
+    """在自己的住所用餐，沿用正餐的持续时间和效果。"""
+    loc_tags: ClassVar[list[str]] = ["HAVE_BED_LOC"]
 
 
 @register_activity("nap")

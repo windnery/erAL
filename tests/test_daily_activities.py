@@ -75,6 +75,30 @@ class TestDailyActivities:
         assert self.am.will_activities["Z23"] == "free"
         assert self.z23.move_steps == []
 
+    @pytest.mark.parametrize('already_home', [True, False])
+    def test_home_meal_direct_and_restored(self, already_home, monkeypatch):
+        """住所用餐不排队，路径目标始终是本人的家，且中途存档可恢复。"""
+        monkeypatch.setattr(type(self.nm), 'shipgirls', self.nm.shipgirls)
+        home = self.nm.shipgirls_db[self.z23.id]['location']
+        self.nm.set_loc(self.z23.id, home['region'], home['node'] if already_home else 'corridor')
+        self.z23.set_stamina(500)
+        self.z23.set_energy(500)
+        self.am.add_activity(self.z23.id, 'home_eat')
+        self.advance(5)
+        assert self.z23.location == home
+        assert self.am.activities[self.z23.id].id == 'home_eat'
+        payload = json.loads(json.dumps(self.world.save_manager.serialize_world()))
+        assert self.world.save_manager.deserialize_world(payload) is None
+        npc = self.nm.shipgirls[self.z23.id]
+        meal = self.am.activities[npc.id]
+        assert meal.id == 'home_eat'
+        self.world.player.location = dict(home)
+        assert 'eat_together' in {cmd['key'] for cmd in self.world.command_manager.get_act_com(npc.id)}
+        self.advance(meal.duration)
+        assert self.am.activities[npc.id].id == 'free'
+        assert self.am.meal_history[npc.id] == self.am.meal_slot()
+        assert npc.hungry == 0
+
     def test_meal_history_prevents_repeat_and_next_meal_available(self, monkeypatch):
         self.am.meal_history["Z23"] = self.am.meal_slot()
         captured = {}
@@ -90,6 +114,8 @@ class TestDailyActivities:
         self.world.time_manager.hour = 17
         self.am.roll_activity("Z23")
         assert captured["queue_for_food"] > 0
+        assert captured['queue_for_food'] == pytest.approx(2 * captured['home_eat'])
+        assert captured['queue_for_food'] + captured['home_eat'] == pytest.approx(self.am.meal_weight(self.z23))
 
     @pytest.mark.parametrize(
         ("activity_id", "node", "description", "duration"),

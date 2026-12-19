@@ -51,6 +51,7 @@
 | `game_engine/dialogue/`、`data/dialogue/` | 口上解析、数据及回退机制 |
 | `data/characters/`、`data/maps/`、`data/time/` | 角色配置、区域图结构和时间配置 |
 | `frontend/js/`、`frontend/css/` | 原生 Web 前端逻辑与 ERA 风格样式 |
+| `android/` | 安卓原生 WebView 与 Python 桥接、横屏客户端构建；复用共享的 Python、前端及游戏数据 |
 | `tests/`、`tools/` | 自动化回归测试、数据检查及开发工具 |
 
 ## 代码与模块约定
@@ -82,6 +83,9 @@
 
 # 口上契约及覆盖检查（口上或指令变动时）
 & 'D:\Miniconda\envs\eral\python.exe' tools/check_dialogue_coverage.py
+
+# 安卓调试 APK（JDK 17、Gradle 8.9、Android SDK 平台 35；可使用 build/android-tools 中的便携环境）
+& .\android\build.ps1
 ```
 
 - 开发时先运行相关回归测试；收尾时按批次变更范围运行适当的完整回归。新增行为和具体缺陷需要相应验证，测试应经过正常接口，使用项目真实数据。UI 行为在条件允许时通过实际界面检查。
