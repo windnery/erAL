@@ -1,23 +1,5 @@
 import { parseColoredMessage } from './colored_text.js';
 
-const KIND_LABELS = {
-  source: '行为反应（Source）',
-  stamina: '体力与气力',
-  palam: '参数与状态',
-  favor: '关系变化',
-  work: '工作量',
-  exp: '经验',
-  ejaculation: '状态变化',
-  npc_events: '期间事件',
-  time: '时间',
-  exhaustion: '其他结算',
-  finance: '资金',
-  ability: '能力',
-  talent: '素质',
-  settlement: '日终结算',
-  item: '道具效果'
-};
-
 export function normalizePresentation(result) {
   if (result == null) return [];
 
@@ -68,13 +50,6 @@ export function createPresentationBlock(block) {
 
   const kind = block && typeof block.kind === 'string' ? block.kind : '';
   section.dataset.kind = kind;
-
-  if (Object.prototype.hasOwnProperty.call(KIND_LABELS, kind)) {
-    const heading = document.createElement('h3');
-    heading.className = 'presentation-heading';
-    heading.textContent = KIND_LABELS[kind];
-    section.appendChild(heading);
-  }
 
   const lines = block && Array.isArray(block.lines) ? block.lines : [];
   for (const line of lines) {
