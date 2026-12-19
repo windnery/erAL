@@ -16,11 +16,22 @@ WORK_LOC: dict[str, list[str]] = {
     'office': ['desk'],
 }
 
-CAN_SIT_LOC: dict[str, list[str]] = {}
-for region, nodes in MAP_DB.items():
-    for k, v in nodes.items():
-        if "can_sit" in v.get("tags", []):
-            CAN_SIT_LOC.setdefault(region, []).append(k)
+def locations_with_tag(tag: str) -> dict[str, list[str]]:
+    """从地图节点标签生成活动地点索引。"""
+    locations: dict[str, list[str]] = {}
+    for region, nodes in MAP_DB.items():
+        for key, node in nodes.items():
+            if tag in node.get("tags", []):
+                locations.setdefault(region, []).append(key)
+    return locations
+
+
+CAN_SIT_LOC = locations_with_tag("can_sit")
+CAN_QUEUE_LOC = locations_with_tag("can_queue")
+CAN_EAT_LOC = locations_with_tag("can_eat")
+CAN_CANTEEN_CHAT_LOC = locations_with_tag("can_canteen_chat")
+CAN_READ_LOC = locations_with_tag("can_read")
+CAN_STUDY_LOC = locations_with_tag("can_study")
 
 # CAN_SIT_LOC: dict[str, list[str]] = {
 #     'home': ['living_room', 'bedroom', 'kitchen'],

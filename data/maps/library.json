@@ -1,0 +1,24 @@
+{
+  "reading_room": {
+    "name": "阅览室",
+    "actions": {},
+    "links": {
+      "study_room": 1
+    },
+    "tags": [
+      "can_sit",
+      "can_read"
+    ]
+  },
+  "study_room": {
+    "name": "自习室",
+    "actions": {},
+    "links": {
+      "reading_room": 1
+    },
+    "tags": [
+      "can_sit",
+      "can_study"
+    ]
+  }
+}

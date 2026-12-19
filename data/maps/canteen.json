@@ -8,7 +8,9 @@
       "hall": 1,
       "private_room": 2
     },
-    "tags": []
+    "tags": [
+      "can_queue"
+    ]
   },
   "hall": {
     "name": "大厅",
@@ -21,7 +23,11 @@
       "food_window": 1,
       "private_room": 1
     },
-    "tags": ["can_sit"]
+    "tags": [
+      "can_sit",
+      "can_eat",
+      "can_canteen_chat"
+    ]
   },
   "private_room": {
     "name": "包厢",
@@ -32,6 +38,8 @@
       "food_window": 2,
       "hall": 1
     },
-    "tags": ["can_sit"]
+    "tags": [
+      "can_sit"
+    ]
   }
 }

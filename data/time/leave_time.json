@@ -8,7 +8,8 @@
     "royal_dorm": 3,
     "sakura_dorm": 3,
     "dragon_empiry_dorm": 5,
-    "northern_parliament_dorm": 5
+    "northern_parliament_dorm": 5,
+    "library": 5
   },
   "office": {
     "home": 5,
@@ -19,7 +20,8 @@
     "royal_dorm": 5,
     "sakura_dorm": 5,
     "dragon_empiry_dorm": 5,
-    "northern_parliament_dorm": 5
+    "northern_parliament_dorm": 5,
+    "library": 5
   },
   "canteen": {
     "home": 6,
@@ -30,7 +32,8 @@
     "royal_dorm": 6,
     "sakura_dorm": 6,
     "dragon_empiry_dorm": 5,
-    "northern_parliament_dorm": 5
+    "northern_parliament_dorm": 5,
+    "library": 4
   },
   "shop_street": {
     "home": 10,
@@ -41,7 +44,8 @@
     "royal_dorm": 8,
     "sakura_dorm": 8,
     "dragon_empiry_dorm": 5,
-    "northern_parliament_dorm": 5
+    "northern_parliament_dorm": 5,
+    "library": 7
   },
   "eagle_union_dorm": {
     "home": 3,
@@ -52,7 +56,8 @@
     "royal_dorm": 5,
     "sakura_dorm": 5,
     "dragon_empiry_dorm": 5,
-    "northern_parliament_dorm": 5
+    "northern_parliament_dorm": 5,
+    "library": 5
   },
   "ironblood_dorm": {
     "home": 3,
@@ -63,7 +68,8 @@
     "royal_dorm": 5,
     "sakura_dorm": 5,
     "dragon_empiry_dorm": 5,
-    "northern_parliament_dorm": 5
+    "northern_parliament_dorm": 5,
+    "library": 5
   },
   "royal_dorm": {
     "home": 3,
@@ -74,7 +80,8 @@
     "ironblood_dorm": 5,
     "sakura_dorm": 5,
     "dragon_empiry_dorm": 5,
-    "northern_parliament_dorm": 5
+    "northern_parliament_dorm": 5,
+    "library": 5
   },
   "sakura_dorm": {
     "home": 3,
@@ -86,7 +93,8 @@
     "royal_dorm": 5,
     "sakura_dorm": 5,
     "dragon_empiry_dorm": 5,
-    "northern_parliament_dorm": 5
+    "northern_parliament_dorm": 5,
+    "library": 5
   },
   "dragon_empiry_dorm": {
     "home": 5,
@@ -97,7 +105,8 @@
     "ironblood_dorm": 5,
     "royal_dorm": 5,
     "sakura_dorm": 5,
-    "northern_parliament_dorm": 5
+    "northern_parliament_dorm": 5,
+    "library": 5
   },
   "northern_parliament_dorm": {
     "home": 5,
@@ -108,6 +117,19 @@
     "ironblood_dorm": 5,
     "royal_dorm": 5,
     "sakura_dorm": 5,
-    "dragon_empiry_dorm": 5
+    "dragon_empiry_dorm": 5,
+    "library": 5
+  },
+  "library": {
+    "home": 5,
+    "office": 5,
+    "canteen": 4,
+    "shop_street": 7,
+    "eagle_union_dorm": 5,
+    "ironblood_dorm": 5,
+    "royal_dorm": 5,
+    "sakura_dorm": 5,
+    "dragon_empiry_dorm": 5,
+    "northern_parliament_dorm": 5
   }
 }

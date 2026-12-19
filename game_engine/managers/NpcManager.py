@@ -1,34 +1,21 @@
 from __future__ import annotations
 
 from random import choice, randint
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
-from config import map_config
 from config.base_config import TALK_FATIGUE_RECOVER_THRESHOLD
 from config.cflag_config import EXCEPT_MAPPING, NOT_MAPPING
 from config.time_config import DATING_END_TIME, SECRETARY_FOLLOWING_END_TIME
 from data.data_loader import load_shipgirls
 from game_engine.managers import ACTIVITY_REGISTRY
 from game_engine.managers.MapManager import MapManager
+from game_engine.models.activity_route import is_activity_location, plan_activity_route
 from game_engine.models.player import Player
+from game_engine.models.schedule import time_check
 from game_engine.models.shipgirl import ShipGirl
 
 if TYPE_CHECKING:
     from world import World
-
-
-def time_check(hour: int, minute: int, start: list[int], end: list[int]) -> bool:
-    """判断当前时间 (hour, minute) 是否在 [start, end) 时段内
-    start/end: [时, 分] 列表，如 [8, 30]
-    支持：常规时段（8:30-19:30）、同小时时段（9:00-9:30）、跨天时段（22:00-2:00）
-    """
-    cur = hour * 60 + minute
-    s = start[0] * 60 + start[1]
-    e = end[0] * 60 + end[1]
-    if s <= e:  # 常规或同小时时段：左闭右开 [s, e)
-        return s <= cur < e
-    else:  # 跨天时段（如 22:00-2:00）：越过午夜
-        return cur >= s or cur < e
 
 
 class NpcManager:
@@ -76,15 +63,14 @@ class NpcManager:
         self, elapsed_minutes: int, map_manager: MapManager, player: Player
     ) -> list[str]:
         """根据当前时间和推进时长更新所有舰娘位置
-        elapsed_minutes: 本次推进的分钟数（仅用于自由行动时的移动概率）
+        elapsed_minutes: 本次推进的分钟数（用于移动、活动以及状态自然变化）
         map_manager: 地图管理器（用于查询可前往的节点/区域）
         player: 玩家对象（秘书舰/约会舰娘跟随需要）
 
         当前时间（hour/minute）直接读 self.world.time_manager，不靠参数传入
         """
         activity_msgs: list[str] = []
-        hour = self.world.time_manager.hour
-        minute = self.world.time_manager.minute
+        activities = self.world.activity_manager
         current = self.world.time_manager.get_total_minutes()
         secretary_end_time = (self.world.time_manager.day - 1) * 24 * 60 + SECRETARY_FOLLOWING_END_TIME
 
@@ -116,34 +102,21 @@ class NpcManager:
             if self.world.is_training():
                 continue
 
-            # 睡觉时间：回家（睡觉优先级除调教外最高）
-            sleep_start_time: list[int] = sg.schedule["sleep"]["start"]
-            sleep_end_time: list[int] = sg.schedule["sleep"]["end"]
-            if time_check(hour, minute, sleep_start_time, sleep_end_time):
-                sleep_region = self.shipgirls_db[sg.id]["location"]["region"]
-                sleep_node = self.shipgirls_db[sg.id]["location"]["node"]
-                self.set_loc(sg.id, sleep_region, sleep_node)
-                # 清除sleeping覆盖掉的cflag
-                sg.cflag_clear_except(EXCEPT_MAPPING["sleeping"])
-                sg.cflag["sleeping"] = True
-                continue
-            else:
-                sg.cflag["sleeping"] = False
-
-            # 工作时间：去工作地点
+            # 固定日程统一接管位置和当前活动，保留原睡眠和工作状态。
+            entry = activities.update_schedule(sg)
+            sg.cflag["sleeping"] = False
             sg.cflag["working"] = False
-            if all(sg.cflag.get(key, False) is False for key in NOT_MAPPING["working"]):
-                works: list[dict[str, Any]] = sg.schedule.get("works") or []
-                for work in works:
-                    work_region: str = work["location"]["region"]
-                    work_node: str = work["location"]["node"]
-                    work_start_time: list[int] = work["time"]["start"]
-                    work_end_time: list[int] = work["time"]["end"]
-                    if time_check(hour, minute, work_start_time, work_end_time):
-                        # 工作时间
-                        self.set_loc(sg.id, work_region, work_node)
-                        sg.cflag["working"] = True
-                        break
+            if entry is not None:
+                self.set_loc(sg.id, entry.location["region"], entry.location["node"])
+                if entry.kind == "sleep":
+                    sg.cflag_clear_except(EXCEPT_MAPPING["sleeping"])
+                    sg.cflag["sleeping"] = True
+                else:
+                    sg.cflag["working"] = entry.kind == "work"
+                    for flag in ("following", "secretary_ship_following", "dating_following"):
+                        sg.cflag[flag] = False
+                activities.reset_activity(sg.id)
+                continue
 
             # 睡觉结束后再判断一次秘书舰
             if sg == self.secretary_ship:
@@ -173,18 +146,35 @@ class NpcManager:
                 # 同行中(且不在休息/睡觉)
                 self.set_loc(sg.id, player.location["region"], player.location["node"])
 
-            if elapsed_minutes > 0 and all(
-                sg.cflag.get(key, False) is False for key in NOT_MAPPING["free"]
-            ):
+            can_act = all(sg.cflag.get(key, False) is False for key in NOT_MAPPING["free"])
+            if not can_act:
+                sg.move_steps = []
+                continue
+
+            if not activities.pending_valid(sg.id):
+                activities.reset_will_activity(sg.id)
+                sg.move_steps = []
+
+            if elapsed_minutes > 0:
                 # 自由行动中
-                will_activity = self.world.activity_manager.will_activities[sg.id]
-                activity = self.world.activity_manager.activities[sg.id]
+                will_activity = activities.will_activities[sg.id]
+                activity = activities.activities[sg.id]
                 # 决定舰娘的活动
                 if will_activity == "free" and activity.id == "free":
                     # 现在和候选都是自由
                     # 随机选取一个地点移动 elapsed_minutes当做移动的概率
                     move_ratio = min(50, elapsed_minutes)
-                    if randint(1, 100) <= move_ratio:
+                    if (
+                        not sg.move_steps
+                        and sg.location["region"] in ("canteen", "library")
+                        and randint(1, 100) <= min(60, elapsed_minutes * 4)
+                    ):
+                        # 公共设施内闲置时可自行回宿舍，避免活动结束后长期聚集。
+                        home = self.shipgirls_db[sg.id]["location"]
+                        sg.move_steps = map_manager.find_path(
+                            sg.location["region"], sg.location["node"], home["region"], home["node"]
+                        )
+                    elif randint(1, 100) <= move_ratio:
                         # ========== 同区域移动 ==========
                         if not sg.move_steps:
                             # 随机选取一个同区域的节点
@@ -230,41 +220,15 @@ class NpcManager:
 
                     if not sg.move_steps:
                         # 双自由且不在移动 -> roll候选活动
-                        self.world.activity_manager.roll_activity(sg.id)
+                        activities.roll_activity(sg.id)
 
-                elif will_activity != "free" and activity.id == "free":
-                    # 现在是自由 候选不是自由 前往候选活动的地点
-                    # 活动的地点标签
-                    required_loc_tags = ACTIVITY_REGISTRY[will_activity].loc_tags
-                    # 优先选择当前区域的合适节点
-                    for tag in required_loc_tags:
-                        loc_dict: dict[str, list[str]] = getattr(map_config, tag)
-                        if loc_dict.get(sg.location["region"], []):
-                            # 当前区域有合适节点，选一个最近的
-                            available_nodes = loc_dict[sg.location["region"]]
-                            if sg.location["node"] in available_nodes:
-                                # 当前节点已经是合适节点，无需移动，直接开始活动
-                                start_msgs = self.world.activity_manager.activate_activity(sg.id)
-                                activity_msgs.extend([m for m in start_msgs if m])
-                                break
-                            else:
-                                # 当前节点不是合适节点，移动到一个合适节点
-                                target_node = choice(available_nodes)
-                                sg.move_steps = self.world.map_manager.find_path(
-                                    sg.location["region"],
-                                    sg.location["node"],
-                                    sg.location["region"],
-                                    target_node,
-                                )
-                                break
-                        else:
-                            # TODO: 当前区域没有合适节点，尝试去其他区域
-                            # 该功能暂时不做 区域没有合适节点直接重置该活动
-                            self.world.activity_manager.reset_activity(sg.id)
-                            break
-                else:
-                    # 现在不是自由活动 不打断当前活动
-                    pass
+                elif will_activity != "free" and activity.id == "free" and not sg.move_steps:
+                    # 候选活动有明确目的地；已在途中时继续原路线。
+                    path = plan_activity_route(sg, ACTIVITY_REGISTRY[will_activity], map_manager)
+                    if path is None:
+                        activities.reset_will_activity(sg.id)
+                    else:
+                        sg.move_steps = path
 
             # 处理舰娘移动逻辑（统一被动时间消耗）
             temp_time = elapsed_minutes
@@ -281,25 +245,18 @@ class NpcManager:
                     step["time"] -= temp_time
                     temp_time = 0
 
-            # 移动结束后：有候选活动且已到达合适地点 -> 激活
-            will_id = self.world.activity_manager.will_activities[sg.id]
+            # 候选活动只能在合适地点且移动结束后激活。
+            will_id = activities.will_activities[sg.id]
             if (
                 will_id != "free"
+                and activities.activities[sg.id].id == "free"
                 and not sg.move_steps
-                and all(
-                    sg.cflag.get(key, False) is False for key in NOT_MAPPING["free"]
-                )
+                and activities.pending_valid(sg.id)
+                and is_activity_location(sg, ACTIVITY_REGISTRY[will_id])
             ):
-                loc_tags = ACTIVITY_REGISTRY[will_id].loc_tags
-                if any(
-                    sg.location["node"]
-                    in getattr(map_config, tag).get(sg.location["region"], [])
-                    for tag in loc_tags
-                ):
-                    start_msgs = self.world.activity_manager.activate_activity(sg.id)
-                    activity_msgs.extend([m for m in start_msgs if m])
+                activity_msgs.extend(activities.activate_activity(sg.id, defer_tick=True))
 
-        mes_lst = self.world.activity_manager.tick_all(player, elapsed_minutes)
+        mes_lst = activities.tick_all(player, elapsed_minutes)
         activity_msgs.extend([m for m in mes_lst if m])
         return activity_msgs
 

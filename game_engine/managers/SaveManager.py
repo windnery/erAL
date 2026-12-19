@@ -98,6 +98,7 @@ class SaveManager:
                 'juus': world.juus_manager.serialize(),
                 # 移动系统
                 'movement': world.movement_manager.serialize(),
+                'activities': world.activity_manager.serialize(),
                 'train': None if train is None else {
                     'location': train.location,
                     'actors': list(train.actors),
@@ -221,6 +222,8 @@ class SaveManager:
 
             if hasattr(self.world, 'movement_manager'):
                 self.world.movement_manager.deserialize(d.get('movement'))
+
+            self.world.activity_manager.deserialize(d.get('activities'))
 
             train_state = d.get('train')
             if train_state is None:

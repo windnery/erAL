@@ -48,5 +48,10 @@
     "name": "北方联合宿舍区",
     "micro_map": "northern_parliament_dorm.json",
     "entry_node": "corridor"
+  },
+  "library": {
+    "name": "图书室",
+    "micro_map": "library.json",
+    "entry_node": "reading_room"
   }
 }

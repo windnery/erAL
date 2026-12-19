@@ -52,8 +52,7 @@ class World:
             # 当前穿戴皮肤的图片路径（下轮更换皮肤后即时生效）
             st['avatar'] = self.skin_manager.get_ship_skin_paths(sg.id)['avatar']
             st['portrait'] = self.skin_manager.get_ship_skin_paths(sg.id)['portrait']
-            activity = self.activity_manager.activities.get(sg.id)
-            st['activity_desc'] = activity.get_description(sg) if activity else ""
+            st['activity_desc'] = self.activity_manager.get_description(sg)
             nearby.append(st)
         return {
             'player': self.player.get_state(),
@@ -280,6 +279,8 @@ class World:
             for sg_id in self.npc_manager.shipgirls:
                 sleep_loc = self.npc_manager.shipgirls_db[sg_id]['location']
                 self.npc_manager.set_loc(sg_id, sleep_loc['region'], sleep_loc['node'])
+                self.activity_manager.reset_activity(sg_id)
+                self.activity_manager.reset_will_activity(sg_id)
 
             self.time_manager.to_next_day()  # 推进到第二天
             # 更新舰娘到新时间的位置（起床后的调度）

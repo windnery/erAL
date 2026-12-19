@@ -167,6 +167,28 @@
     line-height: 1;
 }
 
+/* 活动状态列表：限制最大高度并允许纵向滚动，避免食堂大量NPC把操作区挤出屏幕 */
+#chara_activity_status {
+    max-height: 150px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-border-blue) #111;
+}
+
+/* WebKit 滚动条样式（与角色头像区一致） */
+#chara_activity_status::-webkit-scrollbar {
+    width: 4px;
+}
+
+#chara_activity_status::-webkit-scrollbar-track {
+    background: #111;
+}
+
+#chara_activity_status::-webkit-scrollbar-thumb {
+    background: var(--color-border-blue);
+    border-radius: 2px;
+}
+
 /* 舰娘当前活动描述*/
 .chara-activity-desc {
     font-size: 16px;
