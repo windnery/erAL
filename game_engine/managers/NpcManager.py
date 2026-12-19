@@ -11,7 +11,7 @@ from game_engine.managers import ACTIVITY_REGISTRY
 from game_engine.managers.MapManager import MapManager
 from game_engine.models.activity_route import is_activity_location, plan_activity_route
 from game_engine.models.player import Player
-from game_engine.models.schedule import time_check
+from game_engine.models.schedule import current_schedule, time_check
 from game_engine.models.shipgirl import ShipGirl
 
 if TYPE_CHECKING:
@@ -37,6 +37,31 @@ class NpcManager:
         # 秘书舰
         self.secretary_ship: ShipGirl | None = None
         self.world = world
+        self.home_owners = {
+            (data['location']['region'], data['location']['node']): sg_id
+            for sg_id, data in self.shipgirls_db.items()
+        }
+
+    def locked_home_owner(self, character, region: str, node: str,
+                          check_schedule: bool = False) -> ShipGirl | None:
+        """进入睡眠中舰娘的住所时返回房主；本人和已获许可的玩家可以进入。"""
+        if character.location == {"region": region, "node": node}:
+            return None
+        owner = self.shipgirls.get(self.home_owners.get((region, node)))
+        if owner is None or character.id == owner.id:
+            return None
+        if character is self.world.player and owner.home_access_granted:
+            return None
+        home = self.shipgirls_db[owner.id]['location']
+        if owner.is_sleeping() and owner.location == home:
+            return owner
+        if check_schedule:
+            # 同轮日程尚未处理到房主时，也不能提前进入她即将睡觉的房间。
+            tm = self.world.time_manager
+            entry = current_schedule(owner, home, tm.hour, tm.minute)
+            if entry is not None and entry.kind == 'sleep':
+                return owner
+        return None
 
     def set_loc(self, shipgirl_id: str, region: str, node: str):
         """设置舰娘位置"""
@@ -108,6 +133,11 @@ class NpcManager:
             sg.cflag["sleeping"] = False
             sg.cflag["working"] = False
             if entry is not None:
+                if self.locked_home_owner(sg, entry.location['region'], entry.location['node'], True):
+                    activities.scheduled.pop(sg.id, None)
+                    activities.reset_activity(sg.id)
+                    sg.move_steps = []
+                    continue
                 self.set_loc(sg.id, entry.location["region"], entry.location["node"])
                 if entry.kind == "sleep":
                     sg.cflag_clear_except(EXCEPT_MAPPING["sleeping"])
@@ -123,7 +153,8 @@ class NpcManager:
             if sg == self.secretary_ship:
                 if not sg.is_sleeping() and not sg.is_resting() and current < secretary_end_time:
                     # 秘书舰在秘书时间内且不在休息/睡觉状态时，跟随玩家
-                    self.set_loc(sg.id, player.location["region"], player.location["node"])
+                    if not self.locked_home_owner(sg, player.location['region'], player.location['node'], True):
+                        self.set_loc(sg.id, player.location["region"], player.location["node"])
                     sg.cflag_set_attach("secretary_ship")
                 else:
                     sg.cflag["secretary_ship_following"] = False
@@ -145,7 +176,8 @@ class NpcManager:
 
             if sg.is_following() and not sg.is_sleeping() and not sg.is_resting():
                 # 同行中(且不在休息/睡觉)
-                self.set_loc(sg.id, player.location["region"], player.location["node"])
+                if not self.locked_home_owner(sg, player.location['region'], player.location['node'], True):
+                    self.set_loc(sg.id, player.location["region"], player.location["node"])
 
             can_act = all(sg.cflag.get(key, False) is False for key in NOT_MAPPING["free"])
             if not can_act:
@@ -188,6 +220,8 @@ class NpcManager:
                                 nodes.remove(
                                     sg.location["node"]
                                 )  # 移除当前节点，避免原地移动
+                            nodes = [node for node in nodes if not self.locked_home_owner(
+                                sg, sg.location['region'], node, True)]
                             if nodes:
                                 target_node = choice(nodes)  # 随机选择一个目标节点
                                 sg.move_steps = self.world.map_manager.find_path(
@@ -225,7 +259,8 @@ class NpcManager:
 
                 elif will_activity != "free" and activity.id == "free" and not sg.move_steps:
                     # 候选活动有明确目的地；已在途中时继续原路线。
-                    path = plan_activity_route(sg, ACTIVITY_REGISTRY[will_activity], map_manager)
+                    path = plan_activity_route(sg, ACTIVITY_REGISTRY[will_activity], map_manager,
+                                               can_enter=lambda r, n: not self.locked_home_owner(sg, r, n, True))
                     if path is None:
                         activities.reset_will_activity(sg.id)
                     else:
@@ -235,6 +270,10 @@ class NpcManager:
             temp_time = elapsed_minutes
             while temp_time > 0 and sg.move_steps:
                 step = sg.move_steps[0]
+                if self.locked_home_owner(sg, step['region'], step['node'], True):
+                    sg.move_steps = []
+                    activities.reset_will_activity(sg.id)
+                    break
                 if temp_time >= step["time"]:
                     # 到达下一节点
                     temp_time -= step["time"]

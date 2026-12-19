@@ -73,6 +73,8 @@ ACTION_CONTRACT: dict[str, dict] = {
     "talk": {"name": "会话", "cat": "日常", "source": "commands/interact/talk.py"},
     "listen_to_complaints": {"name": "听牢骚", "cat": "日常", "source": "commands/interact/listen_to_complaints.py"},
     "relax_together": {"name": "一起放松", "cat": "日常", "source": "commands/interact/relax_together.py"},
+    "eat_together": {"name": "一起吃饭", "cat": "日常", "source": "commands/interact/activity_together.py"},
+    "read_together": {"name": "一起阅读", "cat": "日常", "source": "commands/interact/activity_together.py"},
     "work_together": {"name": "一起工作", "cat": "日常", "source": "commands/interact/work_together.py"},
     "invite_date": {"name": "约会邀请", "cat": "日常", "source": "commands/interact/invite_date.py", "outcomes": ("success", "fail")},
     "invite_follow": {"name": "邀请同行", "cat": "日常", "source": "commands/interact/invite_follow.py", "outcomes": ("success", "fail")},

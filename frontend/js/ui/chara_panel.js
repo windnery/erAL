@@ -13,7 +13,9 @@ export function renderPortrait(npcs, selectedId, onSelect) {
         return;
     }
 
-    for (let npc of npcs) {
+    const sortedNpcs = [...npcs].sort((a, b) =>
+        (b.favor ?? 0) - (a.favor ?? 0) || (b.trust ?? 0) - (a.trust ?? 0));
+    for (let npc of sortedNpcs) {
         const avatar = document.createElement('div');
         avatar.className = 'npc-avatar' + (npc.id === selectedId ? ' selected' : '');
         avatar.title = npc.name;
@@ -97,13 +99,11 @@ export function renderCharaPanel(npcs, selectedId, palamDefs, palamLvMap, cflagD
             name.appendChild(flagSpan);
         }
     }
-    // 饥饿数值：仅在后端下发有效数值时追加；is_hungry 为 true 时用疲倦红强调
-    if (Number.isFinite(npc.hungry)) {
+    // 饥饿仅作为定性状态展示
+    if (npc.is_hungry === true) {
         const hungrySpan = document.createElement('span');
-        if (npc.is_hungry === true) {
-            hungrySpan.style.color = '#ff4d4f';
-        }
-        hungrySpan.textContent = ` 饥饿 ${npc.hungry}`;
+        hungrySpan.style.color = '#ff4d4f';
+        hungrySpan.textContent = ' [饥饿]';
         name.appendChild(hungrySpan);
     }
 

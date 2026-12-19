@@ -5,10 +5,11 @@ from config.mood_config import MOOD_GOOD, MOOD_BLISS
 from game_engine.managers import register_activity
 from game_engine.models.activity import Activity
 from game_engine.models.shipgirl import ShipGirl
+from game_engine.utils.text_color import c_recover
 
 
 class DailyActivity(Activity):
-    """日常活动基类：推进时间并在正常完成后结算效果。"""
+    """日常活动基类：分段结算持续效果，正常完成后结算其余效果。"""
 
     # 各类活动的持续时间(分钟)：整数为固定时长，(min, max) 元组则在区间内随机
     duration_minutes: ClassVar[int | tuple[int, int]] = 0
@@ -21,6 +22,7 @@ class DailyActivity(Activity):
             self.duration = random.randint(lo, hi)  # 活动持续时间(分钟)
         else:
             self.duration = self.duration_minutes
+        self.total_duration = self.duration
 
     def on_start(self, sg: ShipGirl) -> str:
         """活动开始时的处理逻辑"""
@@ -43,7 +45,6 @@ class DailyActivity(Activity):
         return {
             "体力": sg.get_stamina(),
             "气力": sg.get_energy(),
-            "饥饿": sg.hungry,
             "心情": sg.get_mood(),
             "工作经验": sg.get_exp("work_exp"),
         }
@@ -55,10 +56,37 @@ class DailyActivity(Activity):
         return f"{message}（{suffix}）" if suffix else message
 
     def tick(self, sg: ShipGirl, minutes: int) -> str:
-        """活动进行中的处理逻辑：只扣减剩余时间，不返回重复文案"""
-        if minutes > 0 and self.duration is not None:
-            self.duration = max(self.duration - minutes, 0)
-        return ""
+        """按实际推进时间结算持续资源效果，并显示实际差值。"""
+        if minutes <= 0 or not self.duration:
+            return ""
+        minutes = min(minutes, self.duration)
+        elapsed = self.total_duration - self.duration
+        stamina, energy = self.resource_totals(sg)
+        stamina_delta = self.progress_delta(stamina, elapsed, minutes, self.total_duration)
+        energy_delta = self.progress_delta(energy, elapsed, minutes, self.total_duration)
+        before_stamina, before_energy = sg.get_stamina(), sg.get_energy()
+        sg.set_stamina(before_stamina + stamina_delta if stamina_delta >= 0 else
+                       min(before_stamina, max(100, before_stamina + stamina_delta)))
+        sg.set_energy(before_energy + energy_delta)
+        self.duration -= minutes
+        changes = []
+        for name, delta in (("体力", sg.get_stamina() - before_stamina),
+                            ("气力", sg.get_energy() - before_energy)):
+            if delta:
+                label = f"{name}{delta:+d}"
+                changes.append(c_recover(label) if delta > 0 else label)
+        return f"{sg.name} 正在{self.activity_name} {' '.join(changes)}" if changes else ""
+
+    def resource_totals(self, chara) -> tuple[int, int]:
+        """整个活动期间的目标体力、气力变化量。"""
+        return 0, 0
+
+    @staticmethod
+    def progress_delta(total: int, elapsed: int, minutes: int, duration: int) -> int:
+        """使用累计目标的差值，消除分段结算的舍入误差。"""
+        magnitude = abs(total)
+        delta = magnitude * (elapsed + minutes) // duration - magnitude * elapsed // duration
+        return delta if total >= 0 else -delta
 
     def get_description(self, sg: ShipGirl) -> str:
         """获取活动描述"""
@@ -86,16 +114,12 @@ class Eat(DailyActivity):
     activity_name = "吃饭"  # 活动名称(用于文案)
 
     def apply_effect(self, sg: ShipGirl) -> None:
-        """吃饭结算：清空饥饿、恢复体力与气力、心情+1"""
-        max_stamina = sg.get_max_stamina()
-        max_energy = sg.get_max_energy()
-        stamina_gain = max_stamina * 10 // 100  # 体力恢复10%最大值
-        energy_gain = max_energy * 20 // 100  # 气力恢复20%最大值
-
+        """吃完饭后清空饥饿、心情+1。"""
         sg.hungry = 0  # 饥饿清零
-        sg.set_stamina(sg.get_stamina() + stamina_gain)
-        sg.set_energy(sg.get_energy() + energy_gain)
         sg.apply_mood_change(1)  # 心情+1
+
+    def resource_totals(self, chara) -> tuple[int, int]:
+        return chara.get_max_stamina() // 10, chara.get_max_energy() // 5
 
     @classmethod
     def get_weight(cls, sg: ShipGirl, hour: int | None = None) -> float:
@@ -116,15 +140,11 @@ class Nap(DailyActivity):
         return f"{sg.name}正在闭目小憩"
 
     def apply_effect(self, sg: ShipGirl) -> None:
-        """小憩结算：恢复体力与气力、心情+1"""
-        max_stamina = sg.get_max_stamina()
-        max_energy = sg.get_max_energy()
-        stamina_gain = max_stamina * 10 // 100  # 体力恢复10%最大值
-        energy_gain = max_energy * 15 // 100  # 气力恢复15%最大值
-
-        sg.set_stamina(sg.get_stamina() + stamina_gain)
-        sg.set_energy(sg.get_energy() + energy_gain)
+        """小憩完成时心情+1。"""
         sg.apply_mood_change(1)  # 心情+1
+
+    def resource_totals(self, chara) -> tuple[int, int]:
+        return chara.get_max_stamina() // 10, chara.get_max_energy() * 15 // 100
 
     @classmethod
     def get_weight(cls, sg: ShipGirl, hour: int | None = None) -> float:
@@ -153,13 +173,12 @@ class Snack(DailyActivity):
         return super().get_description(sg)
 
     def apply_effect(self, sg: ShipGirl) -> None:
-        """零食结算：饥饿-30(不低于0)、气力+8%最大值、心情+1"""
-        max_energy = sg.get_max_energy()
-        energy_gain = max_energy * 8 // 100  # 气力恢复8%最大值
-
+        """零食完成时减少饥饿、心情+1。"""
         sg.hungry = max(sg.hungry - 30, 0)  # 饥饿减少30，不低于0
-        sg.set_energy(sg.get_energy() + energy_gain)
         sg.apply_mood_change(1)  # 心情+1
+
+    def resource_totals(self, chara) -> tuple[int, int]:
+        return 0, chara.get_max_energy() * 8 // 100
 
     @classmethod
     def can_start(cls, sg: ShipGirl, hour: int) -> bool:
@@ -185,13 +204,12 @@ class Exercise(DailyActivity):
     activity_name = "锻炼"  # 活动名称(用于文案)
 
     def apply_effect(self, sg: ShipGirl) -> None:
-        """锻炼结算：体力-120(下限100)、饥饿+30(上限1440)、心情+1"""
-        # 体力消耗120，下限100（运动不可使体力增加）
-        new_stamina = min(sg.get_stamina(), max(sg.get_stamina() - 120, 100))
-        sg.set_stamina(new_stamina)
-
+        """锻炼完成时增加饥饿、心情+1。"""
         sg.hungry = min(sg.hungry + 30, 1440)  # 饥饿增加30，上限1440
         sg.apply_mood_change(1)  # 心情+1
+
+    def resource_totals(self, chara) -> tuple[int, int]:
+        return -120, 0
 
     @classmethod
     def can_start(cls, sg: ShipGirl, hour: int) -> bool:
@@ -231,8 +249,12 @@ class CanteenChat(DailyActivity):
         self.location: tuple[str, str] | None = None  # 闲聊地点（区域、节点）
 
     def apply_effect(self, sg: ShipGirl) -> None:
-        """闲聊结算：心情+1（由 manager 对每名正常完成者逐人调用）"""
-        sg.apply_mood_change(1)
+        """每位正常完成者独立判定心情变化。"""
+        roll = random.random()
+        if roll < 0.5:
+            sg.apply_mood_change(1)
+        elif roll >= 0.8:
+            sg.apply_mood_change(-1)
 
     def describe(self, names: list[str]) -> str:
         """群组展示文案：两人'xx正在和xx聊天'，三人以上'xx、xx、xx正围在一起聊天'，少于两人返回空"""
@@ -279,12 +301,11 @@ class Study(DailyActivity):
     activity_name = "学习"  # 活动名称(用于文案)
 
     def apply_effect(self, sg: ShipGirl) -> None:
-        """学习结算：消耗5%最大气力、获得1点工作经验(work_exp)"""
-        max_energy = sg.get_max_energy()
-        energy_cost = max_energy * 5 // 100  # 消耗5%最大气力
-
-        sg.set_energy(sg.get_energy() - energy_cost)
+        """学习完成时获得工作经验。"""
         sg.set_exp("work_exp", sg.get_exp("work_exp") + 1)  # 获得1点工作经验
+
+    def resource_totals(self, chara) -> tuple[int, int]:
+        return 0, -(chara.get_max_energy() * 5 // 100)
 
     @classmethod
     def can_start(cls, sg: ShipGirl, hour: int) -> bool:

@@ -30,7 +30,8 @@ def can(world: World, npc: ShipGirl):
     if not global_can(world.player, npc):
         return False
     # 判定是否在放松活动中
-    return world.activity_manager.activities[npc.id].id == "relax"
+    activity = world.activity_manager.activities.get(npc.id)
+    return activity is not None and activity.id == "relax" and bool(activity.duration)
 
 
 @register_cmd("relax_together", "一起放松", "日常", can=can)
@@ -66,8 +67,11 @@ def relax_together(world: World, option: str):
     # 恢复体力和气力(舰娘的恢复逻辑在活动中处理)
     stamina_recovery = int(world.player.get_max_stamina() * 0.003 * minutes)
     energy_recovery = int(world.player.get_max_energy() * 0.005 * minutes)
-    world.player.set_stamina(world.player.get_stamina() + stamina_recovery)
-    world.player.set_energy(world.player.get_energy() + energy_recovery)
+    before_stamina, before_energy = world.player.get_stamina(), world.player.get_energy()
+    world.player.set_stamina(before_stamina + stamina_recovery)
+    world.player.set_energy(before_energy + energy_recovery)
+    stamina_recovery = world.player.get_stamina() - before_stamina
+    energy_recovery = world.player.get_energy() - before_energy
     ctx.say(
         f"{world.player.name}正在放松 "
         + c_recover(f"体力+{stamina_recovery} 气力+{energy_recovery}")

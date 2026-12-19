@@ -45,6 +45,7 @@ class SaveManager:
                 'body_slots': dict(sg.body_slots),
                 'cmd_cooldowns': dict(sg.cmd_cooldowns),
                 'hungry': sg.hungry,
+                'home_access_granted': sg.home_access_granted,
             }
         return {
             'version': SAVE_VERSION,
@@ -187,6 +188,7 @@ class SaveManager:
                 if not isinstance(hungry, int) or isinstance(hungry, bool):
                     hungry = 0
                 sg.hungry = min(max(hungry, 0), 1440)
+                sg.home_access_granted = st.get('home_access_granted') is True
                 sg.body_slots = dict(
                     st.get('body_slots', sg.DEFAULT_BODY_SLOTS)
                 )

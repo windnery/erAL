@@ -35,6 +35,9 @@ class MovementManager:
 
         if (cur_region, cur_node) == (target_region, target_node):
             return ["已经在该地点"]
+        owner = self.world.npc_manager.locked_home_owner(player, target_region, target_node)
+        if owner is not None:
+            return [f"{owner.name}正在家中睡觉，房门已经锁上了。"]
         steps = self.world.map_manager.find_path(
             cur_region, cur_node, target_region, target_node
         )
@@ -67,6 +70,15 @@ class MovementManager:
         """推进移动会话步进核心循环"""
         while self.session and self.session.remaining_steps:
             step = self.session.remaining_steps.pop(0)
+
+            # 行程可能因途中事件暂停，恢复时重新检查门禁。
+            owner = self.world.npc_manager.locked_home_owner(
+                self.world.player, step['region'], step['node'])
+            if owner is not None:
+                messages = list(self.session.accumulated_msgs)
+                messages.append(f"{owner.name}正在家中睡觉，房门已经锁上了。")
+                self.session = None
+                return messages
 
             # 更新玩家位置
             self.world.player.location["region"] = step["region"]

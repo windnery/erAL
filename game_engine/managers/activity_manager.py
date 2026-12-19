@@ -2,7 +2,7 @@ from random import choices
 
 import game_engine.activities
 from config.cflag_config import NOT_MAPPING
-from game_engine.activities.daily import CanteenChat
+from game_engine.activities.daily import CanteenChat, DailyActivity
 from game_engine.activities.free import Free
 from game_engine.managers import ACTIVITY_REGISTRY
 from game_engine.managers.chat_groups import ChatGroups
@@ -273,6 +273,8 @@ class ActivityManager:
                 if sg.id in members and len(members) >= 2:
                     result[sg.id]["chat_members"] = members
                     result[sg.id]["chat_location"] = list(activity.location)
+            elif isinstance(activity, DailyActivity):
+                result[sg.id]["total_duration"] = activity.total_duration
         return result
 
     def deserialize(self, data: dict[str, dict] | None):
@@ -316,6 +318,10 @@ class ActivityManager:
                     start_time = now
                 activity = ACTIVITY_REGISTRY[activity_id](activity_id, start_time)
                 activity.duration = duration
+                if isinstance(activity, DailyActivity):
+                    total = entry.get("total_duration")
+                    # 旧存档尚未结算进行中效果，剩余时长内发放完整效果。
+                    activity.total_duration = total if type(total) is int and total >= duration else duration
                 self.activities[sg.id] = activity
 
             steps = entry.get("move_steps")

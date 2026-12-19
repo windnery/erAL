@@ -26,7 +26,7 @@ def _mood_delta(sg, before):
 # 测试1：二人成组、第三人加入、共享实例与结算
 # ---------------------------------------------------------------------------
 
-def test_chat_group_join_and_shared_instance(world):
+def test_chat_group_join_and_shared_instance(world, monkeypatch):
     nm = world.npc_manager
     am = world.activity_manager
     player = world.player
@@ -82,14 +82,16 @@ def test_chat_group_join_and_shared_instance(world):
     assert group.duration == 10
     assert am.get_description(z23) == "Z23、拉菲、标枪正围在一起聊天"
 
-    # 记录三人当前心情，再推进10分钟结束闲聊：每人心情+1且仅结算一次。
+    # 三人分别命中心情增加、不变和减少，验证各自独立判定一次。
     moods_before = {sg.id: sg.get_mood() for sg in (z23, laffey, javelin)}
+    rolls = iter([0.49, 0.5, 0.8])
+    monkeypatch.setattr('game_engine.activities.daily.random.random', lambda: next(rolls))
     am.tick_all(player, 10)
 
     assert group.duration == 0
-    for sg in (z23, laffey, javelin):
+    for sg, delta in zip((z23, laffey, javelin), (1, 0, -1)):
         assert am.activities[sg.id].id == "free"
-        assert _mood_delta(sg, moods_before[sg.id]) == 1
+        assert _mood_delta(sg, moods_before[sg.id]) == delta
 
 
 # ---------------------------------------------------------------------------
@@ -244,8 +246,14 @@ def test_daily_activity_effects_on_complete(world):
     energy_before = z23.get_energy()
 
     eat = Eat("eat", am.time_manager.get_total_minutes())
+    first = eat.tick(z23, 5)
+    assert '体力+' in first and '气力+' in first
+    assert '饥饿' not in first and z23.hungry == 500
+    assert z23.get_stamina() > stamina_before
+    eat.tick(z23, eat.duration)
     message = eat.on_end(z23)
     assert "结束了吃饭" in message
+    assert '饥饿' not in message
     assert z23.hungry == 0
     assert z23.get_stamina() - stamina_before == z23.get_max_stamina() * 10 // 100
     assert z23.get_energy() - energy_before == z23.get_max_energy() * 20 // 100
@@ -254,7 +262,9 @@ def test_daily_activity_effects_on_complete(world):
     # 吃饭恢复量超过上限时按最大值截断，不出现溢出。
     z23.set_stamina(z23.get_max_stamina())
     z23.set_energy(z23.get_max_energy())
-    Eat("eat", am.time_manager.get_total_minutes()).on_end(z23)
+    full_meal = Eat("eat", am.time_manager.get_total_minutes())
+    assert full_meal.tick(z23, full_meal.duration) == ''
+    full_meal.on_end(z23)
     assert z23.get_stamina() == z23.get_max_stamina()
     assert z23.get_energy() == z23.get_max_energy()
 
@@ -264,7 +274,9 @@ def test_daily_activity_effects_on_complete(world):
     mood_before = laffey.get_mood()
     stamina_before = laffey.get_stamina()
     energy_before = laffey.get_energy()
-    Nap("nap", am.time_manager.get_total_minutes()).on_end(laffey)
+    nap = Nap("nap", am.time_manager.get_total_minutes())
+    nap.tick(laffey, nap.duration)
+    nap.on_end(laffey)
     assert laffey.get_stamina() - stamina_before == laffey.get_max_stamina() * 10 // 100
     assert laffey.get_energy() - energy_before == laffey.get_max_energy() * 15 // 100
     assert _mood_delta(laffey, mood_before) == 1
@@ -274,7 +286,9 @@ def test_daily_activity_effects_on_complete(world):
     javelin.set_energy(javelin.get_max_energy() // 4)
     mood_before = javelin.get_mood()
     energy_before = javelin.get_energy()
-    Snack("snack", am.time_manager.get_total_minutes()).on_end(javelin)
+    snack = Snack("snack", am.time_manager.get_total_minutes())
+    snack.tick(javelin, snack.duration)
+    snack.on_end(javelin)
     assert javelin.hungry == 0  # 20-30 截断到0而不是负数
     assert javelin.get_energy() - energy_before == javelin.get_max_energy() * 8 // 100
     assert _mood_delta(javelin, mood_before) == 1
@@ -284,14 +298,18 @@ def test_daily_activity_effects_on_complete(world):
     z23.hungry = 100
     z23.set_mood(0)
     mood_before = z23.get_mood()
-    Exercise("exercise", am.time_manager.get_total_minutes()).on_end(z23)
+    exercise = Exercise("exercise", am.time_manager.get_total_minutes())
+    exercise.tick(z23, exercise.duration)
+    exercise.on_end(z23)
     assert z23.get_stamina() == 880
     assert z23.hungry == 130
     assert _mood_delta(z23, mood_before) == 1
 
     # 运动不能把体力加上去：低于保护下限100时不增加，且最多扣至100。
     z23.set_stamina(50)
-    Exercise("exercise", am.time_manager.get_total_minutes()).on_end(z23)
+    exercise = Exercise("exercise", am.time_manager.get_total_minutes())
+    exercise.tick(z23, exercise.duration)
+    exercise.on_end(z23)
     assert z23.get_stamina() == 50
 
     # 阅读：仅心情+1，其余数值不变。
@@ -309,7 +327,9 @@ def test_daily_activity_effects_on_complete(world):
     javelin.set_energy(javelin.get_max_energy())
     exp_before = javelin.get_exp("work_exp")
     energy_before = javelin.get_energy()
-    Study("study", am.time_manager.get_total_minutes()).on_end(javelin)
+    study = Study("study", am.time_manager.get_total_minutes())
+    study.tick(javelin, study.duration)
+    study.on_end(javelin)
     assert javelin.get_energy() - energy_before == -(javelin.get_max_energy() * 5 // 100)
     assert javelin.get_exp("work_exp") - exp_before == 1
 

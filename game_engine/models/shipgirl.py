@@ -16,6 +16,7 @@ class ShipGirl(Character):
     talk_fatigue: int = 0  # 会话疲劳值
     is_talk_fatigue: bool = False  # 是否会话疲劳
     hungry: int = 0  # 饥饿度（每游戏分钟增1，上限1440）
+    home_access_granted: bool = False  # 住所已永久向玩家解锁
     schedule: dict[str, Any] = field(default_factory=dict)  # 作息时间表
     color: str = '#ffffff'
     DEFAULT_BODY_SLOTS: ClassVar[dict[str, int]] = {

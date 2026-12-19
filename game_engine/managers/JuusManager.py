@@ -218,6 +218,12 @@ class JuusManager:
         if p_reg == t_reg and p_node == t_node:
             return {"success": False, "message": f"你已经在此处（{loc_desc}）了"}
 
+        path = map_mgr.find_path(p_reg, p_node, t_reg, t_node)
+        for step in path:
+            owner = self.world.npc_manager.locked_home_owner(player, step['region'], step['node'])
+            if owner is not None:
+                return {"success": False, "message": f"{owner.name}正在家中睡觉，房门已经锁上了。"}
+
         minutes = self._calc_travel_time(p_reg, p_node, t_reg, t_node)
 
         # 更新玩家位置

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Callable
 
 from config import map_config
 from game_engine.models.activity import Activity
@@ -19,7 +19,8 @@ def is_activity_location(sg: ShipGirl, activity_cls: type[Activity]) -> bool:
 
 
 def plan_activity_route(
-    sg: ShipGirl, activity_cls: type[Activity], map_manager: MapManager
+    sg: ShipGirl, activity_cls: type[Activity], map_manager: MapManager,
+    can_enter: Callable[[str, str], bool] | None = None,
 ) -> list[dict[str, Any]] | None:
     """优先选择本区域最近的合适地点，其次选择跨区域最近地点。"""
     if is_activity_location(sg, activity_cls):
@@ -34,11 +35,15 @@ def plan_activity_route(
     )
     paths = []
     for region, node in candidates:
+        if can_enter is not None and not can_enter(region, node):
+            continue
         try:
             path = map_manager.find_path(src_region, src_node, region, node)
         except KeyError:
             continue
         if path and (path[-1]["region"], path[-1]["node"]) == (region, node):
+            if can_enter is not None and any(not can_enter(step['region'], step['node']) for step in path):
+                continue
             paths.append((region != src_region, sum(step["time"] for step in path), path))
     if not paths:
         return None

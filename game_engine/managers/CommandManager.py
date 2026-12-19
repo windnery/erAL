@@ -62,8 +62,13 @@ class CommandManager:
     def get_cmd_options(self, command: str):
         # 根据指令名 返回这个指令所需的选项列表
         if command == 'move':
-            return self.world.map_manager.get_available_nodes(self.world.player.location['region'],
-                                                              self.world.player.location['node'])
+            player = self.world.player
+            region = player.location['region']
+            options = self.world.map_manager.get_available_nodes(region, player.location['node'])
+            for option in options:
+                if self.world.npc_manager.locked_home_owner(player, region, option['key']):
+                    option['name'] += '（已锁门）'
+            return options
         elif command == 'leave':
             return self.world.map_manager.get_available_regions(self.world.player.location['region'])
         elif command == 'set_wake_up_time':

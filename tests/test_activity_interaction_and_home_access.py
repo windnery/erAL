@@ -1,0 +1,140 @@
+"""活动情境指令、进行中恢复与住所门禁的回归验证。"""
+
+import json
+
+from game_engine.activities.daily import Eat, Read
+
+
+def test_meal_progress_save_and_legacy_restore(world):
+    nm, am = world.npc_manager, world.activity_manager
+    npc = nm.shipgirls['Z23']
+    npc.set_stamina(500)
+    npc.set_energy(500)
+    npc.hungry = 400
+    npc.set_mood(0)
+    nm.set_loc(npc.id, 'canteen', 'hall')
+    world.player.location = dict(npc.location)
+    am.add_activity(npc.id, 'eat')
+    am.activate_activity(npc.id)
+    am.tick_all(world.player, 7)
+    snapshot = json.loads(json.dumps(world.save_manager.serialize_world()))
+    total = am.activities[npc.id].total_duration
+    assert world.save_manager.deserialize_world(snapshot) is None
+    npc = nm.shipgirls['Z23']
+    meal = am.activities[npc.id]
+    assert meal.total_duration == total
+    am.tick_all(world.player, meal.duration)
+    assert npc.get_stamina() == 500 + npc.get_max_stamina() // 10
+    assert npc.get_energy() == 500 + npc.get_max_energy() // 5
+    assert npc.hungry == 0
+
+    # 旧版尚未逐段恢复，剩余时间内应发放原本完整的效果。
+    legacy = json.loads(json.dumps(snapshot))
+    legacy['data']['activities']['Z23'].pop('total_duration')
+    legacy['data']['shipgirls']['Z23']['base']['stamina'] = 500
+    legacy['data']['shipgirls']['Z23']['base']['energy'] = 500
+    assert world.save_manager.deserialize_world(legacy) is None
+    npc = nm.shipgirls['Z23']
+    am.tick_all(world.player, am.activities[npc.id].duration)
+    assert npc.get_stamina() == 500 + npc.get_max_stamina() // 10
+    assert npc.get_energy() == 500 + npc.get_max_energy() // 5
+
+
+def test_situational_commands_follow_selected_activity(world):
+    nm, am = world.npc_manager, world.activity_manager
+    npc = nm.shipgirls['Z23']
+    world.time_manager.hour = 12
+    world.time_manager.minute = 0
+    npc.schedule['works'] = []
+    nm.set_loc(npc.id, 'canteen', 'hall')
+    world.player.location = dict(npc.location)
+    world.player.set_stamina(500)
+    world.player.set_energy(500)
+    npc.set_stamina(500)
+    npc.set_energy(500)
+    npc.hungry = 400
+    meal = Eat('eat', 720)
+    meal.duration = meal.total_duration = 20
+    am.activities[npc.id] = meal
+    keys = lambda: {cmd['key'] for cmd in world.command_manager.get_act_com(npc.id)}
+    assert 'eat_together' in keys() and 'read_together' not in keys()
+    result = world.command_manager.do_cmd('eat_together', npc.id)
+    assert any('一起享用餐点' in line for line in result)
+    assert am.activities[npc.id].id == 'free'
+    assert npc.get_stamina() == 500 + npc.get_max_stamina() // 10
+    assert world.player.get_stamina() == 500 + world.player.get_max_stamina() // 10
+    assert 'eat_together' not in keys()
+
+    nm.set_loc(npc.id, 'library', 'reading_room')
+    world.player.location = dict(npc.location)
+    am.activities[npc.id] = Read('read', world.time_manager.get_total_minutes())
+    assert 'read_together' in keys() and 'eat_together' not in keys()
+    world.command_manager.do_cmd('read_together', npc.id)
+    assert am.activities[npc.id].duration == 10
+    world.player.location = {'region': 'library', 'node': 'study_room'}
+    assert world.command_manager.do_cmd('read_together', npc.id) == ''
+
+
+def test_home_access_unlocks_once_and_survives_save(world):
+    nm = world.npc_manager
+    owner = nm.shipgirls['Z23']
+    visitor = nm.shipgirls['laffey']
+    home = nm.shipgirls_db[owner.id]['location']
+    region, node = home['region'], home['node']
+    nm.set_loc(owner.id, region, node)
+    nm.set_loc(visitor.id, region, 'corridor')
+    owner.cflag['sleeping'] = True
+    owner.cflag['have_encountered'] = True
+    world.player.location = {'region': region, 'node': 'corridor'}
+    assert nm.locked_home_owner(world.player, region, node) is owner
+    assert nm.locked_home_owner(visitor, region, node) is owner
+    assert nm.locked_home_owner(owner, region, node) is None
+    assert any('锁门' in option['name'] for option in world.command_manager.get_cmd_options('move')
+               if option['key'] == node)
+    assert '房门已经锁上' in world.movement_manager.start_move(region, node)[0]
+    assert world.player.location['node'] == 'corridor'
+    assert not world.juus_manager.navigate_to_contact(owner.id)['success']
+
+    owner.set_talent('lover', '1')
+    assert nm.locked_home_owner(world.player, region, node) is owner
+    message = f'作为{owner.name}的恋人，现在可以自由进入她的家了！'
+    assert message in world.settle_day(sleep=True)
+    assert owner.home_access_granted
+    assert message not in world.settle_day(sleep=True)
+    payload = json.loads(json.dumps(world.save_manager.serialize_world()))
+    assert world.save_manager.deserialize_world(payload) is None
+    owner, visitor = nm.shipgirls['Z23'], nm.shipgirls['laffey']
+    nm.set_loc(owner.id, region, node)
+    nm.set_loc(visitor.id, region, 'corridor')
+    owner.cflag['sleeping'] = True
+    world.player.location = {'region': region, 'node': 'corridor'}
+    assert nm.locked_home_owner(world.player, region, node) is None
+    assert nm.locked_home_owner(visitor, region, node) is owner
+    assert world.movement_manager.start_move(region, node)
+    assert world.player.location == home
+
+
+def test_npc_cannot_enter_sleeping_home_even_after_player_unlock(world, monkeypatch):
+    nm = world.npc_manager
+    owner, visitor = nm.shipgirls['Z23'], nm.shipgirls['laffey']
+    # 将访客排在房主前面，验证同轮尚未执行的睡眠日程也会阻止进入。
+    monkeypatch.setattr(nm, 'shipgirls', {visitor.id: visitor, owner.id: owner})
+    home = nm.shipgirls_db[owner.id]['location']
+    region, node = home['region'], home['node']
+    owner.schedule['sleep'] = {'start': [22, 0], 'end': [7, 0]}
+    visitor.schedule['sleep'] = {'start': [2, 0], 'end': [9, 0]}
+    visitor.schedule['works'] = []
+    world.time_manager.hour = 23
+    world.player.location = dict(home)
+    owner.home_access_granted = True
+    nm.set_loc(owner.id, region, 'corridor')
+    nm.set_loc(visitor.id, region, 'corridor')
+    visitor.move_steps = [{'region': region, 'node': node, 'time': 1}]
+    nm.update_positions(1, world.map_manager, world.player)
+    assert owner.location == home and owner.is_sleeping()
+    assert visitor.location != home
+    assert not visitor.move_steps
+
+    visitor.cflag['following'] = True
+    nm.update_positions(0, world.map_manager, world.player)
+    assert visitor.location != home

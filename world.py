@@ -341,6 +341,9 @@ class World:
         # 检查talent
         for npc in self.npc_manager.get_all_npcs():
             talent.extend(talent_check(self, npc))
+            if npc.has_talent('lover') and not npc.home_access_granted:
+                npc.home_access_granted = True
+                talent.append(f'作为{npc.name}的恋人，现在可以自由进入她的家了！')
             # 在这里重置每个舰娘的情绪、理性和新一天的心情 避免额外一次全遍历
             npc.reset_emotion()
             npc.reset_rationality()

@@ -34,11 +34,14 @@ class Relax(Activity):
         mes = ""
         if minutes > 0:
             minutes = min(minutes, self.duration)
-            # 每分钟恢复0.5%体力和气力
+            # 每分钟恢复0.3%体力和0.5%气力，显示实际恢复量。
             stamina_recovery = int(sg.get_max_stamina() * 0.003 * minutes)
             energy_recovery = int(sg.get_max_energy() * 0.005 * minutes)
-            sg.set_stamina(sg.get_stamina() + stamina_recovery)
-            sg.set_energy(sg.get_energy() + energy_recovery)
+            before_stamina, before_energy = sg.get_stamina(), sg.get_energy()
+            sg.set_stamina(before_stamina + stamina_recovery)
+            sg.set_energy(before_energy + energy_recovery)
+            stamina_recovery = sg.get_stamina() - before_stamina
+            energy_recovery = sg.get_energy() - before_energy
             # 更新活动持续时间
             self.duration = max(self.duration - minutes, 0)
             mes = f"{sg.name} 正在放松 " + c_recover(f"体力+{stamina_recovery} 气力+{energy_recovery}")

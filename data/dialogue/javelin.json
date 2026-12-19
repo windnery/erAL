@@ -1,6 +1,22 @@
 {
   "id": "javelin",
   "actions": {
+    "eat_together": [
+      {
+        "variants": [
+          ["「指挥官，来尝尝这个！标枪觉得很好吃呢~」"],
+          ["「两个人一起吃，连饭都变得更香啦！」"]
+        ]
+      }
+    ],
+    "read_together": [
+      {
+        "variants": [
+          ["「指挥官也喜欢这本书吗？有趣的地方等会儿一起聊吧！」"],
+          ["「啊，这里好有意思！指挥官快看~」"]
+        ]
+      }
+    ],
     "first_encounter": [
       {
         "variants": [
