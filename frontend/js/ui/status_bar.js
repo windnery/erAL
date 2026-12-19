@@ -45,6 +45,11 @@ export function renderStatusBar(location, time, player, cflagDefs) {
             }
             return def || k;
         });
+    // 饥饿状态：玩家可吃饭时显示“可吃饭”标记（不暴露具体饥饿数值）
+    if (player.can_eat === true) {
+        flags.push('可吃饭');
+    }
+    // 状态标记颜色：仅疲倦保留红色，其余（含“可吃饭”）使用默认正文色
     const flagColors = { '疲倦': '#ff4d4f' };
     for (const f of flags) {
         const flagSpan = document.createElement('span');

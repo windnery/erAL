@@ -288,6 +288,8 @@ class World:
                 self.activity_manager.reset_will_activity(sg_id)
 
             self.time_manager.to_next_day()  # 推进到第二天
+            # 指挥官早晨起床时饥饿保底300，与舰娘起床规则一致
+            self.player.hungry = max(self.player.hungry, 300)
             # 更新舰娘到新时间的位置（起床后的调度）
             # 睡觉结算推进量大，但自由行动概率不需要动（睡觉时段所有人回家/睡觉）
             self.npc_manager.update_positions(0, self.map_manager, self.player)

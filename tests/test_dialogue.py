@@ -1,6 +1,7 @@
 from game_engine.commands._common import say_chara_line
 from game_engine.commands._context import CommandContext
 from game_engine.dialogue import get_scene
+from game_engine.utils.text_color import c_dialogue
 from world import World
 
 CORE_DAILY = [
@@ -76,24 +77,51 @@ def test_say_chara_line_colored_and_name_replaced():
     say_chara_line(javelin, ctx, "common_position")
     msgs = ctx.result()
     assert msgs
-    assert all(msg.startswith("[[c:#DDA0DD]]") for msg in msgs)
+    assert any("[[c:#DDA0DD]]「" in msg for msg in msgs)
     assert all("{name}" not in msg and "{player_name}" not in msg for msg in msgs)
     assert any("标枪" in msg for msg in msgs)
 
 
-def test_say_chara_line_multi_message_scene_all_colored(monkeypatch):
+def test_say_chara_line_only_speech_colored(monkeypatch):
     world = World()
     javelin = world.npc_manager.shipgirls["javelin"]
-    import game_engine.dialogue.javelin as javelin_mod
+    import game_engine.dialogue as dialogue
 
-    monkeypatch.setattr(javelin_mod, "body_touch", lambda c: [["第一句", "第二句", "第三句"]])
+    monkeypatch.setattr(dialogue, "get_scene", lambda *args: [
+        "标枪笑着招手。", "「早上好！」", "她跑过来。「一起走吧！」她点点头。「好呀。」",
+    ])
     ctx = CommandContext(world)
-    say_chara_line(javelin, ctx, "body_touch")
+    say_chara_line(javelin, ctx, "talk")
     assert ctx.result() == [
-        "[[c:#DDA0DD]]第一句[[/c]]",
-        "[[c:#DDA0DD]]第二句[[/c]]",
-        "[[c:#DDA0DD]]第三句[[/c]]",
+        "标枪笑着招手。",
+        "[[c:#DDA0DD]]「早上好！」[[/c]]",
+        "她跑过来。[[c:#DDA0DD]]「一起走吧！」[[/c]]她点点头。[[c:#DDA0DD]]「好呀。」[[/c]]",
     ]
+
+
+def test_dialogue_color_preserves_other_quotation_and_incomplete_speech():
+    text = "她想到了『约定』。「记得吗？她说过『明天见』。」 「还没说完"
+    assert c_dialogue(text, "#DDA0DD") == (
+        "她想到了『约定』。[[c:#DDA0DD]]「记得吗？她说过『明天见』。」[[/c]] 「还没说完"
+    )
+
+
+def test_first_encounter_only_speech_colored(world, monkeypatch):
+    from game_engine.managers import TimeManager as time_module
+
+    javelin = world.npc_manager.shipgirls["javelin"]
+    loc = world.player.location
+    world.npc_manager.set_loc(javelin.id, loc['region'], loc['node'])
+    javelin.cflag['have_encountered'] = False
+    monkeypatch.setattr(world.npc_manager, 'update_positions', lambda *args: [])
+    monkeypatch.setattr(time_module, 'get_scene', lambda *args: [
+        "标枪向你微笑。", "「初次见面！」",
+    ])
+    messages = world.time_manager.advance_time_with_events(0, player_move=True)
+    assert "标枪向你微笑。" in messages
+    assert "[[c:#DDA0DD]]「初次见面！」[[/c]]" in messages
+    assert "第一次遇到标枪。" in messages
+    assert "在目的地遇到了[[c:#DDA0DD]]标枪[[/c]]。" in messages
 
 
 def test_say_chara_line_silent_when_no_scene():

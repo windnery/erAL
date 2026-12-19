@@ -122,7 +122,8 @@ class Eat(DailyActivity):
         sg.hungry = 0  # 饥饿清零
         sg.apply_mood_change(1)  # 心情+1
 
-    def resource_totals(self, chara) -> tuple[int, int]:
+    @staticmethod
+    def resource_totals(chara) -> tuple[int, int]:
         return chara.get_max_stamina() // 10, chara.get_max_energy() // 5
 
     @classmethod

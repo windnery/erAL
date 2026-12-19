@@ -24,9 +24,10 @@ def _can_join(world: World, npc: ShipGirl, activity_id: str) -> bool:
 
 
 def can_eat(world: World, npc: ShipGirl) -> bool:
-    """同时支持普通吃饭(eat)与在家吃饭(home_eat)活动。"""
+    """同时支持普通吃饭(eat)与在家吃饭(home_eat)活动，且玩家饥饿度达标。"""
     activity = world.activity_manager.activities.get(npc.id)
-    return (global_can(world.player, npc) and MapManager.is_same_loc(world.player, npc)
+    return (world.player.can_eat()
+            and global_can(world.player, npc) and MapManager.is_same_loc(world.player, npc)
             and activity is not None and activity.id in ('eat', 'home_eat') and bool(activity.duration))
 
 
@@ -43,7 +44,6 @@ def _finish(ctx: CommandContext, npc: ShipGirl, minutes: int):
     source_proc(source, ctx.world.player, npc, ctx)
     favor_trust_proc(source, npc, ctx)
     ctx.advance_time(minutes)
-    return ctx.result()
 
 
 @register_cmd('eat_together', '一起吃饭', '日常', can=can_eat)
@@ -69,7 +69,12 @@ def eat_together(world: World, option: str):
     # 显示原始计算恢复量（即使已满值也照常显示）
     ctx.say_block('stamina', f'{player.name} ' + c_recover(
         f'体力+{stamina_delta} 气力+{energy_delta}'))
-    return _finish(ctx, npc, minutes)
+    meal_end = world.time_manager.get_total_minutes() + minutes
+    _finish(ctx, npc, minutes)
+    # 用餐结束时清零饥饿，保留可能发生的后续强制休息时间。
+    player.hungry = 0
+    player.hunger_natural_change(world.time_manager.get_total_minutes() - meal_end)
+    return ctx.result()
 
 
 @register_cmd('read_together', '一起阅读', '日常', can=can_read)
@@ -82,4 +87,5 @@ def read_together(world: World, option: str):
     minutes = min(activity.duration, COMMAND_TIME_DATA['read_together'])
     ctx.say(f'{world.player.name}和{npc.name}一起安静地阅读。')
     say_chara_line(npc, ctx, 'read_together')
-    return _finish(ctx, npc, minutes)
+    _finish(ctx, npc, minutes)
+    return ctx.result()

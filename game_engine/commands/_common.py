@@ -28,7 +28,7 @@ from game_engine.managers.NpcManager import NpcManager
 from game_engine.models.character import Character
 from game_engine.models.player import Player
 from game_engine.models.shipgirl import ShipGirl
-from game_engine.utils.text_color import c_chara, c_orgasm, c_ejaculation
+from game_engine.utils.text_color import c_dialogue, c_orgasm, c_ejaculation
 
 if TYPE_CHECKING:
     from world import World
@@ -37,7 +37,7 @@ if TYPE_CHECKING:
 
 def say_chara_line(chara, ctx: CommandContext, action: str, block: str = 'narrative',
                    outcome: str | None = None):
-    """输出角色口上场景（按角色色逐条染色）；无口上时静默。
+    """输出角色口上场景，仅对白片段按角色色着色；无口上时静默。
 
     ``outcome`` 供带成功率判定的指令选择成功/失败分支（见 dialogue_config）。
     """
@@ -46,7 +46,7 @@ def say_chara_line(chara, ctx: CommandContext, action: str, block: str = 'narrat
     scene = get_scene(chara, action, ctx.world.player.name, outcome)
     if scene:
         for msg in scene:
-            ctx.say_block(block, c_chara(msg, chara.color))
+            ctx.say_block(block, c_dialogue(msg, chara.color))
         return True
     # False说明无口上
     return False

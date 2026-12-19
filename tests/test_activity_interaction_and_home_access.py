@@ -57,12 +57,18 @@ def test_situational_commands_follow_selected_activity(world):
     meal.duration = meal.total_duration = 20
     am.activities[npc.id] = meal
     keys = lambda: {cmd['key'] for cmd in world.command_manager.get_act_com(npc.id)}
+    world.player.hungry = 179
+    assert 'eat_together' not in keys()
+    assert world.command_manager.do_cmd('eat_together', npc.id) == ''
+    world.player.hungry = 180
     assert 'eat_together' in keys() and 'read_together' not in keys()
     result = world.command_manager.do_cmd('eat_together', npc.id)
     assert any('一起享用餐点' in line for line in result)
     assert am.activities[npc.id].id == 'free'
     assert npc.get_stamina() == 500 + npc.get_max_stamina() // 10
     assert world.player.get_stamina() == 500 + world.player.get_max_stamina() // 10
+    assert world.player.hungry == 0
+    assert 'eat' not in keys()
     assert 'eat_together' not in keys()
 
     nm.set_loc(npc.id, 'library', 'reading_room')
@@ -71,6 +77,7 @@ def test_situational_commands_follow_selected_activity(world):
     assert 'read_together' in keys() and 'eat_together' not in keys()
     world.command_manager.do_cmd('read_together', npc.id)
     assert am.activities[npc.id].duration == 10
+    assert world.player.hungry == 30
     world.player.location = {'region': 'library', 'node': 'study_room'}
     assert world.command_manager.do_cmd('read_together', npc.id) == ''
 

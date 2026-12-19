@@ -13,6 +13,7 @@ class Player(Character):
     id: str = player_data['id']
     name: str = player_data['name']
     money: int = 0
+    hungry: int = 300  # 饥饿度（开局醒来时即为饥饿状态）
 
     DEFAULT_BODY_SLOTS: ClassVar[dict[str, int]] = {
         'hands': 2,
@@ -45,7 +46,9 @@ class Player(Character):
             'exp': self.exp,
             'talent_list': self.get_talent_list(),
             'money': self.money,
-            'cflag': self.cflag
+            'cflag': self.cflag,
+            # 仅暴露布尔值，不暴露具体饥饿数值
+            'can_eat': self.can_eat()
         }
 
     def set_money(self, value: int):
@@ -55,3 +58,7 @@ class Player(Character):
     def get_money(self):
         """获取金钱"""
         return self.money
+
+    def can_eat(self) -> bool:
+        """是否可以吃饭（饥饿度达到180及以上）"""
+        return self.hungry >= 180

@@ -2,12 +2,14 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 from random import randint
 
-from config.map_config import NAP_LOC, SLEEP_LOC, WORK_LOC
+from config.map_config import CAN_EAT_LOC, NAP_LOC, SLEEP_LOC, WORK_LOC
 from game_engine.commands._commands import register_cmd
+from game_engine.activities.daily import Eat
 from game_engine.commands._common import work_abl_modifier
 from game_engine.commands._context import CommandContext
 from data.time.time_data import COMMAND_TIME_DATA
 from game_engine.data_pipeline.exp_calc import exp_calc
+from game_engine.utils.text_color import c_recover
 
 if TYPE_CHECKING:
     from world import World
@@ -34,6 +36,15 @@ def can_sleep(world: World, npc=None):
     if player.is_dating():
         return False
     return True
+
+def can_eat_player(world: World, npc=None):
+    """判断是否可以吃饭：玩家饥饿度达标、非约会中，且位于可吃饭地点或自己家的厨房/客厅"""
+    player = world.player
+    if not player.can_eat() or player.is_dating():
+        return False
+    loc = player.location
+    return (loc['node'] in CAN_EAT_LOC.get(loc['region'], [])
+            or (loc['region'] == 'home' and loc['node'] in ('kitchen', 'living_room')))
 
 def can_work(world: World, npc=None):
     """判断是否可以工作"""
@@ -76,6 +87,34 @@ def sleep(world: World, option=None):
     # 调用settle_day方法进行日终结算
     mes = world.settle_day(sleep=True)
     return mes
+
+
+@register_cmd('eat', '吃饭', '日常', can=can_eat_player, needs_target=False)
+def eat(world: World, option=None):
+    """吃饭"""
+    if not can_eat_player(world):
+        return []
+    ctx = CommandContext(world)
+    player = world.player
+
+    ctx.say(f"{player.name}享用餐点……")
+
+    # 推进时间（单独用餐固定30分钟）
+    minutes = COMMAND_TIME_DATA['eat']
+    meal_end = world.time_manager.get_total_minutes() + minutes
+    ctx.advance_time(minutes)
+
+    # 复用吃饭活动的恢复量：体力10%、气力20%（原始计算值，按上限截断）
+    stamina_total, energy_total = Eat.resource_totals(player)
+    ctx.recover(stamina=stamina_total, energy=energy_total)
+
+    # 用餐结束时清零饥饿，保留可能发生的后续强制休息时间。
+    player.hungry = 0
+    player.hunger_natural_change(world.time_manager.get_total_minutes() - meal_end)
+
+    ctx.say_block('stamina', f'{player.name} ' + c_recover(
+        f'体力+{stamina_total} 气力+{energy_total}'))
+    return ctx.result()
 
 
 @register_cmd('work', '工作', '日常', can=can_work, needs_target=False)

@@ -74,6 +74,7 @@ class SaveManager:
                     'cflag': player.cflag,
                     'body_slots': dict(player.body_slots),
                     'cmd_cooldowns': dict(player.cmd_cooldowns),
+                    'hungry': player.hungry,
                 },
                 'shipgirls': sg_state,
                 'work': {
@@ -167,6 +168,11 @@ class SaveManager:
                 p.get('body_slots', self.world.player.DEFAULT_BODY_SLOTS)
             )
             self.world.player.cmd_cooldowns = dict(p.get('cmd_cooldowns', {}))
+            # 旧存档无饥饿度时默认0，有效整数限制在0~1440。
+            player_hungry = p.get('hungry', 0)
+            if not isinstance(player_hungry, int) or isinstance(player_hungry, bool):
+                player_hungry = 0
+            self.world.player.hungry = min(max(player_hungry, 0), 1440)
 
             from game_engine.models.shipgirl import ShipGirl
             for sg_id, st in d['shipgirls'].items():

@@ -2,7 +2,7 @@ from game_engine.dialogue import get_scene
 from game_engine.managers.MapManager import MapManager
 from game_engine.managers.NpcManager import NpcManager
 from game_engine.models.player import Player
-from game_engine.utils.text_color import c_chara, c_loc
+from game_engine.utils.text_color import c_chara, c_dialogue, c_loc
 
 
 class TimeManager:
@@ -19,7 +19,8 @@ class TimeManager:
         return (self.day - 1) * 1440 + self.hour * 60 + self.minute
 
     def advance_time(self, minutes: int):
-        # 推进时间（纯时间计算，不处理NPC逻辑）
+        # 统一推进时钟及指挥官自然饥饿，舰娘调度由调用方处理。
+        self.player.hunger_natural_change(minutes)
         self.minute += minutes
         while self.minute >= 60:
             self.minute -= 60
@@ -122,7 +123,7 @@ class TimeManager:
                 scene = get_scene(sg, 'first_encounter', self.player.name)
                 if scene:
                     for msg in scene:
-                        events.append(c_chara(msg, sg.color))
+                        events.append(c_dialogue(msg, sg.color))
 
         if activity_events:
             events.extend(activity_events)

@@ -23,6 +23,7 @@ class Character:
     body_slots: dict[str, int] = field(default_factory=dict)
     cmd_cooldowns: dict[str, int] = field(default_factory=dict)
     move_steps: list[dict[str, Any]] = field(default_factory=list)
+    hungry: int = 0  # 饥饿度（每游戏分钟增1，上限1440）
     DEFAULT_BODY_SLOTS: ClassVar[dict[str, int]] = {}
 
     def __post_init__(self):
@@ -216,3 +217,8 @@ class Character:
     def is_male(self) -> bool:
         """是否男性"""
         return self.get_talent_value("sex") > 0
+
+    def hunger_natural_change(self, dt: int):
+        """饥饿度自然变化：每游戏分钟增1，上限1440"""
+        if dt > 0:
+            self.hungry = min(self.hungry + dt, 1440)

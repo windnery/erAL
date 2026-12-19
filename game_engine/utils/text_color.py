@@ -4,7 +4,11 @@
 格式遵循前端解析协议：[[c:#RRGGBB]]内容[[/c]]
 """
 
+import re
 from typing import Final
+
+# 口上对白匹配：逐段识别成对「」，包含引号。
+_DIALOGUE_RE = re.compile(r'「[^「」]+」')
 
 
 class Palette:
@@ -109,3 +113,14 @@ def c_muted(text: str) -> str:
 def c_chara(text: str, chara_color: str) -> str:
     """角色专属台词 / 姓名高亮"""
     return color_text(text, chara_color)
+
+
+def c_dialogue(text: str, chara_color: str) -> str:
+    """口上文本按「」对白逐段染色：仅成对「」内的角色对白（含引号）使用角色专属色，
+    旁白 / 动作描写 / 心理活动等正文保持原样。
+
+    - 支持同一行多个对白与叙述混合（非贪婪逐个匹配）；
+    - 未闭合的引号不满足成对规则，保持原样不染色；
+    - 无对白时原样返回。
+    """
+    return _DIALOGUE_RE.sub(lambda m: c_chara(m.group(0), chara_color), text)
