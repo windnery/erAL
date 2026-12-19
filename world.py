@@ -119,9 +119,7 @@ class World:
     def get_map_view(self, region_id: str | None = None) -> dict:
         """获取字符画地图视图（前端地图面板用）
 
-        region_id 为空时默认当前玩家所在区域；查看当前区域时附带 current_node 高亮信息。
-        海伦娜解锁恋人天赋后附带 radar_counts（区域内各节点舰娘人数）；
-        查看玩家当前区域时附带 nearby_npcs（玩家当前节点在场舰娘头像列表）。
+        region_id 为空时默认当前玩家所在区域；查看当前区域时附带 current_node 高亮信息
         """
         if region_id is None:
             region_id = self.player.location['region']
@@ -129,32 +127,6 @@ class World:
         view['current_region'] = self.player.location['region']
         if region_id == self.player.location['region']:
             view['current_node'] = self.player.location['node']
-
-        # 海伦娜雷达：解锁恋人天赋后显示区域内各节点舰娘人数（不含玩家，不暴露身份）
-        helena = self.npc_manager.shipgirls.get('helena')
-        if helena is not None and helena.has_talent('lover'):
-            # 以该区域真实节点为键初始化为0，单次遍历累加，避免逐节点全量扫描舰娘
-            counts: dict[str, int] = dict.fromkeys(self.map_manager.maps.get(region_id, {}), 0)
-            for sg in self.npc_manager.get_all_npcs():
-                if sg.location['region'] == region_id and sg.location['node'] in counts:
-                    counts[sg.location['node']] += 1
-            view['radar_counts'] = counts
-
-        # 当前房间在场舰娘头像：仅查看玩家所在区域时返回，按好感/信赖排序
-        if region_id == self.player.location['region']:
-            nearby = sorted(
-                self.npc_manager.get_npcs_at(region_id, view['current_node']),
-                key=lambda sg: (sg.favor, sg.trust), reverse=True)
-            view['nearby_npcs'] = [
-                {
-                    'id': sg.id,
-                    'name': sg.name,
-                    'avatar': self.skin_manager.get_ship_skin_paths(sg.id)['avatar'],
-                }
-                for sg in nearby
-            ]
-        else:
-            view['nearby_npcs'] = []
         return view
 
     # ==================== 疲倦/休息 ====================
