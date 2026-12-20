@@ -4,7 +4,7 @@ import json
 import pytest
 
 import game_engine.managers.activity_manager as activity_mod
-from game_engine.activities.daily import CanteenChat, Eat, Nap, Snack, Read
+from game_engine.activities.daily import CanteenChat, Eat, HomeEat, Nap, Snack, Read
 
 
 def _set_all_loc(world, ids):
@@ -84,8 +84,8 @@ def test_chat_group_join_and_shared_instance(world, monkeypatch):
 
     # 三人分别命中心情增加、不变和减少，验证各自独立判定一次。
     moods_before = {sg.id: sg.get_mood() for sg in (z23, laffey, javelin)}
-    rolls = iter([0.49, 0.5, 0.8])
-    monkeypatch.setattr('game_engine.activities.daily.random.random', lambda: next(rolls))
+    rolls = iter([0.449, 0.45, 0.9])
+    monkeypatch.setattr('game_engine.data_pipeline.mood.mood_calc.random', lambda: next(rolls))
     messages = am.tick_all(player, 10)
     assert any('结束了聊天' in message for message in messages)
     assert all('心情' not in message for message in messages)
@@ -229,7 +229,9 @@ def test_chat_group_save_roundtrip(world):
 # 测试4：日常活动正常完成时的实际数值结算
 # ---------------------------------------------------------------------------
 
-def test_daily_activity_effects_on_complete(world):
+def test_daily_activity_effects_on_complete(world, monkeypatch):
+    # 固定命中心情增加分支，保留各活动原始数值效果的断言。
+    monkeypatch.setattr('game_engine.data_pipeline.mood.mood_calc.random', lambda: 0.44)
     nm = world.npc_manager
     am = world.activity_manager
     _set_all_loc(world, ["Z23", "laffey", "javelin"])
@@ -331,6 +333,21 @@ def test_daily_activity_effects_on_complete(world):
     assert z23.hungry == 400
     assert z23.get_stamina() == z23.get_max_stamina() // 2
     assert _mood_delta(z23, mood_before) == 0
+
+
+@pytest.mark.parametrize('activity_cls', [Eat, HomeEat, Nap, Snack, Read, CanteenChat])
+def test_daily_activity_completion_mood_probability(world, monkeypatch, activity_cls):
+    npc = world.npc_manager.shipgirls['Z23']
+    for roll, delta in [(0.449, 1), (0.45, 0), (0.899, 0), (0.9, -1)]:
+        npc.set_mood(0)
+        npc.hungry = 120
+        monkeypatch.setattr('game_engine.data_pipeline.mood.mood_calc.random', lambda: roll)
+        activity = activity_cls()
+        activity.tick(npc, activity.duration)
+        assert npc.get_mood() == 0
+        message = activity.on_end(npc)
+        assert npc.get_mood() == delta
+        assert '心情' not in message
 
 
 # ---------------------------------------------------------------------------

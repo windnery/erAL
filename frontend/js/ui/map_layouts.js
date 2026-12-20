@@ -12,6 +12,13 @@ const counter = (x, y) => ({ kind: 'counter', x, y });
 const stair = (x, y) => ({ kind: 'stairs', x, y });
 const bed = (x, y) => ({ kind: 'bed', x, y });
 const bench = (x, y) => ({ kind: 'bench', x, y });
+// 新增装饰类型：尺寸由渲染层按 CSS 像素绘制，坐标同为像素。
+const desk = (x, y) => ({ kind: 'desk', x, y });
+const sofa = (x, y) => ({ kind: 'sofa', x, y });
+const shelf = (x, y) => ({ kind: 'shelf', x, y });
+const planter = (x, y) => ({ kind: 'planter', x, y });
+const fountain = (x, y) => ({ kind: 'fountain', x, y });
+const lamp = (x, y) => ({ kind: 'lamp', x, y });
 
 function canteenLayout() {
     // 三层并排展示，楼梯与各层取餐窗口可直接选择。
@@ -128,9 +135,115 @@ function dormLayout(view) {
     return { defaultPage, pages };
 }
 
+// 指挥室：办公桌居中，会客室与档案室分居下方；出口开在办公桌左侧外墙。
+function officeLayout() {
+    return {
+        defaultPage: 'office',
+        pages: [{ id: 'office', title: '指挥室', panels: [{
+            title: '指挥室', theme: 'office', width: 360, height: 372,
+            rooms: [
+                // 办公桌底部双门通下方会客室与档案室，左侧门为区域出口。
+                room('desk', 1, 1, 28, 17, { bottom: [...door(8), ...door(22)], left: door(10) }, {
+                    label: '办公桌', decor: [desk(136, 25), sofa(250, 155)],
+                }),
+                room('reception', 1, 18, 16, 12, { top: door(8) }, {
+                    label: '会客室', decor: [sofa(34, 12), bench(104, 104)],
+                }),
+                room('archives', 17, 18, 12, 12, { top: door(6) }, {
+                    label: '档案室', decor: [shelf(12, 12), shelf(60, 108)],
+                }),
+            ],
+            notes: [{ x: 55, y: 132, text: '← 离开', exit: true }],
+        }] }],
+    };
+}
+
+// 图书室：阅览室居左，自习室与藏书区上下排列于右侧。
+function libraryLayout() {
+    return {
+        defaultPage: 'library',
+        pages: [{ id: 'library', title: '图书室', panels: [{
+            title: '图书室', theme: 'library', width: 504, height: 360,
+            rooms: [
+                // 阅览室右侧双门通自习室与藏书区，左侧门为区域出口。
+                room('reading_room', 1, 1, 24, 28, {
+                    right: [...door(7), ...door(21)], left: door(14),
+                }, {
+                    label: '阅览室', decor: [
+                        table(30, 26), table(150, 26), table(30, 92), table(150, 92),
+                        table(30, 240), table(150, 240), table(30, 278), table(150, 278),
+                    ],
+                }),
+                room('study_room', 25, 1, 16, 14, { left: door(7) }, {
+                    label: '自习室', decor: [table(24, 20), table(128, 20), table(24, 124), table(128, 124)],
+                }),
+                room('stacks', 25, 15, 16, 14, { left: door(7) }, {
+                    label: '藏书区', decor: [
+                        shelf(16, 14), shelf(108, 14), shelf(16, 128), shelf(108, 128),
+                    ],
+                }),
+            ],
+            notes: [{ x: 55, y: 180, text: '← 离开', exit: true }],
+        }] }],
+    };
+}
+
+// 商店街：露天街道横贯左侧，两侧店铺朝街开门，右端接街心广场。
+function shopStreetLayout() {
+    return {
+        defaultPage: 'shop_street',
+        pages: [{ id: 'shop_street', title: '商店街', panels: [{
+            title: '商店街', theme: 'shop_street', width: 780, height: 408,
+            rooms: [
+                // 上排店铺底边开门朝街，下排三店顶边开门朝街；
+                // 街道底部仅开三个门洞对应下排店铺；左右各留一门：左为出口，右通广场。
+                room('street', 1, 12, 48, 10, {
+                    top: [...door(6), ...door(18), ...door(30), ...door(42)],
+                    bottom: [...door(6), ...door(18), ...door(30)],
+                    left: door(5), right: door(5),
+                }, {
+                    label: '街道', tone: 'outdoor',
+                    decor: [lamp(70, 60), lamp(220, 12), lamp(490, 60), bench(150, 96), bench(390, 96)],
+                }),
+                room('shop', 1, 1, 12, 11, { bottom: door(6) }, {
+                    label: '商店', decor: [shelf(36, 12), counter(20, 104)],
+                }),
+                room('gift_shop', 13, 1, 12, 11, { bottom: door(6) }, {
+                    label: '礼品店', decor: [shelf(36, 12), counter(20, 104)],
+                }),
+                room('flower_shop', 25, 1, 12, 11, { bottom: door(6) }, {
+                    label: '花店', decor: [planter(12, 12), planter(108, 12), counter(20, 104)],
+                }),
+                room('clothing_shop', 37, 1, 12, 11, { bottom: door(6) }, {
+                    label: '服装店', decor: [shelf(36, 12), counter(20, 104)],
+                }),
+                room('cafe', 1, 22, 12, 11, { top: door(6) }, {
+                    label: '咖啡馆', decor: [table(18, 20), table(94, 20), counter(20, 104)],
+                }),
+                room('snack_shop', 13, 22, 12, 11, { top: door(6) }, {
+                    label: '小吃店', decor: [counter(20, 12), counter(20, 104)],
+                }),
+                room('dessert_shop', 25, 22, 12, 11, { top: door(6) }, {
+                    label: '甜品店', decor: [counter(20, 12), counter(20, 104)],
+                }),
+                // 广场左门与街道右门对齐，同为露天区域。
+                room('plaza', 49, 9, 15, 16, { left: door(8) }, {
+                    label: '街心广场', tone: 'outdoor',
+                    decor: [fountain(70, 18), bench(20, 140), planter(130, 140)],
+                }),
+            ],
+            notes: [{ x: 55, y: 204, text: '← 离开', exit: true }],
+        }] }],
+    };
+}
+
 export function getMapLayout(view) {
     if (!view?.nodes) return null;
     if (view.region === 'canteen') return canteenLayout();
+    // 新增三个单页区域：指挥室、图书室与商店街。
+    if (view.region === 'office') return officeLayout();
+    if (view.region === 'library') return libraryLayout();
+    if (view.region === 'shop_street') return shopStreetLayout();
     if (view.region?.endsWith('_dorm') && view.nodes.corridor) return dormLayout(view);
     return null;
 }

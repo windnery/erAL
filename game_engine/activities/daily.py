@@ -5,6 +5,7 @@ from config.mood_config import MOOD_GOOD, MOOD_BLISS
 from game_engine.managers import register_activity
 from game_engine.models.activity import Activity
 from game_engine.models.shipgirl import ShipGirl
+from game_engine.data_pipeline.mood.mood_calc import apply_activity_completion_mood
 from game_engine.utils.text_color import c_recover
 
 
@@ -118,9 +119,9 @@ class Eat(DailyActivity):
     activity_name = "吃饭"  # 活动名称(用于文案)
 
     def apply_effect(self, sg: ShipGirl) -> None:
-        """吃完饭后清空饥饿、心情+1。"""
+        """吃完饭后清空饥饿，心情按活动完成概率判定。"""
         sg.hungry = 0  # 饥饿清零
-        sg.apply_mood_change(1)  # 心情+1
+        apply_activity_completion_mood(sg)
 
     @staticmethod
     def resource_totals(chara) -> tuple[int, int]:
@@ -151,8 +152,8 @@ class Nap(DailyActivity):
         return f"{sg.name}正在闭目小憩"
 
     def apply_effect(self, sg: ShipGirl) -> None:
-        """小憩完成时心情+1。"""
-        sg.apply_mood_change(1)  # 心情+1
+        """小憩完成时心情按活动完成概率判定。"""
+        apply_activity_completion_mood(sg)
 
     def resource_totals(self, chara) -> tuple[int, int]:
         return chara.get_max_stamina() // 10, chara.get_max_energy() * 15 // 100
@@ -184,9 +185,9 @@ class Snack(DailyActivity):
         return super().get_description(sg)
 
     def apply_effect(self, sg: ShipGirl) -> None:
-        """零食完成时减少饥饿、心情+1。"""
+        """零食完成时减少饥饿，心情按活动完成概率判定。"""
         sg.hungry = max(sg.hungry - 30, 0)  # 饥饿减少30，不低于0
-        sg.apply_mood_change(1)  # 心情+1
+        apply_activity_completion_mood(sg)
 
     def resource_totals(self, chara) -> tuple[int, int]:
         return 0, chara.get_max_energy() * 8 // 100
@@ -220,12 +221,8 @@ class CanteenChat(DailyActivity):
         self.location: tuple[str, str] | None = None  # 闲聊地点（区域、节点）
 
     def apply_effect(self, sg: ShipGirl) -> None:
-        """每位正常完成者独立判定心情变化。"""
-        roll = random.random()
-        if roll < 0.5:
-            sg.apply_mood_change(1)
-        elif roll >= 0.8:
-            sg.apply_mood_change(-1)
+        """每位正常完成者独立按活动完成概率判定心情变化。"""
+        apply_activity_completion_mood(sg)
 
     def describe(self, names: list[str]) -> str:
         """群组展示文案：两人'xx正在和xx聊天'，三人以上'xx、xx、xx正围在一起聊天'，少于两人返回空"""
@@ -255,8 +252,8 @@ class Read(DailyActivity):
     activity_name = "看书"  # 活动名称(用于文案)
 
     def apply_effect(self, sg: ShipGirl) -> None:
-        """阅读结算：心情+1"""
-        sg.apply_mood_change(1)
+        """阅读结算：心情按活动完成概率判定"""
+        apply_activity_completion_mood(sg)
 
     @classmethod
     def get_weight(cls, sg: ShipGirl, hour: int | None = None) -> float:

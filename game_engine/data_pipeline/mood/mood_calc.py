@@ -49,3 +49,13 @@ def roll_daily_mood() -> int:
         [MOOD_GOOD, MOOD_NEUTRAL, MOOD_BAD],
         weights=[MOOD_GOOD_RATE, MOOD_NEUTRAL_RATE, MOOD_BAD_RATE]
     )[0]
+
+
+def apply_activity_completion_mood(npc: ShipGirl) -> None:
+    """日常活动完成时的心情判定：roll=random()，
+    roll<0.45 心情+1，roll>=0.9 心情-1，其余不变。"""
+    roll = random()
+    if roll < 0.45:
+        npc.apply_mood_change(1)
+    elif roll >= 0.9:
+        npc.apply_mood_change(-1)

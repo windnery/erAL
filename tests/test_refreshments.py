@@ -75,7 +75,8 @@ def test_solo_consumption_and_invalid_orders(world):
     assert player.hungry == max(0, snack.min_hunger + snack.minutes - snack.hunger_reduction)
 
 
-def test_treat_two_portions_individual_effects_and_shared_cooldown(world):
+def test_treat_two_portions_individual_effects_and_shared_cooldown(world, monkeypatch):
+    monkeypatch.setattr('game_engine.data_pipeline.mood.mood_calc.random', lambda: 0.44)
     player, cm, nm = world.player, world.command_manager, world.npc_manager
     npc = nm.shipgirls['Z23']
     npc.schedule['works'] = []
@@ -162,7 +163,8 @@ def test_treat_rejects_ineligible_or_already_consuming_target(world):
     assert not npc.is_cmd_cooling_down('treat_refreshment', world.time_manager.get_total_minutes())
 
 
-def test_autonomous_consumption_route_progress_and_save(world):
+def test_autonomous_consumption_route_progress_and_save(world, monkeypatch):
+    monkeypatch.setattr('game_engine.data_pipeline.mood.mood_calc.random', lambda: 0.44)
     nm, am = world.npc_manager, world.activity_manager
     npc = nm.shipgirls['Z23']
     npc.schedule['works'] = []
@@ -199,3 +201,15 @@ def test_autonomous_consumption_route_progress_and_save(world):
     assert npc.hungry == max(0, hunger_before + duration - product.hunger_reduction)
     assert npc.get_mood() >= 1
     assert npc.get_cmd_cooldown_remaining('refreshment_visit', world.time_manager.get_total_minutes()) == 60
+
+
+def test_all_products_use_completion_mood_probability(world, monkeypatch):
+    npc = world.npc_manager.shipgirls['Z23']
+    for product in PRODUCTS.values():
+        for roll, delta in [(0.449, 1), (0.45, 0), (0.899, 0), (0.9, -1)]:
+            npc.set_mood(0)
+            npc.hungry = 200
+            monkeypatch.setattr('game_engine.data_pipeline.mood.mood_calc.random', lambda: roll)
+            product.apply_completion(npc)
+            assert npc.get_mood() == delta
+            assert npc.hungry == max(0, 200 - product.hunger_reduction)

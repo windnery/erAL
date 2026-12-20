@@ -11,6 +11,8 @@ function loadNodes(region) {
 
 const key = (x, y) => `${x},${y}`;
 
+// door(center) 的测试内镜像，用于校验门洞半开区间。
+const door = center => [[center - 2, center + 3]];
 // 检查房间之间共用的边，排除交点处的角砖。
 function sharedEdge(a, b) {
     if (a.x + a.w === b.x || b.x + b.w === a.x) {
@@ -38,7 +40,11 @@ const DORM_REGIONS = [
     ['northern_parliament_dorm', 4, 1],
 ];
 
-for (const [region, count] of [['canteen', 11], ...DORM_REGIONS.map(([r, n]) => [r, n])]) {
+for (const [region, count] of [
+    ['canteen', 11], ...DORM_REGIONS.map(([r, n]) => [r, n]),
+    // 新增三个单页区域也纳入墙体与真实连接校验。
+    ['office', 3], ['library', 3], ['shop_street', 9],
+]) {
     test(`${region} 网格墙体、完整门洞与实际地图连接一致`, () => {
         const nodes = loadNodes(region);
         const layout = getMapLayout({ region, nodes, current_node: Object.keys(nodes)[0] });
@@ -144,6 +150,116 @@ for (const [region] of DORM_REGIONS) {
         }
     });
 }
+
+// 新增三个单页区域：节点数、主题、面板尺寸与出口坐标。
+const NEW_REGIONS = [
+    ['office', 3, '指挥室', 'office', { width: 360, height: 372 }, { x: 55, y: 132 }],
+    ['library', 3, '图书室', 'library', { width: 504, height: 360 }, { x: 55, y: 180 }],
+    ['shop_street', 9, '商店街', 'shop_street', { width: 780, height: 408 }, { x: 55, y: 204 }],
+];
+
+for (const [region, count, title, theme, size, exitNote] of NEW_REGIONS) {
+    test(`${region} 单页布局、主题唯一且出口标记正确`, () => {
+        const nodes = loadNodes(region);
+        assert.equal(Object.keys(nodes).length, count);
+        const layout = getMapLayout({ region, nodes, current_node: Object.keys(nodes)[0] });
+        // 单页结构：默认页与唯一页一致，标题采用真实区域名。
+        assert.equal(layout.pages.length, 1);
+        assert.equal(layout.defaultPage, layout.pages[0].id);
+        const panel = layout.pages[0].panels[0];
+        assert.equal(panel.title, title);
+        // theme 供渲染层区分配色与装饰，三区域互不重复。
+        assert.equal(panel.theme, theme);
+        assert.deepEqual(layout.pages.map(p => p.panels[0].theme), [theme]);
+        assert.equal(panel.width, size.width);
+        assert.equal(panel.height, size.height);
+        // 房间覆盖全部节点且坐标为整数网格。
+        const ids = panel.rooms.map(r => r.node).sort();
+        assert.deepEqual(ids, Object.keys(nodes).sort());
+        for (const room of panel.rooms) {
+            assert.ok([room.x, room.y, room.w, room.h].every(Number.isInteger));
+        }
+        // 出口 note：绝对坐标与“离开”文本，标记 exit。
+        const exits = panel.notes.filter(n => n.exit === true);
+        assert.equal(exits.length, 1);
+        assert.deepEqual({ x: exits[0].x, y: exits[0].y }, exitNote);
+        assert.ok(exits[0].text.includes('离开'));
+    });
+}
+
+// 检查不同区域各自有符合用途的装饰。
+test('三区域装饰类型符合各自定位', () => {
+    const layoutOf = region => getMapLayout({
+        region, nodes: loadNodes(region), current_node: Object.keys(loadNodes(region))[0],
+    }).pages[0].panels[0];
+    const kindsOf = region => new Set(layoutOf(region).rooms.flatMap(r => r.decor.map(d => d.kind)));
+    const officeKinds = kindsOf('office');
+    const libraryKinds = kindsOf('library');
+    const shopKinds = kindsOf('shop_street');
+    // 指挥室：办公桌、沙发与书架。
+    assert.ok(officeKinds.has('desk') && officeKinds.has('sofa') && officeKinds.has('shelf'));
+    assert.ok(!officeKinds.has('fountain') && !officeKinds.has('lamp'));
+    // 图书室：成排书架与桌椅，无沙发。
+    assert.ok(libraryKinds.has('shelf') && libraryKinds.has('table'));
+    assert.ok(!libraryKinds.has('sofa') && !libraryKinds.has('desk'));
+    // 商店街：路灯、长椅、喷泉与花盆，露天区域专属。
+    assert.ok(shopKinds.has('lamp') && shopKinds.has('bench') && shopKinds.has('fountain') && shopKinds.has('planter'));
+    assert.ok(!shopKinds.has('sofa') && shopKinds.has('shelf'));
+
+    // 街道与广场为露天，店铺为室内。
+    const street = layoutOf('shop_street');
+    assert.equal(street.rooms.find(r => r.node === 'street').tone, 'outdoor');
+    assert.equal(street.rooms.find(r => r.node === 'plaza').tone, 'outdoor');
+    for (const shop of ['shop', 'gift_shop', 'flower_shop', 'clothing_shop', 'cafe', 'snack_shop', 'dessert_shop']) {
+        assert.notEqual(street.rooms.find(r => r.node === shop).tone, 'outdoor');
+    }
+    // 广场喷泉位于中心文字上方，不遮挡标签。
+    const plaza = street.rooms.find(r => r.node === 'plaza');
+    const fountainDecor = plaza.decor.find(d => d.kind === 'fountain');
+    assert.ok(fountainDecor && fountainDecor.y < 60);
+});
+
+// 各区域真实入口/出口：门洞与地图 links 一一对应，出口开在区域外墙。
+test('三区域门洞与地图连接一致且出口在外墙', () => {
+    const office = getMapLayout({ region: 'office', nodes: loadNodes('office'), current_node: 'desk' })
+        .pages[0].panels[0];
+    // 办公桌底部门通会客室与档案室，左侧门为出口（外墙无房间）。
+    const deskRoom = office.rooms.find(r => r.node === 'desk');
+    assert.deepEqual(deskRoom.openings.bottom, [...door(8), ...door(22)]);
+    assert.deepEqual(deskRoom.openings.left, door(10));
+    // 会客室与档案室顶部门分别对准办公桌底部两门。
+    assert.deepEqual(office.rooms.find(r => r.node === 'reception').openings.top, door(8));
+    assert.deepEqual(office.rooms.find(r => r.node === 'archives').openings.top, door(6));
+
+    const library = getMapLayout({ region: 'library', nodes: loadNodes('library'), current_node: 'reading_room' })
+        .pages[0].panels[0];
+    // 阅览室右侧双门通自习室与藏书区，左侧门为出口。
+    const reading = library.rooms.find(r => r.node === 'reading_room');
+    assert.deepEqual(reading.openings.right, [...door(7), ...door(21)]);
+    assert.deepEqual(reading.openings.left, door(14));
+    assert.deepEqual(library.rooms.find(r => r.node === 'study_room').openings.left, door(7));
+    assert.deepEqual(library.rooms.find(r => r.node === 'stacks').openings.left, door(7));
+
+    const street = getMapLayout({ region: 'shop_street', nodes: loadNodes('shop_street'), current_node: 'street' })
+        .pages[0].panels[0];
+    // 街道顶部四门对上排四店，底部三门对应下排三店。
+    const road = street.rooms.find(r => r.node === 'street');
+    assert.deepEqual(road.openings.top, [...door(6), ...door(18), ...door(30), ...door(42)]);
+    assert.deepEqual(road.openings.bottom, [...door(6), ...door(18), ...door(30)]);
+    // 左侧门为区域出口，右侧门通广场；广场左门与街道右门对齐。
+    assert.deepEqual(road.openings.left, door(5));
+    assert.deepEqual(road.openings.right, door(5));
+    assert.deepEqual(street.rooms.find(r => r.node === 'plaza').openings.left, door(8));
+    // 店铺底部门对准街道顶部四门，下排店铺顶部门对准街道底部三门。
+    const topShops = ['shop', 'gift_shop', 'flower_shop', 'clothing_shop'];
+    for (const id of topShops) {
+        assert.deepEqual(street.rooms.find(r => r.node === id).openings.bottom, door(6));
+    }
+    const bottomShops = ['cafe', 'snack_shop', 'dessert_shop'];
+    for (const id of bottomShops) {
+        assert.deepEqual(street.rooms.find(r => r.node === id).openings.top, door(6));
+    }
+});
 
 // region 为空或缺失时安全返回 null。
 test('region 为空时 getMapLayout 安全返回 null', () => {

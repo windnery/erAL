@@ -286,6 +286,8 @@ function renderPanel(panel, view, callbacks) {
 
     const board = document.createElement('div');
     board.className = 'visual-map-board';
+    // 面板主题：layout 提供 panel.theme（office/library/shop_street）时挂 theme-* 类，作用域限定画板
+    if (panel.theme) board.classList.add(`theme-${panel.theme}`);
     if (panel.width) board.style.width = `${panel.width}px`;
     if (panel.height) board.style.height = `${panel.height}px`;
 

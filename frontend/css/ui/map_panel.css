@@ -184,7 +184,8 @@
 /* 画板：position:relative，子元素按 JS 固定像素坐标绝对定位 */
 .visual-map-board {
     position: relative;
-    background-color: #0a0b0a;
+    /* 板底颜色由主题变量控制，默认值等于旧色 #0a0b0a */
+    background-color: var(--map-board-bg, #0a0b0a);
     overflow: hidden;
     box-sizing: border-box;
 }
@@ -192,12 +193,14 @@
 /* 房间地面 */
 .visual-map-room {
     position: absolute;
-    background-color: #121312;
+    /* 室内房间地面：主题变量控制，默认值等于旧色 #121312 */
+    background-color: var(--map-room-floor, #121312);
     box-sizing: border-box;
 }
 
 .visual-map-room.tone-outdoor {
-    background-color: #101812;
+    /* 室外地面：主题变量控制，默认值等于旧色 #101812 */
+    background-color: var(--map-outdoor-floor, #101812);
 }
 
 /* 墙体层：覆盖整个画板，不拦截鼠标事件；位于房间地面之上、目的地/注释之下 */
@@ -215,12 +218,204 @@
     height: 8px;
     transform: translate(-50%, -50%);
     box-sizing: border-box;
-    background-color: #82664b; /* 土褐砖色 */
+    /* 室内墙砖：主题变量控制，默认值等于旧色 #82664b */
+    background-color: var(--map-wall-tile, #82664b);
 }
 
 /* 室外墙砖：墨绿 */
 .visual-map-wall.tone-outdoor {
-    background-color: #344d3b;
+    /* 室外墙砖：主题变量控制，默认值等于旧色 #344d3b */
+    background-color: var(--map-outdoor-wall, #344d3b);
+}
+
+/* ==========================================================================
+   面板主题：变量挂在 .visual-map-board.theme-* 上，仅作用于该画板内部；
+   无 theme 类时沿用上方默认值（与旧颜色完全一致），食堂/宿舍/指挥官家不受影响
+   ========================================================================== */
+
+/* office 办公室：深灰蓝室内 + 清晰灰蓝墙 */
+.visual-map-board.theme-office {
+    --map-board-bg: #0c1015;
+    --map-room-floor: #151d26;
+    --map-wall-tile: #6b8397;
+    --map-outdoor-floor: #101812;
+    --map-outdoor-wall: #344d3b;
+}
+
+/* library 图书馆：深橄榄地面 + 暖木色墙 */
+.visual-map-board.theme-library {
+    --map-board-bg: #0a0b0a;
+    --map-room-floor: #1c1d14;
+    --map-wall-tile: #8b825b;
+    --map-outdoor-floor: #101812;
+    --map-outdoor-wall: #344d3b;
+}
+
+/* shop_street 商业街：户外墨青街道砖 + 室内暖赭商铺墙 */
+.visual-map-board.theme-shop_street {
+    --map-board-bg: #0a0b0a;
+    --map-room-floor: #1c1915;
+    --map-wall-tile: #9a7254;
+    --map-outdoor-floor: #142421;
+    --map-outdoor-wall: #4a8377;
+}
+
+/* ==========================================================================
+   新增装饰物：极简线条、低饱和，与既有 decor 类风格一致
+   ========================================================================== */
+
+/* 办公桌：矩形框 + 抽屉分隔线 + 拉手短线 */
+.decor-desk {
+    width: 64px;
+    height: 28px;
+    background-color: transparent;
+    border: 1px solid #7a6f58; /* 低饱和土黄描边 */
+    border-radius: 2px;
+}
+
+.decor-desk::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 13px;
+    height: 1px;
+    background-color: #7a6f58; /* 抽屉分隔线 */
+}
+
+.decor-desk::after {
+    content: '';
+    position: absolute;
+    left: 24px;
+    top: 19px;
+    width: 16px;
+    height: 1px;
+    background-color: #7a6f58; /* 抽屉拉手 */
+}
+
+/* 沙发：座面矩形 + 顶部靠背粗线 */
+.decor-sofa {
+    width: 68px;
+    height: 19px;
+    background-color: transparent;
+    border: 1px solid #6f7a68; /* 低饱和灰绿描边 */
+    border-radius: 2px;
+}
+
+.decor-sofa::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 4px;
+    background-color: #6f7a68; /* 靠背 */
+    opacity: 0.6;
+}
+
+/* 书架：矩形框 + 竖向分隔线 */
+.decor-shelf {
+    width: 72px;
+    height: 18px;
+    background-color: transparent;
+    border: 1px solid #8a7a6a; /* 低饱和暖灰描边 */
+    border-radius: 1px;
+}
+
+.decor-shelf::before {
+    content: '';
+    position: absolute;
+    left: 33%;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background-color: #8a7a6a; /* 书架分隔线 */
+}
+
+.decor-shelf::after {
+    content: '';
+    position: absolute;
+    left: 66%;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background-color: #8a7a6a; /* 书架分隔线 */
+}
+
+/* 盆栽：方形盆 + 圆形绿化 */
+.decor-planter {
+    width: 24px;
+    height: 24px;
+    background-color: transparent;
+    border: 1px solid #6f7a68; /* 低饱和灰绿描边 */
+    border-radius: 2px;
+}
+
+.decor-planter::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 3px;
+    width: 12px;
+    height: 12px;
+    border: 1px solid #7d9a6f; /* 低饱和绿化 */
+    border-radius: 50%;
+    transform: translateX(-50%);
+}
+
+/* 喷泉：同心圆线条 */
+.decor-fountain {
+    width: 40px;
+    height: 40px;
+    background-color: transparent;
+    border: 1px solid #8a93a0; /* 低饱和蓝灰描边 */
+    border-radius: 50%;
+}
+
+.decor-fountain::before {
+    content: '';
+    position: absolute;
+    inset: 7px;
+    border: 1px solid #8a93a0; /* 内圈同心线 */
+    border-radius: 50%;
+}
+
+.decor-fountain::after {
+    content: '';
+    position: absolute;
+    inset: 15px;
+    border: 1px solid #8a93a0; /* 中心小圈 */
+    border-radius: 50%;
+}
+
+/* 落地灯：细杆 + 顶部灯头短线 */
+.decor-lamp {
+    width: 12px;
+    height: 24px;
+    background-color: transparent;
+}
+
+.decor-lamp::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 6px;
+    bottom: 0;
+    width: 1px;
+    background-color: #8a93a0; /* 细灯杆 */
+    transform: translateX(-50%);
+}
+
+.decor-lamp::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 2px;
+    width: 10px;
+    height: 4px;
+    background-color: #8a93a0; /* 灯头 */
+    border-radius: 2px 2px 0 0;
+    transform: translateX(-50%);
 }
 
 /* 目的地按钮：居中锚定于坐标点，两行文字 [编号] + 地点名 */

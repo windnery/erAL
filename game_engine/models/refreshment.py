@@ -4,6 +4,7 @@ import json
 from dataclasses import dataclass
 
 from data.data_loader import DATA_DIR
+from game_engine.data_pipeline.mood.mood_calc import apply_activity_completion_mood
 from game_engine.models.shipgirl import ShipGirl
 
 
@@ -21,7 +22,6 @@ class Refreshment:
     hunger_reduction: int  # 进食降低的饥饿值
     stamina_pct: int  # 恢复体力百分比（0~100）
     energy_pct: int  # 回复气力百分比（0~100）
-    mood_delta: int  # 心情变化
     preferred_ids: tuple[str, ...]  # 偏好该商品的舰娘 id 列表
 
     @property
@@ -41,13 +41,13 @@ class Refreshment:
         return stamina, energy
 
     def apply_completion(self, chara) -> None:
-        """完成食用：降低饥饿（不低于 0），舰娘同步结算心情变化。
+        """完成食用：降低饥饿（不低于 0），舰娘同步按活动完成概率判定心情变化。
 
         注意：此处不直接恢复体力与气力，由调用方另行结算。
         """
         chara.hungry = max(0, chara.hungry - self.hunger_reduction)
         if isinstance(chara, ShipGirl):
-            chara.apply_mood_change(self.mood_delta)
+            apply_activity_completion_mood(chara)
 
 
 def _load_products() -> dict[str, Refreshment]:
@@ -66,7 +66,6 @@ def _load_products() -> dict[str, Refreshment]:
             hunger_reduction=item['hunger_reduction'],
             stamina_pct=item['stamina_pct'],
             energy_pct=item['energy_pct'],
-            mood_delta=item['mood_delta'],
             preferred_ids=tuple(item.get('preferred_ids', [])),
         )
         for pid, item in raw.items()
