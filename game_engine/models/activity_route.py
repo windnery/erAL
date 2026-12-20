@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from random import choices
 from typing import TYPE_CHECKING, Any, Callable
 
 from config import map_config
@@ -21,8 +22,9 @@ def is_activity_location(sg: ShipGirl, activity_cls: type[Activity]) -> bool:
 def plan_activity_route(
     sg: ShipGirl, activity_cls: type[Activity], map_manager: MapManager,
     can_enter: Callable[[str, str], bool] | None = None,
+    destination_load: Callable[[str, str], int] | None = None,
 ) -> list[dict[str, Any]] | None:
-    """优先选择本区域最近的合适地点，其次选择跨区域最近地点。"""
+    """默认优先选择最近地点，需要分流时按本区域候选负荷加权选择。"""
     if is_activity_location(sg, activity_cls):
         return []
 
@@ -47,4 +49,14 @@ def plan_activity_route(
             paths.append((region != src_region, sum(step["time"] for step in path), path))
     if not paths:
         return None
+    if destination_load is not None:
+        local_paths = [candidate for candidate in paths if not candidate[0]]
+        if local_paths:
+            weights = []
+            for _, minutes, path in local_paths:
+                target = path[-1]
+                load = destination_load(target['region'], target['node'])
+                # 人数越少权重越高，同时适度偏好距离较近的用餐区。
+                weights.append(1 / ((1 + load) * (1 + minutes / 4)))
+            return choices(local_paths, weights=weights)[0][2]
     return min(paths, key=lambda candidate: candidate[:2])[2]

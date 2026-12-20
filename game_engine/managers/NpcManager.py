@@ -116,6 +116,17 @@ class NpcManager:
         """获取所有NPC列表"""
         return list(self.shipgirls.values())
 
+    def _destination_load(self, region: str, node: str) -> int:
+        """统计目标地点当前及正在前往的角色，同一角色只计一次。"""
+        location = {'region': region, 'node': node}
+        return int(self.world.player.location == location) + sum(
+            1 for sg in self.shipgirls.values()
+            if sg.location == location or (
+                sg.move_steps and sg.move_steps[-1]['region'] == region
+                and sg.move_steps[-1]['node'] == node
+            )
+        )
+
     def set_secretary_ship_proc(self, sg_id: str, player: Player):
         """设置秘书舰处理"""
         if self.secretary_ship:
@@ -348,8 +359,17 @@ class NpcManager:
                         else:
                             sg.move_steps = path
                     else:
-                        path = plan_activity_route(sg, ACTIVITY_REGISTRY[will_activity], map_manager,
-                                                   can_enter=lambda r, n: not self.locked_home_owner(sg, r, n, True))
+                        # 食堂取餐后按实际在场和在途人数选择用餐区。
+                        destination_load = (
+                            self._destination_load
+                            if will_activity == 'eat' and sg.location['region'] == 'canteen'
+                            else None
+                        )
+                        path = plan_activity_route(
+                            sg, ACTIVITY_REGISTRY[will_activity], map_manager,
+                            can_enter=lambda r, n: not self.locked_home_owner(sg, r, n, True),
+                            destination_load=destination_load,
+                        )
                         if path is None:
                             activities.reset_will_activity(sg.id)
                         else:

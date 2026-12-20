@@ -1,20 +1,18 @@
 {
   "food_window": {
-    "name": "取餐窗口",
+    "name": "一楼取餐窗口",
     "actions": {
       "queue_for_food": "排队取餐"
     },
     "links": {
-      "hall": 1,
-      "private_room": 2,
-      "terrace": 1
+      "hall": 1
     },
     "tags": [
       "can_queue"
     ]
   },
   "hall": {
-    "name": "大厅",
+    "name": "一楼大厅",
     "actions": {
       "relax": "休息",
       "have_a_meal": "吃饭",
@@ -22,8 +20,7 @@
     },
     "links": {
       "food_window": 1,
-      "private_room": 1,
-      "terrace": 1
+      "second_floor": 2
     },
     "tags": [
       "can_sit",
@@ -33,13 +30,12 @@
     ]
   },
   "private_room": {
-    "name": "包厢",
+    "name": "三楼包厢",
     "actions": {
       "have_a_meal": "吃饭"
     },
     "links": {
-      "food_window": 2,
-      "hall": 1
+      "third_floor": 1
     },
     "tags": [
       "can_sit",
@@ -47,11 +43,10 @@
     ]
   },
   "terrace": {
-    "name": "露天用餐区",
+    "name": "三楼露天用餐区",
     "actions": {},
     "links": {
-      "hall": 1,
-      "food_window": 1
+      "third_floor": 1
     },
     "tags": [
       "can_sit",
@@ -59,5 +54,51 @@
       "can_canteen_chat",
       "can_snack"
     ]
+  },
+  "second_floor": {
+    "name": "二楼楼梯间",
+    "actions": {},
+    "links": {
+      "hall": 2,
+      "east_dining": 1,
+      "west_dining": 1,
+      "third_floor": 1
+    },
+    "tags": []
+  },
+  "east_dining": {
+    "name": "二楼东侧用餐厅",
+    "actions": {},
+    "links": {
+      "second_floor": 1
+    },
+    "tags": ["can_sit", "can_eat", "can_canteen_chat", "can_snack"]
+  },
+  "west_dining": {
+    "name": "二楼西侧用餐厅",
+    "actions": {},
+    "links": {
+      "second_floor": 1
+    },
+    "tags": ["can_sit", "can_eat", "can_canteen_chat", "can_snack"]
+  },
+  "third_floor": {
+    "name": "三楼楼梯间",
+    "actions": {},
+    "links": {
+      "second_floor": 1,
+      "private_room": 1,
+      "terrace": 1,
+      "rest_area": 1
+    },
+    "tags": []
+  },
+  "rest_area": {
+    "name": "三楼休息区",
+    "actions": {},
+    "links": {
+      "third_floor": 1
+    },
+    "tags": ["can_sit", "can_canteen_chat", "can_snack"]
   }
 }

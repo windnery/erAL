@@ -22,6 +22,8 @@ def test_solo_meal_requires_hunger_and_location(world):
     for region, node, allowed in [
         ('home', 'living_room', True), ('home', 'bedroom', False),
         ('canteen', 'hall', True), ('canteen', 'terrace', True), ('office', 'desk', False),
+        ('canteen', 'east_dining', True), ('canteen', 'west_dining', True),
+        ('canteen', 'rest_area', False),
         ('seaside', 'restaurant', True), ('royal_dorm', 'common_kitchen', True),
     ]:
         player.location = {'region': region, 'node': node}

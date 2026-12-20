@@ -149,6 +149,22 @@ def test_saved_paths_are_rebuilt_after_dorm_repartition(world):
     ]
 
 
+def test_canteen_three_floor_navigation_and_old_path_restoration():
+    mm = MapManager()
+    path = mm.find_path('canteen', 'food_window', 'canteen', 'terrace')
+    assert [step['node'] for step in path] == ['hall', 'second_floor', 'third_floor', 'terrace']
+    assert sum(step['time'] for step in path) == 5
+    assert {option['key'] for option in mm.get_available_nodes('canteen', 'second_floor')} == {
+        'hall', 'east_dining', 'west_dining', 'third_floor', 'return',
+    }
+    assert {option['key'] for option in mm.get_available_nodes('canteen', 'third_floor')} == {
+        'second_floor', 'terrace', 'private_room', 'rest_area', 'return',
+    }
+    old_location = {'region': 'canteen', 'node': 'food_window'}
+    old_steps = [{'region': 'canteen', 'node': 'terrace', 'time': 1}]
+    assert mm.restore_saved_path(old_location, old_steps) == path
+
+
 def test_find_path_cross_region():
     """跨区域寻路：leave_time + 目标区域入口到目标节点"""
     mm = MapManager()

@@ -32,7 +32,7 @@ class TestDailyActivities:
         return self.nm.update_positions(minutes, self.world.map_manager, self.world.player)
 
     def test_queue_cross_region_move_then_eat_cycle(self):
-        """跨区前往窗口，排队后再前往大厅就餐，同餐次只完成一次。"""
+        """跨区前往窗口，排队后再前往合适的用餐区，同餐次只完成一次。"""
         self.nm.set_loc("Z23", "eagle_union_dorm", "corridor")
         self.z23.set_stamina(500)
         self.z23.set_energy(500)
@@ -50,8 +50,10 @@ class TestDailyActivities:
         self.advance(5)
         assert self.am.activities["Z23"].id == "free"
         assert self.am.will_activities["Z23"] == "eat"
-        self.advance(1)
-        assert self.z23.location == {"region": "canteen", "node": "hall"}
+        # 前往其他楼层可能需要多走几分钟。
+        self.advance(5)
+        assert self.z23.location["region"] == "canteen"
+        assert self.z23.location["node"] in {"hall", "east_dining", "west_dining", "terrace"}
         assert self.am.activities["Z23"].id == "eat"
         # 吃饭时长在区间内随机，断言范围并按实际时长推进。
         duration = self.am.activities["Z23"].duration
@@ -248,6 +250,46 @@ def test_unreachable_activity_route_returns_none(world, monkeypatch):
 
     monkeypatch.setattr(map_config, "CAN_READ_LOC", {"library": ["missing"]})
     assert plan_activity_route(world.npc_manager.shipgirls["Z23"], Read, world.map_manager) is None
+
+
+def test_canteen_dining_weights_count_present_and_incoming_characters(world, monkeypatch):
+    from game_engine.activities.daily import Eat
+    from game_engine.models import activity_route
+
+    nm = world.npc_manager
+    target = nm.shipgirls['Z23']
+    nm.set_loc(target.id, 'canteen', 'food_window')
+    nm.set_loc('laffey', 'canteen', 'hall')
+    nm.set_loc('javelin', 'canteen', 'food_window')
+    nm.shipgirls['javelin'].move_steps = [
+        {'region': 'canteen', 'node': 'hall', 'time': 1},
+    ]
+    world.player.location = {'region': 'canteen', 'node': 'hall'}
+    assert nm._destination_load('canteen', 'hall') == 3
+    assert nm._destination_load('canteen', 'east_dining') == 0
+    # 让目标舰娘优先计算选址，其他角色之后才推进移动。
+    monkeypatch.setattr(nm, 'shipgirls', {
+        target.id: target, 'laffey': nm.shipgirls['laffey'], 'javelin': nm.shipgirls['javelin'],
+    })
+    captured = {}
+
+    def choose(candidates, weights):
+        for (_, _, path), weight in zip(candidates, weights):
+            captured[path[-1]['node']] = weight
+            assert path[-1]['region'] == 'canteen'
+        return [max(zip(candidates, weights), key=lambda item: item[1])[0]]
+
+    monkeypatch.setattr(activity_route, 'choices', choose)
+    default_path = plan_activity_route(target, Eat, world.map_manager)
+    assert default_path[-1]['node'] == 'hall'
+    world.time_manager.hour = 12
+    target.schedule['works'] = []
+    target.hungry = 300
+    world.activity_manager.add_activity(target.id, 'eat')
+    nm.update_positions(1, world.map_manager, world.player)
+    assert set(captured) == {'hall', 'east_dining', 'west_dining', 'terrace'}
+    assert captured['hall'] < captured['east_dining'] == captured['west_dining']
+    assert target.move_steps[-1]['node'] in ('east_dining', 'west_dining')
 
 
 def test_activity_save_roundtrip_and_legacy_load(world):
