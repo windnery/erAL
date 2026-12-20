@@ -26,6 +26,16 @@ const speaker = (x, y) => ({ kind: 'speaker', x, y });
 const locker = (x, y) => ({ kind: 'locker', x, y });
 const pool = (x, y) => ({ kind: 'pool', x, y });
 const medicalCross = (x, y) => ({ kind: 'medical_cross', x, y });
+// 海滨休闲区/港区公园/港区码头/运动区新增装饰：尺寸由渲染层按 CSS 像素绘制。
+const parasol = (x, y) => ({ kind: 'parasol', x, y });
+const tree = (x, y) => ({ kind: 'tree', x, y });
+const crane = (x, y) => ({ kind: 'crane', x, y });
+const hoop = (x, y) => ({ kind: 'hoop', x, y });
+const net = (x, y) => ({ kind: 'net', x, y });
+const goal = (x, y) => ({ kind: 'goal', x, y });
+const dumbbell = (x, y) => ({ kind: 'dumbbell', x, y });
+const lanes = (x, y) => ({ kind: 'lanes', x, y });
+const shower = (x, y) => ({ kind: 'shower', x, y });
 
 function canteenLayout() {
     // 三层并排展示，楼梯与各层取餐窗口可直接选择。
@@ -330,6 +340,165 @@ function medicalCenterLayout() {
     };
 }
 
+// 海滨休闲区：步道横贯中部，沙滩在南侧，观景台、垂钓区与海滨餐厅排在北侧朝步道开门；步道左门为区域出口。
+function seasideLayout() {
+    return {
+        defaultPage: 'seaside',
+        pages: [{ id: 'seaside', title: '海滨休闲区', panels: [{
+            title: '海滨休闲区', theme: 'seaside', width: 600, height: 408,
+            rooms: [
+                room('viewpoint', 1, 1, 16, 12, { bottom: door(8) }, {
+                    label: '观景台', tone: 'outdoor',
+                    decor: [bench(10, 12), bench(112, 12), planter(12, 108), planter(156, 108), lamp(90, 14)],
+                }),
+                room('fishing_spot', 17, 1, 16, 12, { bottom: door(8) }, {
+                    label: '垂钓区', tone: 'outdoor',
+                    decor: [bench(10, 12), bench(112, 12), planter(12, 108), tree(156, 60), lamp(90, 14)],
+                }),
+                room('restaurant', 33, 1, 16, 12, { bottom: door(8) }, {
+                    label: '海滨餐厅',
+                    decor: [counter(24, 12), table(16, 108), table(144, 108)],
+                }),
+                // 步道顶部三门对准北侧三处地点，底部中门通沙滩，左门为区域出口。
+                room('promenade', 1, 13, 48, 8, {
+                    top: [...door(8), ...door(24), ...door(40)], bottom: door(24), left: door(4),
+                }, {
+                    label: '海滨步道', tone: 'outdoor',
+                    decor: [lamp(150, 20), tree(200, 16), tree(370, 16), lamp(420, 20),
+                        bench(84, 62), bench(480, 60), planter(545, 14)],
+                }),
+                room('beach', 1, 21, 48, 12, { top: door(24) }, {
+                    label: '沙滩', tone: 'outdoor',
+                    decor: [parasol(40, 22), bench(90, 26), parasol(130, 92), parasol(200, 92),
+                        parasol(370, 92), parasol(430, 24), parasol(510, 92), tree(540, 20)],
+                }),
+            ],
+            notes: [{ x: 55, y: 204, text: '← 离开', exit: true }],
+        }] }],
+    };
+}
+
+// 港区公园：花园、草坪、凉亭与湖畔围成四环，相邻地点两两开门；花园左门为区域出口。
+function parkLayout() {
+    return {
+        defaultPage: 'park',
+        pages: [{ id: 'park', title: '港区公园', panels: [{
+            title: '港区公园', theme: 'park', width: 552, height: 360,
+            rooms: [
+                // 花园右门通草坪，底门通凉亭，左门为区域出口。
+                room('garden', 1, 1, 22, 14, { right: door(7), bottom: door(11), left: door(4) }, {
+                    label: '花园', tone: 'outdoor',
+                    decor: [planter(46, 12), planter(120, 12), planter(228, 12), lamp(60, 100),
+                        tree(196, 104), planter(232, 132), planter(36, 130)],
+                }),
+                room('lawn', 23, 1, 22, 14, { left: door(7), bottom: door(11) }, {
+                    label: '草坪', tone: 'outdoor',
+                    decor: [tree(20, 16), tree(200, 16), tree(40, 116), bench(184, 122), lamp(244, 94)],
+                }),
+                room('pavilion', 1, 15, 22, 14, { top: door(11), right: door(7) }, {
+                    label: '凉亭', tone: 'outdoor',
+                    decor: [bench(14, 16), bench(180, 16), table(116, 120), lamp(28, 118)],
+                }),
+                // 湖畔以水面装饰示意湖岸。
+                room('lakefront', 23, 15, 22, 14, { top: door(11), left: door(7) }, {
+                    label: '湖畔', tone: 'outdoor',
+                    decor: [tree(16, 16), bench(184, 20), lamp(240, 70), tree(16, 128), pool(84, 114)],
+                }),
+            ],
+            notes: [{ x: 55, y: 60, text: '← 离开', exit: true }],
+        }] }],
+    };
+}
+
+// 港区码头：委托中心在广场北侧，栈桥自广场向右延伸至停泊区；广场左门为区域出口。
+function harborLayout() {
+    return {
+        defaultPage: 'harbor',
+        pages: [{ id: 'harbor', title: '港区码头', panels: [{
+            title: '港区码头', theme: 'harbor', width: 600, height: 312,
+            rooms: [
+                room('commission_office', 1, 1, 16, 12, { bottom: door(8) }, {
+                    label: '委托中心',
+                    decor: [desk(24, 10), shelf(110, 12), table(16, 110), table(144, 110)],
+                }),
+                // 停泊区左门与栈桥右门对齐，水面装饰示意泊位。
+                room('berths', 33, 1, 16, 24, { left: door(18) }, {
+                    label: '停泊区', tone: 'outdoor',
+                    decor: [crane(44, 12), crane(136, 12), pool(12, 64), bench(116, 190), lamp(150, 258)],
+                }),
+                // 广场顶门通委托中心，右门通栈桥，左门为区域出口。
+                room('plaza', 1, 13, 16, 12, { top: door(8), right: door(6), left: door(6) }, {
+                    label: '码头广场', tone: 'outdoor',
+                    decor: [planter(12, 12), lamp(46, 12), planter(156, 12), planter(16, 112), bench(116, 112)],
+                }),
+                room('pier', 17, 13, 16, 12, { left: door(6), right: door(6) }, {
+                    label: '栈桥', tone: 'outdoor',
+                    decor: [lamp(20, 12), lamp(160, 12), locker(60, 112)],
+                }),
+            ],
+            notes: [{ x: 42, y: 228, text: '← 离开', exit: true }],
+        }] }],
+    };
+}
+
+// 运动区：更衣间沿顶部横贯，洗浴间靠其左端；运动场、健身房、休息区与游泳池居中一排，
+// 上通更衣间、下通入口，篮球场与网球场分列两端；入口横贯底部，左门为区域出口。
+function sportsAreaLayout() {
+    return {
+        defaultPage: 'sports_area',
+        pages: [{ id: 'sports_area', title: '运动区', panels: [{
+            title: '运动区', theme: 'sports_area', width: 852, height: 324,
+            rooms: [
+                // 更衣间左门通洗浴间，底部四门对准下方四间设施。
+                room('changing_room', 10, 1, 51, 7, {
+                    left: door(4), bottom: [...door(3), ...door(15), ...door(27), ...door(39)],
+                }, {
+                    label: '更衣间',
+                    decor: [locker(76, 8), locker(200, 8), locker(388, 8), locker(528, 8)],
+                }),
+                room('shower_room', 1, 1, 9, 7, { right: door(4) }, {
+                    label: '洗浴间',
+                    decor: [shower(10, 8)],
+                }),
+                room('basketball_court', 1, 8, 9, 11, { bottom: door(4) }, {
+                    label: '篮球场', tone: 'outdoor',
+                    decor: [hoop(10, 8), hoop(78, 8)],
+                }),
+                // 四间设施的顶部与底部各开一门，分别对准更衣间与入口。
+                room('sports_field', 10, 8, 12, 11, { top: door(3), bottom: door(3) }, {
+                    label: '运动场', tone: 'outdoor',
+                    decor: [goal(102, 12), lamp(106, 52), goal(102, 106)],
+                }),
+                room('gym', 22, 8, 12, 11, { top: door(3), bottom: door(3) }, {
+                    label: '健身房',
+                    decor: [dumbbell(104, 14), dumbbell(104, 52), dumbbell(104, 84), dumbbell(104, 112)],
+                }),
+                room('rest_area', 34, 8, 12, 11, { top: door(3), bottom: door(3) }, {
+                    label: '休息区',
+                    decor: [table(102, 10), lamp(106, 54), table(102, 106)],
+                }),
+                room('swimming_pool', 46, 8, 15, 11, { top: door(3), bottom: door(3) }, {
+                    label: '游泳池',
+                    decor: [lanes(122, 14)],
+                }),
+                room('tennis_court', 61, 8, 9, 11, { bottom: door(4) }, {
+                    label: '网球场', tone: 'outdoor',
+                    decor: [net(30, 8), lamp(84, 100)],
+                }),
+                // 入口顶部六门自左至右对应篮球场、四间设施与网球场，左门为区域出口。
+                room('entrance', 1, 19, 69, 7, {
+                    top: [...door(4), ...door(12), ...door(24), ...door(36), ...door(48), ...door(64)],
+                    left: door(4),
+                }, {
+                    label: '入口', tone: 'outdoor',
+                    decor: [planter(84, 30), planter(350, 30), bench(482, 30), bench(644, 30), planter(718, 30)],
+                }),
+            ],
+            notes: [{ x: 55, y: 276, text: '← 离开', exit: true }],
+        }] }],
+    };
+}
+
 export function getMapLayout(view) {
     if (!view?.nodes) return null;
     if (view.region === 'canteen') return canteenLayout();
@@ -341,6 +510,12 @@ export function getMapLayout(view) {
     if (view.region === 'entertainment_center') return entertainmentCenterLayout();
     if (view.region === 'public_bath') return publicBathLayout();
     if (view.region === 'medical_center') return medicalCenterLayout();
+    // 海滨休闲区、港区公园与港区码头。
+    if (view.region === 'seaside') return seasideLayout();
+    if (view.region === 'park') return parkLayout();
+    if (view.region === 'harbor') return harborLayout();
+    // 运动区：入口与更衣间两条通道交叉连接四间设施。
+    if (view.region === 'sports_area') return sportsAreaLayout();
     if (view.region?.endsWith('_dorm') && view.nodes.corridor) return dormLayout(view);
     return null;
 }

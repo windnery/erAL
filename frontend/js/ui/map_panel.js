@@ -5,7 +5,7 @@ import { getMapLayout, MAP_GRID_SIZE, getWallTiles } from './map_layouts.js';
  * 移动指令的双模式入口（由 commands.js 的 move 指令触发）
  * - 有字符画的区域：在全屏面板（fullscreen_options 容器）中渲染 eratw 风格 ASCII 地图，
  *   点击 [记号] 移动 / [离开] 切换区域，底部 [返回] 关闭
- * - 无字符画的区域：回退到旧版文字列表（地图补全后移除）
+ * - 既无布局也无字符画的区域：回退到旧版文字列表（当前各区均已有地图，仅作新增区域未配置布局时的兜底）
  */
 
 export async function openMap(callbacks, pageId = null) {
@@ -16,7 +16,7 @@ export async function openMap(callbacks, pageId = null) {
         return;
     }
     if (!view || !Array.isArray(view.lines) || view.lines.length === 0) {
-        // 回退：无字符画的区域沿用旧列表（地图补全后移除）
+        // 回退：既无布局也无字符画的区域沿用旧列表（当前仅作兜底）
         const options = await callbacks.getCmdOptions('move');
         callbacks.showFullscreenOptions(options, async (opt) => {
             // 取消：showFullscreenOptions 打开时隐藏了主界面，必须 refresh 恢复，否则空屏

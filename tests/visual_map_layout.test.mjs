@@ -45,6 +45,8 @@ for (const [region, count] of [
     // 新增三个单页区域也纳入墙体与真实连接校验。
     ['office', 3], ['library', 3], ['shop_street', 9],
     ['entertainment_center', 5], ['public_bath', 4], ['medical_center', 2],
+    // 海滨休闲区、港区公园、港区码头与运动区。
+    ['seaside', 5], ['park', 4], ['harbor', 4], ['sports_area', 9],
 ]) {
     test(`${region} 网格墙体、完整门洞与实际地图连接一致`, () => {
         const nodes = loadNodes(region);
@@ -224,6 +226,10 @@ for (const [region, entry, decorKinds] of [
     ['entertainment_center', 'lobby', ['console', 'screen', 'speaker']],
     ['public_bath', 'lobby', ['locker', 'pool']],
     ['medical_center', 'clinic', ['medical_cross', 'bed']],
+    ['seaside', 'promenade', ['parasol', 'tree', 'lamp']],
+    ['park', 'garden', ['tree', 'planter', 'bench']],
+    ['harbor', 'plaza', ['crane', 'bench', 'lamp']],
+    ['sports_area', 'entrance', ['hoop', 'net', 'goal', 'dumbbell', 'lanes', 'shower']],
 ]) {
     test(`${region} 特色主题、入口与设施装饰`, () => {
         const nodes = loadNodes(region);
@@ -280,6 +286,63 @@ test('三区域门洞与地图连接一致且出口在外墙', () => {
     for (const id of bottomShops) {
         assert.deepEqual(street.rooms.find(r => r.node === id).openings.top, door(6));
     }
+});
+
+// 海滨休闲区、港区公园、港区码头与运动区：单页尺寸、出口标记与露天/室内色调。
+const OUTDOOR_REGIONS = [
+    ['seaside', '海滨休闲区', { width: 600, height: 408 }, { x: 55, y: 204 },
+        ['promenade', 'beach', 'viewpoint', 'fishing_spot']],
+    ['park', '港区公园', { width: 552, height: 360 }, { x: 55, y: 60 },
+        ['garden', 'lawn', 'pavilion', 'lakefront']],
+    ['harbor', '港区码头', { width: 600, height: 312 }, { x: 42, y: 228 },
+        ['plaza', 'pier', 'berths']],
+    ['sports_area', '运动区', { width: 852, height: 324 }, { x: 55, y: 276 },
+        ['entrance', 'basketball_court', 'sports_field', 'tennis_court']],
+];
+
+for (const [region, title, size, exitNote, outdoorIds] of OUTDOOR_REGIONS) {
+    test(`${region} 单页尺寸、出口标记与露天区域色调`, () => {
+        const nodes = loadNodes(region);
+        const layout = getMapLayout({ region, nodes, current_node: Object.keys(nodes)[0] });
+        assert.equal(layout.pages.length, 1);
+        assert.equal(layout.defaultPage, region);
+        const panel = layout.pages[0].panels[0];
+        assert.equal(panel.title, title);
+        assert.equal(panel.width, size.width);
+        assert.equal(panel.height, size.height);
+        // 出口标记位于入口房间左门旁。
+        const exits = panel.notes.filter(note => note.exit === true);
+        assert.equal(exits.length, 1);
+        assert.deepEqual({ x: exits[0].x, y: exits[0].y }, exitNote);
+        assert.ok(exits[0].text.includes('离开'));
+        // 露天地点使用室外色调，其余为室内。
+        for (const item of panel.rooms) {
+            assert.equal(item.tone === 'outdoor', outdoorIds.includes(item.node), `${item.node} 色调`);
+        }
+    });
+}
+
+// 运动区交叉连接：入口通六处，更衣间通五处，四间设施上通更衣间、下通入口。
+test('运动区门洞与地图连接一致', () => {
+    const panel = getMapLayout({
+        region: 'sports_area', nodes: loadNodes('sports_area'), current_node: 'entrance',
+    }).pages[0].panels[0];
+    const roomOf = id => panel.rooms.find(item => item.node === id);
+    // 入口顶部六门自左至右：篮球场、运动场、健身房、休息区、游泳池、网球场。
+    assert.deepEqual(roomOf('entrance').openings.top,
+        [...door(4), ...door(12), ...door(24), ...door(36), ...door(48), ...door(64)]);
+    assert.deepEqual(roomOf('entrance').openings.left, door(4));
+    // 更衣间底部四门对准四间设施，左门通洗浴间。
+    assert.deepEqual(roomOf('changing_room').openings.bottom,
+        [...door(3), ...door(15), ...door(27), ...door(39)]);
+    assert.deepEqual(roomOf('changing_room').openings.left, door(4));
+    assert.deepEqual(roomOf('shower_room').openings.right, door(4));
+    for (const id of ['sports_field', 'gym', 'rest_area', 'swimming_pool']) {
+        assert.deepEqual(roomOf(id).openings.top, door(3), id);
+        assert.deepEqual(roomOf(id).openings.bottom, door(3), id);
+    }
+    assert.deepEqual(roomOf('basketball_court').openings.bottom, door(4));
+    assert.deepEqual(roomOf('tennis_court').openings.bottom, door(4));
 });
 
 // region 为空或缺失时安全返回 null。

@@ -281,6 +281,42 @@
     --map-wall-tile: #8daaa0;
 }
 
+/* seaside 海滨休闲区：墨蓝板底 + 沙灰室内墙 + 海蓝露天地面 */
+.visual-map-board.theme-seaside {
+    --map-board-bg: #060b14;
+    --map-room-floor: #1c1e24;
+    --map-wall-tile: #a39a80;
+    --map-outdoor-floor: #122833;
+    --map-outdoor-wall: #4f86a0;
+}
+
+/* park 港区公园：深绿板底 + 草绿露天地面 + 浅绿围墙 */
+.visual-map-board.theme-park {
+    --map-board-bg: #080b08;
+    --map-room-floor: #18201a;
+    --map-wall-tile: #7f9a74;
+    --map-outdoor-floor: #15261a;
+    --map-outdoor-wall: #5e9160;
+}
+
+/* harbor 港区码头：钢板灰板底 + 钢灰室内墙 + 石板灰露天围墙 */
+.visual-map-board.theme-harbor {
+    --map-board-bg: #0b0c0d;
+    --map-room-floor: #1d2026;
+    --map-wall-tile: #949ba5;
+    --map-outdoor-floor: #1a1d22;
+    --map-outdoor-wall: #6f7d8c;
+}
+
+/* sports_area 运动区：橄榄板底 + 橄榄绿露天场地 + 灰黄围墙 */
+.visual-map-board.theme-sports_area {
+    --map-board-bg: #0b0c0a;
+    --map-room-floor: #1d2018;
+    --map-wall-tile: #9aa37a;
+    --map-outdoor-floor: #1a2416;
+    --map-outdoor-wall: #6f8f5a;
+}
+
 /* ==========================================================================
    新增装饰物：极简线条、低饱和，与既有 decor 类风格一致
    ========================================================================== */
@@ -840,4 +876,267 @@
         border-right: 0;
         padding-bottom: 10px;
     }
+}
+
+/* ==========================================================================
+   新增装饰物 III：海滨休闲区/港区公园/港区码头/运动区专用，极简线条、低饱和
+   ========================================================================== */
+
+/* 遮阳伞：半圆伞面 + 伞杆 */
+.decor-parasol {
+    width: 28px;
+    height: 28px;
+    background-color: transparent;
+}
+
+.decor-parasol::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 26px;
+    height: 13px;
+    border: 1px solid #a39a80; /* 低饱和沙色描边 */
+    border-bottom: 0;
+    border-radius: 13px 13px 0 0;
+}
+
+.decor-parasol::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 13px;
+    bottom: 0;
+    width: 1px;
+    background-color: #a39a80; /* 伞杆 */
+}
+
+/* 树木：圆形树冠 + 树干 */
+.decor-tree {
+    width: 28px;
+    height: 32px;
+    background-color: transparent;
+}
+
+.decor-tree::before {
+    content: '';
+    position: absolute;
+    left: 3px;
+    top: 0;
+    width: 20px;
+    height: 20px;
+    border: 1px solid #6f9a6a; /* 低饱和绿化 */
+    border-radius: 50%;
+    background-color: rgba(111, 154, 106, 0.16);
+}
+
+.decor-tree::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 20px;
+    bottom: 0;
+    width: 2px;
+    background-color: #7a6f58; /* 树干 */
+    transform: translateX(-50%);
+}
+
+/* 龙门吊：立柱 + 顶部横臂 + 吊钩短线 */
+.decor-crane {
+    width: 36px;
+    height: 48px;
+    background-color: transparent;
+    border-left: 2px solid #7f8a96; /* 立柱 */
+}
+
+.decor-crane::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 2px;
+    background-color: #7f8a96; /* 横臂 */
+}
+
+.decor-crane::after {
+    content: '';
+    position: absolute;
+    right: 4px;
+    top: 2px;
+    width: 1px;
+    height: 18px;
+    background-color: #7f8a96; /* 吊钩线 */
+}
+
+/* 篮球架：篮板小框 + 篮圈 */
+.decor-hoop {
+    width: 20px;
+    height: 24px;
+    background-color: transparent;
+}
+
+.decor-hoop::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: 12px;
+    height: 6px;
+    border: 1px solid #9aa37a; /* 低饱和灰黄描边 */
+    transform: translateX(-50%);
+}
+
+.decor-hoop::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 9px;
+    width: 10px;
+    height: 5px;
+    border: 1px solid #9aa37a; /* 篮圈 */
+    border-radius: 50%;
+    transform: translateX(-50%);
+}
+
+/* 球网：两侧网柱 + 网格线 */
+.decor-net {
+    width: 48px;
+    height: 12px;
+    background-color: transparent;
+    border-left: 1px solid #9aa37a; /* 网柱 */
+    border-right: 1px solid #9aa37a; /* 网柱 */
+}
+
+.decor-net::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 1px;
+    height: 10px;
+    background: repeating-linear-gradient(
+        90deg,
+        #9aa37a 0px,
+        #9aa37a 1px,
+        transparent 1px,
+        transparent 4px
+    );
+    opacity: 0.5;
+}
+
+.decor-net::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 1px;
+    background-color: #9aa37a; /* 上沿 */
+}
+
+/* 球门：门框 + 竖向网格 */
+.decor-goal {
+    width: 36px;
+    height: 12px;
+    background-color: transparent;
+    border: 1px solid #8a93a0; /* 低饱和蓝灰描边 */
+    border-bottom: 0;
+}
+
+.decor-goal::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    background: repeating-linear-gradient(
+        90deg,
+        #8a93a0 0px,
+        #8a93a0 1px,
+        transparent 1px,
+        transparent 6px
+    );
+    opacity: 0.45;
+}
+
+/* 哑铃：两端配重块 + 中间杆 */
+.decor-dumbbell {
+    width: 30px;
+    height: 14px;
+    background-color: transparent;
+    border-left: 5px solid #8a93a0; /* 配重块 */
+    border-right: 5px solid #8a93a0; /* 配重块 */
+}
+
+.decor-dumbbell::before {
+    content: '';
+    position: absolute;
+    left: 5px;
+    right: 5px;
+    top: 50%;
+    height: 2px;
+    margin-top: -1px;
+    background-color: #8a93a0; /* 杠铃杆 */
+}
+
+/* 泳道：浅青水面 + 边框 + 竖向泳道线（无渐变） */
+.decor-lanes {
+    width: 50px;
+    height: 104px;
+    background-color: rgba(98, 154, 158, 0.14); /* 浅青水面 */
+    border: 1px solid #6a9aa0; /* 池边描线 */
+    border-radius: 2px;
+}
+
+.decor-lanes::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    background: repeating-linear-gradient(
+        90deg,
+        transparent 0px,
+        transparent 15px,
+        #6a9aa0 15px,
+        #6a9aa0 16px
+    );
+    opacity: 0.5;
+}
+
+/* 花洒：顶部喷头 + 虚线水流 */
+.decor-shower {
+    width: 10px;
+    height: 28px;
+    background-color: transparent;
+}
+
+.decor-shower::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 10px;
+    height: 2px;
+    background-color: #8a93a0; /* 喷头 */
+}
+
+.decor-shower::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 3px;
+    bottom: 0;
+    width: 1px;
+    background: repeating-linear-gradient(
+        180deg,
+        #6a9aa0 0px,
+        #6a9aa0 2px,
+        transparent 2px,
+        transparent 5px
+    );
+    transform: translateX(-50%);
 }
