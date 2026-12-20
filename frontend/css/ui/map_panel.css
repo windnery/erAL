@@ -88,27 +88,9 @@
     box-sizing: border-box;
 }
 
-/* 顶部标题栏 */
-.visual-map-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding-bottom: 16px;
-    margin-bottom: 18px;
-    border-bottom: 1px solid #34312c;
-}
-
-.visual-map-title {
-    font-size: 24px;
-    color: var(--color-text-main);
-    user-select: none;
-}
-
-.visual-map-location {
-    display: block;
-    font-size: 16px;
-    margin-top: 6px;
-    color: #f6de74;
+/* 底部返回行：地图内容区之后、近处 NPC 头像之前，左对齐 */
+.visual-map-footer {
+    margin-top: 18px;
 }
 
 .visual-map-content {
@@ -151,13 +133,7 @@
     color: #ff0; /* 当前页签高亮黄 */
 }
 
-/* 操作链接行：[返回] 等 text links */
-.visual-map-actions {
-    display: flex;
-    gap: 16px;
-    flex-wrap: wrap;
-}
-
+/* 返回按钮 */
 .visual-map-action {
     background: none;
     border: none;

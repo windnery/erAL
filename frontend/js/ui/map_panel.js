@@ -161,7 +161,7 @@ function makeToken(token, meta, view, callbacks) {
 
 /* ==================== 可视化地图（layout 优先分支） ==================== */
 
-// 面板渲染状态：切页只重绘面板区，头部与近处 NPC 保持不变
+// 面板渲染状态：切页只重绘面板区，近处 NPC 保持不变
 let visualMapState = null;
 
 /**
@@ -185,42 +185,7 @@ function renderVisualMap(layout, view, callbacks, pageId) {
     root.className = 'visual-map';
     el.appendChild(root);
 
-    // 头部：标题 + 当前位置，右侧 [离开区域] / [返回] 动作按钮
-    const header = document.createElement('div');
-    header.className = 'visual-map-header';
-    const titleEl = document.createElement('span');
-    titleEl.className = 'visual-map-title';
-    titleEl.textContent = view.region_name;
-    const location = document.createElement('span');
-    location.className = 'visual-map-location';
-    location.textContent = `当前位置：${view.current_location_name}`;
-    titleEl.appendChild(location);
-    header.appendChild(titleEl);
-
-    const actions = document.createElement('span');
-    actions.className = 'visual-map-actions';
-    // [离开区域]：打开 leave 指令的区域选择列表
-    const leaveBtn = document.createElement('button');
-    leaveBtn.type = 'button';
-    leaveBtn.className = 'visual-map-action';
-    leaveBtn.textContent = '[离开区域]';
-    leaveBtn.onclick = () => openLeaveSelector(callbacks);
-    actions.appendChild(leaveBtn);
-    // [返回]：关闭全屏地图并刷新主界面
-    const backBtn = document.createElement('button');
-    backBtn.type = 'button';
-    backBtn.className = 'visual-map-action';
-    backBtn.textContent = '[返回]';
-    backBtn.onclick = () => {
-        if (visualMapState?.busy) return;
-        closeMap();
-        if (callbacks.refresh) callbacks.refresh();
-    };
-    actions.appendChild(backBtn);
-    header.appendChild(actions);
-    root.appendChild(header);
-
-    // 大型区域在左侧提供页导航，切页不调用后端。
+    // 地图内容区：左侧页签 + 面板画板
     const content = document.createElement('div');
     content.className = 'visual-map-content';
     root.appendChild(content);
@@ -241,6 +206,21 @@ function renderVisualMap(layout, view, callbacks, pageId) {
     const panelsEl = document.createElement('div');
     panelsEl.className = 'visual-map-panels';
     content.appendChild(panelsEl);
+
+    // 底部 [返回]：始终显示（无同室舰娘时也可退出），关闭全屏地图并刷新主界面
+    const footer = document.createElement('div');
+    footer.className = 'visual-map-footer';
+    const backBtn = document.createElement('button');
+    backBtn.type = 'button';
+    backBtn.className = 'visual-map-action';
+    backBtn.textContent = '[返回]';
+    backBtn.onclick = () => {
+        if (visualMapState?.busy) return;
+        closeMap();
+        if (callbacks.refresh) callbacks.refresh();
+    };
+    footer.appendChild(backBtn);
+    root.appendChild(footer);
 
     // 近处 NPC 头像条：保持用户当前房间（点击不做任何移动）
     const nearbyEl = renderNearbyNpcs(view);
