@@ -166,7 +166,10 @@ let visualMapState = null;
 
 /**
  * 渲染可视化地图页面（.visual-map）
- * layout 契约：{defaultPage, pages:[{id,title,panels:[{title,width,height,rooms,notes}]}]}
+ * layout 契约：{defaultPage, pages:[{id,title,panels:[{title,width,height,rooms,notes,
+ *          terrain?,paths?,decor?}}]}
+ * terrain 为地形色块层，paths 为示意小径，decor 为面板级景物；房间带 open 时为露天地点，
+ * 带 ground 时为地面取自地形层的建筑（如泳池）。
  */
 function renderVisualMap(layout, view, callbacks, pageId) {
     const el = document.getElementById('fullscreen_options');
@@ -291,9 +294,24 @@ function renderPanel(panel, view, callbacks) {
     if (panel.width) board.style.width = `${panel.width}px`;
     if (panel.height) board.style.height = `${panel.height}px`;
 
-    // 房间地面：room.x/y/w/h 为网格单位，乘 MAP_GRID_SIZE 转像素
+    // 地形层：露天地面（草地、水面、铺装等），先于地点绘制；后画的色块覆盖先画的。
+    for (const patch of panel.terrain || []) {
+        board.appendChild(renderTerrain(patch));
+    }
+
+    // 小径：仅示意通行路线的虚线，不拦截鼠标事件。
+    for (const route of panel.paths || []) {
+        board.appendChild(renderTrail(route));
+    }
+
+    // 房间地面：room.x/y/w/h 为网格单位，乘 MAP_GRID_SIZE 转像素；露天地点不绘制地面。
     for (const room of panel.rooms || []) {
         board.appendChild(renderRoom(room, view, callbacks));
+    }
+
+    // 面板级景物：不属于任何地点的树木、波浪、船只等，位于墙体层之下。
+    for (const item of panel.decor || []) {
+        board.appendChild(renderSceneDecor(item));
     }
 
     // 统一墙体层：覆盖整个画板，逐格渲染墙砖（不拦截鼠标事件）
@@ -331,6 +349,10 @@ function renderRoom(room, view, callbacks) {
     if (room.w) roomEl.style.width = `${room.w * MAP_GRID_SIZE}px`;
     if (room.h) roomEl.style.height = `${room.h * MAP_GRID_SIZE}px`;
     if (room.tone) roomEl.classList.add(`tone-${room.tone}`);
+    // 露天地点：仅有地点标记与装饰，地面由地形层提供。
+    if (room.open) roomEl.classList.add('is-open');
+    // 地面取自地形层的建筑（如泳池）：不绘制室内地面，墙体照常绘制。
+    if (room.ground) roomEl.classList.add('is-ground');
 
     // 目的地按钮：居中显示，data-node 为节点 id
     const nodeInfo = view.nodes ? view.nodes[room.node] : null;
@@ -348,6 +370,11 @@ function renderRoom(room, view, callbacks) {
         name.className = 'visual-map-dest-name';
         name.textContent = label;
         btn.append(index, name);
+        // 标签默认居中；露天地点可用 labelAt([x, y])（相对房间左上角的像素）把标记放到岸上等位置。
+        if (Array.isArray(room.labelAt)) {
+            btn.style.left = `${room.labelAt[0]}px`;
+            btn.style.top = `${room.labelAt[1]}px`;
+        }
         btn.title = `${nodeInfo.name}（${nodeInfo.time}分钟）${nodeInfo.locked ? ' · 已锁门' : ''}`;
 
         const isCurrent = room.node === view.current_node;
@@ -377,6 +404,56 @@ function renderRoom(room, view, callbacks) {
     }
 
     return roomEl;
+}
+
+/**
+ * 渲染地形色块：格网坐标换算像素；radius 为可选 CSS 圆角，用于湖面等柔和轮廓
+ */
+function renderTerrain(patch) {
+    const el = document.createElement('div');
+    el.className = `visual-map-terrain terrain-${patch.kind}`;
+    el.style.left = `${patch.x * MAP_GRID_SIZE}px`;
+    el.style.top = `${patch.y * MAP_GRID_SIZE}px`;
+    el.style.width = `${patch.w * MAP_GRID_SIZE}px`;
+    el.style.height = `${patch.h * MAP_GRID_SIZE}px`;
+    if (patch.radius) {
+        el.style.borderRadius = typeof patch.radius === 'number' ? `${patch.radius}px` : patch.radius;
+    }
+    return el;
+}
+
+/**
+ * 渲染小径：折线的每一段为一条按角度旋转的虚线
+ */
+function renderTrail(route) {
+    const el = document.createElement('div');
+    el.className = 'visual-map-trail';
+    const points = route.points || [];
+    for (let i = 1; i < points.length; i++) {
+        const [x0, y0] = points[i - 1];
+        const [x1, y1] = points[i];
+        const dx = (x1 - x0) * MAP_GRID_SIZE;
+        const dy = (y1 - y0) * MAP_GRID_SIZE;
+        const seg = document.createElement('span');
+        seg.className = 'visual-map-trail-seg';
+        seg.style.left = `${x0 * MAP_GRID_SIZE}px`;
+        seg.style.top = `${y0 * MAP_GRID_SIZE}px`;
+        seg.style.width = `${Math.hypot(dx, dy)}px`;
+        seg.style.transform = `rotate(${Math.atan2(dy, dx)}rad)`;
+        el.appendChild(seg);
+    }
+    return el;
+}
+
+/**
+ * 渲染面板级景物：画板像素坐标，与房间装饰共用 .decor-{kind} 样式
+ */
+function renderSceneDecor(item) {
+    const el = document.createElement('span');
+    el.className = `visual-map-decor decor-${item.kind}`;
+    el.style.left = `${item.x}px`;
+    el.style.top = `${item.y}px`;
+    return el;
 }
 /**
  * 渲染注释：面板绝对坐标；数据带 exit 时按钮打开 leave 区域选择，

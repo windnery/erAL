@@ -1,0 +1,316 @@
+/* ==========================================================================
+   露景地图公园景物：花坛、凉亭、芦苇、汀步石、石灯笼、小拱桥、小鸭、篱笆。
+   极简线条、低饱和配色，全部由 border / background / 伪元素绘制。
+   所有装饰继承 map_panel.css 中 .visual-map-decor 的绝对定位与不拦截鼠标事件。
+   ========================================================================== */
+
+/* 花坛：圆角外框内两排错位的三色小花点 */
+.decor-flowerbed {
+    width: 64px;
+    height: 14px;
+    border: 1px solid #6f7a68;
+    border-radius: 2px;
+    background-color: rgba(111, 154, 106, 0.12);
+}
+
+.decor-flowerbed::before {
+    content: '';
+    position: absolute;
+    left: 3px;
+    top: 2px;
+    width: 56px;
+    height: 8px;
+    background:
+        radial-gradient(circle, #a88478 1px, transparent 1.5px) 0 0 / 8px 8px repeat-x,
+        radial-gradient(circle, #c9b57a 1px, transparent 1.5px) 4px 0 / 8px 8px repeat-x;
+}
+
+.decor-flowerbed::after {
+    content: '';
+    position: absolute;
+    left: 3px;
+    top: 9px;
+    width: 56px;
+    height: 2px;
+    background: radial-gradient(circle, #9a8ab0 1px, transparent 1.5px) 0 0 / 8px 8px repeat-x;
+}
+
+/* 凉亭：三角屋顶 + 檐下横线 + 四根立柱 + 台基 */
+.decor-pavilion {
+    width: 84px;
+    height: 60px;
+    background-color: transparent;
+}
+
+.decor-pavilion::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 14px;
+    width: 84px;
+    height: 44px;
+    background:
+        linear-gradient(#a8977a, #a8977a) 8px 0 / 1px 32px no-repeat,
+        linear-gradient(#a8977a, #a8977a) 32px 0 / 1px 32px no-repeat,
+        linear-gradient(#a8977a, #a8977a) 52px 0 / 1px 32px no-repeat,
+        linear-gradient(#a8977a, #a8977a) 76px 0 / 1px 32px no-repeat,
+        linear-gradient(#a8977a, #a8977a) 0 0 / 84px 1px no-repeat,
+        linear-gradient(#8a7355, #8a7355) 0 44px / 84px 2px no-repeat;
+}
+
+.decor-pavilion::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 0;
+    height: 0;
+    border-left: 42px solid transparent;
+    border-right: 42px solid transparent;
+    border-bottom: 14px solid rgba(138, 122, 106, 0.4);
+}
+
+/* 芦苇：三根细茎，其中两根带椭圆穗 */
+.decor-reeds {
+    width: 16px;
+    height: 22px;
+    background-color: transparent;
+}
+
+.decor-reeds::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 16px;
+    height: 22px;
+    background:
+        linear-gradient(#7d9a6f, #7d9a6f) 2px 8px / 1px 14px no-repeat,
+        linear-gradient(#7d9a6f, #7d9a6f) 8px 2px / 1px 20px no-repeat,
+        linear-gradient(#7d9a6f, #7d9a6f) 13px 4px / 1px 18px no-repeat;
+}
+
+.decor-reeds::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 16px;
+    height: 22px;
+    background:
+        linear-gradient(#a8977a, #a8977a) 7px 0 / 3px 5px no-repeat,
+        linear-gradient(#a8977a, #a8977a) 12px 2px / 3px 5px no-repeat;
+    border-radius: 50%;
+}
+
+/* 汀步石：三个错落的小椭圆石板 */
+.decor-stones {
+    width: 28px;
+    height: 10px;
+    background-color: transparent;
+}
+
+.decor-stones::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 5px;
+    width: 8px;
+    height: 5px;
+    border: 1px solid #6d6d66;
+    border-radius: 50%;
+    background-color: #3a3a36;
+}
+
+.decor-stones::after {
+    content: '';
+    position: absolute;
+    left: 10px;
+    top: 1px;
+    width: 8px;
+    height: 5px;
+    border: 1px solid #6d6d66;
+    border-radius: 50%;
+    background-color: #3a3a36;
+}
+
+/* 汀步石第三块：叠在主体类上补画，保证三块齐全 */
+.decor-stones {
+    background: linear-gradient(#3a3a36, #3a3a36) 20px 0 / 8px 5px no-repeat;
+    border-radius: 50%;
+}
+
+/* 石灯笼：圆帽 + 灯室方框（内透灯光点）+ 短柱 */
+.decor-lantern {
+    width: 10px;
+    height: 18px;
+    background-color: transparent;
+}
+
+.decor-lantern::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 10px;
+    height: 3px;
+    border-radius: 5px 5px 0 0;
+    background-color: #a8977a;
+}
+
+.decor-lantern::after {
+    content: '';
+    position: absolute;
+    left: 2px;
+    top: 4px;
+    width: 6px;
+    height: 12px;
+    border: 1px solid #8a93a0;
+    background:
+        radial-gradient(circle, rgba(201, 181, 122, 0.5) 1px, transparent 1.5px) 2px 2px / 6px 6px no-repeat,
+        linear-gradient(#8a93a0, #8a93a0) 4px 7px / 2px 6px no-repeat;
+}
+
+/* 小鸭：左下椭圆身体 + 右上圆头 + 砖红小喙 */
+.decor-duck {
+    width: 14px;
+    height: 10px;
+    background-color: transparent;
+}
+
+.decor-duck::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 4px;
+    width: 9px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: rgba(168, 151, 122, 0.6);
+}
+
+.decor-duck::after {
+    content: '';
+    position: absolute;
+    left: 9px;
+    top: 0;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background-color: #a8977a;
+}
+
+/* ===== 补充景物 ===== */
+
+/* 秋千架：横梁 + 左右立柱 + 两副吊绳与座板 */
+.decor-swing {
+    width: 40px;
+    height: 30px;
+    background:
+        linear-gradient(#8a93a0, #8a93a0) 0 2px / 40px 1px no-repeat,
+        linear-gradient(#8a93a0, #8a93a0) 3px 2px / 1px 27px no-repeat,
+        linear-gradient(#8a93a0, #8a93a0) 36px 2px / 1px 27px no-repeat,
+        linear-gradient(#8a7355, #8a7355) 11px 3px / 1px 16px no-repeat,
+        linear-gradient(#8a7355, #8a7355) 16px 3px / 1px 16px no-repeat,
+        linear-gradient(#8a7355, #8a7355) 24px 3px / 1px 16px no-repeat,
+        linear-gradient(#8a7355, #8a7355) 29px 3px / 1px 16px no-repeat,
+        linear-gradient(#a8977a, #a8977a) 10px 19px / 7px 2px no-repeat,
+        linear-gradient(#a8977a, #a8977a) 23px 19px / 7px 2px no-repeat;
+}
+
+/* 滑梯：梯子竖档 + 斜滑道 + 末端缓冲垫 */
+.decor-slide {
+    width: 30px;
+    height: 24px;
+    background:
+        linear-gradient(#8a93a0, #8a93a0) 3px 5px / 1px 18px no-repeat,
+        linear-gradient(#8a93a0, #8a93a0) 9px 5px / 1px 18px no-repeat,
+        linear-gradient(rgba(138, 147, 160, 0.6), rgba(138, 147, 160, 0.6)) 3px 8px / 7px 1px no-repeat,
+        linear-gradient(rgba(138, 147, 160, 0.6), rgba(138, 147, 160, 0.6)) 3px 12px / 7px 1px no-repeat,
+        linear-gradient(rgba(138, 147, 160, 0.6), rgba(138, 147, 160, 0.6)) 3px 16px / 7px 1px no-repeat,
+        linear-gradient(rgba(138, 147, 160, 0.6), rgba(138, 147, 160, 0.6)) 3px 20px / 7px 1px no-repeat;
+}
+
+.decor-slide::before {
+    content: '';
+    position: absolute;
+    left: 8px;
+    top: 5px;
+    width: 23px;
+    height: 2px;
+    background-color: rgba(138, 147, 160, 0.7);
+    transform: rotate(38deg);
+    transform-origin: left center;
+}
+
+.decor-slide::after {
+    content: '';
+    position: absolute;
+    left: 21px;
+    top: 20px;
+    width: 8px;
+    height: 2px;
+    border-radius: 2px;
+    background-color: #a8977a;
+}
+
+/* 荷叶：椭圆叶面 + 边缘小花苞点 */
+.decor-lotus {
+    width: 12px;
+    height: 10px;
+}
+
+.decor-lotus::before {
+    content: '';
+    position: absolute;
+    left: 1px;
+    top: 1px;
+    width: 10px;
+    height: 8px;
+    border: 1px solid #6f9a6a;
+    border-radius: 50%;
+    background-color: rgba(111, 154, 106, 0.28);
+}
+
+.decor-lotus::after {
+    content: '';
+    position: absolute;
+    left: 8px;
+    top: 2px;
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background-color: #9a8ab0;
+}
+
+/* 倒木：圆角木身 + 右端断面 + 两条竖向纹理 */
+.decor-log {
+    width: 26px;
+    height: 10px;
+    background:
+        linear-gradient(rgba(138, 115, 85, 0.4), rgba(138, 115, 85, 0.4)) 8px 3px / 1px 3px no-repeat,
+        linear-gradient(rgba(138, 115, 85, 0.4), rgba(138, 115, 85, 0.4)) 14px 3px / 1px 3px no-repeat;
+}
+
+.decor-log::before {
+    content: '';
+    position: absolute;
+    left: 1px;
+    top: 1px;
+    width: 24px;
+    height: 7px;
+    border: 1px solid #8a7355;
+    border-radius: 4px;
+    background-color: rgba(138, 115, 85, 0.18);
+}
+
+.decor-log::after {
+    content: '';
+    position: absolute;
+    right: 1px;
+    top: 2px;
+    width: 5px;
+    height: 5px;
+    border: 1px solid #a8977a;
+    border-radius: 50%;
+}

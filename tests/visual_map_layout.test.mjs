@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import { getMapLayout, getWallTiles, MAP_GRID_SIZE } from '../frontend/js/ui/map_layouts.js';
 
@@ -45,8 +45,7 @@ for (const [region, count] of [
     // 新增三个单页区域也纳入墙体与真实连接校验。
     ['office', 3], ['library', 3], ['shop_street', 9],
     ['entertainment_center', 5], ['public_bath', 4], ['medical_center', 2],
-    // 海滨休闲区、港区公园、港区码头与运动区。
-    ['seaside', 5], ['park', 4], ['harbor', 4], ['sports_area', 9],
+    // 海滨休闲区、港区公园、港区码头与运动区是露景地图，另行按露景规则校验。
 ]) {
     test(`${region} 网格墙体、完整门洞与实际地图连接一致`, () => {
         const nodes = loadNodes(region);
@@ -222,15 +221,19 @@ test('三区域装饰类型符合各自定位', () => {
     assert.ok(fountainDecor && fountainDecor.y < 60);
 });
 
-for (const [region, entry, decorKinds] of [
-    ['entertainment_center', 'lobby', ['console', 'screen', 'speaker']],
-    ['public_bath', 'lobby', ['locker', 'pool']],
-    ['medical_center', 'clinic', ['medical_cross', 'bed']],
-    ['seaside', 'promenade', ['parasol', 'tree', 'lamp']],
-    ['park', 'garden', ['tree', 'planter', 'bench']],
-    ['harbor', 'plaza', ['crane', 'bench', 'lamp']],
-    ['sports_area', 'entrance', ['hoop', 'net', 'goal', 'dumbbell', 'lanes', 'shower']],
-]) {
+// 各区域入口与设施装饰：露景区域的入口是露天地点（没有门洞），装饰分散在露天地点与面板上。
+const THEME_REGIONS = [
+    ['entertainment_center', 'lobby', 'indoor', ['console', 'screen', 'speaker']],
+    ['public_bath', 'lobby', 'indoor', ['locker', 'pool']],
+    ['medical_center', 'clinic', 'indoor', ['medical_cross', 'bed']],
+    ['seaside', 'promenade', 'landscape', ['parasol', 'tree', 'lamp', 'palm', 'wave', 'boat', 'gull']],
+    ['park', 'garden', 'landscape', ['flowerbed', 'fountain', 'swing', 'slide', 'lantern', 'duck', 'lotus']],
+    ['harbor', 'plaza', 'landscape', ['crane', 'bench', 'lamp', 'stack', 'ship', 'lighthouse', 'dolphin', 'kiosk']],
+    ['sports_area', 'entrance', 'landscape',
+        ['hoop', 'net', 'goal', 'dumbbell', 'shower', 'treadmill', 'rack', 'banner', 'bleacher']],
+];
+
+for (const [region, entry, style, decorKinds] of THEME_REGIONS) {
     test(`${region} 特色主题、入口与设施装饰`, () => {
         const nodes = loadNodes(region);
         const layout = getMapLayout({ region, nodes, current_node: entry });
@@ -240,8 +243,16 @@ for (const [region, entry, decorKinds] of [
         const exits = panel.notes.filter(note => note.exit);
         assert.equal(exits.length, 1);
         const rootRoom = panel.rooms.find(room => room.node === entry);
-        assert.ok(rootRoom.openings.left.length > 0);
-        const kinds = new Set(panel.rooms.flatMap(room => room.decor.map(decor => decor.kind)));
+        const kinds = new Set([
+            ...panel.rooms.flatMap(room => room.decor.map(decor => decor.kind)),
+            ...(panel.decor || []).map(decor => decor.kind),
+        ]);
+        if (style === 'landscape') {
+            // 露景地图：入口是露天地点，出口是地面道路而不是外墙门洞。
+            assert.equal(rootRoom.open, true);
+        } else {
+            assert.ok(rootRoom.openings.left.length > 0);
+        }
         for (const kind of decorKinds) assert.ok(kinds.has(kind), kind);
     });
 }
@@ -288,61 +299,274 @@ test('三区域门洞与地图连接一致且出口在外墙', () => {
     }
 });
 
-// 海滨休闲区、港区公园、港区码头与运动区：单页尺寸、出口标记与露天/室内色调。
-const OUTDOOR_REGIONS = [
-    ['seaside', '海滨休闲区', { width: 600, height: 408 }, { x: 55, y: 204 },
+// 露景地图：墙砖只表示建筑，露天地点不设墙、以地形为地面、以相邻表示通行。
+const LANDSCAPE_REGIONS = [
+    // 区域、标题、面板尺寸、出口标记坐标、露天地点。
+    ['seaside', '海滨休闲区', { width: 600, height: 468 }, { x: 55, y: 228 },
         ['promenade', 'beach', 'viewpoint', 'fishing_spot']],
-    ['park', '港区公园', { width: 552, height: 360 }, { x: 55, y: 60 },
+    ['park', '港区公园', { width: 600, height: 408 }, { x: 55, y: 164 },
         ['garden', 'lawn', 'pavilion', 'lakefront']],
-    ['harbor', '港区码头', { width: 600, height: 312 }, { x: 42, y: 228 },
+    ['harbor', '港区码头', { width: 600, height: 408 }, { x: 55, y: 252 },
         ['plaza', 'pier', 'berths']],
-    ['sports_area', '运动区', { width: 852, height: 324 }, { x: 55, y: 276 },
-        ['entrance', 'basketball_court', 'sports_field', 'tennis_court']],
+    ['sports_area', '运动区', { width: 840, height: 432 }, { x: 163, y: 372 },
+        ['sports_field', 'rest_area', 'basketball_court', 'entrance', 'tennis_court']],
 ];
 
-for (const [region, title, size, exitNote, outdoorIds] of OUTDOOR_REGIONS) {
-    test(`${region} 单页尺寸、出口标记与露天区域色调`, () => {
+// 景物尺寸与地形样式取自样式表，保证布局引用的每种景物和地形都有对应样式。
+function readMapStyles() {
+    const dir = new URL('../frontend/css/ui/', import.meta.url);
+    const sizes = new Map(), terrains = new Set();
+    for (const name of readdirSync(dir).filter(file => /^map_.*\.css$/.test(file))) {
+        const css = readFileSync(new URL(name, dir), 'utf8');
+        for (const [, kind, body] of css.matchAll(/\.decor-([a-z_]+)\s*\{([^}]*)\}/g)) {
+            const width = /(?:^|;)\s*width:\s*(\d+)px/.exec(body);
+            const height = /(?:^|;)\s*height:\s*(\d+)px/.exec(body);
+            if (width && height) sizes.set(kind, [Number(width[1]), Number(height[1])]);
+        }
+        for (const [, kind] of css.matchAll(/\.terrain-([a-z_]+)/g)) terrains.add(kind);
+    }
+    return { sizes, terrains };
+}
+
+const hit = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
+const box = (x, y, w, h) => [x, y, x + w, y + h];
+const inside = (inner, outer) => inner[0] >= outer[0] && inner[1] >= outer[1]
+    && inner[2] <= outer[2] && inner[3] <= outer[3];
+// 地点标记的占位：两行文字高 54px，宽随字数变化，四周留少量余量。
+function labelBox(room, name) {
+    const width = Math.max(40, name.length * 16) + 8;
+    const [cx, cy] = Array.isArray(room.labelAt)
+        ? [room.x * MAP_GRID_SIZE + room.labelAt[0], room.y * MAP_GRID_SIZE + room.labelAt[1]]
+        : [(room.x + room.w / 2) * MAP_GRID_SIZE, (room.y + room.h / 2) * MAP_GRID_SIZE];
+    return box(cx - width / 2 - 4, cy - 27, width + 8, 54);
+}
+// 地点的每个格子是否都被指定地形覆盖。
+function coveredBy(patches, room) {
+    for (let cx = room.x; cx < room.x + room.w; cx++) {
+        for (let cy = room.y; cy < room.y + room.h; cy++) {
+            if (!patches.some(patch => cx >= patch.x && cx < patch.x + patch.w && cy >= patch.y && cy < patch.y + patch.h)) return false;
+        }
+    }
+    return true;
+}
+// 植被、波浪等环境景物允许交叠；凉亭、遮阳棚是棚顶，允许罩在桌椅上。
+const SOFT_DECOR = new Set(['tree', 'pine', 'bush', 'wave', 'gull', 'lotus', 'reeds']);
+const ROOF_DECOR = new Set(['pavilion', 'canopy']);
+
+for (const [region, title, size, exitNote, openIds] of LANDSCAPE_REGIONS) {
+    test(`${region} 露景布局：墙体只在建筑上，露天相邻即连通，地面与景物完整`, () => {
+        const { sizes, terrains } = readMapStyles();
         const nodes = loadNodes(region);
-        const layout = getMapLayout({ region, nodes, current_node: Object.keys(nodes)[0] });
+        const regions = JSON.parse(readFileSync(new URL('../data/maps/_regions.json', import.meta.url), 'utf8'));
+        const entry = regions[region].entry_node;
+        const layout = getMapLayout({ region, nodes, current_node: entry });
         assert.equal(layout.pages.length, 1);
         assert.equal(layout.defaultPage, region);
         const panel = layout.pages[0].panels[0];
         assert.equal(panel.title, title);
         assert.equal(panel.width, size.width);
         assert.equal(panel.height, size.height);
-        // 出口标记位于入口房间左门旁。
+        const board = box(0, 0, panel.width, panel.height);
+        const rectOf = room => box(room.x * MAP_GRID_SIZE, room.y * MAP_GRID_SIZE,
+            room.w * MAP_GRID_SIZE, room.h * MAP_GRID_SIZE);
+
+        // 地点覆盖全部节点；露天标记与预期一致，坐标为整数格网且在画板内。
+        assert.deepEqual(panel.rooms.map(room => room.node).sort(), Object.keys(nodes).sort());
+        for (const room of panel.rooms) {
+            assert.ok([room.x, room.y, room.w, room.h].every(Number.isInteger), room.node);
+            assert.equal(room.open === true, openIds.includes(room.node), `${room.node} 露天标记`);
+            assert.ok(inside(rectOf(room), board), `${room.node} 越出画板`);
+            if (room.ground) assert.notEqual(room.open, true, `${room.node} 的 ground 只用于建筑`);
+        }
+
+        // 墙体：全部落在建筑外围；露天地点自身不设墙（相邻建筑的外围可以压在其边界上）；
+        // 建筑边界除 5 格门洞外全是墙。
+        const tiles = getWallTiles(panel.rooms);
+        const walls = new Set(tiles.map(tile => key(tile.x, tile.y)));
+        assert.equal(walls.size, tiles.length, '墙格不能重复');
+        const buildingEdges = new Set();
+        for (const room of panel.rooms) {
+            if (room.open) continue;
+            const { x, y, w, h } = room;
+            for (let offset = 0; offset <= w; offset++) {
+                buildingEdges.add(key(x + offset, y));
+                buildingEdges.add(key(x + offset, y + h));
+            }
+            for (let offset = 0; offset <= h; offset++) {
+                buildingEdges.add(key(x, y + offset));
+                buildingEdges.add(key(x + w, y + offset));
+            }
+        }
+        for (const cell of walls) assert.ok(buildingEdges.has(cell), `墙格 ${cell} 不属于任何建筑`);
+        for (const room of panel.rooms) {
+            const { x, y, w, h, openings = {} } = room;
+            const edges = [
+                ['top', w, offset => key(x + offset, y)],
+                ['bottom', w, offset => key(x + offset, y + h)],
+                ['left', h, offset => key(x, y + offset)],
+                ['right', h, offset => key(x + w, y + offset)],
+            ];
+            for (const [side, length, cell] of edges) {
+                const spans = openings[side] || [];
+                if (room.open) {
+                    assert.equal(spans.length, 0, `${room.node} 露天地点不应有门洞`);
+                    for (let offset = 0; offset <= length; offset++) {
+                        assert.ok(!walls.has(cell(offset)) || buildingEdges.has(cell(offset)),
+                            `${room.node} ${side} 第${offset}格 露天地点不应有墙`);
+                    }
+                } else {
+                    for (let offset = 0; offset <= length; offset++) {
+                        const open = spans.some(([start, end]) => offset >= start && offset < end);
+                        assert.equal(walls.has(cell(offset)), !open, `${room.node} ${side} 第${offset}格`);
+                    }
+                }
+            }
+        }
+
+        // 地图上相邻的地点有且只有真实可通行连接才应相邻；两栋建筑相邻时按 5 格门洞判定。
+        panel.rooms.forEach((a, i) => {
+            for (const b of panel.rooms.slice(i + 1)) {
+                const shared = sharedEdge(a, b);
+                const linked = Object.hasOwn(nodes[a.node].links, b.node);
+                if (a.open || b.open) {
+                    assert.equal(shared.length > 0, linked, `${a.node} ↔ ${b.node} 露天地点相邻应与连接一致`);
+                } else {
+                    const gap = shared.filter(cell => !walls.has(cell));
+                    assert.equal(gap.length > 0, linked, `${a.node} ↔ ${b.node}`);
+                    if (linked) assert.equal(gap.length, 5, '建筑间通行门洞应完整留出五格');
+                }
+            }
+        });
+
+        // 地形：整数格网、尺寸为正、有样式、在画板内；露天地点与 ground 建筑的每个格子都有地面。
+        const patches = panel.terrain || [];
+        assert.ok(patches.length > 0, '露景地图需要地形层');
+        for (const patch of patches) {
+            assert.ok([patch.x, patch.y, patch.w, patch.h].every(Number.isInteger));
+            assert.ok(patch.w > 0 && patch.h > 0, `地形 ${patch.kind} 尺寸应为正`);
+            assert.ok(terrains.has(patch.kind), `缺少地形样式 .terrain-${patch.kind}`);
+            assert.ok(inside(box(patch.x * MAP_GRID_SIZE, patch.y * MAP_GRID_SIZE,
+                patch.w * MAP_GRID_SIZE, patch.h * MAP_GRID_SIZE), board), `地形 ${patch.kind} 越出画板`);
+        }
+        for (const room of panel.rooms) {
+            if (room.open || room.ground) assert.ok(coveredBy(patches, room), `${room.node} 有格子没有地面`);
+        }
+        for (const route of panel.paths || []) {
+            assert.ok(route.points.length >= 2, '小径至少需要两个点');
+            for (const [x, y] of route.points) {
+                assert.ok(Number.isInteger(x) && Number.isInteger(y));
+                assert.ok(x * MAP_GRID_SIZE >= 0 && x * MAP_GRID_SIZE <= panel.width
+                    && y * MAP_GRID_SIZE >= 0 && y * MAP_GRID_SIZE <= panel.height, '小径越出画板');
+            }
+        }
+
+        // 地点标记与景物：景物有样式、留在所属地点（或画板）内、不压住地点标记；面板景物不压住建筑。
+        const labels = panel.rooms.map(room => ({ node: room.node, r: labelBox(room, room.label || nodes[room.node].name) }));
+        for (const label of labels) assert.ok(inside(label.r, board), `${label.node} 标签越出画板`);
+        const items = [];
+        for (const room of panel.rooms) {
+            const rect = rectOf(room);
+            for (const decor of room.decor) {
+                const size = decor.kind === 'counter' ? [room.w * MAP_GRID_SIZE * 0.7, 8] : sizes.get(decor.kind);
+                assert.ok(size, `缺少景物样式或尺寸 .decor-${decor.kind}`);
+                const r = box(rect[0] + decor.x, rect[1] + decor.y, size[0], size[1]);
+                items.push({ id: `${room.node}.${decor.kind}`, kind: decor.kind, r });
+                assert.ok(r[0] >= rect[0] + 6 && r[1] >= rect[1] + 6 && r[2] <= rect[2] - 6 && r[3] <= rect[3] - 6,
+                    `${room.node}.${decor.kind} 越出地点`);
+            }
+        }
+        for (const decor of panel.decor || []) {
+            const size = sizes.get(decor.kind);
+            assert.ok(size, `缺少面板景物样式或尺寸 .decor-${decor.kind}`);
+            const r = box(decor.x, decor.y, size[0], size[1]);
+            items.push({ id: `面板.${decor.kind}`, kind: decor.kind, r });
+            assert.ok(r[0] >= 6 && r[1] >= 6 && r[2] <= panel.width - 6 && r[3] <= panel.height - 6,
+                `面板景物 ${decor.kind} 越出画板`);
+            for (const room of panel.rooms) {
+                if (!room.open) assert.ok(!hit(r, rectOf(room)), `面板景物 ${decor.kind} 压住建筑 ${room.node}`);
+            }
+        }
+        assert.ok(items.length >= 20, '露景地图的景物应足够丰富');
+        items.forEach((item, i) => {
+            for (const label of labels) assert.ok(!hit(item.r, label.r), `${item.id} 压住标签 ${label.node}`);
+            for (const other of items.slice(i + 1)) {
+                const allowed = (SOFT_DECOR.has(item.kind) && SOFT_DECOR.has(other.kind))
+                    || ROOF_DECOR.has(item.kind) || ROOF_DECOR.has(other.kind);
+                if (!allowed) assert.ok(!hit(item.r, other.r), `${item.id} 与 ${other.id} 重叠`);
+            }
+        });
+
+        // 标记：出口唯一、位于入口地点内；所有标记不压住地点标记与景物。
         const exits = panel.notes.filter(note => note.exit === true);
         assert.equal(exits.length, 1);
         assert.deepEqual({ x: exits[0].x, y: exits[0].y }, exitNote);
         assert.ok(exits[0].text.includes('离开'));
-        // 露天地点使用室外色调，其余为室内。
-        for (const item of panel.rooms) {
-            assert.equal(item.tone === 'outdoor', outdoorIds.includes(item.node), `${item.node} 色调`);
+        const home = rectOf(panel.rooms.find(room => room.node === entry));
+        for (const note of panel.notes) {
+            const r = box(note.x - 27, note.y - 11, 54, 22);
+            assert.ok(inside(r, board), `标记 ${note.text} 越出画板`);
+            if (note.exit) assert.ok(inside(r, home), '出口标记应位于入口地点内');
+            for (const label of labels) assert.ok(!hit(r, label.r), `标记 ${note.text} 压住标签 ${label.node}`);
+            for (const item of items) assert.ok(!hit(r, item.r), `标记 ${note.text} 与 ${item.id} 重叠`);
         }
     });
 }
 
-// 运动区交叉连接：入口通六处，更衣间通五处，四间设施上通更衣间、下通入口。
-test('运动区门洞与地图连接一致', () => {
+// 项目所有者试玩反馈：公园湖面没有船；游泳池是整栋建筑的水面，而不是楼里的一条小水槽。
+test('露景细节：公园湖中无船，游泳池为水面建筑', () => {
+    const panelOf = region => getMapLayout({
+        region, nodes: loadNodes(region), current_node: Object.keys(loadNodes(region))[0],
+    }).pages[0].panels[0];
+    const park = panelOf('park');
+    const parkKinds = park.rooms.flatMap(room => room.decor.map(decor => decor.kind))
+        .concat(park.decor.map(decor => decor.kind));
+    assert.ok(!parkKinds.includes('boat'));
+    const lake = park.terrain.find(patch => patch.kind === 'lake');
+    assert.ok(lake.w * MAP_GRID_SIZE >= 200 && lake.h * MAP_GRID_SIZE >= 100, '湖面应有足够大小');
+
+    const sports = panelOf('sports_area');
+    const pool = sports.rooms.find(room => room.node === 'swimming_pool');
+    assert.equal(pool.ground, true);
+    assert.ok(coveredBy(sports.terrain.filter(patch => patch.kind === 'poolwater'), pool), '游泳池整栋建筑都应是水面');
+});
+
+// 运动区建筑之间的门洞：更衣间底部四门通四间设施、右门通洗浴间；健身房与游泳池上通更衣间、下通入口广场。
+test('运动区建筑门洞与地图连接一致', () => {
     const panel = getMapLayout({
         region: 'sports_area', nodes: loadNodes('sports_area'), current_node: 'entrance',
     }).pages[0].panels[0];
     const roomOf = id => panel.rooms.find(item => item.node === id);
-    // 入口顶部六门自左至右：篮球场、运动场、健身房、休息区、游泳池、网球场。
-    assert.deepEqual(roomOf('entrance').openings.top,
-        [...door(4), ...door(12), ...door(24), ...door(36), ...door(48), ...door(64)]);
-    assert.deepEqual(roomOf('entrance').openings.left, door(4));
-    // 更衣间底部四门对准四间设施，左门通洗浴间。
     assert.deepEqual(roomOf('changing_room').openings.bottom,
-        [...door(3), ...door(15), ...door(27), ...door(39)]);
-    assert.deepEqual(roomOf('changing_room').openings.left, door(4));
-    assert.deepEqual(roomOf('shower_room').openings.right, door(4));
-    for (const id of ['sports_field', 'gym', 'rest_area', 'swimming_pool']) {
-        assert.deepEqual(roomOf(id).openings.top, door(3), id);
-        assert.deepEqual(roomOf(id).openings.bottom, door(3), id);
+        [...door(6), ...door(19), ...door(29), ...door(44)]);
+    assert.deepEqual(roomOf('changing_room').openings.right, door(4));
+    assert.deepEqual(roomOf('shower_room').openings.left, door(4));
+    assert.deepEqual(roomOf('gym').openings, { top: door(5), bottom: door(5) });
+    assert.deepEqual(roomOf('swimming_pool').openings, { top: door(7), bottom: door(7) });
+    // 露天地点没有门洞，以相邻表示通行。
+    for (const id of ['sports_field', 'rest_area', 'entrance', 'basketball_court', 'tennis_court']) {
+        assert.equal(roomOf(id).open, true, id);
+        assert.deepEqual(Object.keys(roomOf(id).openings), []);
     }
-    assert.deepEqual(roomOf('basketball_court').openings.bottom, door(4));
-    assert.deepEqual(roomOf('tennis_court').openings.bottom, door(4));
+});
+
+// 本地模型的行锚点编辑可能把 read 输出里的“xxx|”前缀写进文件，使之后的规则全部失效；
+// 同时校验样式表花括号成对、@import 位于规则之前（否则浏览器会忽略）。
+test('地图样式与脚本没有残留行锚点，样式表结构完整', () => {
+    const cssDir = new URL('../frontend/css/ui/', import.meta.url);
+    for (const name of readdirSync(cssDir).filter(file => /^map_.*\.css$/.test(file))) {
+        const css = readFileSync(new URL(name, cssDir), 'utf8');
+        const leaked = css.split('\n').findIndex(line => /^[0-9a-f]{3}\|/.test(line));
+        assert.equal(leaked, -1, `${name} 第 ${leaked + 1} 行残留行锚点`);
+        assert.equal((css.match(/\{/g) || []).length, (css.match(/\}/g) || []).length, `${name} 花括号不成对`);
+        const firstRule = css.search(/^[^@\s/*][^{]*\{/m);
+        for (const imported of css.matchAll(/@import/g)) {
+            assert.ok(firstRule === -1 || imported.index < firstRule, `${name} 的 @import 必须位于规则之前`);
+        }
+    }
+    for (const name of ['map_layouts.js', 'map_panel.js']) {
+        const source = readFileSync(new URL(`../frontend/js/ui/${name}`, import.meta.url), 'utf8');
+        assert.ok(!/^[0-9a-f]{3}\|/m.test(source), `${name} 残留行锚点`);
+    }
 });
 
 // region 为空或缺失时安全返回 null。

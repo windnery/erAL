@@ -1,0 +1,641 @@
+/* ==========================================================================
+   露景地图公共景物：树木、栏杆、台阶、海浪、船只、沙滩用品等。极简线条、低饱和。
+   所有装饰继承 map_panel.css 中 .visual-map-decor 的绝对定位与不拦截鼠标事件。
+   ========================================================================== */
+
+/* 松树：两层半透明三角 + 树干 */
+.decor-pine {
+    width: 24px;
+    height: 34px;
+    background: linear-gradient(#7a6f58, #7a6f58) 11px 26px / 2px 8px no-repeat;
+}
+
+.decor-pine::before {
+    content: '';
+    position: absolute;
+    left: 1px;
+    top: 0;
+    width: 0;
+    height: 0;
+    border-left: 11px solid transparent;
+    border-right: 11px solid transparent;
+    border-bottom: 16px solid rgba(111, 154, 106, 0.3);
+}
+
+.decor-pine::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 9px;
+    width: 0;
+    height: 0;
+    border-left: 12px solid transparent;
+    border-right: 12px solid transparent;
+    border-bottom: 18px solid rgba(111, 154, 106, 0.5);
+}
+
+/* 灌木：低矮圆丘 */
+.decor-bush {
+    width: 30px;
+    height: 16px;
+    border: 1px solid #6f9a6a;
+    border-radius: 16px 16px 6px 6px;
+    background-color: rgba(111, 154, 106, 0.14);
+}
+
+/* 栏杆：上沿横线 + 等距立柱 */
+.decor-railing {
+    width: 96px;
+    height: 8px;
+    background-color: transparent;
+    border-top: 1px solid #8a93a0;
+}
+
+.decor-railing::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    background: repeating-linear-gradient(90deg, #8a93a0 0px, #8a93a0 1px, transparent 1px, transparent 12px);
+    opacity: 0.8;
+}
+
+/* 望远镜：斜置镜筒 + 支架立杆 */
+.decor-scope {
+    width: 22px;
+    height: 26px;
+    background-color: transparent;
+}
+
+.decor-scope::before {
+    content: '';
+    position: absolute;
+    left: 1px;
+    top: 7px;
+    width: 20px;
+    height: 5px;
+    border: 1px solid #8a93a0;
+    border-radius: 2px;
+    transform: rotate(-28deg);
+    transform-origin: 0 50%;
+}
+
+.decor-scope::after {
+    content: '';
+    position: absolute;
+    left: 10px;
+    top: 9px;
+    width: 1px;
+    height: 17px;
+    background-color: #8a93a0;
+}
+
+/* 旗帜：旗杆 + 三角旗 */
+.decor-flag {
+    width: 16px;
+    height: 32px;
+    background-color: transparent;
+}
+
+.decor-flag::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background-color: #8a93a0;
+}
+
+.decor-flag::after {
+    content: '';
+    position: absolute;
+    left: 1px;
+    top: 1px;
+    width: 0;
+    height: 0;
+    border-top: 5px solid transparent;
+    border-bottom: 5px solid transparent;
+    border-left: 14px solid #a8977a;
+}
+
+/* 台阶：四级短线 */
+.decor-steps {
+    width: 30px;
+    height: 12px;
+    background: repeating-linear-gradient(0deg, #8a93a0 0px, #8a93a0 1px, transparent 1px, transparent 4px);
+}
+
+/* 海浪：两道起伏的弧线 */
+.decor-wave {
+    width: 36px;
+    height: 8px;
+    background-color: transparent;
+}
+
+.decor-wave::before,
+.decor-wave::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    width: 15px;
+    height: 7px;
+    border: 1px solid #6a94ab;
+    border-color: #6a94ab transparent transparent transparent;
+    border-radius: 50%;
+}
+
+.decor-wave::before {
+    left: 0;
+}
+
+.decor-wave::after {
+    left: 19px;
+    top: 1px;
+}
+
+/* 帆船：弧形船体 + 三角帆 */
+.decor-boat {
+    width: 44px;
+    height: 30px;
+    background-color: transparent;
+}
+
+.decor-boat::before {
+    content: '';
+    position: absolute;
+    left: 3px;
+    bottom: 0;
+    width: 38px;
+    height: 12px;
+    border-bottom: 2px solid #9a9a88;
+    border-radius: 0 0 20px 20px;
+}
+
+.decor-boat::after {
+    content: '';
+    position: absolute;
+    left: 20px;
+    top: 1px;
+    width: 0;
+    height: 0;
+    border-left: 1px solid #9a9a88;
+    border-right: 14px solid transparent;
+    border-bottom: 17px solid rgba(154, 154, 136, 0.55);
+}
+
+/* 浮标：小圆顶 + 锥形底 */
+.decor-buoy {
+    width: 10px;
+    height: 14px;
+    background-color: transparent;
+}
+
+.decor-buoy::before {
+    content: '';
+    position: absolute;
+    left: 2px;
+    top: 0;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: #a8977a;
+}
+
+.decor-buoy::after {
+    content: '';
+    position: absolute;
+    left: 1px;
+    top: 6px;
+    width: 0;
+    height: 0;
+    border-left: 4px solid transparent;
+    border-right: 4px solid transparent;
+    border-top: 7px solid #a8977a;
+}
+
+/* 海鸥：两道细弧 */
+.decor-gull {
+    width: 16px;
+    height: 6px;
+    background-color: transparent;
+}
+
+.decor-gull::before,
+.decor-gull::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    width: 8px;
+    height: 6px;
+    border: 1px solid #9aa3a8;
+    border-color: #9aa3a8 transparent transparent transparent;
+    border-radius: 50%;
+}
+
+.decor-gull::before {
+    left: 0;
+}
+
+.decor-gull::after {
+    right: 0;
+}
+
+/* 雨篷：条纹篷面，挂在餐厅门口 */
+.decor-awning {
+    width: 64px;
+    height: 10px;
+    background: repeating-linear-gradient(90deg, #a8977a 0px, #a8977a 8px, #6f5f52 8px, #6f5f52 16px);
+    border-radius: 0 0 3px 3px;
+}
+
+/* 沙滩垫：横条纹 */
+.decor-mat {
+    width: 40px;
+    height: 16px;
+    background: repeating-linear-gradient(0deg, #7f8fa0 0px, #7f8fa0 3px, #4a5560 3px, #4a5560 6px);
+    border-radius: 2px;
+}
+
+/* 沙滩球：圆 + 一道弧线 */
+.decor-ball {
+    width: 12px;
+    height: 12px;
+    border: 1px solid #a8977a;
+    border-radius: 50%;
+    background-color: transparent;
+}
+
+.decor-ball::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: -1px;
+    width: 5px;
+    height: 12px;
+    border: 1px solid #a8977a;
+    border-radius: 50%;
+    transform: translateX(-50%);
+}
+
+/* 沙堡：城垛 + 小塔楼 */
+.decor-castle {
+    width: 28px;
+    height: 20px;
+    border: 1px solid #a8977a;
+    border-top: 0;
+    background-color: transparent;
+}
+
+.decor-castle::before {
+    content: '';
+    position: absolute;
+    left: -1px;
+    top: -5px;
+    width: 28px;
+    height: 5px;
+    background: repeating-linear-gradient(90deg, #a8977a 0px, #a8977a 4px, transparent 4px, transparent 8px);
+}
+
+.decor-castle::after {
+    content: '';
+    position: absolute;
+    left: 9px;
+    top: -10px;
+    width: 8px;
+    height: 10px;
+    border: 1px solid #a8977a;
+    border-bottom: 0;
+}
+
+/* 瞭望小屋：尖顶 + 屋身 + 两根高脚 */
+.decor-hut {
+    width: 40px;
+    height: 36px;
+    background:
+        linear-gradient(#a8977a, #a8977a) 8px 26px / 1px 10px no-repeat,
+        linear-gradient(#a8977a, #a8977a) 30px 26px / 1px 10px no-repeat;
+}
+
+.decor-hut::before {
+    content: '';
+    position: absolute;
+    left: 2px;
+    top: 12px;
+    width: 34px;
+    height: 14px;
+    border: 1px solid #a8977a;
+}
+
+.decor-hut::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 0;
+    height: 0;
+    border-left: 19px solid transparent;
+    border-right: 19px solid transparent;
+    border-bottom: 12px solid rgba(168, 151, 122, 0.7);
+}
+
+/* 礁石：不规则圆石 */
+.decor-rock {
+    width: 20px;
+    height: 10px;
+    border: 1px solid #6d6d66;
+    border-radius: 60% 40% 45% 55% / 70% 60% 40% 30%;
+    background-color: #3a3a36;
+}
+
+/* 钓竿：斜竿 + 垂入水中的钓线 */
+.decor-rod {
+    width: 24px;
+    height: 30px;
+    background-color: transparent;
+}
+
+.decor-rod::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 10px;
+    width: 22px;
+    height: 1px;
+    background-color: #a8977a;
+    transform: rotate(-32deg);
+    transform-origin: 0 50%;
+}
+
+.decor-rod::after {
+    content: '';
+    position: absolute;
+    left: 18px;
+    top: 0;
+    width: 1px;
+    height: 30px;
+    background: repeating-linear-gradient(180deg, #8a93a0 0px, #8a93a0 3px, transparent 3px, transparent 6px);
+}
+
+/* 水桶 */
+.decor-bucket {
+    width: 12px;
+    height: 12px;
+    border: 1px solid #8a93a0;
+    border-top: 0;
+    border-radius: 0 0 4px 4px;
+    background-color: transparent;
+}
+
+/* ===== 补充景物 ===== */
+
+/* 棕榈树：竖条树干 + 顶端椰果 + 左右两片上弧叶 + 两侧下垂的斜叶 */
+.decor-palm {
+    width: 28px;
+    height: 42px;
+    background:
+        linear-gradient(135deg, transparent 0 9.4px, #6f9a6a 9.4px 10.4px, transparent 10.4px) 0 17px / 14px 11px no-repeat,
+        linear-gradient(225deg, transparent 0 9.4px, #6f9a6a 9.4px 10.4px, transparent 10.4px) 14px 17px / 14px 11px no-repeat,
+        radial-gradient(circle 2px at 14px 17px, #8a7355 98%, transparent),
+        linear-gradient(#8a7355, #8a7355) 13px 17px / 2px 24px no-repeat;
+}
+
+.decor-palm::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 9px;
+    width: 14px;
+    height: 11px;
+    border-top: 2px solid #6f9a6a;
+    border-radius: 14px 14px 0 0 / 11px 11px 0 0;
+    background: transparent;
+    transform: rotate(-14deg);
+}
+
+.decor-palm::after {
+    content: '';
+    position: absolute;
+    left: 14px;
+    top: 9px;
+    width: 14px;
+    height: 11px;
+    border-top: 2px solid #6f9a6a;
+    border-radius: 14px 14px 0 0 / 11px 11px 0 0;
+    background: transparent;
+    transform: rotate(14deg);
+}
+
+/* 贝壳：半椭圆扇形 + 底部短线 */
+.decor-shell {
+    width: 10px;
+    height: 8px;
+    background:
+        linear-gradient(#a8977a, #a8977a) 3px 7px / 4px 1px no-repeat;
+}
+
+.decor-shell::before {
+    content: '';
+    position: absolute;
+    left: 1px;
+    top: 1px;
+    width: 8px;
+    height: 6px;
+    border: 1px solid #c9b57a;
+    border-bottom: 0;
+    border-radius: 8px 8px 0 0 / 6px 6px 0 0;
+    background: rgba(201, 181, 122, 0.3);
+}
+
+/* 海星：两个交叠圆角方块 + 中心浅色点 */
+.decor-starfish {
+    width: 12px;
+    height: 12px;
+    background:
+        radial-gradient(circle 1px at 6px 6px, #c9b57a 98%, transparent);
+}
+
+.decor-starfish::before {
+    content: '';
+    position: absolute;
+    left: 2px;
+    top: 2px;
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    background: rgba(168, 132, 120, 0.55);
+}
+
+.decor-starfish::after {
+    content: '';
+    position: absolute;
+    left: 2px;
+    top: 2px;
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    background: rgba(168, 132, 120, 0.55);
+    transform: rotate(45deg);
+}
+
+/* 螃蟹：椭圆身体 + 双钳 + 四腿 */
+.decor-crab {
+    width: 12px;
+    height: 8px;
+    background:
+        linear-gradient(#a88478, #a88478) 1px 6px / 2px 1px no-repeat,
+        linear-gradient(#a88478, #a88478) 3px 7px / 2px 1px no-repeat,
+        linear-gradient(#a88478, #a88478) 7px 7px / 2px 1px no-repeat,
+        linear-gradient(#a88478, #a88478) 9px 6px / 2px 1px no-repeat;
+}
+
+.decor-crab::before {
+    content: '';
+    position: absolute;
+    left: 3px;
+    top: 3px;
+    width: 6px;
+    height: 4px;
+    border-radius: 50%;
+    background: rgba(168, 132, 120, 0.6);
+}
+
+.decor-crab::after {
+    content: '';
+    position: absolute;
+    left: 1px;
+    top: 2px;
+    width: 10px;
+    height: 2px;
+    background:
+        linear-gradient(#a88478, #a88478) 0 0 / 2px 2px no-repeat,
+        linear-gradient(#a88478, #a88478) 8px 0 / 2px 2px no-repeat;
+}
+
+/* 救生员瞭望塔：屋顶横条 + 小屋 + 了望窗 + 立柱与横撑 */
+.decor-tower {
+    width: 26px;
+    height: 42px;
+    background:
+        linear-gradient(rgba(168, 151, 122, 0.6), rgba(168, 151, 122, 0.6)) 0 0 / 26px 3px no-repeat,
+        linear-gradient(#8a7355, #8a7355) 4px 17px / 1px 24px no-repeat,
+        linear-gradient(#8a7355, #8a7355) 21px 17px / 1px 24px no-repeat,
+        linear-gradient(rgba(138, 115, 85, 0.6), rgba(138, 115, 85, 0.6)) 4px 30px / 18px 1px no-repeat;
+}
+
+.decor-tower::before {
+    content: '';
+    position: absolute;
+    left: 1px;
+    top: 3px;
+    width: 24px;
+    height: 14px;
+    border: 1px solid #8a93a0;
+    background: rgba(138, 147, 160, 0.14);
+}
+
+.decor-tower::after {
+    content: '';
+    position: absolute;
+    left: 8px;
+    top: 7px;
+    width: 10px;
+    height: 5px;
+    border: 1px solid #8a93a0;
+    background: rgba(154, 163, 154, 0.2);
+}
+
+/* 售货亭：条纹雨篷 + 亭身 + 售货窗 */
+.decor-kiosk {
+    width: 40px;
+    height: 30px;
+    background:
+        repeating-linear-gradient(90deg, rgba(168, 132, 120, 0.45) 0 5px, rgba(201, 181, 122, 0.45) 5px 10px) 0 0 / 40px 8px no-repeat,
+        linear-gradient(#8a7355, #8a7355) 0 8px / 40px 1px no-repeat;
+}
+
+.decor-kiosk::before {
+    content: '';
+    position: absolute;
+    left: 5px;
+    top: 11px;
+    width: 30px;
+    height: 18px;
+    border: 1px solid #8a7355;
+    background: rgba(138, 115, 85, 0.14);
+}
+
+.decor-kiosk::after {
+    content: '';
+    position: absolute;
+    left: 13px;
+    top: 15px;
+    width: 14px;
+    height: 7px;
+    border: 1px solid #8a93a0;
+    background: rgba(201, 181, 122, 0.25);
+}
+
+/* 垃圾桶：桶盖横条 + 桶身 + 中部横线 */
+.decor-bin {
+    width: 12px;
+    height: 16px;
+    background:
+        linear-gradient(rgba(138, 147, 160, 0.4), rgba(138, 147, 160, 0.4)) 3px 9px / 6px 1px no-repeat;
+}
+
+.decor-bin::before {
+    content: '';
+    position: absolute;
+    left: 1px;
+    top: 4px;
+    width: 10px;
+    height: 11px;
+    border: 1px solid #8a93a0;
+    background: rgba(138, 147, 160, 0.12);
+}
+
+.decor-bin::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 1px;
+    width: 12px;
+    height: 3px;
+    background: rgba(138, 147, 160, 0.5);
+}
+
+/* 自行车：双轮 + 横梁、前叉、座管与车把 */
+.decor-bike {
+    width: 30px;
+    height: 18px;
+    background:
+        linear-gradient(#8a93a0, #8a93a0) 9px 11px / 12px 1px no-repeat,
+        linear-gradient(#8a93a0, #8a93a0) 22px 5px / 1px 7px no-repeat,
+        linear-gradient(#8a93a0, #8a93a0) 8px 7px / 1px 5px no-repeat,
+        linear-gradient(#8a93a0, #8a93a0) 20px 4px / 5px 1px no-repeat;
+}
+
+.decor-bike::before {
+    content: '';
+    position: absolute;
+    left: 1px;
+    top: 8px;
+    width: 9px;
+    height: 9px;
+    border: 1px solid #8a93a0;
+    border-radius: 50%;
+}
+
+.decor-bike::after {
+    content: '';
+    position: absolute;
+    left: 20px;
+    top: 8px;
+    width: 9px;
+    height: 9px;
+    border: 1px solid #8a93a0;
+    border-radius: 50%;
+}

@@ -1,0 +1,288 @@
+/* ==========================================================================
+   露景地图运动区景物：告示牌、遮阳棚、售卖机、记分牌、看台、标志桶、跑步机、杠铃架、横幅、跨栏。
+   极简线条、低饱和，仅用 border / background / 伪元素绘制。
+   所有装饰继承 map_panel.css 中 .visual-map-decor 的绝对定位与不拦截鼠标事件。
+   ========================================================================== */
+
+/* 告示牌：两根立柱 + 板面与三条示意文字的短横线 */
+.decor-sign {
+    width: 44px;
+    height: 24px;
+    background:
+        linear-gradient(#8a7355, #8a7355) 6px 12px / 1px 12px no-repeat,
+        linear-gradient(#8a7355, #8a7355) 37px 12px / 1px 12px no-repeat;
+}
+
+.decor-sign::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 44px;
+    height: 14px;
+    border: 1px solid #8a93a0;
+    background-color: rgba(138, 147, 160, 0.12);
+}
+
+.decor-sign::after {
+    content: '';
+    position: absolute;
+    left: 5px;
+    top: 4px;
+    width: 34px;
+    height: 7px;
+    background:
+        linear-gradient(rgba(138, 147, 160, 0.5), rgba(138, 147, 160, 0.5)) 0 0 / 28px 1px no-repeat,
+        linear-gradient(rgba(138, 147, 160, 0.5), rgba(138, 147, 160, 0.5)) 0 3px / 34px 1px no-repeat,
+        linear-gradient(rgba(138, 147, 160, 0.5), rgba(138, 147, 160, 0.5)) 0 6px / 20px 1px no-repeat;
+}
+
+/* 遮阳棚：等腰三角篷顶 + 下沿横线 + 两根立柱 */
+.decor-canopy {
+    width: 72px;
+    height: 24px;
+    background:
+        linear-gradient(#8a93a0, #8a93a0) 6px 13px / 1px 11px no-repeat,
+        linear-gradient(#8a93a0, #8a93a0) 65px 13px / 1px 11px no-repeat;
+}
+
+.decor-canopy::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 0;
+    height: 0;
+    border-left: 36px solid transparent;
+    border-right: 36px solid transparent;
+    border-bottom: 12px solid rgba(154, 163, 122, 0.35);
+}
+
+.decor-canopy::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 12px;
+    width: 72px;
+    height: 1px;
+    background-color: #9aa37a;
+}
+
+/* 售卖机：机身 + 展示窗 + 取物口 */
+.decor-vend {
+    width: 16px;
+    height: 26px;
+    border: 1px solid #8a93a0;
+    background-color: rgba(138, 147, 160, 0.12);
+}
+
+.decor-vend::before {
+    content: '';
+    position: absolute;
+    left: 3px;
+    top: 3px;
+    width: 10px;
+    height: 8px;
+    border: 1px solid #8a93a0;
+    background-color: rgba(201, 181, 122, 0.35);
+}
+
+.decor-vend::after {
+    content: '';
+    position: absolute;
+    left: 4px;
+    top: 21px;
+    width: 6px;
+    height: 3px;
+    border: 1px solid #8a93a0;
+    background: linear-gradient(rgba(138, 147, 160, 0.5), rgba(138, 147, 160, 0.5)) -4px -21px / 8px 1px no-repeat;
+}
+
+/* 记分牌：两根短柱 + 板面 + 左右小方块与中间圆点 */
+.decor-scoreboard {
+    width: 40px;
+    height: 20px;
+    background:
+        linear-gradient(#8a93a0, #8a93a0) 6px 13px / 1px 7px no-repeat,
+        linear-gradient(#8a93a0, #8a93a0) 33px 13px / 1px 7px no-repeat;
+}
+
+.decor-scoreboard::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 40px;
+    height: 13px;
+    border: 1px solid #8a93a0;
+    background-color: rgba(138, 147, 160, 0.12);
+}
+
+.decor-scoreboard::after {
+    content: '';
+    position: absolute;
+    left: 4px;
+    top: 3px;
+    width: 32px;
+    height: 6px;
+    background:
+        linear-gradient(rgba(201, 181, 122, 0.3), rgba(201, 181, 122, 0.3)) 0 0 / 8px 6px no-repeat,
+        linear-gradient(rgba(201, 181, 122, 0.3), rgba(201, 181, 122, 0.3)) 24px 0 / 8px 6px no-repeat,
+        linear-gradient(#c9b57a, #c9b57a) 15px 2px / 2px 2px no-repeat;
+    border-left: 1px solid #c9b57a;
+    border-right: 1px solid #c9b57a;
+}
+
+/* 看台：三级居中长横线，每级下方淡填充 */
+.decor-bleacher {
+    width: 72px;
+    height: 16px;
+    background:
+        linear-gradient(rgba(138, 147, 160, 0.08), rgba(138, 147, 160, 0.08)) 0 15px / 72px 1px no-repeat,
+        linear-gradient(#8a93a0, #8a93a0) 0 15px / 72px 1px no-repeat,
+        linear-gradient(rgba(138, 147, 160, 0.08), rgba(138, 147, 160, 0.08)) 6px 9px / 60px 6px no-repeat,
+        linear-gradient(#8a93a0, #8a93a0) 6px 9px / 60px 1px no-repeat,
+        linear-gradient(rgba(138, 147, 160, 0.08), rgba(138, 147, 160, 0.08)) 12px 3px / 48px 6px no-repeat,
+        linear-gradient(#8a93a0, #8a93a0) 12px 3px / 48px 1px no-repeat;
+}
+
+/* 标志桶：三角锥体 + 底线 */
+.decor-cone {
+    width: 10px;
+    height: 10px;
+    background-color: transparent;
+}
+
+.decor-cone::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 0;
+    height: 0;
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+    border-bottom: 7px solid rgba(168, 132, 120, 0.6);
+}
+
+.decor-cone::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 8px;
+    width: 10px;
+    height: 2px;
+    background-color: #a88478;
+}
+
+
+/* ===== 补充景物 ===== */
+
+/* 跑步机：底座横条 + 跑带 + 立柱扶手与操作台 */
+.decor-treadmill {
+    width: 24px;
+    height: 30px;
+    background:
+        linear-gradient(#8a93a0, #8a93a0) 19px 4px / 1px 13px no-repeat,
+        linear-gradient(#8a93a0, #8a93a0) 11px 8px / 8px 1px no-repeat,
+        linear-gradient(#8a93a0, #8a93a0) 16px 1px / 6px 4px no-repeat,
+        linear-gradient(rgba(201, 181, 122, 0.4), rgba(201, 181, 122, 0.4)) 17px 2px / 4px 2px no-repeat;
+}
+
+.decor-treadmill::before {
+    content: '';
+    position: absolute;
+    left: 2px;
+    top: 26px;
+    width: 20px;
+    height: 3px;
+    border: 1px solid #8a93a0;
+}
+
+.decor-treadmill::after {
+    content: '';
+    position: absolute;
+    left: 3px;
+    top: 16px;
+    width: 18px;
+    height: 7px;
+    border: 1px solid #8a93a0;
+    background-color: rgba(138, 147, 160, 0.15);
+}
+
+
+/* 杠铃架：两根立柱与顶部横梁 + 杠铃杆与左右杠铃片 */
+.decor-rack {
+    width: 44px;
+    height: 16px;
+    background:
+        linear-gradient(#8a93a0, #8a93a0) 2px 3px / 1px 12px no-repeat,
+        linear-gradient(#8a93a0, #8a93a0) 41px 3px / 1px 12px no-repeat,
+        linear-gradient(#8a93a0, #8a93a0) 2px 3px / 40px 1px no-repeat,
+        linear-gradient(rgba(109, 109, 102, 0.7), rgba(109, 109, 102, 0.7)) 33px 6px / 5px 10px no-repeat,
+        linear-gradient(rgba(109, 109, 102, 0.3), rgba(109, 109, 102, 0.3)) 34px 7px / 3px 8px no-repeat;
+}
+
+.decor-rack::before {
+    content: '';
+    position: absolute;
+    left: 7px;
+    top: 10px;
+    width: 30px;
+    height: 2px;
+    background-color: rgba(109, 109, 102, 0.7);
+}
+
+.decor-rack::after {
+    content: '';
+    position: absolute;
+    left: 5px;
+    top: 6px;
+    width: 5px;
+    height: 10px;
+    border: 1px solid #6d6d66;
+    background-color: rgba(109, 109, 102, 0.3);
+}
+
+
+/* 横幅：两根旗杆 + 横幅本体与文字虚线 */
+.decor-banner {
+    width: 72px;
+    height: 12px;
+    background:
+        linear-gradient(#8a93a0, #8a93a0) 0 0 / 1px 12px no-repeat,
+        linear-gradient(#8a93a0, #8a93a0) 71px 0 / 1px 12px no-repeat;
+}
+
+.decor-banner::before {
+    content: '';
+    position: absolute;
+    left: 3px;
+    top: 1px;
+    width: 66px;
+    height: 8px;
+    border: 1px solid #a88478;
+    background-color: rgba(168, 132, 120, 0.28);
+}
+
+.decor-banner::after {
+    content: '';
+    position: absolute;
+    left: 15px;
+    top: 5px;
+    width: 42px;
+    height: 1px;
+    background: repeating-linear-gradient(90deg, #9aa39a 0 10px, transparent 10px 16px);
+}
+
+
+/* 跨栏：两根立柱 + 上下两条横板 */
+.decor-hurdle {
+    width: 24px;
+    height: 16px;
+    background:
+        linear-gradient(#8a93a0, #8a93a0) 2px 3px / 1px 13px no-repeat,
+        linear-gradient(#8a93a0, #8a93a0) 21px 3px / 1px 13px no-repeat,
+        linear-gradient(rgba(168, 132, 120, 0.6), rgba(168, 132, 120, 0.6)) 0 2px / 24px 2px no-repeat,
+        linear-gradient(rgba(168, 132, 120, 0.6), rgba(168, 132, 120, 0.6)) 0 8px / 24px 2px no-repeat;
+}

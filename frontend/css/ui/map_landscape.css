@@ -1,0 +1,261 @@
+/* ==========================================================================
+   露景地图：墙砖只表示真正的墙体（建筑），露天地点的地面由地形层提供。
+   地形色块 .terrain-* 按布局中的先后顺序叠放；露天地点只保留可点击的地点标记与装饰。
+   ========================================================================== */
+
+/* 各区域景物样式（@import 须位于样式规则之前） */
+@import 'map_scene_common.css';
+@import 'map_scene_park.css';
+@import 'map_scene_harbor.css';
+@import 'map_scene_sports.css';
+
+/* 露天地点：不绘制地面与墙体 */
+.visual-map-room.is-open {
+    background-color: transparent;
+}
+
+/* 地形层：绝对定位的地面色块，不拦截鼠标事件 */
+.visual-map-terrain {
+    position: absolute;
+    pointer-events: none;
+    box-sizing: border-box;
+}
+
+/* 草地：深绿底 + 两层错位的细碎草点 */
+.terrain-grass {
+    background-color: #15231a;
+    background-image:
+        radial-gradient(#203627 1px, transparent 1.6px),
+        radial-gradient(#1a2d20 1px, transparent 1.6px);
+    background-size: 11px 11px, 17px 17px;
+    background-position: 0 0, 6px 7px;
+}
+
+/* 沙地：暖灰底 + 细沙颗粒 */
+.terrain-sand {
+    background-color: #2a2720;
+    background-image:
+        radial-gradient(#3b3629 1px, transparent 1.6px),
+        radial-gradient(#211e19 1px, transparent 1.6px);
+    background-size: 13px 13px, 19px 19px;
+    background-position: 0 0, 7px 5px;
+}
+
+/* 海面：深蓝底 + 等距细波纹 */
+.terrain-sea {
+    background-color: #0f2231;
+    background-image: repeating-linear-gradient(
+        0deg,
+        transparent 0px,
+        transparent 13px,
+        rgba(125, 170, 200, 0.10) 13px,
+        rgba(125, 170, 200, 0.10) 14px,
+        transparent 14px,
+        transparent 27px
+    );
+}
+
+/* 湖面：墨青底 + 稀疏涟漪 */
+.terrain-lake {
+    background-color: #10262a;
+    background-image: repeating-linear-gradient(
+        0deg,
+        transparent 0px,
+        transparent 19px,
+        rgba(125, 180, 170, 0.08) 19px,
+        rgba(125, 180, 170, 0.08) 20px,
+        transparent 20px,
+        transparent 41px
+    );
+}
+
+/* 铺装：青灰底 + 地砖缝 */
+.terrain-paving {
+    background-color: #1c1e22;
+    background-image:
+        linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+    background-size: 12px 12px, 24px 12px;
+}
+
+/* 广场铺装：稍亮的石板 */
+.terrain-plaza {
+    background-color: #202226;
+    background-image:
+        linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+    background-size: 18px 18px, 18px 18px;
+}
+
+/* 木栈道：暖褐底 + 竖向板缝 */
+.terrain-wood {
+    background-color: #2a2218;
+    background-image:
+        repeating-linear-gradient(90deg, transparent 0px, transparent 11px, rgba(0, 0, 0, 0.45) 11px, rgba(0, 0, 0, 0.45) 12px),
+        linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    background-size: 12px 12px, 12px 36px;
+}
+
+/* 道路：深灰底 + 两侧路缘线 */
+.terrain-road {
+    background-color: #232529;
+    box-shadow:
+        inset 0 2px 0 rgba(255, 255, 255, 0.06),
+        inset 0 -2px 0 rgba(255, 255, 255, 0.06);
+}
+
+/* 跑道：暗红土底 + 横向分道线 */
+.terrain-clay {
+    background-color: #2f221d;
+    background-image: repeating-linear-gradient(
+        0deg,
+        transparent 0px,
+        transparent 9px,
+        rgba(220, 200, 180, 0.16) 9px,
+        rgba(220, 200, 180, 0.16) 10px,
+        transparent 10px,
+        transparent 20px
+    );
+}
+
+/* 球场：青灰硬地 + 外框线与中线 */
+.terrain-court {
+    background-color: #1c2a2e;
+    box-shadow: inset 0 0 0 1px rgba(220, 225, 215, 0.35);
+    background-image: linear-gradient(90deg, transparent 0px, transparent calc(50% - 1px), rgba(220, 225, 215, 0.28) calc(50% - 1px), rgba(220, 225, 215, 0.28) 50%, transparent 50%);
+}
+
+/* 树篱：浓密绿块 */
+.terrain-hedge {
+    background-color: #1a2c1a;
+    background-image: radial-gradient(#27422a 1.4px, transparent 2px);
+    background-size: 6px 6px;
+    box-shadow: inset 0 0 0 1px rgba(111, 154, 106, 0.25);
+}
+
+/* 泥土/碎石地 */
+.terrain-soil {
+    background-color: #26231d;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1.6px);
+    background-size: 9px 9px;
+}
+
+/* 浪花线：贴在水边的断续白线 */
+.terrain-foam {
+    background-color: transparent;
+    background-image: repeating-linear-gradient(90deg, rgba(190, 215, 225, 0.55) 0px, rgba(190, 215, 225, 0.55) 7px, transparent 7px, transparent 14px);
+    background-size: 100% 2px;
+    background-position: 0 center;
+    background-repeat: no-repeat;
+}
+
+/* 码头岸沿：石砌边条 */
+.terrain-quay {
+    background-color: #34363a;
+    box-shadow:
+        inset 0 2px 0 rgba(255, 255, 255, 0.10),
+        inset 0 -2px 0 rgba(0, 0, 0, 0.4);
+}
+
+/* 浅海：近岸的青蓝浅水，比海面亮一档 */
+.terrain-shallow {
+    background-color: #17394a;
+    background-image: repeating-linear-gradient(
+        0deg,
+        transparent 0px,
+        transparent 11px,
+        rgba(160, 205, 215, 0.10) 11px,
+        rgba(160, 205, 215, 0.10) 12px,
+        transparent 12px,
+        transparent 23px
+    );
+}
+
+/* 草坪：比草地亮一档的修整草坪（运动场中央等） */
+.terrain-lawn {
+    background-color: #1d3322;
+    background-image:
+        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+    background-size: 12px 12px, 12px 12px;
+}
+
+/* 跑道线：透明的圆角描边，叠在跑道上表示分道线 */
+.terrain-lane {
+    background-color: transparent;
+    box-shadow: inset 0 0 0 1px rgba(220, 200, 180, 0.35);
+}
+
+/* 泳池水面：青色池水 + 竖向泳道线与横向水纹 */
+.terrain-poolwater {
+    background-color: #17404a;
+    background-image:
+        repeating-linear-gradient(90deg, transparent 0px, transparent 17px, rgba(190, 225, 230, 0.30) 17px, rgba(190, 225, 230, 0.30) 18px),
+        repeating-linear-gradient(
+            0deg,
+            transparent 0px,
+            transparent 22px,
+            rgba(190, 225, 230, 0.08) 22px,
+            rgba(190, 225, 230, 0.08) 23px
+        );
+}
+
+/* 地面取自地形层的建筑（泳池等）：不绘制室内地面，墙体照常绘制 */
+.visual-map-room.is-ground {
+    background-color: transparent;
+}
+
+/* 海面动效：波浪缓慢左右漂移，海鸥、浮标、野鸭、海豚轻轻起伏；按序号错开相位。
+   系统要求减少动态效果时全部静止。 */
+@keyframes visual-map-wave-drift {
+    from { transform: translateX(-3px); }
+    to { transform: translateX(3px); }
+}
+
+@keyframes visual-map-bob {
+    from { transform: translateY(-1px); }
+    to { transform: translateY(1px); }
+}
+
+.visual-map-decor.decor-wave {
+    animation: visual-map-wave-drift 4s ease-in-out infinite alternate;
+}
+
+.visual-map-decor.decor-gull,
+.visual-map-decor.decor-buoy,
+.visual-map-decor.decor-duck,
+.visual-map-decor.decor-dolphin {
+    animation: visual-map-bob 3s ease-in-out infinite alternate;
+}
+
+.visual-map-decor.decor-wave:nth-child(3n),
+.visual-map-decor.decor-gull:nth-child(3n),
+.visual-map-decor.decor-duck:nth-child(3n) {
+    animation-delay: -1.4s;
+}
+
+.visual-map-decor.decor-wave:nth-child(3n + 1),
+.visual-map-decor.decor-buoy:nth-child(3n + 1) {
+    animation-delay: -2.7s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .visual-map-decor {
+        animation: none !important;
+    }
+}
+
+/* 小径：折线的每一段为一条按角度旋转的虚线 */
+.visual-map-trail {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.visual-map-trail-seg {
+    position: absolute;
+    height: 0;
+    border-top: 2px dashed #8d8a72;
+    opacity: 0.5;
+    transform-origin: 0 0;
+}

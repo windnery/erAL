@@ -1081,32 +1081,6 @@
     background-color: #8a93a0; /* 杠铃杆 */
 }
 
-/* 泳道：浅青水面 + 边框 + 竖向泳道线（无渐变） */
-.decor-lanes {
-    width: 50px;
-    height: 104px;
-    background-color: rgba(98, 154, 158, 0.14); /* 浅青水面 */
-    border: 1px solid #6a9aa0; /* 池边描线 */
-    border-radius: 2px;
-}
-
-.decor-lanes::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 0;
-    bottom: 0;
-    background: repeating-linear-gradient(
-        90deg,
-        transparent 0px,
-        transparent 15px,
-        #6a9aa0 15px,
-        #6a9aa0 16px
-    );
-    opacity: 0.5;
-}
-
 /* 花洒：顶部喷头 + 虚线水流 */
 .decor-shower {
     width: 10px;

@@ -1,0 +1,311 @@
+/* ==========================================================================
+   露景地图港区码头景物：轮船、灯塔、系缆桩、货箱、木桶、锚。极简线条、低饱和，
+   全部由元素自身 border/background 与 ::before、::after 绘制。
+   所有装饰继承 map_panel.css 中 .visual-map-decor 的绝对定位与不拦截鼠标事件。
+   ========================================================================== */
+
+/* 轮船（侧视）：弧形船底 + 甲板横线 + 上层建筑 + 烟囱 + 舷窗 */
+.decor-ship {
+    width: 100px;
+    height: 32px;
+    background-color: transparent;
+}
+
+/* 船体：下方宽 100、高 12 的弧形底，甲板一条横线 */
+.decor-ship::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 20px;
+    width: 100px;
+    height: 12px;
+    border-bottom: 2px solid #8a93a0;
+    border-radius: 0 0 40px 40px;
+    background-color: rgba(127, 138, 150, 0.14);
+}
+
+/* 上层建筑（30×12，x=44、y=8）+ 烟囱（8×6，x=52、y=2） */
+.decor-ship::after {
+    content: '';
+    position: absolute;
+    left: 44px;
+    top: 8px;
+    width: 30px;
+    height: 12px;
+    border: 1px solid #8a93a0;
+    background:
+        linear-gradient(#a8977a, #a8977a) 8px -6px / 8px 6px no-repeat;
+}
+
+/* 舷窗：一排 4 个 2px 小点，y=24，x 从 14 起每隔 12px */
+.decor-ship-portholes {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+}
+
+/* 灯塔：梯形塔身 + 砖红横条纹 + 灯室 + 三角顶 */
+.decor-lighthouse {
+    width: 20px;
+    height: 56px;
+    background-color: transparent;
+}
+
+/* 塔身：上窄下宽的梯形轮廓（clip-path），中段一道 2px 砖红横条纹 */
+.decor-lighthouse::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 7px;
+    width: 20px;
+    height: 49px;
+    clip-path: polygon(6px 0, 14px 0, 20px 49px, 0 49px);
+    background:
+        linear-gradient(#a88478, #a88478) 0 22px / 20px 2px no-repeat,
+        rgba(168, 151, 122, 0.12);
+    border: 1px solid #a8977a;
+}
+
+/* 灯室：顶部 10×7 方框，内嵌 4×4 灯黄方块；再往上一个三角顶 */
+.decor-lighthouse::after {
+    content: '';
+    position: absolute;
+    left: 5px;
+    top: 3px;
+    width: 10px;
+    height: 7px;
+    border: 1px solid #8a93a0;
+    background:
+        linear-gradient(rgba(201, 181, 122, 0.6), rgba(201, 181, 122, 0.6)) 2px 1px / 4px 4px no-repeat;
+}
+
+/* 系缆桩：顶部 8×2 横条 + 下方 4×7 立柱 */
+.decor-bollard {
+    width: 8px;
+    height: 10px;
+    background-color: transparent;
+}
+
+/* 顶部横条（8×2） */
+.decor-bollard::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 8px;
+    height: 2px;
+    background-color: #8a93a0;
+}
+
+/* 立柱（4×7，居中） */
+.decor-bollard::after {
+    content: '';
+    position: absolute;
+    left: 2px;
+    top: 2px;
+    width: 4px;
+    height: 7px;
+    background-color: #8a93a0;
+}
+
+/* 货箱：矩形边框 + 内部两条对角交叉斜线 */
+.decor-cargo {
+    width: 26px;
+    height: 16px;
+    border: 1px solid #8a7355;
+    background-color: rgba(138, 115, 85, 0.14);
+}
+
+/* 对角线一：左上到右下 */
+.decor-cargo::before {
+    content: '';
+    position: absolute;
+    left: -1px;
+    top: 7px;
+    width: 26px;
+    height: 1px;
+    background-color: rgba(138, 115, 85, 0.5);
+    transform: rotate(32deg);
+}
+
+/* 对角线二：左下到右上 */
+.decor-cargo::after {
+    content: '';
+    position: absolute;
+    left: -1px;
+    top: 7px;
+    width: 26px;
+    height: 1px;
+    background-color: rgba(138, 115, 85, 0.5);
+    transform: rotate(-32deg);
+}
+
+/* 木桶：圆角矩形桶身 + 上下两道横箍 */
+.decor-barrel {
+    width: 12px;
+    height: 14px;
+    border: 1px solid #8a7355;
+    border-radius: 4px;
+    background-color: transparent;
+}
+
+/* 上横箍 */
+.decor-barrel::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 3px;
+    width: 10px;
+    height: 1px;
+    background-color: #a8977a;
+}
+
+/* 下横箍 */
+.decor-barrel::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 9px;
+    width: 10px;
+    height: 1px;
+    background-color: #a8977a;
+}
+
+/* 锚：顶部圆环 + 中间竖杆 + 底部两端上翘的弧 */
+.decor-anchor {
+    width: 18px;
+    height: 16px;
+    background-color: transparent;
+}
+
+/* 顶部圆环（6px）+ 中间竖杆（1px × 10px，居中） */
+.decor-anchor::before {
+    content: '';
+    position: absolute;
+    left: 6px;
+    top: 0;
+    width: 4px;
+    height: 4px;
+    border: 1px solid #8a93a0;
+    border-radius: 50%;
+    background: linear-gradient(#8a93a0, #8a93a0) 1px 4px / 1px 10px no-repeat;
+}
+
+/* 底部弧：宽 16px 的下凸弧，两端上翘 */
+.decor-anchor::after {
+    content: '';
+    position: absolute;
+    left: 1px;
+    top: 8px;
+    width: 16px;
+    height: 7px;
+    border-bottom: 2px solid #8a93a0;
+    border-left: 1px solid #8a93a0;
+    border-right: 1px solid #8a93a0;
+    border-radius: 0 0 8px 8px;
+}
+
+/* ===== 补充景物 ===== */
+
+/* 集装箱堆：下层砖红大箱 + 上层钢灰小箱，均带竖向棱纹 */
+.decor-stack {
+    width: 40px;
+    height: 20px;
+    background-color: transparent;
+}
+
+/* 下层集装箱（40×9，left:0、top:10）：砖红边框 + 竖向棱纹叠在底色上 */
+.decor-stack::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 10px;
+    width: 40px;
+    height: 9px;
+    border: 1px solid #a88478;
+    background:
+        repeating-linear-gradient(90deg, rgba(168, 132, 120, 0.5) 0 1px, transparent 1px 5px),
+        linear-gradient(rgba(168, 132, 120, 0.22), rgba(168, 132, 120, 0.22));
+}
+
+/* 上层集装箱（26×9，left:3、top:1）：钢灰边框 + 竖向棱纹叠在底色上 */
+.decor-stack::after {
+    content: '';
+    position: absolute;
+    left: 3px;
+    top: 1px;
+    width: 26px;
+    height: 9px;
+    border: 1px solid #8a93a0;
+    background:
+        repeating-linear-gradient(90deg, rgba(138, 147, 160, 0.5) 0 1px, transparent 1px 5px),
+        linear-gradient(rgba(138, 147, 160, 0.22), rgba(138, 147, 160, 0.22));
+}
+
+/* 海豚：上弧身体 + 下指尾鳍，头顶两滴水珠 */
+.decor-dolphin {
+    width: 20px;
+    height: 12px;
+    background-color: transparent;
+    background:
+        radial-gradient(circle 1px at 5px 2px, #6a94ab 99%, transparent),
+        radial-gradient(circle 1px at 10px 1px, #6a94ab 99%, transparent);
+}
+
+/* 身体上弧（宽 16、高 8，left:2、top:4）：海蓝描边圆顶 */
+.decor-dolphin::before {
+    content: '';
+    position: absolute;
+    left: 2px;
+    top: 4px;
+    width: 16px;
+    height: 8px;
+    border-top: 2px solid #6a94ab;
+    border-radius: 16px 16px 0 0 / 8px 8px 0 0;
+}
+
+/* 尾鳍（left:15、top:0）：底边 5px、宽 6px 的朝下三角形，旋转 20deg */
+.decor-dolphin::after {
+    content: '';
+    position: absolute;
+    left: 15px;
+    top: 0;
+    width: 0;
+    height: 0;
+    border-left: 3px solid transparent;
+    border-right: 3px solid transparent;
+    border-top: 5px solid #6a94ab;
+    transform: rotate(20deg);
+}
+
+/* 救生圈：灯黄圆环 + 环顶钢灰挂扣 */
+.decor-lifebuoy {
+    width: 14px;
+    height: 14px;
+    background-color: transparent;
+}
+
+/* 圆环（12×12，left:1、top:1）：2px 灯黄描边 */
+.decor-lifebuoy::before {
+    content: '';
+    position: absolute;
+    left: 1px;
+    top: 1px;
+    width: 12px;
+    height: 12px;
+    border: 2px solid #c9b57a;
+    border-radius: 50%;
+}
+
+/* 挂扣（4×3，left:5、top:0）：钢灰小方框 */
+.decor-lifebuoy::after {
+    content: '';
+    position: absolute;
+    left: 5px;
+    top: 0;
+    width: 4px;
+    height: 3px;
+    border: 1px solid #8a93a0;
+}
