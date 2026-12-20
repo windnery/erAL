@@ -30,10 +30,11 @@
 - 非交互调用示例（PowerShell，在仓库根目录执行）：
 
   ```powershell
-  pi --model local-strata/qwen4-35b-strata --offline --no-approve --no-context-files --no-skills --no-mcp --tools edit --no-session --thinking off --mode json -p '@game_engine/models/activity.py' '明确的任务目标、范围、现有接口和验收条件；注释使用中文；使用 edit 工具执行修改。'
+  pi --model local-strata/qwen4-35b-strata --offline --no-approve --no-context-files --no-skills --no-mcp --tools 'read,edit' --no-session --thinking off --mode json -p '明确的任务目标、范围、现有接口和验收条件；注释使用中文；先 read 获取实际文件锚点，再 edit 执行修改。'
   ```
 
 - 按任务需要选择 `read`、`write`、`edit` 等工具及上下文文件。使用 `--no-context-files` 时，在任务提示中传达本文件适用规范。
+- 本机当前使用 `@tyanyin/pi-loop-guard` 与 `pi-hashline-readmap` 增强重复调用检测和锚点编辑。PowerShell 中将多个工具名整体引用（如 `--tools 'read,edit'`），编辑现有文件先读取锚点，创建独立新文件时可提供明确上下文并仅开放 `write`。
 - 检查工具执行事件、工作区文件和 `git diff`，确认模型实际完成了修改。模型的文本完成声明只能作为过程反馈。
 - 重点检查虚构 API、错误字段归属、无效测试数据、错误调用参数、越界修改和重复工具调用。发现问题时，补充准确的接口信息、缩小任务范围后重试；考虑进度与复杂度决定是否由 Codex 接手。
 - 每个模型任务应有清晰的结束条件。Qwen 已经完成修改但继续重复执行时，结束该次调用并审查成果。Codex 对最终代码及测试结果负责。

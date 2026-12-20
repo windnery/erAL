@@ -204,6 +204,34 @@ def test_map_view_without_art():
     assert view['lines'] == []
 
 
+def test_visual_map_view_exposes_destinations_and_travel_times(world):
+    world.player.location = {'region': 'canteen', 'node': 'hall'}
+    view = world.get_map_view()
+    assert view['current_region'] == 'canteen'
+    assert view['current_node'] == 'hall'
+    assert view['current_location_name'] == '一楼大厅'
+    assert set(view['nodes']) == set(world.map_manager.maps['canteen'])
+    assert view['nodes']['hall']['time'] == 0
+    assert view['nodes']['food_window_2']['time'] == 3
+    assert view['nodes']['food_window_3']['floor'] == 3
+    assert view['nodes']['second_floor']['link_order'] == list(world.map_manager.maps['canteen']['second_floor']['links'])
+
+
+def test_visual_map_does_not_disclose_other_rooms_npcs(world):
+    region = 'eagle_union_dorm'
+    world.player.location = {'region': region, 'node': 'corridor'}
+    laffey = world.npc_manager.get_npc_by_id('laffey')
+    world.npc_manager.set_loc(laffey.id, region, 'laffey_room')
+    laffey.cflag['sleeping'] = True
+    view = world.get_map_view()
+    assert view['nodes']['laffey_room']['locked'] is True
+    assert laffey.id not in {npc['id'] for npc in view['nearby_npcs']}
+    laffey.home_access_granted = True
+    assert world.get_map_view()['nodes']['laffey_room']['locked'] is False
+    world.npc_manager.set_loc(laffey.id, region, 'corridor')
+    assert laffey.id in {npc['id'] for npc in world.get_map_view()['nearby_npcs']}
+
+
 def test_load_maps_strips_meta_keys():
     """load_maps 剥离 lines/tokens 元数据，节点遍历不会混入伪节点"""
     maps = load_maps()

@@ -117,9 +117,11 @@ class World:
         return events
 
     def get_map_view(self, region_id: str | None = None) -> dict:
-        """获取字符画地图视图（前端地图面板用）
+        """获取区域地图视图（前端地图面板用）
 
-        region_id 为空时默认当前玩家所在区域；查看当前区域时附带 current_node 高亮信息
+        region_id 为空时默认当前玩家所在区域；查看当前区域时附带 current_node 高亮信息。
+        额外附带：nodes（浏览区域全部节点详情）、nearby_npcs（始终为玩家当前实际房间内的舰娘）、
+        current_location_name（玩家实际当前节点名称）。
         """
         if region_id is None:
             region_id = self.player.location['region']
@@ -127,6 +129,37 @@ class World:
         view['current_region'] = self.player.location['region']
         if region_id == self.player.location['region']:
             view['current_node'] = self.player.location['node']
+
+        # 玩家实际所在位置（与浏览区域无关，用于计算通行耗时）
+        cur_region = self.player.location['region']
+        cur_node = self.player.location['node']
+
+        # 浏览区域全部节点详情：名称/links/楼层/通行耗时/是否被锁住所
+        nodes: dict[str, dict] = {}
+        for node_id, node_data in self.map_manager.maps.get(region_id, {}).items():
+            nodes[node_id] = {
+                'name': node_data['name'],
+                'links': node_data.get('links', {}),
+                # JSON 对象键顺序可能随客户端桥接方式改变，保留原始邻接顺序。
+                'link_order': list(node_data.get('links', {})),
+                'floor': node_data.get('floor'),
+                'time': self.map_manager.get_travel_time(cur_region, cur_node, region_id, node_id),
+                'locked': bool(self.npc_manager.locked_home_owner(self.player, region_id, node_id)),
+            }
+        view['nodes'] = nodes
+
+        # 附近舰娘头像：仅玩家当前真实房间内，按 get_npcs_at 顺序；查看其他区域时不泄露其他房间舰娘
+        nearby_npcs = []
+        for sg in self.npc_manager.get_npcs_at(cur_region, cur_node):
+            nearby_npcs.append({
+                'id': sg.id,
+                'name': sg.name,
+                'avatar': self.skin_manager.get_ship_skin_paths(sg.id)['avatar'],
+            })
+        view['nearby_npcs'] = nearby_npcs
+
+        # 玩家实际当前节点名称
+        view['current_location_name'] = self.map_manager.get_node_name(cur_region, cur_node)
         return view
 
     # ==================== 疲倦/休息 ====================
