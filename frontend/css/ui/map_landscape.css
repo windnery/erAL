@@ -8,6 +8,7 @@
 @import 'map_scene_park.css';
 @import 'map_scene_harbor.css';
 @import 'map_scene_sports.css';
+@import 'map_scene_indoor.css';
 
 /* 露天地点：不绘制地面与墙体 */
 .visual-map-room.is-open {
@@ -19,6 +20,24 @@
     position: absolute;
     pointer-events: none;
     box-sizing: border-box;
+}
+
+/* 室内地面质感：房间带 floor 时在房间内铺满一层同名的地形纹理，只保留纹理，
+   底色仍由主题的室内地面变量决定 */
+.visual-map-terrain.visual-map-room-floor {
+    inset: 0;
+    background-color: transparent;
+    opacity: 0.8;
+}
+
+/* 地毯：暗褐底 + 细密织物点纹（作室内地面时只显示点纹） */
+.terrain-carpet {
+    background-color: #241f1b;
+    background-image:
+        radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1.4px),
+        radial-gradient(rgba(0, 0, 0, 0.16) 1px, transparent 1.4px);
+    background-size: 5px 5px, 5px 5px;
+    background-position: 0 0, 3px 3px;
 }
 
 /* 草地：深绿底 + 两层错位的细碎草点 */
@@ -215,6 +234,19 @@
 @keyframes visual-map-bob {
     from { transform: translateY(-1px); }
     to { transform: translateY(1px); }
+}
+
+@keyframes visual-map-steam {
+    from { opacity: 0.35; transform: translateY(1px); }
+    to { opacity: 0.9; transform: translateY(-2px); }
+}
+
+.visual-map-decor.decor-steam {
+    animation: visual-map-steam 3s ease-in-out infinite alternate;
+}
+
+.visual-map-decor.decor-steam:nth-child(3n + 1) {
+    animation-delay: -1.6s;
 }
 
 .visual-map-decor.decor-wave {

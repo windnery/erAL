@@ -1,0 +1,78 @@
+/* ==========================================================================
+   室内地图景物装饰：地毯、热气、盆栽等。极简线条、低饱和色块。
+   所有装饰继承 map_panel.css 中 .visual-map-decor 的绝对定位与不拦截鼠标事件。
+   仅使用元素自身 border / background 与 ::before、::after 伪元素绘制。
+   ========================================================================== */
+
+/* 地毯：砖红外框 + 灯黄内框 + 中部菱形暗纹 */
+.decor-rug {
+    width: 150px;
+    height: 28px;
+    border: 1px solid rgba(168, 132, 120, 0.45);
+    background: rgba(168, 132, 120, 0.10);
+}
+
+.decor-rug::before {
+    content: '';
+    position: absolute;
+    left: 3px;
+    top: 3px;
+    width: 142px;
+    height: 20px;
+    border: 1px solid rgba(201, 181, 122, 0.35);
+    background: transparent;
+}
+
+.decor-rug::after {
+    content: '';
+    position: absolute;
+    left: 69px;
+    top: 7px;
+    width: 12px;
+    height: 12px;
+    background: rgba(168, 132, 120, 0.35);
+    transform: rotate(45deg);
+}
+
+/* 热气：三条断续竖线，雾白虚线段 */
+.decor-steam {
+    width: 24px;
+    height: 18px;
+    background:
+        repeating-linear-gradient(0deg, rgba(200, 225, 230, 0.5) 0 3px, transparent 3px 6px) 4px 0 / 1px 18px no-repeat,
+        repeating-linear-gradient(0deg, rgba(200, 225, 230, 0.5) 0 3px, transparent 3px 6px) 11px 3px / 1px 14px no-repeat,
+        repeating-linear-gradient(0deg, rgba(200, 225, 230, 0.5) 0 3px, transparent 3px 6px) 18px 1px / 1px 16px no-repeat;
+}
+
+/* 盆栽：绿化圆冠 + 深木梯形花盆 + 盆沿横线 */
+.decor-pot {
+    width: 18px;
+    height: 22px;
+    background:
+        linear-gradient(#8a7355, #8a7355) 3px 13px / 12px 1px no-repeat;
+}
+
+.decor-pot::before {
+    content: '';
+    position: absolute;
+    left: 2px;
+    top: 0;
+    width: 14px;
+    height: 12px;
+    border: 1px solid #6f9a6a;
+    border-radius: 50%;
+    background: rgba(111, 154, 106, 0.25);
+}
+
+.decor-pot::after {
+    content: '';
+    position: absolute;
+    left: 3px;
+    top: 13px;
+    /* 上宽 12、下宽 8 的梯形：左右 2px 透明斜边 + 8px 宽的顶边 */
+    width: 8px;
+    height: 0;
+    border-left: 2px solid transparent;
+    border-right: 2px solid transparent;
+    border-top: 8px solid rgba(138, 115, 85, 0.55);
+}

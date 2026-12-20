@@ -48,6 +48,7 @@ for (const [region, count] of [
     // 海滨休闲区、港区公园、港区码头与运动区是露景地图，另行按露景规则校验。
 ]) {
     test(`${region} 网格墙体、完整门洞与实际地图连接一致`, () => {
+        const { terrains } = readMapStyles();
         const nodes = loadNodes(region);
         const layout = getMapLayout({ region, nodes, current_node: Object.keys(nodes)[0] });
         const displayed = new Set();
@@ -56,6 +57,26 @@ for (const [region, count] of [
                 const tiles = getWallTiles(panel.rooms);
                 const walls = new Map(tiles.map(tile => [key(tile.x, tile.y), tile]));
                 assert.equal(walls.size, tiles.length, '墙格不能重复');
+                // 室内地面纹理须有对应地形样式；露天地点的每个格子都有地面。
+                const patches = panel.terrain || [];
+                for (const room of panel.rooms) {
+                    if (room.floor) assert.ok(terrains.has(room.floor), `缺少地面样式 .terrain-${room.floor}`);
+                    if (room.open) assert.ok(coveredBy(patches, room), `${room.node} 有格子没有地面`);
+                }
+                // 建筑外围的格集合：露天地点边界上只允许出现相邻建筑自己的外墙。
+                const buildingEdges = new Set();
+                for (const room of panel.rooms) {
+                    if (room.open) continue;
+                    const { x, y, w, h } = room;
+                    for (let offset = 0; offset <= w; offset++) {
+                        buildingEdges.add(key(x + offset, y));
+                        buildingEdges.add(key(x + offset, y + h));
+                    }
+                    for (let offset = 0; offset <= h; offset++) {
+                        buildingEdges.add(key(x, y + offset));
+                        buildingEdges.add(key(x + w, y + offset));
+                    }
+                }
                 for (const { x, y } of tiles) {
                     assert.ok(Number.isInteger(x) && Number.isInteger(y));
                     assert.ok(x * MAP_GRID_SIZE >= 5 && x * MAP_GRID_SIZE <= panel.width - 5);
@@ -73,20 +94,31 @@ for (const [region, count] of [
                         ['right', h, offset => key(x + w, y + offset)],
                     ];
                     for (const [side, length, cell] of edges) {
+                        if (room.open) {
+                            // 露天地点不设墙与门洞，边界上的墙砖只能是相邻建筑自己的外墙。
+                            assert.equal((openings[side] || []).length, 0, `${room.node} 露天地点不应有门洞`);
+                            for (let offset = 0; offset <= length; offset++) {
+                                assert.ok(!walls.has(cell(offset)) || buildingEdges.has(cell(offset)),
+                                    `${room.node} ${side} 第${offset}格 露天地点不应有墙`);
+                            }
+                            continue;
+                        }
                         for (let offset = 0; offset <= length; offset++) {
                             const open = (openings[side] || []).some(([start, end]) => offset >= start && offset < end);
                             assert.equal(walls.has(cell(offset)), !open, `${room.node} ${side} 第${offset}格`);
                         }
                     }
                 }
-                // 地图上相邻的房间有且只有真实可通行连接才应留门。
+                // 相邻两处之间有墙砖相隔时，有且只有真实可通行连接才应留门；两处露天地点之间没有墙砖，相邻即通行。
                 panel.rooms.forEach((a, i) => {
                     for (const b of panel.rooms.slice(i + 1)) {
                         const shared = sharedEdge(a, b);
                         const linked = Object.hasOwn(nodes[a.node].links, b.node);
                         const gap = shared.filter(cell => !walls.has(cell));
                         assert.equal(gap.length > 0, linked, `${a.node} ↔ ${b.node}`);
-                        if (linked) assert.equal(gap.length, 5, '内部通行门洞应完整留出五格');
+                        if (linked && !a.open && !b.open) {
+                            assert.equal(gap.length, 5, '内部通行门洞应完整留出五格');
+                        }
                     }
                 });
             }
@@ -208,10 +240,10 @@ test('三区域装饰类型符合各自定位', () => {
     assert.ok(shopKinds.has('lamp') && shopKinds.has('bench') && shopKinds.has('fountain') && shopKinds.has('planter'));
     assert.ok(!shopKinds.has('sofa') && shopKinds.has('shelf'));
 
-    // 街道与广场为露天，店铺为室内。
+    // 街道与广场为露天地点（没有墙），店铺为室内建筑。
     const street = layoutOf('shop_street');
-    assert.equal(street.rooms.find(r => r.node === 'street').tone, 'outdoor');
-    assert.equal(street.rooms.find(r => r.node === 'plaza').tone, 'outdoor');
+    assert.equal(street.rooms.find(r => r.node === 'street').open, true);
+    assert.equal(street.rooms.find(r => r.node === 'plaza').open, true);
     for (const shop of ['shop', 'gift_shop', 'flower_shop', 'clothing_shop', 'cafe', 'snack_shop', 'dessert_shop']) {
         assert.notEqual(street.rooms.find(r => r.node === shop).tone, 'outdoor');
     }
@@ -280,14 +312,14 @@ test('三区域门洞与地图连接一致且出口在外墙', () => {
 
     const street = getMapLayout({ region: 'shop_street', nodes: loadNodes('shop_street'), current_node: 'street' })
         .pages[0].panels[0];
-    // 街道顶部四门对上排四店，底部三门对应下排三店。
+    // 上排四店的底部门、下排三店的顶部门开向作为露天地点的街道。
     const road = street.rooms.find(r => r.node === 'street');
-    assert.deepEqual(road.openings.top, [...door(6), ...door(18), ...door(30), ...door(42)]);
-    assert.deepEqual(road.openings.bottom, [...door(6), ...door(18), ...door(30)]);
-    // 左侧门为区域出口，右侧门通广场；广场左门与街道右门对齐。
-    assert.deepEqual(road.openings.left, door(5));
-    assert.deepEqual(road.openings.right, door(5));
-    assert.deepEqual(street.rooms.find(r => r.node === 'plaza').openings.left, door(8));
+    // 街道与街心广场是露天地点，没有墙与门洞，以相邻表示通行；街道西端为区域出口。
+    assert.equal(road.open, true);
+    assert.deepEqual(road.openings, {});
+    assert.equal(street.rooms.find(r => r.node === 'plaza').open, true);
+    assert.ok(street.terrain.some(patch => patch.x === road.x && patch.y === road.y && patch.w === road.w && patch.h === road.h),
+        '露天街道须有地面');
     // 店铺底部门对准街道顶部四门，下排店铺顶部门对准街道底部三门。
     const topShops = ['shop', 'gift_shop', 'flower_shop', 'clothing_shop'];
     for (const id of topShops) {
@@ -349,9 +381,9 @@ function coveredBy(patches, room) {
     }
     return true;
 }
-// 植被、波浪等环境景物允许交叠；凉亭、遮阳棚是棚顶，允许罩在桌椅上。
+// 植被、波浪等环境景物允许交叠；凉亭、遮阳棚是棚顶，地毯、水面是底层，允许标记或桌椅压在上面。
 const SOFT_DECOR = new Set(['tree', 'pine', 'bush', 'wave', 'gull', 'lotus', 'reeds']);
-const ROOF_DECOR = new Set(['pavilion', 'canopy']);
+const ROOF_DECOR = new Set(['pavilion', 'canopy', 'rug', 'pool']);
 
 for (const [region, title, size, exitNote, openIds] of LANDSCAPE_REGIONS) {
     test(`${region} 露景布局：墙体只在建筑上，露天相邻即连通，地面与景物完整`, () => {
@@ -423,18 +455,15 @@ for (const [region, title, size, exitNote, openIds] of LANDSCAPE_REGIONS) {
             }
         }
 
-        // 地图上相邻的地点有且只有真实可通行连接才应相邻；两栋建筑相邻时按 5 格门洞判定。
+        // 地图上相邻的地点有且只有真实可通行连接才应相通；两处露天地点之间相邻即通行，建筑相邻时按 5 格门洞判定。
         panel.rooms.forEach((a, i) => {
             for (const b of panel.rooms.slice(i + 1)) {
                 const shared = sharedEdge(a, b);
                 const linked = Object.hasOwn(nodes[a.node].links, b.node);
-                if (a.open || b.open) {
-                    assert.equal(shared.length > 0, linked, `${a.node} ↔ ${b.node} 露天地点相邻应与连接一致`);
-                } else {
-                    const gap = shared.filter(cell => !walls.has(cell));
-                    assert.equal(gap.length > 0, linked, `${a.node} ↔ ${b.node}`);
-                    if (linked) assert.equal(gap.length, 5, '建筑间通行门洞应完整留出五格');
-                }
+                // 有墙砖相隔时按门洞判定；两处露天地点之间没有墙砖，相邻即通行。
+                const gap = shared.filter(cell => !walls.has(cell));
+                assert.equal(gap.length > 0, linked, `${a.node} ↔ ${b.node}`);
+                if (linked && !a.open && !b.open) assert.equal(gap.length, 5, '建筑间通行门洞应完整留出五格');
             }
         });
 
@@ -549,7 +578,52 @@ test('运动区建筑门洞与地图连接一致', () => {
     }
 });
 
-// 本地模型的行锚点编辑可能把 read 输出里的“xxx|”前缀写进文件，使之后的规则全部失效；
+// 既有室内地图修缮：房间带 floor 时铺同名的地形纹理；露天地点（食堂露天用餐区、商店街街道与广场）
+// 不再画墙；宿舍走廊两端有盆栽；浴场的大浴池是占房间大半的水面。
+test('室内地图修缮：地面纹理、露天地点与点缀', () => {
+    const { sizes } = readMapStyles();
+    const panelOf = (region, node) => getMapLayout({
+        region, nodes: loadNodes(region), current_node: node || Object.keys(loadNodes(region))[0],
+    }).pages[0].panels[0];
+    // 每个室内区域都至少有一间房铺了地面纹理，宿舍每个分区页的走廊与房间都有。
+    for (const region of ['office', 'library', 'entertainment_center', 'public_bath', 'medical_center']) {
+        assert.ok(panelOf(region).rooms.some(room => room.floor), `${region} 缺少地面纹理`);
+    }
+    const dorm = getMapLayout({ region: 'eagle_union_dorm', nodes: loadNodes('eagle_union_dorm'), current_node: 'corridor' });
+    for (const page of dorm.pages) {
+        const rooms = page.panels[0].rooms;
+        const center = rooms.find(room => room.node === page.id);
+        assert.equal(center.floor, 'carpet', page.id);
+        assert.equal(center.decor.filter(decor => decor.kind === 'pot').length, 2, page.id);
+        for (const room of rooms.slice(1)) assert.equal(room.floor, 'wood', room.node);
+    }
+    // 食堂三楼的露天用餐区是露天地点，铺木平台，紧挨着楼梯间。
+    const third = getMapLayout({
+        region: 'canteen', nodes: loadNodes('canteen'), current_node: 'third_floor',
+    }).pages[0].panels[2];
+    const terrace = third.rooms.find(room => room.node === 'terrace');
+    assert.equal(terrace.open, true);
+    assert.ok(third.terrain.some(patch => patch.kind === 'wood' && coveredBy([patch], terrace)));
+    for (const id of ['west_dining', 'east_dining']) {
+        assert.equal(getMapLayout({ region: 'canteen', nodes: loadNodes('canteen'), current_node: id })
+            .pages[0].panels[1].rooms.find(room => room.node === id).floor, 'wood');
+    }
+    // 商店街的店铺仍是带门洞的建筑，铺地砖；咖啡馆铺木地板。
+    const shops = panelOf('shop_street');
+    for (const id of ['shop', 'gift_shop', 'flower_shop', 'clothing_shop', 'snack_shop', 'dessert_shop']) {
+        assert.equal(shops.rooms.find(room => room.node === id).floor, 'paving', id);
+    }
+    assert.equal(shops.rooms.find(room => room.node === 'cafe').floor, 'wood');
+    // 浴场的大浴池占房间大半，水面上有热气。
+    const bath = panelOf('public_bath').rooms.find(room => room.node === 'bath_pool');
+    const pool = bath.decor.find(decor => decor.kind === 'pool');
+    const [poolW, poolH] = sizes.get('pool');
+    assert.ok(poolW >= bath.w * MAP_GRID_SIZE * 0.7 && poolH >= bath.h * MAP_GRID_SIZE * 0.5, '大浴池应有足够大小');
+    assert.ok(bath.decor.some(decor => decor.kind === 'steam'));
+    for (const kind of ['rug', 'pot']) assert.ok(sizes.has(kind), `缺少景物样式 .decor-${kind}`);
+});
+
+// 本地模型的行锚点编辑可能把 read 输出中的“xxx|”前缀写进文件，使之后的规则全部失效；
 // 同时校验样式表花括号成对、@import 位于规则之前（否则浏览器会忽略）。
 test('地图样式与脚本没有残留行锚点，样式表结构完整', () => {
     const cssDir = new URL('../frontend/css/ui/', import.meta.url);

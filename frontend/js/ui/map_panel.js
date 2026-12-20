@@ -169,7 +169,7 @@ let visualMapState = null;
  * layout 契约：{defaultPage, pages:[{id,title,panels:[{title,width,height,rooms,notes,
  *          terrain?,paths?,decor?}}]}
  * terrain 为地形色块层，paths 为示意小径，decor 为面板级景物；房间带 open 时为露天地点，
- * 带 ground 时为地面取自地形层的建筑（如泳池）。
+ * 带 ground 时为地面取自地形层的建筑（如泳池），带 floor 时在室内铺一层同名的地形纹理。
  */
 function renderVisualMap(layout, view, callbacks, pageId) {
     const el = document.getElementById('fullscreen_options');
@@ -353,6 +353,12 @@ function renderRoom(room, view, callbacks) {
     if (room.open) roomEl.classList.add('is-open');
     // 地面取自地形层的建筑（如泳池）：不绘制室内地面，墙体照常绘制。
     if (room.ground) roomEl.classList.add('is-ground');
+    // 室内地面质感：floor 指定地形样式名，在房间内铺一层只保留纹理的地面，底色仍取主题的室内地面色。
+    if (room.floor) {
+        const floorEl = document.createElement('div');
+        floorEl.className = `visual-map-terrain visual-map-room-floor terrain-${room.floor}`;
+        roomEl.appendChild(floorEl);
+    }
 
     // 目的地按钮：居中显示，data-node 为节点 id
     const nodeInfo = view.nodes ? view.nodes[room.node] : null;

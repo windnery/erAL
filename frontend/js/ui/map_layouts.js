@@ -83,6 +83,10 @@ const anchor = (x, y) => ({ kind: 'anchor', x, y });
 const stack = (x, y) => ({ kind: 'stack', x, y });
 const lifebuoy = (x, y) => ({ kind: 'lifebuoy', x, y });
 const dolphin = (x, y) => ({ kind: 'dolphin', x, y });
+// 室内：地毯、热气与盆栽。
+const rug = (x, y) => ({ kind: 'rug', x, y });
+const steam = (x, y) => ({ kind: 'steam', x, y });
+const pot = (x, y) => ({ kind: 'pot', x, y });
 // 运动区及公共设施。
 const sign = (x, y) => ({ kind: 'sign', x, y });
 const canopy = (x, y) => ({ kind: 'canopy', x, y });
@@ -116,12 +120,12 @@ function canteenLayout() {
         title: '一楼', width: 400, height: 390,
         rooms: [
             room('hall', 1, 1, 31, 20, { bottom: door(16), right: door(14) }, {
-                label: '大厅', decor: [table(30, 32), table(100, 32), table(175, 32),
+                label: '大厅', floor: 'paving', decor: [rug(111, 106), table(30, 32), table(100, 32), table(175, 32),
                     table(250, 32), table(320, 32), table(30, 190), table(100, 190),
                     table(175, 190), table(250, 190), table(320, 190), stair(325, 92)],
             }),
             room('food_window', 8, 21, 17, 10, { top: door(9) }, {
-                label: '取餐窗口', decor: [counter(24, 96)],
+                label: '取餐窗口', floor: 'paving', decor: [counter(24, 96)],
             }),
         ],
         notes: [
@@ -133,16 +137,16 @@ function canteenLayout() {
         title: '二楼', width: 400, height: 390,
         rooms: [
             room('west_dining', 1, 1, 16, 12, { bottom: door(8) }, {
-                label: '西侧用餐厅', decor: [table(22, 20), table(136, 20), table(22, 112), table(136, 112)],
+                label: '西侧用餐厅', floor: 'wood', decor: [table(22, 20), table(136, 20), table(22, 112), table(136, 112)],
             }),
             room('east_dining', 17, 1, 15, 12, { bottom: door(7) }, {
-                label: '东侧用餐厅', decor: [table(22, 20), table(136, 20), table(22, 112), table(136, 112)],
+                label: '东侧用餐厅', floor: 'wood', decor: [table(22, 20), table(136, 20), table(22, 112), table(136, 112)],
             }),
             room('second_floor', 1, 13, 31, 7, {
                 top: [...door(8), ...door(23)], bottom: door(16),
-            }, { label: '楼梯间', decor: [stair(23, 15), stair(324, 15)] }),
+            }, { label: '楼梯间', floor: 'plaza', decor: [stair(23, 15), stair(324, 15)] }),
             room('food_window_2', 8, 20, 17, 11, { top: door(9) }, {
-                label: '取餐窗口', decor: [counter(24, 105)],
+                label: '取餐窗口', floor: 'paving', decor: [counter(24, 105)],
             }),
         ],
         notes: [
@@ -152,22 +156,25 @@ function canteenLayout() {
     };
     const third = {
         title: '三楼', width: 400, height: 390,
+        // 露天用餐区是露天地点，地面为木平台；楼梯间顶部的门通向这里。
+        terrain: [terrain('wood', 1, 1, 31, 12)],
         rooms: [
-            room('terrace', 1, 1, 31, 12, { bottom: door(16) }, {
-                label: '露天用餐区', tone: 'outdoor',
-                decor: [table(32, 22), table(106, 22), table(246, 22), table(320, 22)],
+            zone('terrace', 1, 1, 31, 12, {
+                label: '露天用餐区',
+                decor: [table(32, 22), table(106, 22), table(246, 22), table(320, 22), railing(140, 6),
+                    planter(16, 100), planter(330, 100)],
             }),
             room('third_floor', 1, 13, 31, 7, {
                 top: door(16), bottom: [...door(5), ...door(16), ...door(26)],
-            }, { label: '楼梯间', decor: [stair(23, 15)] }),
+            }, { label: '楼梯间', floor: 'plaza', decor: [stair(23, 15)] }),
             room('private_room', 1, 20, 10, 11, { top: door(5) }, {
-                label: '包厢', decor: [table(44, 105)],
+                label: '包厢', floor: 'carpet', decor: [table(44, 105)],
             }),
             room('food_window_3', 11, 20, 11, 11, { top: door(6) }, {
-                label: '取餐窗口', decor: [counter(15, 105)],
+                label: '取餐窗口', floor: 'paving', decor: [counter(15, 105)],
             }),
             room('rest_area', 22, 20, 10, 11, { top: door(5) }, {
-                label: '休息区', decor: [bench(21, 105)],
+                label: '休息区', floor: 'carpet', decor: [bench(21, 105)],
             }),
         ],
         notes: [{ x: 54, y: 221, text: '↓ 2F', node: 'second_floor' }],
@@ -186,13 +193,17 @@ function dormPanel(view, centerId, destinations, title, isLobby) {
     const centerLabel = isLobby && !view.nodes[centerId].name.endsWith('走廊') ? '宿舍大厅' : '走廊';
     const center = room(centerId, 1, 12, gridWidth, 8, {
         top: doorsFor(upper), bottom: doorsFor(lower), left: [[2, 6]],
-    }, { label: centerLabel });
+    }, {
+        label: centerLabel, floor: 'carpet',
+        decor: [pot(8, 60), pot(gridWidth * MAP_GRID_SIZE - 26, 60)],
+    });
     const rooms = [center];
     // appendRow 的 y/h 为整数网格单位；上排 y=1 h=11、下排 y=20 h=11。
     const appendRow = (ids, y, h, side) => ids.forEach((id, i) => {
         const node = view.nodes[id];
         rooms.push(room(id, 1 + i * roomWidth, y, roomWidth, h, { [side]: door(8) }, {
             label: isLobby ? node.name.replace(/走廊$/, '') : node.name,
+            floor: 'wood',
             decor: id.endsWith('_room') ? [bed(18, side === 'bottom' ? 18 : 106)] : [],
         }));
     });
@@ -234,13 +245,13 @@ function officeLayout() {
             rooms: [
                 // 办公桌底部双门通下方会客室与档案室，左侧门为区域出口。
                 room('desk', 1, 1, 28, 17, { bottom: [...door(8), ...door(22)], left: door(10) }, {
-                    label: '办公桌', decor: [desk(136, 25), sofa(250, 155)],
+                    label: '办公桌', floor: 'wood', decor: [desk(136, 25), sofa(250, 155)],
                 }),
                 room('reception', 1, 18, 16, 12, { top: door(8) }, {
-                    label: '会客室', decor: [sofa(34, 12), bench(104, 104)],
+                    label: '会客室', floor: 'carpet', decor: [rug(21, 58), sofa(34, 12), bench(104, 104)],
                 }),
                 room('archives', 17, 18, 12, 12, { top: door(6) }, {
-                    label: '档案室', decor: [shelf(12, 12), shelf(60, 108)],
+                    label: '档案室', floor: 'wood', decor: [shelf(12, 12), shelf(60, 108)],
                 }),
             ],
             notes: [{ x: 55, y: 132, text: '← 离开', exit: true }],
@@ -259,16 +270,16 @@ function libraryLayout() {
                 room('reading_room', 1, 1, 24, 28, {
                     right: [...door(7), ...door(21)], left: door(14),
                 }, {
-                    label: '阅览室', decor: [
-                        table(30, 26), table(150, 26), table(30, 92), table(150, 92),
+                    label: '阅览室', floor: 'carpet', decor: [
+                        rug(75, 154), table(30, 26), table(150, 26), table(30, 92), table(150, 92),
                         table(30, 240), table(150, 240), table(30, 278), table(150, 278),
                     ],
                 }),
                 room('study_room', 25, 1, 16, 14, { left: door(7) }, {
-                    label: '自习室', decor: [table(24, 20), table(128, 20), table(24, 124), table(128, 124)],
+                    label: '自习室', floor: 'wood', decor: [table(24, 20), table(128, 20), table(24, 124), table(128, 124)],
                 }),
                 room('stacks', 25, 15, 16, 14, { left: door(7) }, {
-                    label: '藏书区', decor: [
+                    label: '藏书区', floor: 'wood', decor: [
                         shelf(16, 14), shelf(108, 14), shelf(16, 128), shelf(108, 128),
                     ],
                 }),
@@ -284,42 +295,44 @@ function shopStreetLayout() {
         defaultPage: 'shop_street',
         pages: [{ id: 'shop_street', title: '商店街', panels: [{
             title: '商店街', theme: 'shop_street', width: 780, height: 408,
+            // 街道与街心广场是露天地点，地面由地形层铺出；西端留一小段出口道路。
+            terrain: [
+                terrain('paving', 1, 12, 48, 10),
+                terrain('road', 1, 15, 4, 4),
+                terrain('plaza', 49, 9, 15, 16),
+            ],
             rooms: [
-                // 上排店铺底边开门朝街，下排三店顶边开门朝街；
-                // 街道底部仅开三个门洞对应下排店铺；左右各留一门：左为出口，右通广场。
-                room('street', 1, 12, 48, 10, {
-                    top: [...door(6), ...door(18), ...door(30), ...door(42)],
-                    bottom: [...door(6), ...door(18), ...door(30)],
-                    left: door(5), right: door(5),
-                }, {
-                    label: '街道', tone: 'outdoor',
-                    decor: [lamp(70, 60), lamp(220, 12), lamp(490, 60), bench(150, 96), bench(390, 96)],
+                // 上排店铺底边开门朝街，下排三店顶边开门朝街；街道西端为区域出口，东端接广场。
+                zone('street', 1, 12, 48, 10, {
+                    label: '街道',
+                    decor: [lamp(70, 60), lamp(220, 12), lamp(490, 60), bench(150, 96), bench(390, 96),
+                        tree(100, 10), tree(420, 12), flowerbed(250, 100), bin(96, 66)],
                 }),
                 room('shop', 1, 1, 12, 11, { bottom: door(6) }, {
-                    label: '商店', decor: [shelf(36, 12), counter(20, 104)],
+                    label: '商店', floor: 'paving', decor: [shelf(36, 12), counter(20, 104)],
                 }),
                 room('gift_shop', 13, 1, 12, 11, { bottom: door(6) }, {
-                    label: '礼品店', decor: [shelf(36, 12), counter(20, 104)],
+                    label: '礼品店', floor: 'paving', decor: [shelf(36, 12), counter(20, 104)],
                 }),
                 room('flower_shop', 25, 1, 12, 11, { bottom: door(6) }, {
-                    label: '花店', decor: [planter(12, 12), planter(108, 12), counter(20, 104)],
+                    label: '花店', floor: 'paving', decor: [planter(12, 12), planter(108, 12), counter(20, 104)],
                 }),
                 room('clothing_shop', 37, 1, 12, 11, { bottom: door(6) }, {
-                    label: '服装店', decor: [shelf(36, 12), counter(20, 104)],
+                    label: '服装店', floor: 'paving', decor: [shelf(36, 12), counter(20, 104)],
                 }),
                 room('cafe', 1, 22, 12, 11, { top: door(6) }, {
-                    label: '咖啡馆', decor: [table(18, 20), table(94, 20), counter(20, 104)],
+                    label: '咖啡馆', floor: 'wood', decor: [table(18, 20), table(94, 20), counter(20, 104)],
                 }),
                 room('snack_shop', 13, 22, 12, 11, { top: door(6) }, {
-                    label: '小吃店', decor: [counter(20, 12), counter(20, 104)],
+                    label: '小吃店', floor: 'paving', decor: [counter(20, 12), counter(20, 104)],
                 }),
                 room('dessert_shop', 25, 22, 12, 11, { top: door(6) }, {
-                    label: '甜品店', decor: [counter(20, 12), counter(20, 104)],
+                    label: '甜品店', floor: 'paving', decor: [counter(20, 12), counter(20, 104)],
                 }),
-                // 广场左门与街道右门对齐，同为露天区域。
-                room('plaza', 49, 9, 15, 16, { left: door(8) }, {
-                    label: '街心广场', tone: 'outdoor',
-                    decor: [fountain(70, 18), bench(20, 140), planter(130, 140)],
+                zone('plaza', 49, 9, 15, 16, {
+                    label: '街心广场',
+                    decor: [fountain(70, 18), bench(20, 140), planter(130, 140),
+                        planter(20, 16), tree(132, 16), lamp(100, 128), flowerbed(56, 164)],
                 }),
             ],
             notes: [{ x: 55, y: 204, text: '← 离开', exit: true }],
@@ -338,19 +351,20 @@ function entertainmentCenterLayout() {
                     top: [...door(8), ...door(24)], bottom: [...door(8), ...door(24)],
                     left: door(4),
                 }, {
-                    label: '大厅', decor: [bench(20, 16), bench(294, 16), bench(20, 74), bench(294, 74)],
+                    label: '大厅', floor: 'carpet',
+                    decor: [rug(117, 34), bench(20, 16), bench(294, 16), bench(20, 74), bench(294, 74)],
                 }),
                 room('arcade', 1, 1, 16, 12, { bottom: door(8) }, {
-                    label: '游戏厅', decor: [gameConsole(24, 12), gameConsole(138, 12)],
+                    label: '游戏厅', floor: 'carpet', decor: [gameConsole(24, 12), gameConsole(138, 12)],
                 }),
                 room('cinema', 17, 1, 16, 12, { bottom: door(8) }, {
-                    label: '电影院', decor: [screen(41, 10), bench(24, 118), bench(100, 118)],
+                    label: '电影院', floor: 'carpet', decor: [screen(41, 10), bench(24, 118), bench(100, 118)],
                 }),
                 room('tabletop', 1, 21, 16, 12, { top: door(8) }, {
-                    label: '桌游室', decor: [table(24, 14), table(130, 14), table(24, 92), table(130, 92)],
+                    label: '桌游室', floor: 'wood', decor: [table(24, 14), table(130, 14), table(24, 92), table(130, 92)],
                 }),
                 room('karaoke', 17, 21, 16, 12, { top: door(8) }, {
-                    label: 'KTV', decor: [speaker(24, 12), speaker(130, 12), sofa(24, 116)],
+                    label: 'KTV', floor: 'carpet', decor: [speaker(24, 12), speaker(130, 12), sofa(24, 116)],
                 }),
             ],
             notes: [{ x: 55, y: 204, text: '← 离开', exit: true }],
@@ -368,21 +382,22 @@ function publicBathLayout() {
                 room('lobby', 1, 1, 14, 12, {
                     bottom: door(7), right: door(6), left: door(6),
                 }, {
-                    label: '前厅', decor: [bench(12, 12), bench(94, 12), table(58, 116)],
+                    label: '前厅', floor: 'paving', decor: [bench(12, 12), bench(94, 12), table(58, 116)],
                 }),
                 room('rest_area', 1, 13, 14, 12, { top: door(7), right: door(6) }, {
-                    label: '休息室', decor: [sofa(16, 12), bench(16, 120), table(100, 116)],
+                    label: '休息室', floor: 'wood', decor: [sofa(16, 12), bench(16, 120), table(100, 116)],
                 }),
                 room('changing_room', 15, 1, 18, 24, {
                     left: [...door(6), ...door(18)], right: door(12),
                 }, {
-                    label: '更衣间', decor: [
+                    label: '更衣间', floor: 'paving', decor: [
                         locker(20, 20), locker(124, 20),
                         locker(20, 228), locker(124, 228),
                     ],
                 }),
                 room('bath_pool', 33, 5, 20, 16, { left: door(8) }, {
-                    label: '大浴池', decor: [pool(36, 12), bench(24, 140), planter(180, 140)],
+                    label: '大浴池', floor: 'paving', decor: [pool(24, 16), steam(60, 20), steam(150, 30), wave(40, 70), wave(160, 90),
+                        bench(24, 150), planter(180, 150)],
                 }),
             ],
             notes: [{ x: 42, y: 84, text: '← 离开', exit: true }],
@@ -398,12 +413,12 @@ function medicalCenterLayout() {
             title: '医疗中心', theme: 'medical_center', width: 504, height: 204,
             rooms: [
                 room('clinic', 1, 1, 18, 15, { right: door(7), left: door(7) }, {
-                    label: '医务室', decor: [
+                    label: '医务室', floor: 'paving', decor: [
                         bed(16, 14), bed(90, 14), medicalCross(150, 14), counter(16, 128),
                     ],
                 }),
                 room('recovery_room', 19, 1, 22, 15, { left: door(7) }, {
-                    label: '休养室', decor: [
+                    label: '休养室', floor: 'paving', decor: [
                         bed(20, 14), bed(100, 14), bed(20, 128), bed(100, 128),
                     ],
                 }),
@@ -447,7 +462,7 @@ function seasideLayout() {
                 }),
                 // 海滨餐厅是区内唯一的建筑，门开向南侧的步道。
                 room('restaurant', 21, 5, 16, 10, { bottom: door(8) }, {
-                    label: '海滨餐厅',
+                    label: '海滨餐厅', floor: 'wood',
                     decor: [counter(29, 10), table(16, 44), table(144, 44), table(16, 96), table(144, 96)],
                 }),
                 zone('promenade', 1, 15, 38, 8, {
@@ -579,7 +594,7 @@ function harborLayout() {
             ],
             rooms: [
                 room('commission_office', 4, 3, 15, 10, { bottom: door(8) }, {
-                    label: '委托中心', labelAt: [90, 66],
+                    label: '委托中心', labelAt: [90, 66], floor: 'carpet',
                     decor: [desk(8, 10), shelf(100, 12), planter(150, 44), table(16, 96), table(140, 96)],
                 }),
                 zone('plaza', 1, 13, 26, 16, {
@@ -649,12 +664,12 @@ function sportsAreaLayout() {
                 room('changing_room', 11, 1, 50, 8, {
                     right: door(4), bottom: [...door(6), ...door(19), ...door(29), ...door(44)],
                 }, {
-                    label: '更衣间',
+                    label: '更衣间', floor: 'paving',
                     decor: [locker(76, 8), locker(190, 8), locker(388, 8), locker(488, 8),
                         bench(120, 66), bench(430, 66), bench(262, 78), bin(560, 60)],
                 }),
                 room('shower_room', 61, 1, 8, 8, { left: door(4) }, {
-                    label: '洗浴间',
+                    label: '洗浴间', floor: 'paving',
                     decor: [shower(6, 8), shower(80, 8), bench(8, 78)],
                 }),
                 zone('sports_field', 11, 9, 12, 18, {
@@ -664,7 +679,7 @@ function sportsAreaLayout() {
                 }),
                 // 健身房上下各一门，分别通更衣间与入口广场。
                 room('gym', 25, 9, 10, 18, { top: door(5), bottom: door(5) }, {
-                    label: '健身房',
+                    label: '健身房', floor: 'paving',
                     decor: [treadmill(8, 8), treadmill(40, 8), treadmill(72, 8), rack(8, 48), mat(60, 62),
                         dumbbell(78, 46), rack(8, 150), dumbbell(78, 150), bench(25, 184)],
                 }),
