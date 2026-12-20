@@ -63,5 +63,30 @@
     "name": "海滨休闲区",
     "micro_map": "seaside.json",
     "entry_node": "promenade"
+  },
+  "park": {
+    "name": "港区公园",
+    "micro_map": "park.json",
+    "entry_node": "garden"
+  },
+  "entertainment_center": {
+    "name": "娱乐中心",
+    "micro_map": "entertainment_center.json",
+    "entry_node": "lobby"
+  },
+  "harbor": {
+    "name": "港区码头",
+    "micro_map": "harbor.json",
+    "entry_node": "plaza"
+  },
+  "public_bath": {
+    "name": "公共浴场",
+    "micro_map": "public_bath.json",
+    "entry_node": "lobby"
+  },
+  "medical_center": {
+    "name": "医疗中心",
+    "micro_map": "medical_center.json",
+    "entry_node": "clinic"
   }
 }

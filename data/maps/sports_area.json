@@ -4,7 +4,10 @@
     "links": {
       "sports_field": 2,
       "gym": 2,
-      "rest_area": 1
+      "rest_area": 1,
+      "swimming_pool": 2,
+      "basketball_court": 2,
+      "tennis_court": 2
     },
     "tags": []
   },
@@ -38,7 +41,8 @@
       "sports_field": 2,
       "gym": 1,
       "rest_area": 1,
-      "shower_room": 1
+      "shower_room": 1,
+      "swimming_pool": 1
     },
     "tags": []
   },
@@ -46,6 +50,28 @@
     "name": "洗浴间",
     "links": {
       "changing_room": 1
+    },
+    "tags": []
+  },
+  "swimming_pool": {
+    "name": "游泳池",
+    "links": {
+      "entrance": 2,
+      "changing_room": 1
+    },
+    "tags": []
+  },
+  "basketball_court": {
+    "name": "篮球场",
+    "links": {
+      "entrance": 2
+    },
+    "tags": []
+  },
+  "tennis_court": {
+    "name": "网球场",
+    "links": {
+      "entrance": 2
     },
     "tags": []
   }

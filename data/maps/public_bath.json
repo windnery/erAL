@@ -1,0 +1,34 @@
+{
+  "lobby": {
+    "name": "前厅",
+    "links": {
+      "changing_room": 1,
+      "rest_area": 1
+    },
+    "tags": ["can_sit", "can_snack"]
+  },
+  "changing_room": {
+    "name": "更衣间",
+    "links": {
+      "lobby": 1,
+      "bath_pool": 1,
+      "rest_area": 1
+    },
+    "tags": []
+  },
+  "bath_pool": {
+    "name": "大浴池",
+    "links": {
+      "changing_room": 1
+    },
+    "tags": []
+  },
+  "rest_area": {
+    "name": "休息室",
+    "links": {
+      "lobby": 1,
+      "changing_room": 1
+    },
+    "tags": ["can_sit", "can_snack"]
+  }
+}

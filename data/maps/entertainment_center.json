@@ -1,0 +1,40 @@
+{
+  "lobby": {
+    "name": "大厅",
+    "links": {
+      "arcade": 2,
+      "cinema": 2,
+      "tabletop": 2,
+      "karaoke": 2
+    },
+    "tags": ["can_sit", "can_snack", "can_canteen_chat"]
+  },
+  "arcade": {
+    "name": "游戏厅",
+    "links": {
+      "lobby": 2
+    },
+    "tags": ["can_sit"]
+  },
+  "cinema": {
+    "name": "电影院",
+    "links": {
+      "lobby": 2
+    },
+    "tags": ["can_sit"]
+  },
+  "tabletop": {
+    "name": "桌游室",
+    "links": {
+      "lobby": 2
+    },
+    "tags": ["can_sit", "can_snack", "can_canteen_chat"]
+  },
+  "karaoke": {
+    "name": "KTV",
+    "links": {
+      "lobby": 2
+    },
+    "tags": ["can_sit"]
+  }
+}

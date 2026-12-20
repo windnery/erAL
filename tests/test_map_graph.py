@@ -72,7 +72,7 @@ def test_large_dorms_have_divisions_and_keep_all_rooms(region, room_count, divis
     mm = MapManager()
     nodes = mm.maps[region]
     rooms = {key for key in nodes if key.endswith('_room')}
-    divisions = set(nodes['corridor']['links']) - {'lounge'}
+    divisions = {node for node in nodes['corridor']['links'] if node.endswith('_corridor')}
     assert len(rooms) == room_count
     assert len(divisions) == division_count
     assert sum(len(nodes[division]['links']) - 1 for division in divisions) == room_count
@@ -81,6 +81,7 @@ def test_large_dorms_have_divisions_and_keep_all_rooms(region, room_count, divis
         assert len(nodes[room]['links']) == 1
         assert mm.get_travel_time(region, 'corridor', region, room) == 2
     assert 'can_sit' in nodes['lounge']['tags']
+    assert {'lounge', 'common_kitchen', 'common_hall'} <= set(nodes['corridor']['links'])
 
 
 def test_new_regions_and_public_facilities_are_accessible():
@@ -88,12 +89,39 @@ def test_new_regions_and_public_facilities_are_accessible():
     assert {'sports_area', 'seaside'} <= set(mm.regions)
     assert set(mm.maps['sports_area']) == {
         'entrance', 'sports_field', 'gym', 'rest_area', 'changing_room', 'shower_room',
+        'swimming_pool', 'basketball_court', 'tennis_court',
     }
-    assert set(mm.maps['seaside']) == {'promenade', 'beach', 'viewpoint'}
+    assert set(mm.maps['seaside']) == {'promenade', 'beach', 'viewpoint', 'fishing_spot', 'restaurant'}
     for region, node in (
         ('sports_area', 'shower_room'), ('seaside', 'viewpoint'), ('office', 'reception'),
         ('office', 'archives'), ('canteen', 'terrace'), ('shop_street', 'plaza'), ('library', 'stacks'),
     ):
+        path = mm.find_path('home', 'living_room', region, node)
+        assert (path[-1]['region'], path[-1]['node']) == (region, node)
+
+
+def test_second_map_expansion_regions_and_facilities():
+    mm = MapManager()
+    new_regions = {
+        'park': {'garden', 'lawn', 'pavilion', 'lakefront'},
+        'entertainment_center': {'lobby', 'arcade', 'cinema', 'tabletop', 'karaoke'},
+        'harbor': {'plaza', 'pier', 'berths', 'commission_office'},
+        'public_bath': {'lobby', 'changing_room', 'bath_pool', 'rest_area'},
+        'medical_center': {'clinic', 'recovery_room'},
+    }
+    assert set(new_regions) <= set(mm.regions)
+    destinations = [(region, node) for region, nodes in new_regions.items() for node in nodes]
+    for region, nodes in new_regions.items():
+        assert set(mm.maps[region]) == nodes
+    destinations.extend(('shop_street', node) for node in ('gift_shop', 'flower_shop', 'clothing_shop'))
+    destinations.extend(('sports_area', node) for node in ('swimming_pool', 'basketball_court', 'tennis_court'))
+    destinations.extend(('seaside', node) for node in ('fishing_spot', 'restaurant'))
+    for region in (region for region in mm.maps if region.endswith('_dorm')):
+        for node in ('common_kitchen', 'common_hall'):
+            assert mm.maps[region]['corridor']['links'][node] == 1
+            assert mm.maps[region][node]['links'] == {'corridor': 1}
+            destinations.append((region, node))
+    for region, node in destinations:
         path = mm.find_path('home', 'living_room', region, node)
         assert (path[-1]['region'], path[-1]['node']) == (region, node)
 

@@ -9,7 +9,9 @@
       "koln_room": 1,
       "prinz_eugen_room": 1,
       "z1_room": 1,
-      "leipzig_room": 1
+      "leipzig_room": 1,
+      "common_kitchen": 1,
+      "common_hall": 1
     },
     "tags": []
   },
@@ -68,5 +70,21 @@
       "corridor": 1
     },
     "tags": ["can_sit"]
+  },
+  "common_kitchen": {
+    "name": "公共厨房",
+    "actions": {},
+    "links": {
+      "corridor": 1
+    },
+    "tags": ["can_sit", "can_snack", "can_eat"]
+  },
+  "common_hall": {
+    "name": "活动室",
+    "actions": {},
+    "links": {
+      "corridor": 1
+    },
+    "tags": ["can_sit", "can_snack", "can_canteen_chat"]
   }
 }

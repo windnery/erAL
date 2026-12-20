@@ -1,0 +1,16 @@
+{
+  "clinic": {
+    "name": "医务室",
+    "links": {
+      "recovery_room": 1
+    },
+    "tags": ["can_sit"]
+  },
+  "recovery_room": {
+    "name": "休养室",
+    "links": {
+      "clinic": 1
+    },
+    "tags": ["can_sit"]
+  }
+}

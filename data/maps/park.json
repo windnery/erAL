@@ -1,0 +1,34 @@
+{
+  "garden": {
+    "name": "花园",
+    "links": {
+      "lawn": 2,
+      "pavilion": 2
+    },
+    "tags": ["can_sit", "can_snack"]
+  },
+  "lawn": {
+    "name": "草坪",
+    "links": {
+      "garden": 2,
+      "lakefront": 3
+    },
+    "tags": ["can_sit", "can_snack", "can_canteen_chat"]
+  },
+  "pavilion": {
+    "name": "凉亭",
+    "links": {
+      "garden": 2,
+      "lakefront": 2
+    },
+    "tags": ["can_sit", "can_snack", "can_canteen_chat"]
+  },
+  "lakefront": {
+    "name": "湖畔",
+    "links": {
+      "pavilion": 2,
+      "lawn": 3
+    },
+    "tags": ["can_sit", "can_snack"]
+  }
+}

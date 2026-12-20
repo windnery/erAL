@@ -6,6 +6,9 @@
       "cafe": 3,
       "snack_shop": 3,
       "dessert_shop": 3,
+      "gift_shop": 3,
+      "flower_shop": 3,
+      "clothing_shop": 3,
       "plaza": 2
     },
     "tags": ["can_snack"]
@@ -37,6 +40,27 @@
       "street": 3
     },
     "tags": ["can_sit", "can_dessert_shop"]
+  },
+  "gift_shop": {
+    "name": "礼品店",
+    "links": {
+      "street": 3
+    },
+    "tags": ["can_sit"]
+  },
+  "flower_shop": {
+    "name": "花店",
+    "links": {
+      "street": 3
+    },
+    "tags": ["can_sit"]
+  },
+  "clothing_shop": {
+    "name": "服装店",
+    "links": {
+      "street": 3
+    },
+    "tags": ["can_sit"]
   },
   "plaza": {
     "name": "街心广场",

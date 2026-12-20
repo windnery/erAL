@@ -4,7 +4,9 @@
     "actions": {},
     "links": {
       "ning_hai_room": 1,
-      "ping_hai_room": 1
+      "ping_hai_room": 1,
+      "common_kitchen": 1,
+      "common_hall": 1
     },
     "tags": []
   },
@@ -23,5 +25,21 @@
       "corridor": 1
     },
     "tags": ["can_sit"]
+  },
+  "common_kitchen": {
+    "name": "公共厨房",
+    "actions": {},
+    "links": {
+      "corridor": 1
+    },
+    "tags": ["can_sit", "can_snack", "can_eat"]
+  },
+  "common_hall": {
+    "name": "茶室",
+    "actions": {},
+    "links": {
+      "corridor": 1
+    },
+    "tags": ["can_sit", "can_snack", "can_canteen_chat"]
   }
 }

@@ -8,7 +8,9 @@
       "heavy_cruiser_corridor": 1,
       "battleship_corridor": 1,
       "aviation_corridor": 1,
-      "lounge": 1
+      "lounge": 1,
+      "common_kitchen": 1,
+      "common_hall": 1
     },
     "tags": []
   },
@@ -392,5 +394,21 @@
       "battleship_corridor": 1
     },
     "tags": ["can_sit"]
+  },
+  "common_kitchen": {
+    "name": "公共厨房",
+    "actions": {},
+    "links": {
+      "corridor": 1
+    },
+    "tags": ["can_sit", "can_snack", "can_eat"]
+  },
+  "common_hall": {
+    "name": "茶会室",
+    "actions": {},
+    "links": {
+      "corridor": 1
+    },
+    "tags": ["can_sit", "can_snack", "can_canteen_chat"]
   }
 }

@@ -75,6 +75,23 @@ class TestDailyActivities:
         assert self.am.will_activities["Z23"] == "free"
         assert self.z23.move_steps == []
 
+    def test_seaside_restaurant_reuses_queue_and_meal(self):
+        """在海滨的舰娘可就近排队并用餐，沿用原有活动效果。"""
+        self.nm.set_loc(self.z23.id, 'seaside', 'promenade')
+        self.z23.set_stamina(500)
+        self.z23.set_energy(500)
+        self.am.add_activity(self.z23.id, 'queue_for_food')
+        self.advance(2)
+        assert self.z23.location == {'region': 'seaside', 'node': 'restaurant'}
+        assert self.am.activities[self.z23.id].id == 'queue_for_food'
+        self.advance(5)
+        assert self.am.will_activities[self.z23.id] == 'eat'
+        self.advance(1)
+        assert self.am.activities[self.z23.id].id == 'eat'
+        self.advance(self.am.activities[self.z23.id].duration)
+        assert self.z23.hungry == 0
+        assert self.z23.get_stamina() == 500 + self.z23.get_max_stamina() // 10
+
     @pytest.mark.parametrize('already_home', [True, False])
     def test_home_meal_direct_and_restored(self, already_home, monkeypatch):
         """住所用餐不排队，路径目标始终是本人的家，且中途存档可恢复。"""
@@ -201,12 +218,16 @@ class TestDailyActivities:
         assert captured["read"] > 0 and "study" not in captured
 
 
-def test_canteen_chat_requires_companion(world):
+@pytest.mark.parametrize('region,node', [
+    ('canteen', 'hall'), ('park', 'pavilion'),
+    ('royal_dorm', 'common_hall'), ('entertainment_center', 'tabletop'),
+])
+def test_canteen_chat_requires_companion(world, region, node):
     nm, am = world.npc_manager, world.activity_manager
     sg = nm.shipgirls["Z23"]
-    nm.set_loc(sg.id, "canteen", "hall")
+    nm.set_loc(sg.id, region, node)
     assert not am.can_chat(sg)
-    nm.set_loc("laffey", "canteen", "hall")
+    nm.set_loc("laffey", region, node)
     assert am.can_chat(sg)
     am.add_activity(sg.id, "canteen_chat")
     am.activate_activity(sg.id)

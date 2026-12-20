@@ -1,0 +1,32 @@
+{
+  "plaza": {
+    "name": "码头广场",
+    "links": {
+      "pier": 2,
+      "commission_office": 1
+    },
+    "tags": ["can_sit", "can_snack"]
+  },
+  "pier": {
+    "name": "栈桥",
+    "links": {
+      "plaza": 2,
+      "berths": 2
+    },
+    "tags": ["can_sit", "can_snack"]
+  },
+  "berths": {
+    "name": "停泊区",
+    "links": {
+      "pier": 2
+    },
+    "tags": []
+  },
+  "commission_office": {
+    "name": "委托中心",
+    "links": {
+      "plaza": 1
+    },
+    "tags": []
+  }
+}

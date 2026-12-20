@@ -3,7 +3,9 @@
     "name": "海滨步道",
     "links": {
       "beach": 2,
-      "viewpoint": 2
+      "viewpoint": 2,
+      "fishing_spot": 2,
+      "restaurant": 2
     },
     "tags": []
   },
@@ -20,5 +22,19 @@
       "promenade": 2
     },
     "tags": ["can_sit", "can_snack"]
+  },
+  "fishing_spot": {
+    "name": "垂钓区",
+    "links": {
+      "promenade": 2
+    },
+    "tags": ["can_sit", "can_snack"]
+  },
+  "restaurant": {
+    "name": "海滨餐厅",
+    "links": {
+      "promenade": 2
+    },
+    "tags": ["can_queue", "can_eat", "can_sit", "can_snack", "can_canteen_chat"]
   }
 }
