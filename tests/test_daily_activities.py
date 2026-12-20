@@ -42,8 +42,11 @@ class TestDailyActivities:
         assert self.z23.move_steps[0]["time"] == 4
         self.advance(1)
         assert self.z23.move_steps[0]["time"] == 3
-        self.advance(4)
-        assert self.z23.location == {"region": "canteen", "node": "food_window"}
+        # 三层窗口均可作为目标，最远的三楼窗口还需经过两个楼梯间。
+        self.advance(7)
+        assert self.z23.location["region"] == "canteen"
+        assert self.z23.location["node"] in {"food_window", "food_window_2", "food_window_3"}
+        meal_floor = self.world.map_manager.maps['canteen'][self.z23.location['node']]['floor']
         assert self.am.activities["Z23"].id == "queue_for_food"
         assert self.am.activities["Z23"].duration == 5
 
@@ -54,6 +57,7 @@ class TestDailyActivities:
         self.advance(5)
         assert self.z23.location["region"] == "canteen"
         assert self.z23.location["node"] in {"hall", "east_dining", "west_dining", "terrace"}
+        assert self.world.map_manager.maps['canteen'][self.z23.location['node']]['floor'] == meal_floor
         assert self.am.activities["Z23"].id == "eat"
         # 吃饭时长在区间内随机，断言范围并按实际时长推进。
         duration = self.am.activities["Z23"].duration
@@ -258,15 +262,15 @@ def test_canteen_dining_weights_count_present_and_incoming_characters(world, mon
 
     nm = world.npc_manager
     target = nm.shipgirls['Z23']
-    nm.set_loc(target.id, 'canteen', 'food_window')
-    nm.set_loc('laffey', 'canteen', 'hall')
-    nm.set_loc('javelin', 'canteen', 'food_window')
-    nm.shipgirls['javelin'].move_steps = [
-        {'region': 'canteen', 'node': 'hall', 'time': 1},
-    ]
-    world.player.location = {'region': 'canteen', 'node': 'hall'}
-    assert nm._destination_load('canteen', 'hall') == 3
-    assert nm._destination_load('canteen', 'east_dining') == 0
+    nm.set_loc(target.id, 'canteen', 'food_window_2')
+    nm.set_loc('laffey', 'canteen', 'east_dining')
+    nm.set_loc('javelin', 'canteen', 'food_window_2')
+    nm.shipgirls['javelin'].move_steps = world.map_manager.find_path(
+        'canteen', 'food_window_2', 'canteen', 'east_dining',
+    )
+    world.player.location = {'region': 'canteen', 'node': 'east_dining'}
+    assert nm._destination_load('canteen', 'east_dining') == 3
+    assert nm._destination_load('canteen', 'west_dining') == 0
     # 让目标舰娘优先计算选址，其他角色之后才推进移动。
     monkeypatch.setattr(nm, 'shipgirls', {
         target.id: target, 'laffey': nm.shipgirls['laffey'], 'javelin': nm.shipgirls['javelin'],
@@ -280,16 +284,118 @@ def test_canteen_dining_weights_count_present_and_incoming_characters(world, mon
         return [max(zip(candidates, weights), key=lambda item: item[1])[0]]
 
     monkeypatch.setattr(activity_route, 'choices', choose)
-    default_path = plan_activity_route(target, Eat, world.map_manager)
-    assert default_path[-1]['node'] == 'hall'
+    default_path = plan_activity_route(target, Eat, world.map_manager, destination_floor=('canteen', 2))
+    assert default_path[-1]['node'] == 'east_dining'
     world.time_manager.hour = 12
     target.schedule['works'] = []
     target.hungry = 300
     world.activity_manager.add_activity(target.id, 'eat')
     nm.update_positions(1, world.map_manager, world.player)
-    assert set(captured) == {'hall', 'east_dining', 'west_dining', 'terrace'}
-    assert captured['hall'] < captured['east_dining'] == captured['west_dining']
-    assert target.move_steps[-1]['node'] in ('east_dining', 'west_dining')
+    assert set(captured) == {'east_dining', 'west_dining'}
+    assert captured['east_dining'] < captured['west_dining']
+    assert target.move_steps[-1]['node'] == 'west_dining'
+
+
+@pytest.mark.parametrize('window,floor,dining_nodes', [
+    ('food_window', 1, {'hall'}),
+    ('food_window_2', 2, {'east_dining', 'west_dining'}),
+    ('food_window_3', 3, {'terrace'}),
+])
+def test_canteen_meal_stays_on_pickup_floor(world, monkeypatch, window, floor, dining_nodes):
+    nm, am = world.npc_manager, world.activity_manager
+    sg = nm.shipgirls['Z23']
+    monkeypatch.setattr(nm, 'shipgirls', {sg.id: sg})
+    world.time_manager.hour = 12
+    sg.schedule['works'] = []
+    sg.hungry = 300
+    nm.set_loc(sg.id, 'canteen', window)
+    am.add_activity(sg.id, 'eat')
+    assert world.map_manager.maps['canteen'][window]['floor'] == floor
+    nm.update_positions(1, world.map_manager, world.player)
+    if sg.move_steps:
+        assert all(world.map_manager.maps['canteen'][step['node']]['floor'] == floor
+                   for step in sg.move_steps)
+        nm.update_positions(1, world.map_manager, world.player)
+    assert sg.location['node'] in dining_nodes
+    assert am.activities[sg.id].id == 'eat'
+
+
+def test_canteen_pickup_floor_survives_relocation_and_save(world, monkeypatch):
+    nm, am = world.npc_manager, world.activity_manager
+    npc_id = 'Z23'
+    sg = nm.shipgirls[npc_id]
+    world.time_manager.hour = 12
+    sg.schedule['works'] = []
+    sg.hungry = 300
+    nm.set_loc(npc_id, 'canteen', 'food_window_2')
+    am.add_activity(npc_id, 'queue_for_food')
+    am.activate_activity(npc_id)
+    am.tick_all(world.player, 5)
+    assert am.will_activities[npc_id] == 'eat'
+    assert am.pending_meal_floors[npc_id] == 2
+
+    # 模拟固定日程或同行将已取餐但尚未用餐的舰娘移动至其他楼层。
+    nm.set_loc(npc_id, 'canteen', 'hall')
+    payload = json.loads(json.dumps(world.save_manager.serialize_world()))
+    assert world.save_manager.deserialize_world(payload) is None
+    sg = nm.shipgirls[npc_id]
+    sg.schedule['works'] = []
+    monkeypatch.setattr(nm, 'shipgirls', {npc_id: sg})
+    assert am.pending_meal_floors[npc_id] == 2
+    nm.update_positions(0, world.map_manager, world.player)
+    assert am.activities[npc_id].id == 'free'
+    nm.update_positions(3, world.map_manager, world.player)
+    assert sg.location['node'] in ('east_dining', 'west_dining')
+    assert am.activities[npc_id].id == 'eat'
+    assert npc_id not in am.pending_meal_floors
+
+
+def test_canteen_queue_balances_windows_without_changing_selected_region(world, monkeypatch):
+    from game_engine.activities.daily import QueueForFood
+    from game_engine.models import activity_route
+
+    nm = world.npc_manager
+    sg = nm.shipgirls['Z23']
+    nm.set_loc(sg.id, 'eagle_union_dorm', 'corridor')
+    nm.set_loc('laffey', 'canteen', 'food_window')
+    nm.set_loc('javelin', 'canteen', 'hall')
+    nm.shipgirls['javelin'].move_steps = [
+        {'region': 'canteen', 'node': 'food_window', 'time': 1},
+    ]
+    world.player.location = {'region': 'canteen', 'node': 'food_window'}
+    seen = {}
+
+    def choose(candidates, weights):
+        for (_, _, path), weight in zip(candidates, weights):
+            assert path[-1]['region'] == 'canteen'
+            seen[path[-1]['node']] = weight
+        return [max(zip(candidates, weights), key=lambda item: item[1])[0]]
+
+    monkeypatch.setattr(activity_route, 'choices', choose)
+    path = plan_activity_route(sg, QueueForFood, world.map_manager, destination_load=nm._destination_load)
+    assert set(seen) == {'food_window', 'food_window_2', 'food_window_3'}
+    assert seen['food_window'] < seen['food_window_2']
+    assert path[-1]['node'] in ('food_window_2', 'food_window_3')
+
+    # 正常 NPC 调度从宿舍出发也应执行相同的分流策略。
+    monkeypatch.setattr(nm, 'shipgirls', {
+        sg.id: sg, 'laffey': nm.shipgirls['laffey'], 'javelin': nm.shipgirls['javelin'],
+    })
+    world.time_manager.hour = 12
+    sg.schedule['works'] = []
+    sg.hungry = 300
+    world.activity_manager.add_activity(sg.id, 'queue_for_food')
+    seen.clear()
+    nm.update_positions(1, world.map_manager, world.player)
+    assert set(seen) == {'food_window', 'food_window_2', 'food_window_3'}
+    assert sg.move_steps[-1]['node'] in ('food_window_2', 'food_window_3')
+
+    # 海滨仍优先使用当地餐厅，只有一个窗口时无需抽取分流候选。
+    seen.clear()
+    nm.set_loc(sg.id, 'seaside', 'promenade')
+    path = plan_activity_route(sg, QueueForFood, world.map_manager, destination_load=nm._destination_load)
+    assert path[-1]['region'] == 'seaside' and path[-1]['node'] == 'restaurant'
+    assert not seen
 
 
 def test_activity_save_roundtrip_and_legacy_load(world):

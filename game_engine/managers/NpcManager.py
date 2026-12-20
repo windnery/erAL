@@ -359,16 +359,25 @@ class NpcManager:
                         else:
                             sg.move_steps = path
                     else:
-                        # 食堂取餐后按实际在场和在途人数选择用餐区。
+                        meal_floor = activities.pending_meal_floors.get(sg.id)
+                        # 跨区取餐也参与目标区域内的窗口分流，食堂用餐继续按负荷选座。
                         destination_load = (
                             self._destination_load
-                            if will_activity == 'eat' and sg.location['region'] == 'canteen'
+                            if will_activity == 'queue_for_food'
+                            or (will_activity == 'eat' and meal_floor is not None)
+                            else None
+                        )
+                        # 按取餐时记录的楼层选座，日程或同行导致的位置变化不影响目标楼层。
+                        destination_floor = (
+                            ('canteen', meal_floor)
+                            if will_activity == 'eat' and meal_floor is not None
                             else None
                         )
                         path = plan_activity_route(
                             sg, ACTIVITY_REGISTRY[will_activity], map_manager,
                             can_enter=lambda r, n: not self.locked_home_owner(sg, r, n, True),
                             destination_load=destination_load,
+                            destination_floor=destination_floor,
                         )
                         if path is None:
                             activities.reset_will_activity(sg.id)
@@ -386,6 +395,15 @@ class NpcManager:
                 and activities.activities[sg.id].id == "free"
                 and not sg.move_steps
                 and activities.pending_valid(sg.id)
+                and (
+                    will_id != 'eat'
+                    or sg.id not in activities.pending_meal_floors
+                    or (
+                        sg.location['region'] == 'canteen'
+                        and map_manager.maps['canteen'][sg.location['node']].get('floor')
+                        == activities.pending_meal_floors[sg.id]
+                    )
+                )
                 and (
                     is_activity_location(sg, ACTIVITY_REGISTRY[will_id])
                     if will_id != "home_eat"

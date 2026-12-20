@@ -28,6 +28,8 @@ class ActivityManager:
         self.scheduled: dict[str, ScheduleEntry] = {}
         self.meal_history: dict[str, int] = {}
         self.pending_meals: dict[str, int] = {}
+        # 待用餐舰娘取餐时所在的食堂楼层，防止日程移动或读档造成跨楼用餐。
+        self.pending_meal_floors: dict[str, int] = {}
         self.library_visits: dict[str, int] = {}
         self.last_activities: dict[str, str] = {}
         self.newly_started: set[str] = set()
@@ -45,6 +47,7 @@ class ActivityManager:
         self.scheduled.clear()
         self.meal_history.clear()
         self.pending_meals.clear()
+        self.pending_meal_floors.clear()
         self.library_visits.clear()
         self.last_activities.clear()
         self.newly_started.clear()
@@ -66,6 +69,7 @@ class ActivityManager:
         """重置指定舰娘即将开始的活动。"""
         self.will_activities[sg_id] = "free"
         self.pending_meals.pop(sg_id, None)
+        self.pending_meal_floors.pop(sg_id, None)
 
     def add_activity(self, sg_id: str, activity_id: str):
         """记录候选活动以及用餐候选所属的餐次。"""
@@ -74,6 +78,13 @@ class ActivityManager:
         slot = self.meal_slot()
         if activity_id in ("queue_for_food", "home_eat", "eat") and slot is not None:
             self.pending_meals[sg_id] = slot
+        if activity_id == "eat":
+            # 排队取餐完成后记录当前所在食堂楼层，后续用餐应留在同一层。
+            sg = self.npc_manager.get_npc_by_id(sg_id)
+            if sg.location["region"] == "canteen":
+                floor = self.npc_manager.world.map_manager.maps["canteen"][sg.location["node"]].get("floor")
+                if type(floor) is int and floor > 0:
+                    self.pending_meal_floors[sg_id] = floor
 
     def meal_slot(self, total_minutes: int | None = None) -> int | None:
         """返回当前餐次编号，非用餐时段返回空值。"""
@@ -290,6 +301,7 @@ class ActivityManager:
                 "will_id": self.will_activities[sg.id],
                 "meal_history": self.meal_history.get(sg.id),
                 "pending_meal": self.pending_meals.get(sg.id),
+                "pending_meal_floor": self.pending_meal_floors.get(sg.id),
                 "library_visit": self.library_visits.get(sg.id),
                 "last_activity": self.last_activities.get(sg.id),
                 "move_steps": [dict(step) for step in sg.move_steps],
@@ -355,6 +367,20 @@ class ActivityManager:
             if will_id in ("study", "exercise"):
                 steps = []
             sg.move_steps = map_manager.restore_saved_path(sg.location, steps)
+
+            # 食堂待用餐者恢复取餐楼层，旧存档缺省时按其当前所在楼层推断。
+            if will_id == "eat":
+                floor = entry.get("pending_meal_floor")
+                if (type(floor) is not int or floor <= 0) and sg.location["region"] == "canteen":
+                    floor = map_manager.maps["canteen"][sg.location["node"]].get("floor")
+                if type(floor) is int and floor > 0:
+                    self.pending_meal_floors[sg.id] = floor
+                    # 旧路线跨楼层时交由正常调度重新规划，其他区域的用餐路线正常恢复。
+                    if sg.move_steps:
+                        target = sg.move_steps[-1]
+                        if (target["region"] != "canteen" or
+                                map_manager.maps["canteen"][target["node"]].get("floor") != floor):
+                            sg.move_steps = []
 
             # 日程从静态角色数据重建，位置以存档为准。
             schedule = self.update_schedule(sg)

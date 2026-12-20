@@ -1,6 +1,7 @@
 {
   "food_window": {
     "name": "一楼取餐窗口",
+    "floor": 1,
     "actions": {
       "queue_for_food": "排队取餐"
     },
@@ -13,6 +14,7 @@
   },
   "hall": {
     "name": "一楼大厅",
+    "floor": 1,
     "actions": {
       "relax": "休息",
       "have_a_meal": "吃饭",
@@ -31,6 +33,7 @@
   },
   "private_room": {
     "name": "三楼包厢",
+    "floor": 3,
     "actions": {
       "have_a_meal": "吃饭"
     },
@@ -44,6 +47,7 @@
   },
   "terrace": {
     "name": "三楼露天用餐区",
+    "floor": 3,
     "actions": {},
     "links": {
       "third_floor": 1
@@ -57,17 +61,33 @@
   },
   "second_floor": {
     "name": "二楼楼梯间",
+    "floor": 2,
     "actions": {},
     "links": {
       "hall": 2,
       "east_dining": 1,
       "west_dining": 1,
-      "third_floor": 1
+      "third_floor": 1,
+      "food_window_2": 1
     },
     "tags": []
   },
+  "food_window_2": {
+    "name": "二楼取餐窗口",
+    "floor": 2,
+    "actions": {
+      "queue_for_food": "排队取餐"
+    },
+    "links": {
+      "second_floor": 1
+    },
+    "tags": [
+      "can_queue"
+    ]
+  },
   "east_dining": {
     "name": "二楼东侧用餐厅",
+    "floor": 2,
     "actions": {},
     "links": {
       "second_floor": 1
@@ -76,6 +96,7 @@
   },
   "west_dining": {
     "name": "二楼西侧用餐厅",
+    "floor": 2,
     "actions": {},
     "links": {
       "second_floor": 1
@@ -84,17 +105,33 @@
   },
   "third_floor": {
     "name": "三楼楼梯间",
+    "floor": 3,
     "actions": {},
     "links": {
       "second_floor": 1,
       "private_room": 1,
       "terrace": 1,
-      "rest_area": 1
+      "rest_area": 1,
+      "food_window_3": 1
     },
     "tags": []
   },
+  "food_window_3": {
+    "name": "三楼取餐窗口",
+    "floor": 3,
+    "actions": {
+      "queue_for_food": "排队取餐"
+    },
+    "links": {
+      "third_floor": 1
+    },
+    "tags": [
+      "can_queue"
+    ]
+  },
   "rest_area": {
     "name": "三楼休息区",
+    "floor": 3,
     "actions": {},
     "links": {
       "third_floor": 1

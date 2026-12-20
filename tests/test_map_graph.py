@@ -155,11 +155,13 @@ def test_canteen_three_floor_navigation_and_old_path_restoration():
     assert [step['node'] for step in path] == ['hall', 'second_floor', 'third_floor', 'terrace']
     assert sum(step['time'] for step in path) == 5
     assert {option['key'] for option in mm.get_available_nodes('canteen', 'second_floor')} == {
-        'hall', 'east_dining', 'west_dining', 'third_floor', 'return',
+        'hall', 'east_dining', 'west_dining', 'third_floor', 'food_window_2', 'return',
     }
     assert {option['key'] for option in mm.get_available_nodes('canteen', 'third_floor')} == {
-        'second_floor', 'terrace', 'private_room', 'rest_area', 'return',
+        'second_floor', 'terrace', 'private_room', 'rest_area', 'food_window_3', 'return',
     }
+    assert all('can_queue' in mm.maps['canteen'][window]['tags']
+               for window in ('food_window', 'food_window_2', 'food_window_3'))
     old_location = {'region': 'canteen', 'node': 'food_window'}
     old_steps = [{'region': 'canteen', 'node': 'terrace', 'time': 1}]
     assert mm.restore_saved_path(old_location, old_steps) == path
