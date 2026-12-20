@@ -19,6 +19,13 @@ const shelf = (x, y) => ({ kind: 'shelf', x, y });
 const planter = (x, y) => ({ kind: 'planter', x, y });
 const fountain = (x, y) => ({ kind: 'fountain', x, y });
 const lamp = (x, y) => ({ kind: 'lamp', x, y });
+// 娱乐中心/公共浴场/医疗中心新增装饰：尺寸由渲染层按 CSS 像素绘制。
+const gameConsole = (x, y) => ({ kind: 'console', x, y });
+const screen = (x, y) => ({ kind: 'screen', x, y });
+const speaker = (x, y) => ({ kind: 'speaker', x, y });
+const locker = (x, y) => ({ kind: 'locker', x, y });
+const pool = (x, y) => ({ kind: 'pool', x, y });
+const medicalCross = (x, y) => ({ kind: 'medical_cross', x, y });
 
 function canteenLayout() {
     // 三层并排展示，楼梯与各层取餐窗口可直接选择。
@@ -237,6 +244,92 @@ function shopStreetLayout() {
     };
 }
 
+// 娱乐中心：大厅居中，四间娱乐场所分列上下；左门为区域出口。
+function entertainmentCenterLayout() {
+    return {
+        defaultPage: 'entertainment_center',
+        pages: [{ id: 'entertainment_center', title: '娱乐中心', panels: [{
+            title: '娱乐中心', theme: 'entertainment_center', width: 408, height: 408,
+            rooms: [
+                room('lobby', 1, 13, 32, 8, {
+                    top: [...door(8), ...door(24)], bottom: [...door(8), ...door(24)],
+                    left: door(4),
+                }, {
+                    label: '大厅', decor: [bench(20, 16), bench(294, 16), bench(20, 74), bench(294, 74)],
+                }),
+                room('arcade', 1, 1, 16, 12, { bottom: door(8) }, {
+                    label: '游戏厅', decor: [gameConsole(24, 12), gameConsole(138, 12)],
+                }),
+                room('cinema', 17, 1, 16, 12, { bottom: door(8) }, {
+                    label: '电影院', decor: [screen(41, 10), bench(24, 118), bench(100, 118)],
+                }),
+                room('tabletop', 1, 21, 16, 12, { top: door(8) }, {
+                    label: '桌游室', decor: [table(24, 14), table(130, 14), table(24, 92), table(130, 92)],
+                }),
+                room('karaoke', 17, 21, 16, 12, { top: door(8) }, {
+                    label: 'KTV', decor: [speaker(24, 12), speaker(130, 12), sofa(24, 116)],
+                }),
+            ],
+            notes: [{ x: 55, y: 204, text: '← 离开', exit: true }],
+        }] }],
+    };
+}
+
+// 公共浴场：前厅与休息室居左，更衣间居中，大浴池在右；前厅左门为区域出口。
+function publicBathLayout() {
+    return {
+        defaultPage: 'public_bath',
+        pages: [{ id: 'public_bath', title: '公共浴场', panels: [{
+            title: '公共浴场', theme: 'public_bath', width: 648, height: 312,
+            rooms: [
+                room('lobby', 1, 1, 14, 12, {
+                    bottom: door(7), right: door(6), left: door(6),
+                }, {
+                    label: '前厅', decor: [bench(12, 12), bench(94, 12), table(58, 116)],
+                }),
+                room('rest_area', 1, 13, 14, 12, { top: door(7), right: door(6) }, {
+                    label: '休息室', decor: [sofa(16, 12), bench(16, 120), table(100, 116)],
+                }),
+                room('changing_room', 15, 1, 18, 24, {
+                    left: [...door(6), ...door(18)], right: door(12),
+                }, {
+                    label: '更衣间', decor: [
+                        locker(20, 20), locker(124, 20),
+                        locker(20, 228), locker(124, 228),
+                    ],
+                }),
+                room('bath_pool', 33, 5, 20, 16, { left: door(8) }, {
+                    label: '大浴池', decor: [pool(36, 12), bench(24, 140), planter(180, 140)],
+                }),
+            ],
+            notes: [{ x: 42, y: 84, text: '← 离开', exit: true }],
+        }] }],
+    };
+}
+
+// 医疗中心：医务室居左，休养室在右；医务室左门为区域出口。
+function medicalCenterLayout() {
+    return {
+        defaultPage: 'medical_center',
+        pages: [{ id: 'medical_center', title: '医疗中心', panels: [{
+            title: '医疗中心', theme: 'medical_center', width: 504, height: 204,
+            rooms: [
+                room('clinic', 1, 1, 18, 15, { right: door(7), left: door(7) }, {
+                    label: '医务室', decor: [
+                        bed(16, 14), bed(90, 14), medicalCross(150, 14), counter(16, 128),
+                    ],
+                }),
+                room('recovery_room', 19, 1, 22, 15, { left: door(7) }, {
+                    label: '休养室', decor: [
+                        bed(20, 14), bed(100, 14), bed(20, 128), bed(100, 128),
+                    ],
+                }),
+            ],
+            notes: [{ x: 50, y: 96, text: '← 离开', exit: true }],
+        }] }],
+    };
+}
+
 export function getMapLayout(view) {
     if (!view?.nodes) return null;
     if (view.region === 'canteen') return canteenLayout();
@@ -244,6 +337,10 @@ export function getMapLayout(view) {
     if (view.region === 'office') return officeLayout();
     if (view.region === 'library') return libraryLayout();
     if (view.region === 'shop_street') return shopStreetLayout();
+    // 新增三个单页区域：娱乐中心、公共浴场与医疗中心。
+    if (view.region === 'entertainment_center') return entertainmentCenterLayout();
+    if (view.region === 'public_bath') return publicBathLayout();
+    if (view.region === 'medical_center') return medicalCenterLayout();
     if (view.region?.endsWith('_dorm') && view.nodes.corridor) return dormLayout(view);
     return null;
 }

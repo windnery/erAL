@@ -6,6 +6,7 @@ from game_engine.managers import register_activity
 from game_engine.models.activity import Activity
 from game_engine.models.shipgirl import ShipGirl
 from game_engine.data_pipeline.mood.mood_calc import apply_activity_completion_mood
+from game_engine.models.activity_preferences import get_base_weight
 from game_engine.utils.text_color import c_recover
 
 
@@ -160,10 +161,9 @@ class Nap(DailyActivity):
 
     @classmethod
     def get_weight(cls, sg: ShipGirl, hour: int | None = None) -> float:
-        """获取活动权重：拉菲+2、气力低于一半+1、12-14时+1"""
-        weight = 1.0
-        if sg.id == "laffey":
-            weight += 2  # 拉菲更喜欢小憩
+        """获取活动权重：基础取配置值（默认1.0）、气力低于一半+1、12-14时+1"""
+        weight = get_base_weight(sg.id, "nap", 1.0)
+        # 拉菲等角色的小憩偏好改由 activity_preferences.json 基础权重配置提供
         max_energy = sg.get_max_energy()
         if max_energy > 0 and sg.get_energy() * 2 < max_energy:
             weight += 1  # 气力低于一半时更愿意小憩
@@ -199,8 +199,8 @@ class Snack(DailyActivity):
 
     @classmethod
     def get_weight(cls, sg: ShipGirl, hour: int | None = None) -> float:
-        """获取活动权重：基础0.8、14-16时+1.5、皇家下午茶(alignment==6)再+1"""
-        weight = 0.8
+        """获取活动权重：基础取配置值（默认0.8）、14-16时+1.5、皇家下午茶(alignment==6)再+1"""
+        weight = get_base_weight(sg.id, "snack", 0.8)
         if hour is not None and 14 <= hour <= 16:
             weight += 1.5  # 下午茶时段零食意愿增加
         if sg.get_talent_value("alignment") == 6:
@@ -234,8 +234,8 @@ class CanteenChat(DailyActivity):
 
     @classmethod
     def get_weight(cls, sg: ShipGirl, hour: int | None = None) -> float:
-        """获取活动权重：心情好时更愿意找人聊天"""
-        weight = 1.0
+        """获取活动权重：基础取配置值（默认1.0），心情好时更愿意找人聊天"""
+        weight = get_base_weight(sg.id, "canteen_chat", 1.0)
         mood = sg.get_mood()
         if mood == MOOD_BLISS:
             weight += 2  # 幸福时闲聊意愿明显增加
@@ -258,4 +258,4 @@ class Read(DailyActivity):
     @classmethod
     def get_weight(cls, sg: ShipGirl, hour: int | None = None) -> float:
         """获取活动权重"""
-        return 1.0
+        return get_base_weight(sg.id, "read", 1.0)

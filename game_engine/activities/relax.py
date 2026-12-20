@@ -4,6 +4,7 @@ from typing import ClassVar
 from game_engine.managers import register_activity
 from game_engine.models.activity import Activity
 from game_engine.models.shipgirl import ShipGirl
+from game_engine.models.activity_preferences import get_base_weight
 from game_engine.utils.text_color import c_recover
 
 
@@ -54,7 +55,8 @@ class Relax(Activity):
         # 体力和气力低于50%权重增加
         stamina_ratio = sg.get_stamina() / sg.get_max_stamina()
         energy_ratio = sg.get_energy() / sg.get_max_energy()
-        weight = cls.weight
+        # 基础权重取配置值（拉菲等角色由 activity_preferences.json 提供加成），未配置时用类默认值
+        weight = get_base_weight(sg.id, "relax", cls.weight)
         if stamina_ratio < 0.3 or energy_ratio < 0.3:
             weight += 3
         elif stamina_ratio < 0.5 or energy_ratio < 0.5:
@@ -63,10 +65,6 @@ class Relax(Activity):
             pass
         else:
             weight -= 1
-        # 特定角色增加权重
-        if sg.id == "laffey":
-            weight += 2
-
         return weight
 
     def get_description(self, sg: ShipGirl):

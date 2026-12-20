@@ -44,6 +44,7 @@ for (const [region, count] of [
     ['canteen', 11], ...DORM_REGIONS.map(([r, n]) => [r, n]),
     // 新增三个单页区域也纳入墙体与真实连接校验。
     ['office', 3], ['library', 3], ['shop_street', 9],
+    ['entertainment_center', 5], ['public_bath', 4], ['medical_center', 2],
 ]) {
     test(`${region} 网格墙体、完整门洞与实际地图连接一致`, () => {
         const nodes = loadNodes(region);
@@ -218,6 +219,26 @@ test('三区域装饰类型符合各自定位', () => {
     const fountainDecor = plaza.decor.find(d => d.kind === 'fountain');
     assert.ok(fountainDecor && fountainDecor.y < 60);
 });
+
+for (const [region, entry, decorKinds] of [
+    ['entertainment_center', 'lobby', ['console', 'screen', 'speaker']],
+    ['public_bath', 'lobby', ['locker', 'pool']],
+    ['medical_center', 'clinic', ['medical_cross', 'bed']],
+]) {
+    test(`${region} 特色主题、入口与设施装饰`, () => {
+        const nodes = loadNodes(region);
+        const layout = getMapLayout({ region, nodes, current_node: entry });
+        assert.equal(layout.pages.length, 1);
+        const panel = layout.pages[0].panels[0];
+        assert.equal(panel.theme, region);
+        const exits = panel.notes.filter(note => note.exit);
+        assert.equal(exits.length, 1);
+        const rootRoom = panel.rooms.find(room => room.node === entry);
+        assert.ok(rootRoom.openings.left.length > 0);
+        const kinds = new Set(panel.rooms.flatMap(room => room.decor.map(decor => decor.kind)));
+        for (const kind of decorKinds) assert.ok(kinds.has(kind), kind);
+    });
+}
 
 // 各区域真实入口/出口：门洞与地图 links 一一对应，出口开在区域外墙。
 test('三区域门洞与地图连接一致且出口在外墙', () => {

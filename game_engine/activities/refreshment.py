@@ -6,6 +6,7 @@ from game_engine.activities.daily import DailyActivity
 from game_engine.managers import register_activity
 from game_engine.models.refreshment import PRODUCTS, SHOP_TAGS, Refreshment
 from game_engine.models.shipgirl import ShipGirl
+from game_engine.models.activity_preferences import get_base_weight
 
 
 class RefreshmentActivity(DailyActivity):
@@ -29,9 +30,10 @@ class RefreshmentActivity(DailyActivity):
 
     @classmethod
     def get_weight(cls, sg: ShipGirl, hour: int | None = None) -> float:
-        """获取活动权重：基础0.15，下午、状态与偏好商品均有加成。"""
+        """获取活动权重：基础取配置值（默认0.15），下午、状态与偏好商品均有加成。"""
         product = cls.product
-        weight = 0.15
+        # 基础权重取配置值（按 refreshment_<商品id> 查询），未配置时用默认0.15
+        weight = get_base_weight(sg.id, "refreshment_" + product.id, 0.15)
         if hour is not None and 14 <= hour <= 17:
             weight += 0.35  # 下午茶时段更受欢迎
         max_energy = sg.get_max_energy()

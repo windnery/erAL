@@ -1,0 +1,21 @@
+{
+  "laffey": {
+    "nap": 3.0,
+    "relax": 3.0
+  },
+  "javelin": {
+    "canteen_chat": 1.8,
+    "snack": 1.2
+  },
+  "Z23": {
+    "read": 2.5
+  },
+  "akashi": {
+    "relax": 1.5,
+    "nap": 1.3
+  },
+  "queen_elizabeth": {
+    "canteen_chat": 1.6,
+    "refreshment_black_tea": 0.30
+  }
+}

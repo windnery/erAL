@@ -260,6 +260,27 @@
     --map-outdoor-wall: #4a8377;
 }
 
+/* entertainment_center 娱乐中心：低饱和紫蓝室内 */
+.visual-map-board.theme-entertainment_center {
+    --map-board-bg: #0d0b14;
+    --map-room-floor: #1b1727;
+    --map-wall-tile: #8375a4;
+}
+
+/* public_bath 公共浴场：青蓝室内 */
+.visual-map-board.theme-public_bath {
+    --map-board-bg: #0a1417;
+    --map-room-floor: #132b31;
+    --map-wall-tile: #629a9e;
+}
+
+/* medical_center 医疗中心：灰薄荷绿室内 */
+.visual-map-board.theme-medical_center {
+    --map-board-bg: #101515;
+    --map-room-floor: #1b2926;
+    --map-wall-tile: #8daaa0;
+}
+
 /* ==========================================================================
    新增装饰物：极简线条、低饱和，与既有 decor 类风格一致
    ========================================================================== */
@@ -585,6 +606,184 @@
     background-color: transparent;
     border: 1px solid #6f7a68; /* 低饱和灰绿 */
     border-radius: 1px;
+}
+
+/* ==========================================================================
+   新增装饰物 II：娱乐中心/公共浴场/医疗中心专用，极简线条、低饱和
+   ========================================================================== */
+
+/* 游戏机：机身框 + 简洁屏幕 + 按钮圆点 */
+.decor-console {
+    width: 30px;
+    height: 30px;
+    background-color: transparent;
+    border: 1px solid #8375a4; /* 低饱和紫蓝描边 */
+    border-radius: 2px;
+}
+
+.decor-console::before {
+    content: '';
+    position: absolute;
+    left: 3px;
+    right: 3px;
+    top: 3px;
+    height: 12px;
+    background-color: #8375a4; /* 简洁屏幕 */
+    opacity: 0.5;
+}
+
+.decor-console::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: 4px;
+    width: 4px;
+    height: 4px;
+    border: 1px solid #8375a4; /* 按钮 */
+    border-radius: 50%;
+    transform: translateX(-50%);
+}
+
+/* 影院屏幕：长条细框 */
+.decor-screen {
+    width: 110px;
+    height: 12px;
+    background-color: transparent;
+    border: 1px solid #8375a4; /* 低饱和紫蓝描边 */
+    border-radius: 1px;
+}
+
+.decor-screen::before {
+    content: '';
+    position: absolute;
+    left: 2px;
+    right: 2px;
+    top: 2px;
+    bottom: 2px;
+    background-color: #8375a4; /* 屏幕面 */
+    opacity: 0.35;
+}
+
+/* 扬声器：细框 + 圆形单元 */
+.decor-speaker {
+    width: 18px;
+    height: 26px;
+    background-color: transparent;
+    border: 1px solid #8375a4; /* 低饱和紫蓝描边 */
+    border-radius: 1px;
+}
+
+.decor-speaker::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 4px;
+    width: 8px;
+    height: 8px;
+    border: 1px solid #8375a4; /* 高音单元 */
+    border-radius: 50%;
+    transform: translateX(-50%);
+}
+
+.decor-speaker::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: 4px;
+    width: 10px;
+    height: 10px;
+    border: 1px solid #8375a4; /* 低音单元 */
+    border-radius: 50%;
+    transform: translateX(-50%);
+}
+
+/* 更衣柜：矩形框 + 竖向分隔线 */
+.decor-locker {
+    width: 72px;
+    height: 24px;
+    background-color: transparent;
+    border: 1px solid #629a9e; /* 低饱和青蓝描边 */
+    border-radius: 1px;
+}
+
+.decor-locker::before {
+    content: '';
+    position: absolute;
+    left: 25%;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background-color: #629a9e; /* 柜门分隔线 */
+}
+
+.decor-locker::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background-color: #629a9e; /* 柜门分隔线 */
+}
+
+/* 大浴池：浅青水面 + 边框 + 细波纹线（无渐变） */
+.decor-pool {
+    width: 168px;
+    height: 48px;
+    background-color: rgba(98, 154, 158, 0.18); /* 浅青水面 */
+    border: 1px solid #629a9e; /* 池边描线 */
+    border-radius: 3px;
+}
+
+.decor-pool::before {
+    content: '';
+    position: absolute;
+    left: 10%;
+    right: 10%;
+    top: 35%;
+    height: 1px;
+    background-color: #629a9e; /* 细波纹线 */
+    opacity: 0.6;
+}
+
+.decor-pool::after {
+    content: '';
+    position: absolute;
+    left: 18%;
+    right: 18%;
+    top: 62%;
+    height: 1px;
+    background-color: #629a9e; /* 细波纹线 */
+    opacity: 0.4;
+}
+
+/* 诊疗标志：灰绿十字（横竖两臂） */
+.decor-medical_cross {
+    width: 24px;
+    height: 24px;
+    background-color: transparent;
+}
+
+.decor-medical_cross::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 6px;
+    background-color: #8daaa0; /* 灰绿竖臂 */
+    transform: translateX(-50%);
+}
+
+.decor-medical_cross::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: 6px;
+    background-color: #8daaa0; /* 灰绿横臂 */
+    transform: translateY(-50%);
 }
 
 /* 附近人物头像行：横向排列 */
