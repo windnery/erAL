@@ -86,16 +86,17 @@ function dormPanel(view, centerId, destinations, title, isLobby) {
     const upper = destinations.slice(0, columns);
     const lower = destinations.slice(columns);
     const doorsFor = ids => ids.flatMap((_, i) => door(i * roomWidth + 8));
+    const centerLabel = isLobby && !view.nodes[centerId].name.endsWith('走廊') ? '宿舍大厅' : '走廊';
     const center = room(centerId, 1, 12, gridWidth, 8, {
         top: doorsFor(upper), bottom: doorsFor(lower), left: [[2, 6]],
-    }, { label: isLobby ? '宿舍大厅' : '走廊' });
+    }, { label: centerLabel });
     const rooms = [center];
     // appendRow 的 y/h 为整数网格单位；上排 y=1 h=11、下排 y=20 h=11。
     const appendRow = (ids, y, h, side) => ids.forEach((id, i) => {
         const node = view.nodes[id];
         rooms.push(room(id, 1 + i * roomWidth, y, roomWidth, h, { [side]: door(8) }, {
             label: isLobby ? node.name.replace(/走廊$/, '') : node.name,
-            decor: isLobby ? [] : [bed(18, side === 'bottom' ? 18 : 106)],
+            decor: id.endsWith('_room') ? [bed(18, side === 'bottom' ? 18 : 106)] : [],
         }));
     });
     appendRow(upper, 1, 11, 'bottom');
@@ -113,8 +114,8 @@ function dormLayout(view) {
     const connected = nodes.corridor.link_order;
     const zones = connected.filter(id => id.endsWith('_corridor'));
     const destinations = [...zones, ...connected.filter(id => !zones.includes(id))];
-    const lobby = { id: 'corridor', title: '大厅与公共设施', panels: [
-        dormPanel(view, 'corridor', destinations, '白鹰宿舍大厅', true),
+    const lobby = { id: 'corridor', title: zones.length ? '大厅与公共设施' : nodes.corridor.name, panels: [
+        dormPanel(view, 'corridor', destinations, nodes.corridor.name, true),
     ] };
     const pages = [lobby];
     let defaultPage = lobby.id;
@@ -130,7 +131,7 @@ function dormLayout(view) {
 export function getMapLayout(view) {
     if (!view?.nodes) return null;
     if (view.region === 'canteen') return canteenLayout();
-    if (view.region === 'eagle_union_dorm') return dormLayout(view);
+    if (view.region?.endsWith('_dorm') && view.nodes.corridor) return dormLayout(view);
     return null;
 }
 

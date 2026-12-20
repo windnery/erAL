@@ -28,7 +28,17 @@ function sharedEdge(a, b) {
     return [];
 }
 
-for (const [region, count] of [['canteen', 11], ['eagle_union_dorm', 59]]) {
+// 各区域节点总数与宿舍页数：白鹰/皇家/重樱有分区，其余单页。
+const DORM_REGIONS = [
+    ['eagle_union_dorm', 59, 7],
+    ['royal_dorm', 46, 6],
+    ['sakura_dorm', 25, 4],
+    ['ironblood_dorm', 10, 1],
+    ['dragon_empiry_dorm', 5, 1],
+    ['northern_parliament_dorm', 4, 1],
+];
+
+for (const [region, count] of [['canteen', 11], ...DORM_REGIONS.map(([r, n]) => [r, n])]) {
     test(`${region} 网格墙体、完整门洞与实际地图连接一致`, () => {
         const nodes = loadNodes(region);
         const layout = getMapLayout({ region, nodes, current_node: Object.keys(nodes)[0] });
@@ -77,6 +87,70 @@ for (const [region, count] of [['canteen', 11], ['eagle_union_dorm', 59]]) {
         assert.deepEqual([...displayed].sort(), Object.keys(nodes).sort());
     });
 }
+
+// 页数与默认页：有分区的宿舍按 link_order 生成页签，无分区时单页；当前地点决定默认页。
+for (const [region, , pageCount] of DORM_REGIONS) {
+    test(`${region} 页签数量与默认页正确`, () => {
+        const nodes = loadNodes(region);
+        const ids = Object.keys(nodes);
+        const layout = getMapLayout({ region, nodes, current_node: 'corridor' });
+        assert.equal(layout.pages.length, pageCount);
+        assert.equal(layout.defaultPage, 'corridor');
+        // 大厅页永远存在且排在首位。
+        assert.equal(layout.pages[0].id, 'corridor');
+        // 分区标题去掉“走廊”后缀，单页宿舍直接用节点名。
+        const zones = layout.pages.slice(1);
+        for (const page of zones) {
+            assert.ok(!page.title.endsWith('走廊'));
+        }
+        // 每个真实节点作为当前地点时，默认页应包含它（分区内或大厅）。
+        for (const id of ids) {
+            const view = getMapLayout({ region, nodes, current_node: id });
+            const page = view.pages.find(p => p.id === view.defaultPage);
+            assert.ok(page.panels.some(panel => panel.rooms.some(r => r.node === id)), `${id} 默认页缺失`);
+        }
+    });
+}
+
+// 大厅/分区出口标记、根节点标题与个人房间床装饰。
+for (const [region] of DORM_REGIONS) {
+    test(`${region} 出口标记、根标题与床装饰正确`, () => {
+        const nodes = loadNodes(region);
+        const layout = getMapLayout({ region, nodes, current_node: 'corridor' });
+        for (const page of layout.pages) {
+            const panel = page.panels[0];
+            // 大厅页有“离开”出口，分区页回大厅标记指向 corridor。
+            if (page.id === 'corridor') {
+                assert.ok(panel.notes.some(n => n.exit === true));
+                // 根页标题采用实际节点名称，中央地点使用简短标签。
+                assert.equal(panel.title, nodes.corridor.name);
+                const center = panel.rooms.find(r => r.node === 'corridor');
+                const expectLabel = nodes.corridor.name.endsWith('走廊') ? '走廊' : '宿舍大厅';
+                assert.equal(center.label, expectLabel);
+            } else {
+                assert.ok(panel.notes.some(n => n.node === 'corridor'));
+                // 分区中心保持“走廊”标签。
+                const center = panel.rooms.find(r => r.node === page.id);
+                assert.equal(center.label, '走廊');
+            }
+            // 个人房间（_room）有床，公共设施无床；小宿舍同样适用。
+            for (const room of panel.rooms) {
+                if (room.node.endsWith('_room')) {
+                    assert.ok(room.decor.some(d => d.kind === 'bed'), `${room.node} 缺少床`);
+                } else {
+                    assert.equal(room.decor.filter(d => d.kind === 'bed').length, 0, `${room.node} 不应有床`);
+                }
+            }
+        }
+    });
+}
+
+// region 为空或缺失时安全返回 null。
+test('region 为空时 getMapLayout 安全返回 null', () => {
+    const nodes = loadNodes('ironblood_dorm');
+    assert.equal(getMapLayout({ region: '', nodes, current_node: 'corridor' }), null);
+    assert.equal(getMapLayout({ nodes, current_node: 'corridor' }), null);
+});
 
 test('室内与露天共用墙的颜色不受房间绘制顺序影响', () => {
     const rooms = [
