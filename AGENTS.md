@@ -27,12 +27,19 @@
 - 使用已配置隧道的 `pi-harness`，模型为 `local-strata/qwen4-35b-strata`，上下文约 256K。
 - 根据前两轮开发表现，优先委托独立功能、数据配置、常规指令、前端修改和可独立验证的模块。跨模块集成与测试由 Codex 提供明确接口和重点审查，复杂状态管理与疑难修复按实际能力分配。
 - 每个任务明确目标、修改范围、有关文件、已有接口、行为约束和验收条件。较大任务拆成若干可以独立检查的步骤。并行任务避免修改同一文件或共享运行状态。
-- 非交互调用示例（PowerShell，在仓库根目录执行）：
+- 常规开发优先使用 `tools/pi_rpc.py` 调度本地 Qwen。运行任务时使用唯一任务名，独立任务可在不同进程并行启动；以 `status` 查看状态，用 `send` 进行中途纠正或取消。以下为 PowerShell 示例，在仓库根目录执行：
 
   ```powershell
-  pi --model local-strata/qwen4-35b-strata --offline --no-approve --no-context-files --no-skills --no-mcp --tools 'read,edit' --no-session --thinking off --mode json -p '明确的任务目标、范围、现有接口和验收条件；注释使用中文；先 read 获取实际文件锚点，再 edit 执行修改。'
+  & 'D:\Miniconda\envs\eral\python.exe' tools/pi_rpc.py run activity-fix --tools 'read,edit' --prompt '明确任务目标、修改范围、接口和验收条件。注释使用中文。' --keep-open
+  # 在另一个终端监控及干预同一会话
+  & 'D:\Miniconda\envs\eral\python.exe' tools/pi_rpc.py status activity-fix
+  & 'D:\Miniconda\envs\eral\python.exe' tools/pi_rpc.py send activity-fix steer '补充纠正信息'
+  & 'D:\Miniconda\envs\eral\python.exe' tools/pi_rpc.py send activity-fix prompt '审查后需要进一步修改的内容'
+  & 'D:\Miniconda\envs\eral\python.exe' tools/pi_rpc.py send activity-fix stop
   ```
 
+- 较长任务提示使用 `--prompt-file`，指定相关文件作为上下文时可重复使用 `--context`。任务日志、RPC 命令、确认结果及状态统一记录于 `build/pi-rpc/<任务名>/`。默认每轮任务结算后退出；需要保留上下文进行复审、纠正时使用 `--keep-open`，空闲会话审查完毕后主动 `stop`。运行中用 `steer` 纠正当前任务、`follow_up` 安排后续工作，`abort` 清除队列并取消当前轮次，已经结算的保留会话可以使用 `prompt` 开启下一轮。`completed` 表示 Pi 已完成本轮执行，实际代码仍须审查。
+- 需要排查 RPC 或插件兼容性时，仍可使用 Pi 原生非交互模式，例如 `pi --model local-strata/qwen4-35b-strata --offline --no-approve --no-context-files --no-skills --no-mcp --tools 'read,edit' --no-session --thinking off --mode json -p '任务提示'`。
 - 按任务需要选择 `read`、`write`、`edit` 等工具及上下文文件。使用 `--no-context-files` 时，在任务提示中传达本文件适用规范。
 - 本机当前使用 `@tyanyin/pi-loop-guard` 与 `pi-hashline-readmap` 增强重复调用检测和锚点编辑。PowerShell 中将多个工具名整体引用（如 `--tools 'read,edit'`），编辑现有文件先读取锚点，创建独立新文件时可提供明确上下文并仅开放 `write`。
 - 检查工具执行事件、工作区文件和 `git diff`，确认模型实际完成了修改。模型的文本完成声明只能作为过程反馈。
