@@ -37,6 +37,7 @@
 .map-close {
     font-size: 16px;
     color: var(--color-text-main);
+    cursor: default;
     user-select: none;
 }
 
@@ -134,12 +135,11 @@
     font: inherit;
     font-size: 16px;
     color: #9ab8e8; /* 蓝白链接色 */
-    cursor: pointer;
+    cursor: default;
 }
 
 .visual-map-page-tab:hover {
     color: var(--color-hover);
-    text-decoration: underline;
 }
 
 .visual-map-page-tab:focus-visible {
@@ -165,12 +165,11 @@
     font: inherit;
     font-size: 16px;
     color: #9ab8e8;
-    cursor: pointer;
+    cursor: default;
 }
 
 .visual-map-action:hover {
     color: var(--color-hover);
-    text-decoration: underline;
 }
 
 .visual-map-action:focus-visible {
@@ -269,12 +268,11 @@
     white-space: nowrap;
     color: #bdcee2;
     z-index: 2;
-    cursor: pointer;
+    cursor: default;
 }
 
 .visual-map-destination:hover {
     color: var(--color-hover);
-    text-decoration: underline;
 }
 
 .visual-map-destination:focus-visible {
@@ -291,7 +289,7 @@
 /* 未解锁地点：灰棕 */
 .visual-map-destination.is-locked {
     color: #8e8577 !important;
-    cursor: not-allowed;
+    cursor: default;
 }
 
 .visual-map-destination.is-locked:hover {
@@ -336,13 +334,13 @@
     border: 0;
     background: none;
     font: inherit;
-    cursor: pointer;
+    cursor: default;
     padding: 4px;
 }
 
 .visual-map-note-action:hover { color: var(--color-hover); }
 .visual-map-note-action.is-current { color: #f6de74 !important; cursor: default; }
-.visual-map-note-action.is-locked { color: #8e8577 !important; cursor: not-allowed; }
+.visual-map-note-action.is-locked { color: #8e8577 !important; cursor: default; }
 
 /* 装饰物通用：绝对定位、细线条、低饱和、不拦截鼠标事件 */
 .visual-map-decor {

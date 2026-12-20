@@ -58,6 +58,12 @@ button {
     user-select: none;
 }
 
+/* 原生链接统一交互样式：默认箭头、无下划线 */
+a {
+    cursor: default;
+    text-decoration: none;
+}
+
 /* 统一通用禁用样式 */
 .disabled,
 :disabled {
