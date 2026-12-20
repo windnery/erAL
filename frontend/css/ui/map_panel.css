@@ -200,32 +200,27 @@
     background-color: #101812;
 }
 
-/* 墙体：厚 8px，土褐砖块纹理（repeating-linear-gradient 平铺） */
+/* 墙体层：覆盖整个画板，不拦截鼠标事件；位于房间地面之上、目的地/注释之下 */
+.visual-map-wall-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1; /* 高于房间地面（默认层叠），低于目的地(2)/注释(3) */
+}
+
+/* 单块墙砖：8x8 正方形，与 12px 格网间距一致；以格心锚定确保整砖对齐 */
 .visual-map-wall {
     position: absolute;
+    width: 8px;
+    height: 8px;
+    transform: translate(-50%, -50%);
     box-sizing: border-box;
+    background-color: #82664b; /* 土褐砖色 */
 }
 
-/* 横墙：高度固定 8px，砖缝沿横向 */
-.visual-map-wall.horizontal {
-    background: repeating-linear-gradient(90deg, #82664b 0 9px, transparent 9px 12px);
-    background-size: 12px 8px;
-    z-index: 1;
-}
-
-/* 竖墙：宽度固定 8px，砖缝沿纵向 */
-.visual-map-wall.vertical {
-    background: repeating-linear-gradient(180deg, #82664b 0 9px, transparent 9px 12px);
-    background-size: 8px 12px;
-    z-index: 1;
-}
-
-.tone-outdoor .visual-map-wall.horizontal {
-    background-image: repeating-linear-gradient(90deg, #344d3b 0 9px, transparent 9px 12px);
-}
-
-.tone-outdoor .visual-map-wall.vertical {
-    background-image: repeating-linear-gradient(180deg, #344d3b 0 9px, transparent 9px 12px);
+/* 室外墙砖：墨绿 */
+.visual-map-wall.tone-outdoor {
+    background-color: #344d3b;
 }
 
 /* 目的地按钮：居中锚定于坐标点，两行文字 [编号] + 地点名 */

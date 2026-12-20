@@ -1,5 +1,5 @@
 import { getMapView, doCmd } from '../api.js';
-import { getMapLayout } from './map_layouts.js';
+import { getMapLayout, MAP_GRID_SIZE, getWallTiles } from './map_layouts.js';
 
 /**
  * 移动指令的双模式入口（由 commands.js 的 move 指令触发）
@@ -289,10 +289,25 @@ function renderPanel(panel, view, callbacks) {
     if (panel.width) board.style.width = `${panel.width}px`;
     if (panel.height) board.style.height = `${panel.height}px`;
 
-    // 房间：绝对定位，墙段按门洞切分渲染
+    // 房间地面：room.x/y/w/h 为网格单位，乘 MAP_GRID_SIZE 转像素
     for (const room of panel.rooms || []) {
         board.appendChild(renderRoom(room, view, callbacks));
     }
+
+    // 统一墙体层：覆盖整个画板，逐格渲染墙砖（不拦截鼠标事件）
+    const wallLayer = document.createElement('div');
+    wallLayer.className = 'visual-map-wall-layer';
+    for (const tile of getWallTiles(panel.rooms || [])) {
+        const wallEl = document.createElement('span');
+        wallEl.className = 'visual-map-wall';
+        // x/y 为墙格中心（格网单位），换算像素后以格心锚定
+        wallEl.style.left = `${tile.x * MAP_GRID_SIZE}px`;
+        wallEl.style.top = `${tile.y * MAP_GRID_SIZE}px`;
+        if (tile.tone === 'outdoor') wallEl.classList.add('tone-outdoor');
+        wallLayer.appendChild(wallEl);
+    }
+    board.appendChild(wallLayer);
+
     // 注释：面板绝对坐标；带 exit/node 数据时附可点击按钮
     for (const note of panel.notes || []) {
         board.appendChild(renderNote(note, view, callbacks));
@@ -303,24 +318,17 @@ function renderPanel(panel, view, callbacks) {
 }
 
 /**
- * 渲染房间：.visual-map-room 绝对定位，内含墙段、目的地按钮与装饰
+ * 渲染房间：.visual-map-room 绝对定位，内含目的地按钮与装饰
  */
 function renderRoom(room, view, callbacks) {
     const roomEl = document.createElement('div');
     roomEl.className = 'visual-map-room';
-    roomEl.style.left = `${room.x}px`;
-    roomEl.style.top = `${room.y}px`;
-    if (room.w) roomEl.style.width = `${room.w}px`;
-    if (room.h) roomEl.style.height = `${room.h}px`;
+    // 房间左上角与宽高为网格单位，乘 MAP_GRID_SIZE 转像素
+    roomEl.style.left = `${room.x * MAP_GRID_SIZE}px`;
+    roomEl.style.top = `${room.y * MAP_GRID_SIZE}px`;
+    if (room.w) roomEl.style.width = `${room.w * MAP_GRID_SIZE}px`;
+    if (room.h) roomEl.style.height = `${room.h * MAP_GRID_SIZE}px`;
     if (room.tone) roomEl.classList.add(`tone-${room.tone}`);
-
-    // 墙段：四条边按 openings 切分为多个 segment，门洞处不渲染
-    const w = room.w || 0;
-    const h = room.h || 0;
-    renderWallSegments(roomEl, 'top', 'horizontal', w, (room.openings && room.openings.top) || []);
-    renderWallSegments(roomEl, 'bottom', 'horizontal', w, (room.openings && room.openings.bottom) || []);
-    renderWallSegments(roomEl, 'left', 'vertical', h, (room.openings && room.openings.left) || []);
-    renderWallSegments(roomEl, 'right', 'vertical', h, (room.openings && room.openings.right) || []);
 
     // 目的地按钮：居中显示，data-node 为节点 id
     const nodeInfo = view.nodes ? view.nodes[room.node] : null;
@@ -368,60 +376,6 @@ function renderRoom(room, view, callbacks) {
 
     return roomEl;
 }
-
-/**
- * 渲染一条边的墙段：按 openings（横边为 x、竖边为 y 的相对门洞）切分，
- * 每段一个绝对定位的 .visual-map-wall.horizontal / .vertical，门洞处留空
- */
-function renderWallSegments(roomEl, side, orientation, length, openings) {
-    // 归一化并排序门洞区间 [from, to]
-    const gaps = (openings || [])
-        .map(([from, to]) => [Math.max(0, from), Math.min(length, to)])
-        .filter((g) => g[1] > g[0])
-        .sort((a, b) => a[0] - b[0]);
-
-    // 从 0 开始扫描，跳过门洞区间生成墙段
-    let cursor = 0;
-    const segments = [];
-    for (const [from, to] of gaps) {
-        if (from > cursor) segments.push([cursor, from]);
-        cursor = Math.max(cursor, to);
-    }
-    if (cursor < length) segments.push([cursor, length]);
-
-    for (const [from, to] of segments) {
-        const wallEl = document.createElement('span');
-        wallEl.className = `visual-map-wall ${orientation}`;
-        // 相邻房间的共用墙线采用同一基准，避免砖缝在接合处错位。
-        const origin = Number.parseInt(orientation === 'horizontal' ? roomEl.style.left : roomEl.style.top, 10);
-        const shift = -((origin + from) % 12);
-        wallEl.style.backgroundPosition = orientation === 'horizontal' ? `${shift}px 0` : `0 ${shift}px`;
-        // 墙根绝对定位：top/bottom 定纵向位置，left/right 定横向位置与长度
-        if (side === 'top') {
-            wallEl.style.top = '-4px';
-            wallEl.style.left = `${from}px`;
-            wallEl.style.width = `${to - from}px`;
-            wallEl.style.height = '8px';
-        } else if (side === 'bottom') {
-            wallEl.style.bottom = '-4px';
-            wallEl.style.left = `${from}px`;
-            wallEl.style.width = `${to - from}px`;
-            wallEl.style.height = '8px';
-        } else if (side === 'left') {
-            wallEl.style.left = '-4px';
-            wallEl.style.top = `${from}px`;
-            wallEl.style.height = `${to - from}px`;
-            wallEl.style.width = '8px';
-        } else {
-            wallEl.style.right = '-4px';
-            wallEl.style.top = `${from}px`;
-            wallEl.style.height = `${to - from}px`;
-            wallEl.style.width = '8px';
-        }
-        roomEl.appendChild(wallEl);
-    }
-}
-
 /**
  * 渲染注释：面板绝对坐标；数据带 exit 时按钮打开 leave 区域选择，
  * 带 node 时按钮直接移动，都没有则仅显示文本
