@@ -30,8 +30,11 @@ def test_shipgirl_locations_and_maps():
         links = maps[region][node].get("links", {})
         assert links, f"房间 {region}/{node} 缺少 links 图邻接配置"
         if "corridor" in maps[region] and node != "corridor":
-            assert "corridor" in links, \
-                f"房间 {region}/{node} 未与走廊相连"
+            # 大型宿舍房间先连接所属分区走廊，小型宿舍直接连接中央走廊。
+            assert any(
+                neighbor == "corridor" or "corridor" in maps[region][neighbor]["links"]
+                for neighbor in links
+            ), f"房间 {region}/{node} 未连接至宿舍入口或分区走廊"
         # map_config 配置存在
         assert node in CAN_SIT_LOC.get(region, []), f"房间 {node} 不在 CAN_SIT_LOC[{region}] 中"
         assert node in HAVE_BED_LOC.get(region, []), f"房间 {node} 不在 HAVE_BED_LOC[{region}] 中"

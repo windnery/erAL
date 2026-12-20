@@ -22,9 +22,9 @@ class TestMovementPipeline:
 
     def test_local_move_multi_step_encounter_and_stop(self, world: World):
         """单区域多步移动遇到舰娘拦截并选择停下"""
-        # eagle_union_dorm 中 laffey_room -> corridor -> oklahoma_room
+        # 白鹰宿舍跨分区移动：拉菲房间经分区走廊及大厅前往俄克拉荷马房间。
         world.player.location = {"region": "eagle_union_dorm", "node": "laffey_room"}
-        corridor_node = "corridor"
+        corridor_node = "destroyer_a_corridor"
         dest_node = "oklahoma_room"
 
         # 在走廊放置清醒的舰娘
@@ -51,7 +51,7 @@ class TestMovementPipeline:
     def test_local_move_multi_step_greet_and_continue(self, world: World):
         """单区域多步移动遇到舰娘打招呼并继续直到目的地"""
         world.player.location = {"region": "eagle_union_dorm", "node": "laffey_room"}
-        corridor_node = "corridor"
+        corridor_node = "destroyer_a_corridor"
         dest_node = "oklahoma_room"
 
         bogue = world.npc_manager.get_npc_by_id("bogue")
@@ -64,6 +64,8 @@ class TestMovementPipeline:
 
         # 玩家选择【打个招呼继续】
         choice_res = world.event_manager.choose_option("greet_and_continue")
+        if world.event_manager.pending_choice is not None:
+            choice_res += world.event_manager.choose_option("continue_to_end")
         assert world.player.location["node"] == dest_node
         assert world.movement_manager.session is None
         assert any("打了声招呼" in msg for msg in choice_res)
@@ -71,7 +73,7 @@ class TestMovementPipeline:
     def test_local_move_multi_step_continue_to_end(self, world: World):
         """单区域多步移动选择直达目的地"""
         world.player.location = {"region": "eagle_union_dorm", "node": "laffey_room"}
-        corridor_node = "corridor"
+        corridor_node = "destroyer_a_corridor"
         dest_node = "oklahoma_room"
 
         bogue = world.npc_manager.get_npc_by_id("bogue")
@@ -90,7 +92,7 @@ class TestMovementPipeline:
     def test_leave_from_deep_room_encounter_and_cancel(self, world: World):
         """从深处房间离开途中选择停下，取消本次离开"""
         world.player.location = {"region": "eagle_union_dorm", "node": "laffey_room"}
-        corridor_node = "corridor"
+        corridor_node = "destroyer_a_corridor"
 
         bogue = world.npc_manager.get_npc_by_id("bogue")
         bogue.location = {"region": "eagle_union_dorm", "node": corridor_node}
@@ -110,7 +112,7 @@ class TestMovementPipeline:
     def test_leave_from_deep_room_rush_to_end(self, world: World):
         """从深处房间发起离开并顺利完成三阶段流转"""
         world.player.location = {"region": "eagle_union_dorm", "node": "laffey_room"}
-        corridor_node = "corridor"
+        corridor_node = "destroyer_a_corridor"
 
         # 清空宿舍 NPC 避免走廊偶遇
         for sg in world.npc_manager.get_all_npcs():
@@ -148,7 +150,7 @@ class TestMovementPipeline:
     def test_sleeping_or_unconscious_npc_does_not_intercept(self, world: World):
         """睡着或失去意识的舰娘不会触发偶遇拦截"""
         world.player.location = {"region": "eagle_union_dorm", "node": "laffey_room"}
-        corridor_node = "corridor"
+        corridor_node = "destroyer_a_corridor"
         dest_node = "oklahoma_room"
 
         # 单元方法测试验证
@@ -182,7 +184,7 @@ class TestMovementPipeline:
     def test_movement_save_and_restore(self, world: World, tmp_path):
         """在中途遇到舰娘挂起选择时存档并读档恢复"""
         world.player.location = {"region": "eagle_union_dorm", "node": "laffey_room"}
-        corridor_node = "corridor"
+        corridor_node = "destroyer_a_corridor"
         dest_node = "oklahoma_room"
 
         bogue = world.npc_manager.get_npc_by_id("bogue")
@@ -211,6 +213,9 @@ class TestMovementPipeline:
 
         # 在恢复的世界中继续完成选择
         res = restored.event_manager.choose_option("greet_and_continue")
+        # 新宿舍有多个中继节点，途中再次偶遇时选择直达。
+        if restored.event_manager.pending_choice is not None:
+            res += restored.event_manager.choose_option("continue_to_end")
         assert restored.player.location["node"] == dest_node
         assert restored.movement_manager.session is None
         assert any("打了声招呼" in msg for msg in res)

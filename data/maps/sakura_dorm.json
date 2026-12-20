@@ -1,22 +1,22 @@
 {
   "corridor": {
-    "name": "重樱宿舍走廊",
+    "name": "重樱宿舍大厅",
     "actions": {},
     "links": {
+      "destroyer_corridor": 1,
+      "surface_support_corridor": 1,
+      "aviation_corridor": 1,
+      "lounge": 1
+    },
+    "tags": []
+  },
+  "destroyer_corridor": {
+    "name": "驱逐宿舍区走廊",
+    "actions": {},
+    "links": {
+      "corridor": 1,
       "ayanami_room": 1,
       "shiranui_room": 1,
-      "akashi_room": 1,
-      "furutaka_room": 1,
-      "kako_room": 1,
-      "akagi_room": 1,
-      "kaga_room": 1,
-      "souryuu_room": 1,
-      "hiryuu_room": 1,
-      "houshou_room": 1,
-      "shouhou_room": 1,
-      "takao_room": 1,
-      "fusou_room": 1,
-      "yamashiro_room": 1,
       "yuudachi_room": 1,
       "shigure_room": 1,
       "shiratsuyu_room": 1,
@@ -24,11 +24,47 @@
     },
     "tags": []
   },
+  "surface_support_corridor": {
+    "name": "水面舰及支援宿舍区走廊",
+    "actions": {},
+    "links": {
+      "corridor": 1,
+      "akashi_room": 1,
+      "furutaka_room": 1,
+      "kako_room": 1,
+      "takao_room": 1,
+      "fusou_room": 1,
+      "yamashiro_room": 1
+    },
+    "tags": []
+  },
+  "aviation_corridor": {
+    "name": "航空宿舍区走廊",
+    "actions": {},
+    "links": {
+      "corridor": 1,
+      "akagi_room": 1,
+      "kaga_room": 1,
+      "souryuu_room": 1,
+      "hiryuu_room": 1,
+      "houshou_room": 1,
+      "shouhou_room": 1
+    },
+    "tags": []
+  },
+  "lounge": {
+    "name": "公共休息室",
+    "actions": {},
+    "links": {
+      "corridor": 1
+    },
+    "tags": ["can_sit", "can_snack"]
+  },
   "ayanami_room": {
     "name": "绫波的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "destroyer_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -36,7 +72,7 @@
     "name": "不知火的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "destroyer_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -44,7 +80,7 @@
     "name": "明石的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "surface_support_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -52,7 +88,7 @@
     "name": "古鹰的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "surface_support_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -60,7 +96,7 @@
     "name": "加古的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "surface_support_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -68,7 +104,7 @@
     "name": "赤城的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "aviation_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -76,7 +112,7 @@
     "name": "加贺的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "aviation_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -84,7 +120,7 @@
     "name": "苍龙的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "aviation_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -92,7 +128,7 @@
     "name": "飞龙的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "aviation_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -100,7 +136,7 @@
     "name": "凤翔的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "aviation_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -108,7 +144,7 @@
     "name": "祥凤的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "aviation_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -116,7 +152,7 @@
     "name": "高雄的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "surface_support_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -124,7 +160,7 @@
     "name": "扶桑的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "surface_support_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -132,7 +168,7 @@
     "name": "山城的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "surface_support_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -140,7 +176,7 @@
     "name": "夕立的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "destroyer_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -148,7 +184,7 @@
     "name": "时雨的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "destroyer_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -156,7 +192,7 @@
     "name": "白露的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "destroyer_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -164,7 +200,7 @@
     "name": "阳炎的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "destroyer_corridor": 1
     },
     "tags": ["can_sit"]
   }

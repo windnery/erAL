@@ -4,7 +4,26 @@
     "actions": {
       "work": "工作"
     },
-    "links": {},
+    "links": {
+      "reception": 1,
+      "archives": 1
+    },
     "tags": ["can_sit"]
+  },
+  "reception": {
+    "name": "会客室",
+    "actions": {},
+    "links": {
+      "desk": 1
+    },
+    "tags": ["can_sit"]
+  },
+  "archives": {
+    "name": "档案室",
+    "actions": {},
+    "links": {
+      "desk": 1
+    },
+    "tags": []
   }
 }

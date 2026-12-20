@@ -1,65 +1,128 @@
 {
   "corridor": {
-    "name": "白鹰宿舍走廊",
+    "name": "白鹰宿舍大厅",
     "actions": {},
     "links": {
+      "destroyer_a_corridor": 1,
+      "destroyer_b_corridor": 1,
+      "light_cruiser_corridor": 1,
+      "heavy_cruiser_corridor": 1,
+      "battleship_corridor": 1,
+      "aviation_support_corridor": 1,
+      "lounge": 1
+    },
+    "tags": []
+  },
+  "destroyer_a_corridor": {
+    "name": "驱逐宿舍A区走廊",
+    "actions": {},
+    "links": {
+      "corridor": 1,
       "laffey_room": 1,
-      "oklahoma_room": 1,
-      "nevada_room": 1,
-      "langley_room": 1,
-      "bogue_room": 1,
-      "ranger_room": 1,
-      "omaha_room": 1,
-      "raleigh_room": 1,
-      "pensacola_room": 1,
       "cassin_room": 1,
       "downes_room": 1,
       "craven_room": 1,
       "mccall_room": 1,
       "aulick_room": 1,
       "foote_room": 1,
-      "spence_room": 1,
-      "enterprise_room": 1,
-      "cleveland_room": 1,
-      "saratoga_room": 1,
-      "lexington_room": 1,
-      "yorktown_room": 1,
-      "hornet_room": 1,
-      "san_diego_room": 1,
-      "helena_room": 1,
+      "spence_room": 1
+    },
+    "tags": []
+  },
+  "destroyer_b_corridor": {
+    "name": "驱逐宿舍B区走廊",
+    "actions": {},
+    "links": {
+      "corridor": 1,
       "eldridge_room": 1,
       "hammann_room": 1,
-      "arizona_room": 1,
-      "pennsylvania_room": 1,
-      "south_dakota_room": 1,
-      "california_room": 1,
-      "tennessee_room": 1,
-      "portland_room": 1,
-      "indianapolis_room": 1,
-      "chicago_room": 1,
-      "houston_room": 1,
-      "wichita_room": 1,
-      "northampton_room": 1,
-      "brooklyn_room": 1,
-      "atlanta_room": 1,
-      "juneau_room": 1,
-      "phoenix_room": 1,
-      "vestal_room": 1,
       "fletcher_room": 1,
       "thatcher_room": 1,
       "charles_ausburne_room": 1,
       "gridley_room": 1,
       "maury_room": 1,
-      "sims_room": 1,
-      "long_island_room": 1
+      "sims_room": 1
     },
     "tags": []
+  },
+  "light_cruiser_corridor": {
+    "name": "轻巡宿舍区走廊",
+    "actions": {},
+    "links": {
+      "corridor": 1,
+      "omaha_room": 1,
+      "raleigh_room": 1,
+      "cleveland_room": 1,
+      "san_diego_room": 1,
+      "helena_room": 1,
+      "brooklyn_room": 1,
+      "atlanta_room": 1,
+      "juneau_room": 1,
+      "phoenix_room": 1
+    },
+    "tags": []
+  },
+  "heavy_cruiser_corridor": {
+    "name": "重巡宿舍区走廊",
+    "actions": {},
+    "links": {
+      "corridor": 1,
+      "pensacola_room": 1,
+      "portland_room": 1,
+      "indianapolis_room": 1,
+      "chicago_room": 1,
+      "houston_room": 1,
+      "wichita_room": 1,
+      "northampton_room": 1
+    },
+    "tags": []
+  },
+  "battleship_corridor": {
+    "name": "战列宿舍区走廊",
+    "actions": {},
+    "links": {
+      "corridor": 1,
+      "oklahoma_room": 1,
+      "nevada_room": 1,
+      "arizona_room": 1,
+      "pennsylvania_room": 1,
+      "south_dakota_room": 1,
+      "california_room": 1,
+      "tennessee_room": 1
+    },
+    "tags": []
+  },
+  "aviation_support_corridor": {
+    "name": "航空及支援宿舍区走廊",
+    "actions": {},
+    "links": {
+      "corridor": 1,
+      "langley_room": 1,
+      "bogue_room": 1,
+      "ranger_room": 1,
+      "long_island_room": 1,
+      "enterprise_room": 1,
+      "saratoga_room": 1,
+      "lexington_room": 1,
+      "yorktown_room": 1,
+      "hornet_room": 1,
+      "vestal_room": 1
+    },
+    "tags": []
+  },
+  "lounge": {
+    "name": "公共休息室",
+    "actions": {},
+    "links": {
+      "corridor": 1
+    },
+    "tags": ["can_sit", "can_snack"]
   },
   "laffey_room": {
     "name": "拉菲的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "destroyer_a_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -67,7 +130,7 @@
     "name": "俄克拉荷马的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "battleship_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -75,7 +138,7 @@
     "name": "内华达的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "battleship_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -83,7 +146,7 @@
     "name": "兰利的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "aviation_support_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -91,7 +154,7 @@
     "name": "博格的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "aviation_support_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -99,7 +162,7 @@
     "name": "突击者的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "aviation_support_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -107,7 +170,7 @@
     "name": "奥马哈的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "light_cruiser_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -115,7 +178,7 @@
     "name": "罗利的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "light_cruiser_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -123,7 +186,7 @@
     "name": "彭萨科拉的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "heavy_cruiser_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -131,7 +194,7 @@
     "name": "卡辛的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "destroyer_a_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -139,7 +202,7 @@
     "name": "唐斯的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "destroyer_a_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -147,7 +210,7 @@
     "name": "克雷文的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "destroyer_a_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -155,7 +218,7 @@
     "name": "麦考尔的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "destroyer_a_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -163,7 +226,7 @@
     "name": "奥利克的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "destroyer_a_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -171,7 +234,7 @@
     "name": "富特的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "destroyer_a_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -179,7 +242,7 @@
     "name": "斯彭斯的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "destroyer_a_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -187,7 +250,7 @@
     "name": "企业的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "aviation_support_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -195,7 +258,7 @@
     "name": "克利夫兰的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "light_cruiser_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -203,7 +266,7 @@
     "name": "萨拉托加的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "aviation_support_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -211,7 +274,7 @@
     "name": "列克星敦的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "aviation_support_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -219,7 +282,7 @@
     "name": "约克城的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "aviation_support_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -227,7 +290,7 @@
     "name": "大黄蜂的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "aviation_support_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -235,7 +298,7 @@
     "name": "圣地亚哥的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "light_cruiser_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -243,7 +306,7 @@
     "name": "海伦娜的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "light_cruiser_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -251,7 +314,7 @@
     "name": "埃尔德里奇的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "destroyer_b_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -259,7 +322,7 @@
     "name": "哈曼的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "destroyer_b_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -267,7 +330,7 @@
     "name": "亚利桑那的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "battleship_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -275,7 +338,7 @@
     "name": "宾夕法尼亚的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "battleship_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -283,7 +346,7 @@
     "name": "南达科他的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "battleship_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -291,7 +354,7 @@
     "name": "加利福尼亚的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "battleship_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -299,7 +362,7 @@
     "name": "田纳西的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "battleship_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -307,7 +370,7 @@
     "name": "波特兰的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "heavy_cruiser_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -315,7 +378,7 @@
     "name": "印第安纳波利斯的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "heavy_cruiser_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -323,7 +386,7 @@
     "name": "芝加哥的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "heavy_cruiser_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -331,7 +394,7 @@
     "name": "休斯敦的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "heavy_cruiser_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -339,7 +402,7 @@
     "name": "威奇塔的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "heavy_cruiser_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -347,7 +410,7 @@
     "name": "北安普敦的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "heavy_cruiser_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -355,7 +418,7 @@
     "name": "布鲁克林的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "light_cruiser_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -363,7 +426,7 @@
     "name": "亚特兰大的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "light_cruiser_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -371,7 +434,7 @@
     "name": "朱诺的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "light_cruiser_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -379,7 +442,7 @@
     "name": "菲尼克斯的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "light_cruiser_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -387,7 +450,7 @@
     "name": "女灶神的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "aviation_support_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -395,7 +458,7 @@
     "name": "弗莱彻的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "destroyer_b_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -403,7 +466,7 @@
     "name": "撒切尔的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "destroyer_b_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -411,7 +474,7 @@
     "name": "查尔斯·奥斯本的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "destroyer_b_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -419,7 +482,7 @@
     "name": "格里德利的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "destroyer_b_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -427,7 +490,7 @@
     "name": "莫里的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "destroyer_b_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -435,7 +498,7 @@
     "name": "西姆斯的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "destroyer_b_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -443,7 +506,7 @@
     "name": "长岛的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "aviation_support_corridor": 1
     },
     "tags": ["can_sit"]
   }

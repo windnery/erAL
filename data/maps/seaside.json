@@ -1,0 +1,24 @@
+{
+  "promenade": {
+    "name": "海滨步道",
+    "links": {
+      "beach": 2,
+      "viewpoint": 2
+    },
+    "tags": []
+  },
+  "beach": {
+    "name": "沙滩",
+    "links": {
+      "promenade": 2
+    },
+    "tags": ["can_sit", "can_snack"]
+  },
+  "viewpoint": {
+    "name": "观景台",
+    "links": {
+      "promenade": 2
+    },
+    "tags": ["can_sit", "can_snack"]
+  }
+}

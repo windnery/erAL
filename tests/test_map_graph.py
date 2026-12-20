@@ -58,12 +58,67 @@ def test_find_path_same_region():
 
 
 def test_find_path_same_region_through_intermediate():
-    """同区域寻路可途经中间节点：白鹰宿舍 laffey_room 到 oklahoma_room 经走廊"""
+    """同区域寻路可途经不同舰种宿舍分区及中央大厅。"""
     mm = MapManager()
     steps = mm.find_path('eagle_union_dorm', 'laffey_room', 'eagle_union_dorm', 'oklahoma_room')
-    assert len(steps) == 2
-    assert [s['node'] for s in steps] == ['corridor', 'oklahoma_room']
-    assert sum(s['time'] for s in steps) == 2
+    assert [s['node'] for s in steps] == ['destroyer_a_corridor', 'corridor', 'battleship_corridor', 'oklahoma_room']
+    assert sum(s['time'] for s in steps) == 4
+
+
+@pytest.mark.parametrize('region,room_count,division_count', [
+    ('eagle_union_dorm', 49, 6), ('royal_dorm', 37, 5), ('sakura_dorm', 18, 3),
+])
+def test_large_dorms_have_divisions_and_keep_all_rooms(region, room_count, division_count):
+    mm = MapManager()
+    nodes = mm.maps[region]
+    rooms = {key for key in nodes if key.endswith('_room')}
+    divisions = set(nodes['corridor']['links']) - {'lounge'}
+    assert len(rooms) == room_count
+    assert len(divisions) == division_count
+    assert sum(len(nodes[division]['links']) - 1 for division in divisions) == room_count
+    for room in rooms:
+        assert set(nodes[room]['links']) <= divisions
+        assert len(nodes[room]['links']) == 1
+        assert mm.get_travel_time(region, 'corridor', region, room) == 2
+    assert 'can_sit' in nodes['lounge']['tags']
+
+
+def test_new_regions_and_public_facilities_are_accessible():
+    mm = MapManager()
+    assert {'sports_area', 'seaside'} <= set(mm.regions)
+    assert set(mm.maps['sports_area']) == {
+        'entrance', 'sports_field', 'gym', 'rest_area', 'changing_room', 'shower_room',
+    }
+    assert set(mm.maps['seaside']) == {'promenade', 'beach', 'viewpoint'}
+    for region, node in (
+        ('sports_area', 'shower_room'), ('seaside', 'viewpoint'), ('office', 'reception'),
+        ('office', 'archives'), ('canteen', 'terrace'), ('shop_street', 'plaza'), ('library', 'stacks'),
+    ):
+        path = mm.find_path('home', 'living_room', region, node)
+        assert (path[-1]['region'], path[-1]['node']) == (region, node)
+
+
+def test_saved_paths_are_rebuilt_after_dorm_repartition(world):
+    region = 'eagle_union_dorm'
+    world.player.location = {'region': region, 'node': 'corridor'}
+    npc = world.npc_manager.get_npc_by_id('laffey')
+    npc.location = {'region': region, 'node': 'laffey_room'}
+    payload = json.loads(json.dumps(world.save_manager.serialize_world()))
+    payload['data']['movement'] = {
+        'dst_region': region, 'dst_node': 'oklahoma_room', 'dst_name': '俄克拉荷马的房间',
+        'remaining_steps': [{'region': region, 'node': 'oklahoma_room', 'time': 1}],
+    }
+    payload['data']['activities'][npc.id]['move_steps'] = [
+        {'region': region, 'node': 'corridor', 'time': 1},
+        {'region': region, 'node': 'oklahoma_room', 'time': 1},
+    ]
+    assert world.save_manager.deserialize_world(payload) is None
+    session = world.movement_manager.session
+    assert [step['node'] for step in session.remaining_steps] == ['battleship_corridor', 'oklahoma_room']
+    restored_npc = world.npc_manager.get_npc_by_id(npc.id)
+    assert [step['node'] for step in restored_npc.move_steps] == [
+        'destroyer_a_corridor', 'corridor', 'battleship_corridor', 'oklahoma_room',
+    ]
 
 
 def test_find_path_cross_region():

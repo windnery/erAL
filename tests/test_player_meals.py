@@ -21,7 +21,7 @@ def test_solo_meal_requires_hunger_and_location(world):
     assert 'eat' in keys()
     for region, node, allowed in [
         ('home', 'living_room', True), ('home', 'bedroom', False),
-        ('canteen', 'hall', True), ('office', 'desk', False),
+        ('canteen', 'hall', True), ('canteen', 'terrace', True), ('office', 'desk', False),
     ]:
         player.location = {'region': region, 'node': node}
         assert ('eat' in keys()) is allowed

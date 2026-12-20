@@ -6,7 +6,8 @@
     },
     "links": {
       "hall": 1,
-      "private_room": 2
+      "private_room": 2,
+      "terrace": 1
     },
     "tags": [
       "can_queue"
@@ -21,7 +22,8 @@
     },
     "links": {
       "food_window": 1,
-      "private_room": 1
+      "private_room": 1,
+      "terrace": 1
     },
     "tags": [
       "can_sit",
@@ -41,6 +43,20 @@
     },
     "tags": [
       "can_sit",
+      "can_snack"
+    ]
+  },
+  "terrace": {
+    "name": "露天用餐区",
+    "actions": {},
+    "links": {
+      "hall": 1,
+      "food_window": 1
+    },
+    "tags": [
+      "can_sit",
+      "can_eat",
+      "can_canteen_chat",
       "can_snack"
     ]
   }

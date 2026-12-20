@@ -1,0 +1,52 @@
+{
+  "entrance": {
+    "name": "入口",
+    "links": {
+      "sports_field": 2,
+      "gym": 2,
+      "rest_area": 1
+    },
+    "tags": []
+  },
+  "sports_field": {
+    "name": "运动场",
+    "links": {
+      "entrance": 2,
+      "changing_room": 2
+    },
+    "tags": []
+  },
+  "gym": {
+    "name": "健身房",
+    "links": {
+      "entrance": 2,
+      "changing_room": 1
+    },
+    "tags": []
+  },
+  "rest_area": {
+    "name": "休息区",
+    "links": {
+      "entrance": 1,
+      "changing_room": 1
+    },
+    "tags": ["can_sit", "can_snack"]
+  },
+  "changing_room": {
+    "name": "更衣间",
+    "links": {
+      "sports_field": 2,
+      "gym": 1,
+      "rest_area": 1,
+      "shower_room": 1
+    },
+    "tags": []
+  },
+  "shower_room": {
+    "name": "洗浴间",
+    "links": {
+      "changing_room": 1
+    },
+    "tags": []
+  }
+}

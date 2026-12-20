@@ -3,7 +3,8 @@
     "name": "阅览室",
     "actions": {},
     "links": {
-      "study_room": 1
+      "study_room": 1,
+      "stacks": 1
     },
     "tags": [
       "can_sit",
@@ -19,5 +20,13 @@
     "tags": [
       "can_sit"
     ]
+  },
+  "stacks": {
+    "name": "藏书区",
+    "actions": {},
+    "links": {
+      "reading_room": 1
+    },
+    "tags": []
   }
 }

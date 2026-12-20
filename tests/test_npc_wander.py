@@ -78,15 +78,15 @@ class TestNpcWander:
         # 两 tick 首掷都成功（队列值用尽后 randint 恒返回 1）
         self._patch_random(monkeypatch, [1])
         self.nm.set_loc("Z23", DORM, "laffey_room")
-        # 人为构造在途状态：还剩 corridor -> oklahoma_room 两步，到下一节点还差 5 分钟
-        self.z23.move_steps = [
-            {"region": DORM, "node": "corridor", "time": 5},
-            {"region": DORM, "node": "oklahoma_room", "time": 1},
-        ]
+        # 构造跨宿舍分区的在途状态，第一段人为设置为还差5分钟。
+        self.z23.move_steps = self.world.map_manager.find_path(
+            DORM, "laffey_room", DORM, "oklahoma_room",
+        )
+        self.z23.move_steps[0]["time"] = 5
 
         self._call(3)
         assert self.z23.location == {"region": DORM, "node": "laffey_room"}
-        assert self.z23.move_steps[0] == {"region": DORM, "node": "corridor", "time": 2}
+        assert self.z23.move_steps[0] == {"region": DORM, "node": "destroyer_a_corridor", "time": 2}
 
         self._call(10)
         assert self.z23.location == {"region": DORM, "node": "oklahoma_room"}
@@ -97,12 +97,12 @@ class TestNpcWander:
         即使二掷成功进入跨区分支，也不得动 region/误开始跨区移动"""
         self._patch_random(monkeypatch, [100, 1])
         self.nm.set_loc("Z23", DORM, ENTRY)  # 在途且站在 entry_node
-        self.z23.move_steps = [{"region": DORM, "node": "oklahoma_room", "time": 5}]
+        self.z23.move_steps = [{"region": DORM, "node": "battleship_corridor", "time": 5}]
 
         self._call(3)
         # 推进已提到分支外：首掷失败在途也照样前进（3 < 5，未到下一节点）
         assert self.z23.location == {"region": DORM, "node": ENTRY}
-        assert self.z23.move_steps == [{"region": DORM, "node": "oklahoma_room", "time": 2}]
+        assert self.z23.move_steps == [{"region": DORM, "node": "battleship_corridor", "time": 2}]
 
     # ==================== 跨区域移动 ====================
 
@@ -152,8 +152,8 @@ class TestNpcWander:
         # Z23 在走廊（非 CAN_SIT 节点），候选活动 relax 要求 CAN_SIT 地点
         self.nm.set_loc("Z23", DORM, ENTRY)
         self._call(10, will="relax")
-        # 走到第一个 CAN_SIT 节点（laffey_room）并立即激活
-        assert self.z23.location == {"region": DORM, "node": "laffey_room"}
+        # 宿舍大厅最近的可休息地点现在是公共休息室。
+        assert self.z23.location == {"region": DORM, "node": "lounge"}
         assert self.world.activity_manager.activities["Z23"].id == "relax"
         assert self.world.activity_manager.will_activities["Z23"] == "free"
 

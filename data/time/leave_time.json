@@ -9,7 +9,9 @@
     "sakura_dorm": 3,
     "dragon_empiry_dorm": 5,
     "northern_parliament_dorm": 5,
-    "library": 5
+    "library": 5,
+    "sports_area": 6,
+    "seaside": 8
   },
   "office": {
     "home": 5,
@@ -21,7 +23,9 @@
     "sakura_dorm": 5,
     "dragon_empiry_dorm": 5,
     "northern_parliament_dorm": 5,
-    "library": 5
+    "library": 5,
+    "sports_area": 7,
+    "seaside": 10
   },
   "canteen": {
     "home": 6,
@@ -33,7 +37,9 @@
     "sakura_dorm": 6,
     "dragon_empiry_dorm": 5,
     "northern_parliament_dorm": 5,
-    "library": 4
+    "library": 4,
+    "sports_area": 5,
+    "seaside": 7
   },
   "shop_street": {
     "home": 10,
@@ -45,7 +51,9 @@
     "sakura_dorm": 8,
     "dragon_empiry_dorm": 5,
     "northern_parliament_dorm": 5,
-    "library": 7
+    "library": 7,
+    "sports_area": 6,
+    "seaside": 5
   },
   "eagle_union_dorm": {
     "home": 3,
@@ -57,7 +65,9 @@
     "sakura_dorm": 5,
     "dragon_empiry_dorm": 5,
     "northern_parliament_dorm": 5,
-    "library": 5
+    "library": 5,
+    "sports_area": 5,
+    "seaside": 8
   },
   "ironblood_dorm": {
     "home": 3,
@@ -69,7 +79,9 @@
     "sakura_dorm": 5,
     "dragon_empiry_dorm": 5,
     "northern_parliament_dorm": 5,
-    "library": 5
+    "library": 5,
+    "sports_area": 5,
+    "seaside": 8
   },
   "royal_dorm": {
     "home": 3,
@@ -81,7 +93,9 @@
     "sakura_dorm": 5,
     "dragon_empiry_dorm": 5,
     "northern_parliament_dorm": 5,
-    "library": 5
+    "library": 5,
+    "sports_area": 5,
+    "seaside": 8
   },
   "sakura_dorm": {
     "home": 3,
@@ -94,7 +108,9 @@
     "sakura_dorm": 5,
     "dragon_empiry_dorm": 5,
     "northern_parliament_dorm": 5,
-    "library": 5
+    "library": 5,
+    "sports_area": 5,
+    "seaside": 8
   },
   "dragon_empiry_dorm": {
     "home": 5,
@@ -106,7 +122,9 @@
     "royal_dorm": 5,
     "sakura_dorm": 5,
     "northern_parliament_dorm": 5,
-    "library": 5
+    "library": 5,
+    "sports_area": 7,
+    "seaside": 8
   },
   "northern_parliament_dorm": {
     "home": 5,
@@ -118,7 +136,9 @@
     "royal_dorm": 5,
     "sakura_dorm": 5,
     "dragon_empiry_dorm": 5,
-    "library": 5
+    "library": 5,
+    "sports_area": 7,
+    "seaside": 8
   },
   "library": {
     "home": 5,
@@ -130,6 +150,36 @@
     "royal_dorm": 5,
     "sakura_dorm": 5,
     "dragon_empiry_dorm": 5,
-    "northern_parliament_dorm": 5
+    "northern_parliament_dorm": 5,
+    "sports_area": 6,
+    "seaside": 6
+  },
+  "sports_area": {
+    "home": 6,
+    "office": 7,
+    "canteen": 5,
+    "shop_street": 6,
+    "eagle_union_dorm": 5,
+    "ironblood_dorm": 5,
+    "royal_dorm": 5,
+    "sakura_dorm": 5,
+    "dragon_empiry_dorm": 7,
+    "northern_parliament_dorm": 7,
+    "library": 6,
+    "seaside": 5
+  },
+  "seaside": {
+    "home": 8,
+    "office": 10,
+    "canteen": 7,
+    "shop_street": 5,
+    "eagle_union_dorm": 8,
+    "ironblood_dorm": 8,
+    "royal_dorm": 8,
+    "sakura_dorm": 8,
+    "dragon_empiry_dorm": 8,
+    "northern_parliament_dorm": 8,
+    "library": 6,
+    "sports_area": 5
   }
 }

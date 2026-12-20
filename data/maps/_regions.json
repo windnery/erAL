@@ -53,5 +53,15 @@
     "name": "图书室",
     "micro_map": "library.json",
     "entry_node": "reading_room"
+  },
+  "sports_area": {
+    "name": "运动区",
+    "micro_map": "sports_area.json",
+    "entry_node": "entrance"
+  },
+  "seaside": {
+    "name": "海滨休闲区",
+    "micro_map": "seaside.json",
+    "entry_node": "promenade"
   }
 }

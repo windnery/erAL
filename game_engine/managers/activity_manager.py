@@ -307,7 +307,7 @@ class ActivityManager:
         """恢复活动状态，兼容没有活动字段的旧存档。"""
         self.ex_init()
         records = data if isinstance(data, dict) else {}
-        maps = self.npc_manager.world.map_manager.maps
+        map_manager = self.npc_manager.world.map_manager
         now = self.time_manager.get_total_minutes()
         for sg in self.npc_manager.get_all_npcs():
             sg.move_steps = []
@@ -354,15 +354,7 @@ class ActivityManager:
             # 旧存档中 will_id 为 study/exercise 的候选已删除，不再恢复移动路径，避免继续前往对应地点。
             if will_id in ("study", "exercise"):
                 steps = []
-            if isinstance(steps, list) and all(
-                isinstance(step, dict)
-                and isinstance(step.get("region"), str)
-                and isinstance(step.get("node"), str)
-                and step["node"] in maps.get(step["region"], {})
-                and type(step.get("time")) is int and step["time"] > 0
-                for step in steps
-            ):
-                sg.move_steps = [dict(step) for step in steps]
+            sg.move_steps = map_manager.restore_saved_path(sg.location, steps)
 
             # 日程从静态角色数据重建，位置以存档为准。
             schedule = self.update_schedule(sg)

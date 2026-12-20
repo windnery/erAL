@@ -5,7 +5,8 @@
       "shop": 3,
       "cafe": 3,
       "snack_shop": 3,
-      "dessert_shop": 3
+      "dessert_shop": 3,
+      "plaza": 2
     },
     "tags": ["can_snack"]
   },
@@ -36,5 +37,12 @@
       "street": 3
     },
     "tags": ["can_sit", "can_dessert_shop"]
+  },
+  "plaza": {
+    "name": "街心广场",
+    "links": {
+      "street": 2
+    },
+    "tags": ["can_sit", "can_snack"]
   }
 }

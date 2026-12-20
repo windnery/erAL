@@ -164,3 +164,8 @@ class MovementManager:
 
     def deserialize(self, data: dict | None):
         self.session = MovementSession.from_dict(data)
+        if self.session:
+            # 保留途中事件与日志，只重新规划地图变更后失效的剩余路线。
+            self.session.remaining_steps = self.world.map_manager.restore_saved_path(
+                self.world.player.location, self.session.remaining_steps
+            )

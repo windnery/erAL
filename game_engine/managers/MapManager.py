@@ -200,6 +200,40 @@ class MapManager:
 
         return steps
 
+    def restore_saved_path(self, location: dict[str, str], steps: Any) -> list[dict[str, Any]]:
+        """恢复存档中的剩余路线，地图改造后重新规划失效的后续路段。"""
+        if not isinstance(steps, list) or not all(
+            isinstance(step, dict)
+            and isinstance(step.get('region'), str)
+            and isinstance(step.get('node'), str)
+            and (step['region'], step['node']) in self._node_index
+            and type(step.get('time')) is int and step['time'] > 0
+            for step in steps
+        ):
+            return []
+
+        region, node = location['region'], location['node']
+        if (region, node) not in self._node_index:
+            return []
+        restored = []
+        for step in steps:
+            next_region, next_node = step['region'], step['node']
+            if next_region == region:
+                connected = next_node in self.maps[region][node]['links']
+            else:
+                connected = (
+                    node == self.regions[region]['entry_node']
+                    and next_node == self.regions[next_region]['entry_node']
+                    and next_region in LEAVE_TIME_DATA[region]
+                )
+            if not connected:
+                # 已在途的有效路段保留剩余耗时，只重建失效部分至原目的地。
+                destination = steps[-1]
+                return restored + self.find_path(region, node, destination['region'], destination['node'])
+            restored.append(dict(step))
+            region, node = next_region, next_node
+        return restored
+
     # ==================== 字符画地图视图 ====================
 
     def get_map_view(self, region_id: str):

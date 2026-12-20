@@ -1,27 +1,54 @@
 {
   "corridor": {
-    "name": "皇家宿舍走廊",
+    "name": "皇家宿舍大厅",
     "actions": {},
     "links": {
+      "destroyer_corridor": 1,
+      "light_cruiser_corridor": 1,
+      "heavy_cruiser_corridor": 1,
+      "battleship_corridor": 1,
+      "aviation_corridor": 1,
+      "lounge": 1
+    },
+    "tags": []
+  },
+  "destroyer_corridor": {
+    "name": "驱逐宿舍区走廊",
+    "actions": {},
+    "links": {
+      "corridor": 1,
       "javelin_room": 1,
-      "leander_room": 1,
-      "hermes_room": 1,
       "bulldog_room": 1,
       "beagle_room": 1,
       "cygnet_room": 1,
       "comet_room": 1,
       "crescent_room": 1,
       "foxhound_room": 1,
-      "queen_elizabeth_room": 1,
-      "warspite_room": 1,
-      "hood_room": 1,
-      "illustrious_room": 1,
-      "unicorn_room": 1,
-      "ark_royal_room": 1,
-      "nelson_room": 1,
-      "rodney_room": 1,
-      "renown_room": 1,
-      "repulse_room": 1,
+      "amazon_room": 1,
+      "juno_room": 1,
+      "fortune_room": 1,
+      "glowworm_room": 1
+    },
+    "tags": []
+  },
+  "light_cruiser_corridor": {
+    "name": "轻巡宿舍区走廊",
+    "actions": {},
+    "links": {
+      "corridor": 1,
+      "leander_room": 1,
+      "galatea_room": 1,
+      "arethusa_room": 1,
+      "ajax_room": 1,
+      "achilles_room": 1
+    },
+    "tags": []
+  },
+  "heavy_cruiser_corridor": {
+    "name": "重巡宿舍区走廊",
+    "actions": {},
+    "links": {
+      "corridor": 1,
       "york_room": 1,
       "exeter_room": 1,
       "london_room": 1,
@@ -29,25 +56,52 @@
       "norfolk_room": 1,
       "kent_room": 1,
       "shropshire_room": 1,
-      "dorsetshire_room": 1,
-      "galatea_room": 1,
-      "arethusa_room": 1,
-      "ajax_room": 1,
-      "achilles_room": 1,
-      "amazon_room": 1,
-      "juno_room": 1,
-      "fortune_room": 1,
-      "glowworm_room": 1,
+      "dorsetshire_room": 1
+    },
+    "tags": []
+  },
+  "battleship_corridor": {
+    "name": "主力舰宿舍区走廊",
+    "actions": {},
+    "links": {
+      "corridor": 1,
+      "queen_elizabeth_room": 1,
+      "warspite_room": 1,
+      "nelson_room": 1,
+      "rodney_room": 1,
+      "hood_room": 1,
+      "renown_room": 1,
+      "repulse_room": 1,
       "erebus_room": 1,
       "terror_room": 1
     },
     "tags": []
   },
+  "aviation_corridor": {
+    "name": "航空宿舍区走廊",
+    "actions": {},
+    "links": {
+      "corridor": 1,
+      "hermes_room": 1,
+      "unicorn_room": 1,
+      "illustrious_room": 1,
+      "ark_royal_room": 1
+    },
+    "tags": []
+  },
+  "lounge": {
+    "name": "公共休息室",
+    "actions": {},
+    "links": {
+      "corridor": 1
+    },
+    "tags": ["can_sit", "can_snack"]
+  },
   "javelin_room": {
     "name": "标枪的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "destroyer_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -55,7 +109,7 @@
     "name": "利安得的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "light_cruiser_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -63,7 +117,7 @@
     "name": "竞技神的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "aviation_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -71,7 +125,7 @@
     "name": "大斗犬的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "destroyer_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -79,7 +133,7 @@
     "name": "小猎兔犬的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "destroyer_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -87,7 +141,7 @@
     "name": "小天鹅的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "destroyer_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -95,7 +149,7 @@
     "name": "彗星的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "destroyer_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -103,7 +157,7 @@
     "name": "新月的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "destroyer_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -111,7 +165,7 @@
     "name": "狐提的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "destroyer_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -119,7 +173,7 @@
     "name": "伊丽莎白女王的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "battleship_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -127,7 +181,7 @@
     "name": "厌战的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "battleship_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -135,7 +189,7 @@
     "name": "胡德的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "battleship_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -143,7 +197,7 @@
     "name": "光辉的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "aviation_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -151,7 +205,7 @@
     "name": "独角兽的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "aviation_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -159,7 +213,7 @@
     "name": "皇家方舟的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "aviation_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -167,7 +221,7 @@
     "name": "纳尔逊的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "battleship_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -175,7 +229,7 @@
     "name": "罗德尼的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "battleship_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -183,7 +237,7 @@
     "name": "声望的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "battleship_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -191,7 +245,7 @@
     "name": "反击的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "battleship_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -199,7 +253,7 @@
     "name": "约克的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "heavy_cruiser_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -207,7 +261,7 @@
     "name": "埃克塞特的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "heavy_cruiser_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -215,7 +269,7 @@
     "name": "伦敦的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "heavy_cruiser_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -223,7 +277,7 @@
     "name": "萨福克的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "heavy_cruiser_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -231,7 +285,7 @@
     "name": "诺福克的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "heavy_cruiser_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -239,7 +293,7 @@
     "name": "肯特的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "heavy_cruiser_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -247,7 +301,7 @@
     "name": "什罗普郡的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "heavy_cruiser_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -255,7 +309,7 @@
     "name": "多塞特郡的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "heavy_cruiser_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -263,7 +317,7 @@
     "name": "加拉蒂亚的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "light_cruiser_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -271,7 +325,7 @@
     "name": "阿瑞托莎的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "light_cruiser_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -279,7 +333,7 @@
     "name": "阿贾克斯的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "light_cruiser_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -287,7 +341,7 @@
     "name": "阿基里斯的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "light_cruiser_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -295,7 +349,7 @@
     "name": "女将的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "destroyer_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -303,7 +357,7 @@
     "name": "天后的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "destroyer_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -311,7 +365,7 @@
     "name": "命运女神的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "destroyer_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -319,7 +373,7 @@
     "name": "萤火虫的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "destroyer_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -327,7 +381,7 @@
     "name": "黑暗界的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "battleship_corridor": 1
     },
     "tags": ["can_sit"]
   },
@@ -335,7 +389,7 @@
     "name": "恐怖的房间",
     "actions": {},
     "links": {
-      "corridor": 1
+      "battleship_corridor": 1
     },
     "tags": ["can_sit"]
   }
