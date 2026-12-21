@@ -253,7 +253,8 @@ def test_daily_activity_effects_on_complete(world, monkeypatch):
     eat = Eat("eat", am.time_manager.get_total_minutes())
     first = eat.tick(z23, 5)
     assert '体力+' in first and '气力+' in first
-    assert '饥饿' not in first and z23.hungry == 500
+    assert '饥饿' not in first
+    assert z23.hungry == 500 - (500 + eat.total_duration) * 5 // eat.total_duration
     assert z23.get_stamina() > stamina_before
     eat.tick(z23, eat.duration)
     message = eat.on_end(z23)

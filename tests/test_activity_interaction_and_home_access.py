@@ -77,18 +77,18 @@ def test_situational_commands_follow_selected_activity(world):
     world.player.location = dict(npc.location)
     am.activities[npc.id] = Read('read', world.time_manager.get_total_minutes())
     before_stamina, before_energy = world.player.get_stamina(), world.player.get_energy()
-    world.player.set_energy(29)
+    world.player.set_energy(39)
     assert 'read_together' not in keys()
     assert world.command_manager.do_cmd('read_together', npc.id) == ''
     world.player.set_energy(before_energy)
     assert 'read_together' in keys() and 'eat_together' not in keys()
     messages = world.command_manager.do_cmd('read_together', npc.id)
     assert not any('体力-' in line and world.player.name in line for line in messages)
-    assert any('气力-30' in line for line in messages)
+    assert any('气力-40' in line for line in messages)
     assert world.player.get_stamina() == before_stamina
-    assert world.player.get_energy() == before_energy - 30
-    assert am.activities[npc.id].duration == 10
-    assert world.player.hungry == 30
+    assert world.player.get_energy() == before_energy - 40
+    assert am.activities[npc.id].id == 'free'
+    assert world.player.hungry == 40
     world.player.location = {'region': 'library', 'node': 'study_room'}
     assert world.command_manager.do_cmd('read_together', npc.id) == ''
 

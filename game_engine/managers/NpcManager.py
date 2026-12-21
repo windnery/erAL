@@ -183,6 +183,8 @@ class NpcManager:
             if self.world.is_training():
                 continue
 
+            # 固定日程开始前实际经过的活动时间先结算，日程到点再接管。
+            activity_msgs.extend(activities.settle_before_schedule(player, sg, elapsed_minutes))
             # 固定日程统一接管位置和当前活动，保留原睡眠和工作状态。
             entry = activities.update_schedule(sg)
             sg.cflag["sleeping"] = False

@@ -63,9 +63,7 @@ class DailyActivity(Activity):
             return ""
         minutes = min(minutes, self.duration)
         elapsed = self.total_duration - self.duration
-        stamina, energy = self.resource_totals(sg)
-        stamina_delta = self.progress_delta(stamina, elapsed, minutes, self.total_duration)
-        energy_delta = self.progress_delta(energy, elapsed, minutes, self.total_duration)
+        stamina_delta, energy_delta = self.resource_delta(sg, elapsed, minutes)
         before_stamina, before_energy = sg.get_stamina(), sg.get_energy()
         sg.set_stamina(before_stamina + stamina_delta if stamina_delta >= 0 else
                        min(before_stamina, max(100, before_stamina + stamina_delta)))
@@ -87,6 +85,14 @@ class DailyActivity(Activity):
         """整个活动期间的目标体力、气力变化量。"""
         return 0, 0
 
+    def resource_delta(self, chara, elapsed: int, minutes: int) -> tuple[int, int]:
+        """按角色实际参与区间计算体力、气力的累计变化量。"""
+        stamina, energy = self.resource_totals(chara)
+        return (
+            self.progress_delta(stamina, elapsed, minutes, self.total_duration),
+            self.progress_delta(energy, elapsed, minutes, self.total_duration),
+        )
+
     @staticmethod
     def progress_delta(total: int, elapsed: int, minutes: int, duration: int) -> int:
         """使用累计目标的差值，消除分段结算的舍入误差。"""
@@ -97,6 +103,57 @@ class DailyActivity(Activity):
     def get_description(self, sg: ShipGirl) -> str:
         """获取活动描述"""
         return f"{sg.name} 正在{self.activity_name}"
+
+
+class FoodActivity(DailyActivity):
+    """进食活动：饥饿缓解与其他持续数值同步结算。"""
+
+    def __init__(self, id: str = "", start_time=None):
+        super().__init__(id, start_time)
+        self.hunger_target: int | None = None
+        self.hunger_elapsed = 0
+
+    def hunger_total(self, chara) -> int:
+        """完整活动的饥饿减少量。"""
+        return 0
+
+    def on_start(self, sg: ShipGirl) -> str:
+        self.hunger_target = self.hunger_total(sg)
+        return super().on_start(sg)
+
+    def tick(self, sg: ShipGirl, minutes: int) -> str:
+        if minutes <= 0 or not self.duration:
+            return ""
+        if self.hunger_target is None:
+            self.hunger_target = self.hunger_total(sg)
+        message = super().tick(sg, minutes)
+        elapsed = self.total_duration - self.duration
+        reduction = self.progress_delta(
+            self.hunger_target, self.hunger_elapsed,
+            elapsed - self.hunger_elapsed, self.total_duration,
+        )
+        sg.hungry = max(0, sg.hungry - reduction)
+        self.hunger_elapsed = elapsed
+        return message
+
+    def hunger_state(self) -> dict[str, int | None]:
+        return {"target": self.hunger_target, "elapsed": self.hunger_elapsed}
+
+    def restore_hunger_state(self, state, sg: ShipGirl) -> None:
+        """恢复饥饿效果进度；旧版进食尚未结算饥饿，继续时补齐。"""
+        elapsed = self.total_duration - self.duration
+        if isinstance(state, dict):
+            target, settled = state.get("target"), state.get("elapsed")
+            if (
+                type(target) is int and target >= 0
+                and type(settled) is int and 0 <= settled <= elapsed
+            ):
+                self.hunger_target, self.hunger_elapsed = target, settled
+                return
+            # 损坏的已存进度保守处理，避免重复减少饥饿。
+            if target is not None or settled != 0:
+                self.hunger_elapsed = elapsed
+        self.hunger_target = self.hunger_total(sg)
 
 
 @register_activity("queue_for_food")
@@ -113,15 +170,18 @@ class QueueForFood(DailyActivity):
 
 
 @register_activity("eat")
-class Eat(DailyActivity):
+class Eat(FoodActivity):
     """吃饭活动类"""
     loc_tags: ClassVar[list[str]] = ["CAN_EAT_LOC"]  # 可吃饭的地点标签
     duration_minutes = (20, 40)  # 吃饭持续时间(分钟)，区间随机
     activity_name = "吃饭"  # 活动名称(用于文案)
 
+    def hunger_total(self, chara) -> int:
+        # 正常完整用餐抵消本轮开始时的饥饿与用餐期间的自然增长。
+        return chara.hungry + self.duration
+
     def apply_effect(self, sg: ShipGirl) -> None:
-        """吃完饭后清空饥饿，心情按活动完成概率判定。"""
-        sg.hungry = 0  # 饥饿清零
+        """用餐正常完成时判定心情，饥饿已随实际进食时间减少。"""
         apply_activity_completion_mood(sg)
 
     @staticmethod
@@ -173,7 +233,7 @@ class Nap(DailyActivity):
 
 
 @register_activity("snack")
-class Snack(DailyActivity):
+class Snack(FoodActivity):
     """吃零食活动类"""
     loc_tags: ClassVar[list[str]] = ["CAN_SNACK_LOC", "HAVE_BED_LOC"]  # 可吃零食的地点标签：除常规零食点外，宿舍/居住地也可吃零食
     duration_minutes = (15, 30)  # 零食持续时间(分钟)，区间随机
@@ -184,9 +244,11 @@ class Snack(DailyActivity):
             return f"{sg.name}正在优雅享用下午茶"
         return super().get_description(sg)
 
+    def hunger_total(self, chara) -> int:
+        return 30
+
     def apply_effect(self, sg: ShipGirl) -> None:
-        """零食完成时减少饥饿，心情按活动完成概率判定。"""
-        sg.hungry = max(sg.hungry - 30, 0)  # 饥饿减少30，不低于0
+        """零食正常完成时按概率判定心情。"""
         apply_activity_completion_mood(sg)
 
     def resource_totals(self, chara) -> tuple[int, int]:

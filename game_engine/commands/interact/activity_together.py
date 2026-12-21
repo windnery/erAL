@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from data.time.time_data import COMMAND_TIME_DATA
+from config.cflag_config import NOT_MAPPING
 from game_engine.commands._common import (
     favor_trust_proc,
     global_can,
@@ -12,6 +12,7 @@ from game_engine.commands._common import (
 )
 from game_engine.data_pipeline.common_src_modify import common_src_modify
 from game_engine.managers.MapManager import MapManager
+from game_engine.models.schedule import first_schedule_offset
 from game_engine.utils.text_color import c_recover
 
 from .._commands import register_cmd
@@ -22,49 +23,44 @@ if TYPE_CHECKING:
     from world import World
 
 
-def _can_join(world: World, npc: ShipGirl, activity_id: str) -> bool:
+def _can_join(world: World, npc: ShipGirl, activity_id: str | tuple[str, ...]) -> bool:
     """目标同室且正在进行对应的自由活动时才可以参与。"""
     activity = world.activity_manager.activities.get(npc.id)
+    activity_ids = (activity_id,) if isinstance(activity_id, str) else activity_id
     return (
         global_can(world.player, npc)
         and MapManager.is_same_loc(world.player, npc)
         and activity is not None
-        and activity.id == activity_id
+        and activity.id in activity_ids
         and bool(activity.duration)
     )
+
+
+def _joinable(world: World, npc: ShipGirl, activity_id: str | tuple[str, ...]) -> bool:
+    """共同参与原活动的剩余时长，固定日程优先。"""
+    if not _can_join(world, npc, activity_id):
+        return False
+    if any(npc.cflag.get(flag, False) for flag in NOT_MAPPING['activity']):
+        return False
+    activity = world.activity_manager.activities[npc.id]
+    home = world.npc_manager.shipgirls_db[npc.id]['location']
+    start = world.time_manager.get_total_minutes()
+    return first_schedule_offset(npc, home, start, activity.duration) is None
 
 
 def can_eat(world: World, npc: ShipGirl) -> bool:
-    """同时支持普通吃饭(eat)与在家吃饭(home_eat)活动，且玩家饥饿度达标。"""
-    activity = world.activity_manager.activities.get(npc.id)
-    return (
-        world.player.can_eat()
-        and global_can(world.player, npc)
-        and MapManager.is_same_loc(world.player, npc)
-        and activity is not None
-        and activity.id in ("eat", "home_eat")
-        and bool(activity.duration)
-    )
+    """普通吃饭和居家用餐均允许同室玩家按剩余时长参与。"""
+    return world.player.can_eat() and _joinable(world, npc, ("eat", "home_eat"))
 
 
-# 一起阅读30分钟的消耗基准
-READ_ENERGY_BASE = 30
-
-
+# 一起阅读每分钟消耗1点气力。
 def _read_cost(world: World, npc: ShipGirl) -> int:
-    """按实际参与时长计算一起阅读的气力消耗（向上取整）。"""
-    activity = world.activity_manager.activities[npc.id]
-    minutes = min(activity.duration, COMMAND_TIME_DATA["read_together"])
-    energy = (READ_ENERGY_BASE * minutes + 29) // 30
-    return energy
+    return world.activity_manager.activities[npc.id].duration
 
 
 def can_read(world: World, npc: ShipGirl) -> bool:
-    """同室且对方正在阅读，玩家气力足以支付本次消耗。"""
-    if not _can_join(world, npc, "read"):
-        return False
-    energy = _read_cost(world, npc)
-    return world.player.get_energy() >= energy
+    """同室且对方正在阅读，玩家气力足以支付实际参与时长的消耗。"""
+    return _joinable(world, npc, "read") and world.player.get_energy() >= _read_cost(world, npc)
 
 
 def _finish(ctx: CommandContext, npc: ShipGirl, minutes: int):
@@ -88,32 +84,22 @@ def eat_together(world: World, option: str):
     ctx = CommandContext(world)
     player = world.player
     activity = world.activity_manager.activities[npc.id]
-    minutes = min(activity.duration, COMMAND_TIME_DATA["eat_together"])
+    minutes = activity.duration
     ctx.say(f"{player.name}和{npc.name}一起享用餐点。")
     say_chara_line(npc, ctx, "eat_together")
 
-    # 玩家只恢复陪同用餐时长对应的份额，舰娘由自身活动正常结算。
-    elapsed = activity.total_duration - activity.duration
-    stamina, energy = activity.resource_totals(player)
-    stamina_delta = activity.progress_delta(
-        stamina, elapsed, minutes, activity.total_duration
-    )
-    energy_delta = activity.progress_delta(
-        energy, elapsed, minutes, activity.total_duration
-    )
-    before_stamina, before_energy = player.get_stamina(), player.get_energy()
-    player.set_stamina(before_stamina + stamina_delta)
-    player.set_energy(before_energy + energy_delta)
+    # 玩家从自己的参与起点开始结算，舰娘此前已经独立获得前段收益。
+    stamina_delta, energy_delta = activity.resource_delta(player, 0, minutes)
+    hunger_reduction = (player.hungry + activity.total_duration) * minutes // activity.total_duration
+    ctx.recover(stamina=stamina_delta, energy=energy_delta)
     # 显示原始计算恢复量（即使已满值也照常显示）
     ctx.say_block(
         "stamina",
         f"{player.name} " + c_recover(f"体力+{stamina_delta} 气力+{energy_delta}"),
     )
-    meal_end = world.time_manager.get_total_minutes() + minutes
     _finish(ctx, npc, minutes)
-    # 用餐结束时清零饥饿，保留可能发生的后续强制休息时间。
-    player.hungry = 0
-    player.hunger_natural_change(world.time_manager.get_total_minutes() - meal_end)
+    # 只减少实际进食时长的饥饿量，保留自然增长及未食用部分。
+    player.hungry = max(0, player.hungry - hunger_reduction)
     return ctx.result()
 
 
@@ -124,7 +110,7 @@ def read_together(world: World, option: str):
         return []
     ctx = CommandContext(world)
     activity = world.activity_manager.activities[npc.id]
-    minutes = min(activity.duration, COMMAND_TIME_DATA["read_together"])
+    minutes = activity.duration
     ctx.say(f"{world.player.name}和{npc.name}一起安静地阅读。")
     say_chara_line(npc, ctx, "read_together")
 

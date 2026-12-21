@@ -2,7 +2,7 @@ from random import choices
 
 import game_engine.activities
 from config.cflag_config import NOT_MAPPING
-from game_engine.activities.daily import CanteenChat, DailyActivity
+from game_engine.activities.daily import CanteenChat, DailyActivity, FoodActivity
 from game_engine.activities.free import Free
 from game_engine.activities.leisure import Workout
 from game_engine.activities.refreshment import RefreshmentActivity
@@ -13,7 +13,7 @@ from game_engine.managers.NpcManager import NpcManager
 from game_engine.managers.TimeManager import TimeManager
 from game_engine.models.activity import Activity
 from game_engine.models.player import Player
-from game_engine.models.schedule import ScheduleEntry, current_schedule
+from game_engine.models.schedule import ScheduleEntry, current_schedule, first_schedule_offset
 from game_engine.models.shipgirl import ShipGirl
 
 
@@ -207,6 +207,53 @@ class ActivityManager:
             self.scheduled[sg.id] = entry
         return entry
 
+    def _tick_single(self, player: Player, sg: ShipGirl, minutes: int) -> list[str]:
+        """推进一个已开始的单人活动，统一处理正常完成和衔接活动。"""
+        activity = self.activities[sg.id]
+        messages = []
+        same_loc = MapManager.is_same_loc(player, sg)
+        message = activity.tick(sg, minutes)
+        if message and same_loc:
+            messages.append(message)
+        if activity.duration != 0:
+            return messages
+        message = activity.on_end(sg)
+        if message and same_loc:
+            messages.append(message)
+        if activity.id == "queue_for_food":
+            # 排到队时只要饥饿度达标即可取餐，不再强制同一餐次。
+            if sg.hungry >= 60:
+                self.add_activity(sg.id, "eat")
+        elif activity.id in ("home_eat", "eat"):
+            slot = self.meal_slot(activity.start_time)
+            if slot is not None:
+                self.meal_history[sg.id] = slot
+        self.reset_activity(sg.id)
+        return messages
+
+    def settle_before_schedule(self, player: Player, sg: ShipGirl, minutes: int) -> list[str]:
+        """跨越固定日程开始时，保留此前已经实际进行的单人活动效果。"""
+        activity = self.activities[sg.id]
+        if (
+            minutes <= 0 or activity.id in ("free", "canteen_chat")
+            or sg.id in self.newly_started
+            or any(sg.cflag.get(key, False) for key in NOT_MAPPING["activity"])
+        ):
+            return []
+        home = self.npc_manager.shipgirls_db[sg.id]["location"]
+        start = self.time_manager.get_total_minutes() - minutes
+        # 本轮内才开始的活动不能被起点之前的日程打断。
+        if type(activity.start_time) is int and activity.start_time > start:
+            return []
+        offset = first_schedule_offset(sg, home, start, minutes)
+        if offset is None:
+            return []
+        messages = self._tick_single(player, sg, offset) if offset > 0 else []
+        # 未正常完成的活动由固定日程中断，已累计的持续效果保留。
+        if self.activities[sg.id] is activity:
+            self.reset_activity(sg.id)
+        return messages
+
     def tick_all(self, player: Player, minutes: int):
         """推进活动生命周期，仅向玩家显示同地点的文字。"""
         messages: list[str] = []
@@ -223,25 +270,7 @@ class ActivityManager:
             if sg_id in self.newly_started:
                 self.newly_started.discard(sg_id)
                 continue
-            same_loc = MapManager.is_same_loc(player, sg)
-            message = activity.tick(sg, minutes)
-            if message and same_loc:
-                messages.append(message)
-            if activity.duration != 0:
-                continue
-
-            message = activity.on_end(sg)
-            if message and same_loc:
-                messages.append(message)
-            if activity.id == "queue_for_food":
-                # 排到队时只要饥饿度达标即可取餐，不再强制同一餐次。
-                if sg.hungry >= 60:
-                    self.add_activity(sg_id, "eat")
-            elif activity.id in ("home_eat", "eat"):
-                slot = self.meal_slot(activity.start_time)
-                if slot is not None:
-                    self.meal_history[sg_id] = slot
-            self.reset_activity(sg_id)
+            messages.extend(self._tick_single(player, sg, minutes))
         messages.extend(self.chat_groups.tick(player, minutes))
         return messages
 
@@ -316,6 +345,8 @@ class ActivityManager:
                 result[sg.id]["total_duration"] = activity.total_duration
                 if isinstance(activity, Workout):
                     result[sg.id]["workout_growth"] = activity.growth_state()
+                if isinstance(activity, FoodActivity):
+                    result[sg.id]["food_hunger"] = activity.hunger_state()
         return result
 
     def deserialize(self, data: dict[str, dict] | None):
@@ -365,6 +396,8 @@ class ActivityManager:
                     activity.total_duration = total if type(total) is int and total >= duration else duration
                     if isinstance(activity, Workout):
                         activity.restore_growth_state(entry.get("workout_growth"))
+                    if isinstance(activity, FoodActivity):
+                        activity.restore_hunger_state(entry.get("food_hunger"), sg)
                 self.activities[sg.id] = activity
 
             steps = entry.get("move_steps")

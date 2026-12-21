@@ -133,7 +133,7 @@ def test_sea_watch_commands_restore_energy(world):
     start = world.time_manager.get_total_minutes()
     assert 'sea_watch_together' in {c['key'] for c in cm.get_act_com(npc.id)}
     result = cm.do_cmd('sea_watch_together', npc.id)
-    expected = SeaWatch.progress_delta(player.get_max_energy() // 20, 10, 20, 30)
+    expected = SeaWatch.progress_delta(player.get_max_energy() // 20, 0, 20, 30)
     assert player.get_energy() == 1000 + expected
     assert npc.get_energy() == npc_energy + SeaWatch.progress_delta(npc.get_max_energy() // 20, 10, 20, 30)
     assert player.get_stamina() == npc.get_stamina() == 1000
@@ -228,7 +228,7 @@ def test_legacy_workout_growth_is_recovered_once(world):
     assert _maxima(npc) == (before[0] + rolled[0], before[1] + rolled[1])
 
 
-def test_partial_relaxation_does_not_roll_mood(world, monkeypatch):
+def test_relaxation_only_rolls_mood_once_at_completion(world, monkeypatch):
     from game_engine.activities.relax import Relax
     from game_engine.data_pipeline.mood import mood_calc
     from game_engine.models.shipgirl import ShipGirl
@@ -236,11 +236,12 @@ def test_partial_relaxation_does_not_roll_mood(world, monkeypatch):
     npc = _setup(world, 'library', 'reading_room')
     npc.set_mood(0)
     activity = Relax('relax', 720)
-    activity.duration = 60
+    activity.duration = activity.total_duration = 60
     world.activity_manager.activities[npc.id] = activity
     monkeypatch.setattr(mood_calc, 'random', lambda: 0.1)
     monkeypatch.setattr(ShipGirl, 'mood_natural_change', lambda self, minutes: None)
-    assert world.command_manager.do_cmd('relax_together', npc.id)
+    world.advance_time_with_events(7)
     assert npc.get_mood() == 0
     assert world.command_manager.do_cmd('relax_together', npc.id)
     assert npc.get_mood() == 1
+    assert world.activity_manager.activities[npc.id].id == 'free'

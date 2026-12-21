@@ -2,14 +2,14 @@
 
 from typing import ClassVar
 
-from game_engine.activities.daily import DailyActivity
+from game_engine.activities.daily import FoodActivity
 from game_engine.managers import register_activity
 from game_engine.models.refreshment import PRODUCTS, SHOP_TAGS, Refreshment
 from game_engine.models.shipgirl import ShipGirl
 from game_engine.models.activity_preferences import get_base_weight
 
 
-class RefreshmentActivity(DailyActivity):
+class RefreshmentActivity(FoodActivity):
     """商业街餐饮活动基类：具体商品通过动态子类注入。"""
 
     # 商品定义，由动态子类以类属性提供
@@ -19,9 +19,12 @@ class RefreshmentActivity(DailyActivity):
         """整个消费期间的体力、气力变化量，委托给共享商品接口。"""
         return self.product.resource_totals(chara)
 
+    def hunger_total(self, chara) -> int:
+        return self.product.hunger_reduction
+
     def apply_effect(self, sg: ShipGirl) -> None:
-        """正常完成时结算：只处理饥饿与心情。"""
-        self.product.apply_completion(sg)
+        """正常完成时只判定心情，饥饿已分段结算。"""
+        self.product.apply_completion(sg, apply_hunger=False)
 
     @classmethod
     def can_start(cls, sg: ShipGirl, hour: int) -> bool:

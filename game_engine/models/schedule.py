@@ -108,3 +108,26 @@ def current_schedule(
                 )
 
     return None
+
+
+
+def first_schedule_offset(
+    sg: ShipGirl, home: dict[str, str], start: int, minutes: int
+) -> int | None:
+    """查找实际推进区间内最早开始生效的固定日程，返回与起点的分钟差。"""
+    start_minute = start % 1440
+    starts = []
+    sleep = sg.schedule.get("sleep")
+    if sleep:
+        starts.append(sleep["start"])
+    for key in ("activities", "works"):
+        starts.extend(entry["time"]["start"] for entry in sg.schedule.get(key) or [])
+    offsets = {0}
+    offsets.update((hour * 60 + minute - start_minute) % 1440 for hour, minute in starts)
+    for offset in sorted(offsets):
+        if offset > minutes:
+            break
+        hour, minute = divmod((start_minute + offset) % 1440, 60)
+        if current_schedule(sg, home, hour, minute) is not None:
+            return offset
+    return None

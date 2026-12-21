@@ -40,12 +40,13 @@ class Refreshment:
         energy = chara.get_max_energy() * self.energy_pct // 100
         return stamina, energy
 
-    def apply_completion(self, chara) -> None:
+    def apply_completion(self, chara, *, apply_hunger: bool = True) -> None:
         """完成食用：降低饥饿（不低于 0），舰娘同步按活动完成概率判定心情变化。
 
         注意：此处不直接恢复体力与气力，由调用方另行结算。
         """
-        chara.hungry = max(0, chara.hungry - self.hunger_reduction)
+        if apply_hunger:
+            chara.hungry = max(0, chara.hungry - self.hunger_reduction)
         if isinstance(chara, ShipGirl):
             apply_activity_completion_mood(chara)
 

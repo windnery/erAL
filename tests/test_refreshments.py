@@ -198,7 +198,8 @@ def test_autonomous_consumption_route_progress_and_save(world, monkeypatch):
     assert am.activities[npc.id].id == 'free'
     assert npc.get_stamina() == 500 + total[0]
     assert npc.get_energy() == 500 + total[1]
-    assert npc.hungry == max(0, hunger_before + duration - product.hunger_reduction)
+    remaining_reduction = product.hunger_reduction - product.hunger_reduction * 7 // product.minutes
+    assert npc.hungry == max(0, hunger_before + duration - remaining_reduction)
     assert npc.get_mood() >= 1
     assert npc.get_cmd_cooldown_remaining('refreshment_visit', world.time_manager.get_total_minutes()) == 60
 

@@ -5,7 +5,6 @@ from typing import TYPE_CHECKING
 
 from config.cflag_config import NOT_MAPPING
 from config.map_config import CAN_SEA_WATCH_LOC, CAN_WORKOUT_LOC
-from data.time.time_data import COMMAND_TIME_DATA
 from game_engine.activities.leisure import (
     SEA_WATCH_MINUTES,
     WORKOUT_ENERGY_COST,
@@ -24,12 +23,11 @@ from game_engine.commands._common import (
 )
 from game_engine.data_pipeline.common_src_modify import common_src_modify
 from game_engine.data_pipeline.mood.mood_calc import apply_activity_completion_mood
-from game_engine.models.schedule import current_schedule
 from game_engine.utils.text_color import c_recover
 
 from .._commands import register_cmd
 from .._context import CommandContext
-from .activity_together import _can_join, _finish
+from .activity_together import _can_join, _finish, _joinable
 
 if TYPE_CHECKING:
     from game_engine.models.character import Character
@@ -37,27 +35,9 @@ if TYPE_CHECKING:
     from world import World
 
 
-SEA_WATCH_TOGETHER_MINUTES = COMMAND_TIME_DATA['sea_watch_together']
-
-
 def _at_location(chara: Character, locations) -> bool:
     loc = chara.location
     return loc['node'] in locations.get(loc['region'], [])
-
-
-def _joinable(world: World, npc: ShipGirl, activity_id: str, minutes: int) -> bool:
-    """共同活动必须在舰娘下一次固定日程之前完成。"""
-    if minutes <= 0 or not _can_join(world, npc, activity_id):
-        return False
-    if any(npc.cflag.get(flag, False) for flag in NOT_MAPPING['activity']):
-        return False
-    home = world.npc_manager.shipgirls_db[npc.id]['location']
-    start = world.time_manager.get_total_minutes()
-    for minute in range(start, start + minutes + 1):
-        hour, minute_of_hour = divmod(minute % 1440, 60)
-        if current_schedule(npc, home, hour, minute_of_hour) is not None:
-            return False
-    return True
 
 
 def _solo_source(ctx: CommandContext, base: dict):
@@ -127,7 +107,7 @@ def can_workout_together(world: World, npc: ShipGirl) -> bool:
     return (
         workout_ready(world.player, *player_costs)
         and workout_ready(npc, *npc_costs)
-        and _joinable(world, npc, 'workout', activity.duration)
+        and _joinable(world, npc, 'workout')
     )
 
 
@@ -203,10 +183,7 @@ def sea_watch(world: World, option=None):
 
 
 def can_sea_watch_together(world: World, npc: ShipGirl) -> bool:
-    if not can_sea_watch(world) or not _can_join(world, npc, 'sea_watch'):
-        return False
-    activity = world.activity_manager.activities[npc.id]
-    return _joinable(world, npc, 'sea_watch', min(activity.duration, SEA_WATCH_TOGETHER_MINUTES))
+    return can_sea_watch(world) and _joinable(world, npc, 'sea_watch')
 
 
 @register_cmd('sea_watch_together', '一起看海', '日常', can=can_sea_watch_together)
@@ -217,15 +194,12 @@ def sea_watch_together(world: World, option: str):
     ctx = CommandContext(world)
     player = world.player
     activity = world.activity_manager.activities[npc.id]
-    minutes = min(activity.duration, SEA_WATCH_TOGETHER_MINUTES)
+    minutes = activity.duration
     ctx.say(f'{player.name}陪{npc.name}一起看海。')
     say_chara_line(npc, ctx, 'sea_watch_together')
 
     # 玩家只恢复实际陪同份额，舰娘的原活动继续正常推进。
-    energy = activity.progress_delta(
-        SeaWatch.resource_totals(player)[1],
-        activity.total_duration - activity.duration, minutes, activity.total_duration,
-    )
+    _, energy = activity.resource_delta(player, 0, minutes)
     ctx.recover(energy=energy)
     ctx.say_block('stamina', f'{player.name} ' + c_recover(f'气力+{energy}'))
     _finish(ctx, npc, minutes)
