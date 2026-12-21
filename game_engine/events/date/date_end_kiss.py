@@ -63,12 +63,10 @@ class DateEndKissEvent(BaseEvent):
             return False
 
         player = world.player
-        ctx.say(f"在约会回去的路上，夕阳将两人的影子拉得很长……")
-        ctx.say(f"{target.name}忽然停下脚步，有些羞涩地轻轻拉住了{player.name}的衣角。")
-        ctx.say(f"四目相对间，两人的距离不知不觉拉近，在归途的微风中轻柔地吻在了一起……")
-
-        # 尝试输出专属口上
-        say_chara_line(target, ctx, 'date_end_kiss')
+        # 专属口上已完整描述初吻场景，无专属内容时才播放通用场景。
+        if not say_chara_line(target, ctx, 'date_end_kiss'):
+            ctx.say(f"约会即将结束时，{target.name}有些羞涩地拉住了{player.name}的衣角。")
+            ctx.say("四目相对间，两人的距离不知不觉拉近，轻轻地吻在了一起。")
 
         # 经验与素质变更
         target.set_talent('no_kiss_exp', '0')

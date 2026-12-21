@@ -130,7 +130,7 @@ ACTION_CONTRACT: dict[str, dict] = {
 
     # ---------------- 事件 ----------------
     "first_encounter": {"name": "初次见面", "cat": "事件", "source": "managers/TimeManager.py"},
-    "date_end": {"name": "约会道别", "cat": "事件", "source": "events/date/date_end_normal.py"},
+    "date_end": {"name": "约会道别", "cat": "事件", "source": "events/date/date_end_normal.py", "outcomes": ("timeout", "satisfied", "normal", "tired")},
     "date_end_kiss": {"name": "归途初吻", "cat": "事件", "source": "events/date/date_end_kiss.py"},
     "date_end_confess": {"name": "归途告白", "cat": "事件", "source": "events/date/date_end_confess.py"},
     "date_end_confess_reject": {"name": "归途告白被拒", "cat": "事件", "source": "events/date/date_end_confess.py"},

@@ -121,6 +121,8 @@ class TestDateEndEvents:
         assert laffey.exp['kiss_exp'] >= 1
         assert laffey.exp['love_exp'] >= 10
         assert world.player.exp['kiss_exp'] >= 1
+        assert any('拉菲的初吻' in msg for msg in ctx2.messages)
+        assert not any('两人的距离不知不觉拉近' in msg for msg in ctx2.messages)
 
     def test_date_end_disappointment_clear_event(self, world):
         ctx = CommandContext(world)
@@ -200,6 +202,22 @@ class TestDateEndEvents:
         )
         assert isinstance(t2[0], DateEndNormalEvent)
         assert any("时间已经这么晚了" in msg for msg in ctx_to.messages)
+
+        ctx_tired = CommandContext(world)
+        triggered = world.event_manager.trigger(
+            EventTrigger.DATE_END, ctx_tired, target=ayanami, score=50
+        )
+        assert isinstance(triggered[0], DateEndNormalEvent)
+        assert any('绫波显得有些疲倦' in msg for msg in ctx_tired.messages)
+        assert any('[[c:' in msg and ('休息' in msg or '累' in msg) for msg in ctx_tired.messages)
+        assert not any('有点累了呢，那今天就到这里吧' in msg for msg in ctx_tired.messages)
+
+    def test_date_end_for_role_without_special_scene(self, world):
+        arizona = world.npc_manager.shipgirls['arizona']
+        ctx = CommandContext(world)
+        assert DateEndNormalEvent().execute(world, ctx, arizona, score=200)
+        assert any('约会让亚利桑那感到很充实' in msg for msg in ctx.messages)
+        assert any('[[c:' in msg and '今天过得很充实' in msg for msg in ctx.messages)
 
 
 class TestEndDateCommandIntegration:

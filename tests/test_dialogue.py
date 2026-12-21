@@ -124,6 +124,19 @@ def test_first_encounter_only_speech_colored(world, monkeypatch):
     assert "在目的地遇到了[[c:#DDA0DD]]标枪[[/c]]。" in messages
 
 
+def test_real_first_encounter_has_context_neutral_narration_and_colored_speech(world, monkeypatch):
+    npc = world.npc_manager.shipgirls['enterprise']
+    world.player.location = {'region': 'library', 'node': 'reading_room'}
+    world.npc_manager.set_loc(npc.id, 'library', 'reading_room')
+    npc.cflag['have_encountered'] = False
+    monkeypatch.setattr(world.npc_manager, 'update_positions', lambda *args: [])
+    messages = world.time_manager.advance_time_with_events(0, player_move=True)
+    assert '第一次遇到企业。' in messages
+    assert '企业认出指挥官，转向这边，抬手行了个干脆利落的军礼。' in messages
+    assert any('[[c:' in text and '初次见面' in text and '企业' in text for text in messages)
+    assert not any('港口的晨雾' in text or '泊位走向深处' in text for text in messages)
+
+
 def test_say_chara_line_silent_when_no_scene():
     world = World()
     javelin = world.npc_manager.shipgirls["javelin"]

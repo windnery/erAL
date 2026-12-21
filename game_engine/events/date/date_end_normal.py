@@ -4,6 +4,7 @@ from typing import TYPE_CHECKING
 from game_engine.commands._common import say_chara_line
 from game_engine.events._base import BaseEvent, register_event
 from game_engine.events._enums import EventTrigger
+from game_engine.utils.text_color import c_dialogue
 
 if TYPE_CHECKING:
     from world import World
@@ -44,17 +45,23 @@ class DateEndNormalEvent(BaseEvent):
         time_out = kwargs.get('time_out', False)
 
         if time_out:
-            ctx.say(f"『时间已经这么晚了呀……虽然有点舍不得，但今天就先到这里吧。』")
-            ctx.say(f"{target.name}挥了挥手，互道晚安后各自返回了房间。")
+            outcome = 'timeout'
+            ctx.say("时间已经这么晚了，约会也到了结束的时候。")
+            fallback = "「虽然有点舍不得，不过今天就先到这里吧。下次再见。」"
         elif score >= 350:
-            ctx.say(f"『今天玩得非常非常开心！谢谢你，指挥官……下次一定要再约我出来哦！』")
-            ctx.say(f"{target.name}依依不舍地轻挥小手，脸上洋溢着心满意足的灿烂笑容。")
+            outcome = 'satisfied'
+            ctx.say(f"{target.name}对这次约会感到心满意足。")
+            fallback = "「今天玩得很开心！谢谢指挥官，下次也一起出来吧。」"
         elif score >= 150:
-            ctx.say(f"『今天过得很充实呢。指挥官回去也早点休息吧。』")
-            ctx.say(f"{target.name}微笑着向你颔首道别。")
+            outcome = 'normal'
+            ctx.say(f"这次约会让{target.name}感到很充实。")
+            fallback = "「今天过得很充实呢。指挥官也记得好好休息。」"
         else:
-            ctx.say(f"『呼……感觉稍微有点累了呢，那我先回去了。』")
-            ctx.say(f"{target.name}有些疲倦地向你道别。")
+            outcome = 'tired'
+            ctx.say(f"{target.name}显得有些疲倦。")
+            fallback = "「有点累了呢，那今天就到这里吧。」"
 
-        say_chara_line(target, ctx, 'date_end')
+        # 地文保留实际约会反馈，角色专属对白与通用对白只选择一种。
+        if not say_chara_line(target, ctx, 'date_end', outcome=outcome):
+            ctx.say(c_dialogue(fallback, target.color))
         return True
