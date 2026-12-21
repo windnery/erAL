@@ -552,9 +552,8 @@ function parkLayout() {
                 // 底图：草地、湖（东南）、湖心岛；广场在西门内侧。
                 terrain('grass', 1, 1, 82, 48),
                 terrain('plaza', 1, 12, 8, 4),            // 出入口广场，出口(55,168)在此
-                terrain('plaza', 7, 9, 8, 5, '24px'),   // 喷泉所在的小广场
                 terrain('lawn', 43, 3, 38, 16, '28px'),   // 右上连续草坪，中下方无物件
-                terrain('plaza', 12, 28, 12, 8, '12px'), // 凉亭前广场
+                terrain('plaza', 12, 28, 22, 8, '12px'), // 凉亭与喷泉共用广场
                 terrain('lake', 51, 30, 30, 18, '45%'),
                 terrain('grass', 65, 38, 4, 3, '50%'),   // 湖心岛
 
@@ -569,7 +568,7 @@ function parkLayout() {
                 terrain('park_path', 7, 16, 2, 5),       // 广场向下接主步道
                 terrain('park_path', 7, 21, 56, 2),      // 水平主步道，东端接草坪
                 terrain('park_path', 14, 8, 2, 13),      // 北段：连花园北侧步道
-                terrain('park_path', 7, 8, 30, 2),       // 花园北侧步道，经过喷泉旁
+                terrain('park_path', 7, 8, 30, 2),       // 花园北侧步道
                 terrain('park_path', 61, 19, 2, 2),      // 主步道向上进草坪
                 terrain('park_path', 15, 23, 2, 5),      // 主步道向下接凉亭广场
                 terrain('park_path', 47, 23, 2, 11),     // 湖岸纵向步道（西岸，不跨湖）
@@ -583,10 +582,10 @@ function parkLayout() {
                 terrain('hedge', 83, 1, 1, 48),
             ],
             rooms: [
-                // 花园：喷泉居中偏上，灯与长椅沿边，避开步道和花圃。
+                // 花园：灯与长椅沿边，避开步道和花圃。
                 zone('garden', 1, 1, 39, 23, {
                     label: '花园',
-                    decor: [fountain(99, 114), bench(16, 170), lamp(36, 108), lamp(348, 108)],
+                    decor: [bench(16, 170), lamp(36, 108), lamp(348, 108)],
                 }),
                 // 草坪保留开阔空间，以零散的小草丛作为低矮点缀。
                 zone('lawn', 40, 1, 43, 23, {
@@ -596,10 +595,10 @@ function parkLayout() {
                         grassTuft(112, 157), grassTuft(141, 186), grassTuft(320, 191),
                         grassTuft(358, 174), grassTuft(414, 194)],
                 }),
-                // 凉亭：亭与桌椅一组，四周留白。
+                // 凉亭：亭、桌椅与右侧喷泉形成一组景观。
                 zone('pavilion', 1, 24, 39, 25, {
                     label: '凉亭',
-                    decor: [pavilion(140, 60), table(236, 84), bench(120, 172)],
+                    decor: [pavilion(140, 60), table(236, 84), fountain(328, 76), bench(120, 172)],
                 }),
                 // 湖畔：标签在西岸；莲叶、鸭在湖面，岛上保留一棵树。
                 zone('lakefront', 40, 24, 43, 25, {
