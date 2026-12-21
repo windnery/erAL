@@ -52,6 +52,16 @@
     "desc": "一套适合收藏与对局的纸质卡牌。", "price": 100,
     "gift": true, "shop": "gift_shop"
   },
+  "gift_star_atlas": {
+    "name": "星图册", "is_consumable": true, "is_usable": false,
+    "desc": "收录四季星空和常见星座的便携星图册。", "price": 120,
+    "gift": true, "shop": "gift_shop"
+  },
+  "gift_hairclip": {
+    "name": "时尚发饰", "is_consumable": true, "is_usable": false,
+    "desc": "一枚便于搭配日常衣装的小巧发饰。", "price": 90,
+    "gift": true, "shop": "gift_shop"
+  },
   "gift_potted_plant": {
     "name": "小盆栽", "is_consumable": true, "is_usable": false,
     "desc": "可以摆放在窗边悉心照料的小盆栽。", "price": 90,
@@ -70,6 +80,11 @@
   "gift_bouquet": {
     "name": "彩色花束", "is_consumable": true, "is_usable": false,
     "desc": "几种颜色相间的鲜花扎成的花束。", "price": 110,
+    "gift": true, "shop": "flower_shop"
+  },
+  "gift_silvervine": {
+    "name": "木天蓼小枝", "is_consumable": true, "is_usable": false,
+    "desc": "用细绳扎好的一小束木天蓼枝条，带有淡淡的植物气息。", "price": 80,
     "gift": true, "shop": "flower_shop"
   }
 }

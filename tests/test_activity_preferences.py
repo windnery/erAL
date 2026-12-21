@@ -36,6 +36,10 @@ def test_personal_base_weights_and_existing_dynamic_modifiers(world):
     assert weight('javelin', 'canteen_chat') == pytest.approx(1.8)
     assert weight('javelin', 'snack', 15) == pytest.approx(3.7)
     assert weight('Z23', 'read') == 2.5
+    assert weight('atlanta', 'read') == 1.6
+    assert weight('hood', 'sea_watch') == pytest.approx(1.2 * 0.25)
+    assert get_base_weight('Z23', 'workout', 1.0) == 1.4
+    assert get_base_weight('long_island', 'tabletop', 0.8) == 1.3
     assert weight('akashi', 'nap') == pytest.approx(1.3)
     assert weight('queen_elizabeth', 'refreshment_black_tea') == pytest.approx(0.6)
     assert weight('queen_elizabeth', 'refreshment_black_tea', 15) == pytest.approx(1.3)

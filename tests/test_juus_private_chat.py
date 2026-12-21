@@ -57,7 +57,7 @@ def test_message_cooldown_is_per_contact_and_validates_topics(world):
 
 
 def test_generic_chat_replies_answer_the_player_and_use_natural_status(world, monkeypatch):
-    npc = _place(world, 'atlanta')
+    npc = _place(world, 'arizona')
     manager = world.juus_manager
     for variant, expected in enumerate(('今天过得还不错', '还好')):
         monkeypatch.setattr(manager.private_chats.rng, 'choice', lambda choices: choices[variant])
@@ -176,3 +176,27 @@ def test_pilot_dialogues_cover_relationship_mood_and_activities(world):
                 assert scene and all(text.startswith('「') for text in scene)
             for action in ('eat_together', 'read_together', 'sea_watch_together'):
                 assert get_scene(npc, action, '指挥官')
+
+
+def test_new_persona_dialogues_match_live_actions_and_message_topics(world):
+    from game_engine.dialogue import get_available_actions
+
+    actions = {'first_encounter', 'talk', 'listen_to_complaints', 'relax_together',
+               'eat_together', 'read_together', 'workout_together', 'sea_watch_together',
+               'arcade_together', 'tabletop', 'treat_refreshment', 'work_together'}
+    for npc_id in ('atlanta', 'cleveland', 'long_island', 'hood', 'akashi', 'hermes'):
+        npc = _place(world, npc_id)
+        assert actions | {'give_gift', 'juus_chat'} <= get_available_actions(npc_id)
+        for rel, mood in ((0, 0), (1, -1), (3, 1)):
+            npc.set_talent('relationship', str(rel))
+            npc.set_mood(mood)
+            for action in actions:
+                assert get_scene(npc, action, '指挥官'), (npc_id, action, rel, mood)
+            scenes = [get_scene(npc, 'give_gift', '指挥官', outcome)
+                      for outcome in ('like', 'neutral', 'dislike')]
+            assert all(scenes) and len({tuple(scene) for scene in scenes}) == 3
+            for topic in ('greet', 'status', 'chat', 'proactive', 'invite'):
+                assert get_scene(npc, 'juus_chat', '指挥官', topic)
+        assert world.juus_manager.send_chat_message(npc_id, 'status')['success']
+        reply = world.juus_manager.get_chat_thread(npc_id)['messages'][-1]['text']
+        assert '阅览室' in reply and '{' not in reply

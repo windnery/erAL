@@ -29,7 +29,8 @@ def test_gift_catalog_and_purchase_guards(world):
     world.player.location = {'region': 'shop_street', 'node': 'gift_shop'}
     command = next(c for c in world.command_manager.get_act_com() if c['key'] == 'gift_store')
     assert command['frontend'] and not command['needs_target']
-    assert set(im.get_shop_items()) == {'gift_plush', 'gift_game', 'gift_book', 'gift_tea_set', 'gift_card_deck'}
+    assert set(im.get_shop_items()) == {'gift_plush', 'gift_game', 'gift_book', 'gift_tea_set', 'gift_card_deck',
+                                       'gift_star_atlas', 'gift_hairclip'}
     assert not im.buy_items('gift_rose')[0]
     assert not im.buy_items('gift_book', -1)[0]
     assert not im.buy_items('gift_book', True)[0]
@@ -38,13 +39,13 @@ def test_gift_catalog_and_purchase_guards(world):
     assert not im.use_items('gift_book')[0]
     assert im.items['gift_book'] == 2
     world.player.location['node'] = 'flower_shop'
-    assert set(im.get_shop_items()) == {'gift_potted_plant', 'gift_rose', 'gift_lily', 'gift_bouquet'}
+    assert set(im.get_shop_items()) == {'gift_potted_plant', 'gift_rose', 'gift_lily', 'gift_bouquet', 'gift_silvervine'}
     assert im.buy_items('gift_rose')[0]
     assert not im.buy_items('gift_book')[0]
 
 
 def test_persona_preferences_reference_real_roles_and_catalog(world):
-    assert len(GIFT_PREFERENCES) == 15
+    assert len(GIFT_PREFERENCES) == 18
     for npc_id, gifts in GIFT_PREFERENCES.items():
         assert npc_id in world.npc_manager.shipgirls
         for item_id, preference in gifts.items():
@@ -52,7 +53,36 @@ def test_persona_preferences_reference_real_roles_and_catalog(world):
             assert preference in ('like', 'dislike')
     assert get_preference('ayanami', 'gift_game') == 'like'
     assert get_preference('cleveland', 'gift_rose') == 'dislike'
+    assert get_preference('atlanta', 'gift_star_atlas') == 'like'
+    assert get_preference('atlanta', 'gift_book') == 'neutral'
+    assert get_preference('javelin', 'gift_hairclip') == 'like'
+    assert get_preference('akashi', 'gift_silvervine') == 'like'
+    assert get_preference('akashi', 'gift_book') == 'neutral'
     assert get_preference('enterprise', 'gift_game') == 'neutral'
+
+
+def test_persona_gifts_can_be_bought_and_trigger_matching_dialogue(world, monkeypatch):
+    im, cm = world.item_manager, world.command_manager
+    world.player.set_money(1000)
+    monkeypatch.setattr('game_engine.managers.NpcManager.randint', lambda a, b: b)
+    monkeypatch.setattr(world.activity_manager, 'roll_activity', lambda sg_id: None)
+    scenarios = (
+        ('atlanta', 'gift_star_atlas', 'gift_shop', '星图'),
+        ('javelin', 'gift_hairclip', 'gift_shop', '发饰'),
+        ('akashi', 'gift_silvervine', 'flower_shop', '木天蓼'),
+    )
+    for npc_id, _, shop, _ in scenarios:
+        _place(world, npc_id, ('shop_street', shop))
+    for npc_id, item_id, shop, keyword in scenarios:
+        npc = world.npc_manager.shipgirls[npc_id]
+        world.player.location = {'region': 'shop_street', 'node': shop}
+        assert im.buy_items(item_id)[0]
+        expected = favor_calc(world.player, npc, new_source({})) + 12
+        before = npc.favor
+        result = cm.do_cmd('give_gift', {'target_id': npc.id, 'item_id': item_id})
+        assert any('「' in line and keyword in line for line in result), npc_id
+        assert npc.favor - before == expected and item_id not in im.items
+    assert world.player.get_money() == 710
 
 
 def test_gift_per_target_daily_cooldown_and_save(world, monkeypatch):

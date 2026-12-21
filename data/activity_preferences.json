@@ -9,7 +9,12 @@
     "workout": 1.35
   },
   "Z23": {
-    "read": 2.5
+    "read": 2.5,
+    "workout": 1.4
+  },
+  "atlanta": {
+    "read": 1.6,
+    "sea_watch": 1.25
   },
   "akashi": {
     "relax": 1.5,
@@ -25,6 +30,7 @@
   },
   "long_island": {
     "arcade": 3.0,
+    "tabletop": 1.3,
     "relax": 2.0,
     "snack": 1.4,
     "workout": 0.2
@@ -44,7 +50,8 @@
     "workout": 0.3
   },
   "hood": {
-    "refreshment_black_tea": 0.35
+    "refreshment_black_tea": 0.35,
+    "sea_watch": 1.2
   },
   "ning_hai": {
     "workout": 2.1
