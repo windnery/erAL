@@ -1,0 +1,314 @@
+"""桌游组生命周期及各参与者实际分钟数的结算。"""
+from __future__ import annotations
+
+import random
+from typing import TYPE_CHECKING
+
+from config.cflag_config import NOT_MAPPING
+from game_engine.activities.entertainment import Tabletop, TABLETOP_MINUTES, TABLETOP_ENERGY_PER_MINUTE
+from game_engine.managers.MapManager import MapManager
+from game_engine.models.activity_route import is_activity_location
+from game_engine.models.schedule import first_schedule_offset
+from game_engine.utils.text_color import c_resource_delta
+
+if TYPE_CHECKING:
+    from game_engine.managers.activity_manager import ActivityManager
+    from game_engine.models.shipgirl import ShipGirl
+    from game_engine.models.player import Player
+
+
+class TabletopGroups:
+    """同一局桌游共用时间，成员离场、加入和费用各自结算。"""
+
+    def __init__(self, manager: ActivityManager):
+        self.manager = manager
+
+    def _eligible(self, sg: ShipGirl) -> bool:
+        return (
+            sg.id not in self.manager.scheduled
+            and not sg.move_steps
+            and not sg.cflag.get('unconscious', False)
+            and not any(sg.cflag.get(flag, False) for flag in NOT_MAPPING['activity'])
+            and sg.get_energy() > 0
+            and is_activity_location(sg, Tabletop)
+        )
+
+    def _groups(self) -> list[Tabletop]:
+        return list(dict.fromkeys(
+            activity for activity in self.manager.activities.values()
+            if isinstance(activity, Tabletop)
+        ))
+
+    def active_members(self, group: Tabletop) -> list[ShipGirl]:
+        members = []
+        for sg_id in dict.fromkeys(group.participants):
+            sg = self.manager.npc_manager.shipgirls.get(sg_id)
+            if (
+                sg is not None and self.manager.activities.get(sg_id) is group
+                and (sg.location['region'], sg.location['node']) == group.location
+                and self._eligible(sg)
+            ):
+                members.append(sg)
+        return members
+
+    @staticmethod
+    def _location(sg) -> tuple[str, str]:
+        return sg.location['region'], sg.location['node']
+
+    def _add_member(self, group: Tabletop, sg: ShipGirl):
+        group.participants.append(sg.id)
+        group.member_minutes.setdefault(sg.id, 0)
+        self.manager.activities[sg.id] = group
+        self.manager.reset_will_activity(sg.id)
+        self.manager.last_activities[sg.id] = 'tabletop'
+
+    def _partners(self, sg: ShipGirl, excluded: set[str]) -> list[ShipGirl]:
+        return [
+            other for other in self.manager.npc_manager.get_npcs_at(*self._location(sg))
+            if other.id != sg.id and other.id not in excluded
+            and self.manager.activities[other.id].id == 'free'
+            and self.manager.will_activities[other.id] in ('free', 'tabletop')
+            and self._eligible(other)
+            and Tabletop.can_start(other, self.manager.time_manager.hour)
+        ]
+
+    def _can_pay(self, sg, minutes: int) -> bool:
+        return sg.get_energy() > minutes * TABLETOP_ENERGY_PER_MINUTE
+
+    def _available_minutes(self, sg: ShipGirl, start: int, cap: int, duration: int) -> int:
+        home = self.manager.npc_manager.shipgirls_db[sg.id]['location']
+        offset = first_schedule_offset(sg, home, start, cap)
+        return min(
+            sg.get_energy() // TABLETOP_ENERGY_PER_MINUTE,
+            duration if offset is None else offset,
+        )
+
+    def activate(self, sg_id: str, *, excluded: set[str] | None = None) -> list[str]:
+        sg = self.manager.npc_manager.get_npc_by_id(sg_id)
+        if (
+            self.manager.activities[sg_id].id != 'free'
+            or self.manager.will_activities[sg_id] != 'tabletop'
+        ):
+            return []
+        if not self._eligible(sg):
+            self.manager.reset_will_activity(sg_id)
+            return []
+        start = self.manager.time_manager.get_total_minutes()
+        location = self._location(sg)
+        player = self.manager.npc_manager.world.player
+        for group in self._groups():
+            members = self.active_members(group)
+            if (
+                group.location == location and len(members) == len(group.participants)
+                and 2 <= len(members) + int(group.player_joined) < 4
+                and self._can_pay(sg, group.duration)
+            ):
+                self._add_member(group, sg)
+                return [f'{sg.name}加入了{members[0].name}等人的桌游。'] if MapManager.is_same_loc(player, sg) else []
+        partners = self._partners(sg, excluded or set())
+        if not partners or not Tabletop.can_start(sg, self.manager.time_manager.hour):
+            self.manager.reset_will_activity(sg_id)
+            return []
+        chosen = [p for p in partners if self.manager.will_activities[p.id] == 'tabletop'][:3]
+        if not chosen:
+            chosen = partners[:1]
+        group = Tabletop('tabletop', start)
+        group.location = location
+        for member in [sg, *chosen]:
+            self._add_member(group, member)
+        message = group.describe([member.name for member in [sg, *chosen]])
+        return [message] if MapManager.is_same_loc(player, sg) else []
+
+    def can_player_play(self, npc: ShipGirl) -> bool:
+        player = self.manager.npc_manager.world.player
+        if not MapManager.is_same_loc(player, npc) or not self._eligible(npc):
+            return False
+        start = self.manager.time_manager.get_total_minutes()
+        activity = self.manager.activities[npc.id]
+        if isinstance(activity, Tabletop):
+            members = self.active_members(activity)
+            minutes = activity.duration
+            return (
+                not activity.player_joined and minutes > 0 and 2 <= len(members) < 4
+                and len(members) == len(activity.participants)
+                and self._can_pay(player, minutes)
+                and any(self._available_minutes(sg, start, minutes, minutes) >= minutes for sg in members)
+            )
+        return (
+            activity.id == 'free'
+            and self.manager.will_activities[npc.id] in ('free', 'tabletop')
+            and self._can_pay(player, TABLETOP_MINUTES)
+            and self._can_pay(npc, TABLETOP_MINUTES)
+            and self._available_minutes(npc, start, TABLETOP_MINUTES, TABLETOP_MINUTES) >= TABLETOP_MINUTES
+        )
+
+    def start_or_join_player(self, npc: ShipGirl) -> Tabletop | None:
+        if not self.can_player_play(npc):
+            return None
+        activity = self.manager.activities[npc.id]
+        if isinstance(activity, Tabletop):
+            group = activity
+        else:
+            group = Tabletop('tabletop', self.manager.time_manager.get_total_minutes())
+            group.location = self._location(npc)
+            self._add_member(group, npc)
+        group.player_joined = True
+        group.player_minutes = 0
+        group.shared_minutes = {}
+        return group
+
+    def _drop(self, group: Tabletop, sg_id: str):
+        if self.manager.activities.get(sg_id) is group:
+            self.manager._reset_activity(sg_id)
+        if sg_id in group.participants:
+            group.participants.remove(sg_id)
+
+    def _clear(self, group: Tabletop):
+        for sg_id in list(group.participants):
+            self._drop(group, sg_id)
+        group.player_joined = False
+
+    def remove(self, sg_id: str):
+        group = self.manager.activities.get(sg_id)
+        if not isinstance(group, Tabletop):
+            return
+        self._drop(group, sg_id)
+        if len(group.participants) + int(group.player_joined) < 2:
+            self._clear(group)
+
+    def leave_player(self, group: Tabletop):
+        group.player_joined = False
+        if not group.finished and len(group.participants) < 2:
+            self._clear(group)
+
+    def describe(self, sg: ShipGirl) -> str:
+        group = self.manager.activities.get(sg.id)
+        if not isinstance(group, Tabletop):
+            return ''
+        members = self.active_members(group)
+        if sg not in members:
+            return ''
+        names = [member.name for member in members]
+        if group.player_joined:
+            names.append(self.manager.npc_manager.world.player.name)
+        return group.describe(names)
+
+    def advance(self, player: Player, minutes: int) -> tuple[list[str], set[str]]:
+        """先于固定日程接管结算。某成员离场时只支付实际参与分钟。"""
+        messages = []
+        processed = set()
+        if minutes <= 0:
+            return messages, processed
+        now = self.manager.time_manager.get_total_minutes()
+        start = now - minutes
+        for group in self._groups():
+            processed.update(group.participants)
+            members = self.active_members(group)
+            member_ids = {sg.id for sg in members}
+            for sg_id in list(group.participants):
+                if sg_id not in member_ids:
+                    self._drop(group, sg_id)
+
+            visible = self._location(player) == group.location
+            cap = min(group.duration, minutes)
+            availability = {
+                sg.id: self._available_minutes(sg, start, cap, group.duration)
+                for sg in members
+            }
+            player_limit = 0
+            if group.player_joined and visible:
+                energy_remaining = max(0, player.get_energy() - group.player_minutes * TABLETOP_ENERGY_PER_MINUTE)
+                player_limit = min(group.duration, energy_remaining // TABLETOP_ENERGY_PER_MINUTE)
+            elif group.player_joined:
+                group.player_joined = False
+            limits = list(availability.values())
+            if group.player_joined:
+                limits.append(player_limit)
+            # 至少两人还能参与的时长决定本轮最多推进多少分钟。
+            step = min(cap, sorted(limits, reverse=True)[1]) if len(limits) >= 2 else 0
+            player_minutes = min(step, player_limit)
+            group.player_minutes += player_minutes
+            for sg in members:
+                actual = min(step, availability[sg.id])
+                if not actual:
+                    continue
+                cost = actual * TABLETOP_ENERGY_PER_MINUTE
+                sg.set_energy(sg.get_energy() - cost)
+                group.member_minutes[sg.id] += actual
+                if player_minutes:
+                    group.shared_minutes[sg.id] = group.shared_minutes.get(sg.id, 0) + min(actual, player_minutes)
+                if visible:
+                    messages.append(f'{sg.name} 正在玩桌游 {c_resource_delta("气力", -cost)}')
+            group.duration -= step
+
+            if group.duration == 0 and step > 0:
+                finishers = [sg for sg in members if availability[sg.id] >= step]
+                for sg in finishers:
+                    group.apply_effect(sg)
+                candidates = [(sg.id, sg.name) for sg in finishers]
+                if group.player_joined and player_minutes == step:
+                    candidates.append((player.id, player.name))
+                group.winner_id, winner_name = random.choice(candidates)
+                group.finished = True
+                if visible:
+                    messages.append(f'桌游结束，{winner_name}赢得了本局。')
+                self._clear(group)
+                continue
+
+            for sg in members:
+                if availability[sg.id] <= step:
+                    self._drop(group, sg.id)
+            if group.player_joined and player_limit <= step:
+                group.player_joined = False
+            if len(group.participants) + int(group.player_joined) < 2:
+                if visible and step:
+                    messages.append('人数不足，桌游提前结束了。')
+                self._clear(group)
+        return messages, processed
+
+    def restore(self, records: dict):
+        """恢复完整一致的NPC桌游组及每位成员的已结算分钟。"""
+        for sg_id, entry in records.items():
+            if not isinstance(entry, dict) or entry.get('activity_id') != 'tabletop':
+                continue
+            if self.manager.activities.get(sg_id) is None or self.manager.activities[sg_id].id != 'free':
+                continue
+            members = entry.get('tabletop_members')
+            location = entry.get('tabletop_location')
+            progress = entry.get('tabletop_minutes')
+            duration, total = entry.get('duration'), entry.get('total_duration')
+            if (
+                not isinstance(members, list) or not all(isinstance(mid, str) for mid in members)
+                or not 2 <= len(set(members)) == len(members) <= 4 or sg_id not in members
+                or not isinstance(location, list) or len(location) != 2
+                or not all(isinstance(value, str) for value in location)
+                or type(duration) is not int or type(total) is not int
+                or not 0 < duration <= total == TABLETOP_MINUTES
+                or not isinstance(progress, dict) or set(progress) != set(members)
+                or not all(type(value) is int and 0 <= value <= total - duration for value in progress.values())
+            ):
+                continue
+            valid = []
+            for member_id in members:
+                sg = self.manager.npc_manager.shipgirls.get(member_id)
+                record = records.get(member_id)
+                if (
+                    sg is not None and isinstance(record, dict)
+                    and all(record.get(key) == entry.get(key) for key in (
+                        'activity_id', 'start_time', 'duration', 'total_duration',
+                        'tabletop_members', 'tabletop_location', 'tabletop_minutes',
+                    ))
+                    and self.manager.activities[member_id].id == 'free'
+                    and self._location(sg) == tuple(location)
+                    and self._eligible(sg)
+                ):
+                    valid.append(sg)
+            if len(valid) != len(members):
+                continue
+            start = entry.get('start_time')
+            group = Tabletop('tabletop', start if type(start) is int else self.manager.time_manager.get_total_minutes())
+            group.duration, group.total_duration = duration, total
+            group.location = tuple(location)
+            for sg in valid:
+                self._add_member(group, sg)
+                group.member_minutes[sg.id] = progress[sg.id]

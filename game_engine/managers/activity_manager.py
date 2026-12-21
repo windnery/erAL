@@ -4,10 +4,12 @@ import game_engine.activities
 from config.cflag_config import NOT_MAPPING
 from game_engine.activities.daily import CanteenChat, DailyActivity, FoodActivity
 from game_engine.activities.free import Free
+from game_engine.activities.entertainment import Tabletop
 from game_engine.activities.leisure import Workout
 from game_engine.activities.refreshment import RefreshmentActivity
 from game_engine.managers import ACTIVITY_REGISTRY
 from game_engine.managers.chat_groups import ChatGroups
+from game_engine.managers.tabletop_groups import TabletopGroups
 from game_engine.managers.MapManager import MapManager
 from game_engine.managers.NpcManager import NpcManager
 from game_engine.managers.TimeManager import TimeManager
@@ -39,6 +41,7 @@ class ActivityManager:
         self.time_manager = time_manager
         self.npc_manager = npc_manager
         self.chat_groups = ChatGroups(self)
+        self.tabletop_groups = TabletopGroups(self)
         self.ex_init()
 
     def ex_init(self):
@@ -63,8 +66,11 @@ class ActivityManager:
         self.newly_started.discard(sg_id)
 
     def reset_activity(self, sg_id: str):
-        """重置指定舰娘的活动，聊天组状态由 ChatGroups 统一处理。"""
-        self.chat_groups.remove(sg_id)
+        """重置指定舰娘的活动，共享活动由相应组管理器同步处理。"""
+        if isinstance(self.activities.get(sg_id), Tabletop):
+            self.tabletop_groups.remove(sg_id)
+        else:
+            self.chat_groups.remove(sg_id)
 
     def reset_will_activity(self, sg_id: str):
         """重置指定舰娘即将开始的活动。"""
@@ -154,6 +160,8 @@ class ActivityManager:
         activity_id = self.will_activities[sg_id]
         if activity_id == "free":
             return []
+        if activity_id == "tabletop":
+            return self.tabletop_groups.activate(sg_id)
         if activity_id == "canteen_chat":
             # 闲聊走聊天组流程：加入已有组或开新组。
             messages = self.chat_groups.activate(sg_id)
@@ -195,6 +203,8 @@ class ActivityManager:
         if activity.id == "canteen_chat":
             # 聊天组描述由 ChatGroups 解析真实成员名字。
             return self.chat_groups.describe(sg)
+        if activity.id == "tabletop":
+            return self.tabletop_groups.describe(sg)
         return activity.get_description(sg)
 
     def update_schedule(self, sg: ShipGirl) -> ScheduleEntry | None:
@@ -235,7 +245,7 @@ class ActivityManager:
         """跨越固定日程开始时，保留此前已经实际进行的单人活动效果。"""
         activity = self.activities[sg.id]
         if (
-            minutes <= 0 or activity.id in ("free", "canteen_chat")
+            minutes <= 0 or activity.id in ("free", "canteen_chat", "tabletop")
             or sg.id in self.newly_started
             or any(sg.cflag.get(key, False) for key in NOT_MAPPING["activity"])
         ):
@@ -254,12 +264,15 @@ class ActivityManager:
             self.reset_activity(sg.id)
         return messages
 
-    def tick_all(self, player: Player, minutes: int):
+    def tick_all(self, player: Player, minutes: int, *, tabletop_advanced: bool = False):
         """推进活动生命周期，仅向玩家显示同地点的文字。"""
         messages: list[str] = []
+        if not tabletop_advanced:
+            tabletop_messages, _ = self.tabletop_groups.advance(player, minutes)
+            messages.extend(tabletop_messages)
         for sg_id, activity in self.activities.items():
-            # 闲聊由 ChatGroups.tick 统一处理，这里只推进单人活动。
-            if activity.id in ("free", "canteen_chat"):
+            # 共享活动由各自的组管理器推进，这里只推进单人活动。
+            if activity.id in ("free", "canteen_chat", "tabletop"):
                 continue
             sg = self.npc_manager.get_npc_by_id(sg_id)
             if sg_id in self.scheduled or any(
@@ -341,6 +354,15 @@ class ActivityManager:
                 if sg.id in members and len(members) >= 2:
                     result[sg.id]["chat_members"] = members
                     result[sg.id]["chat_location"] = list(activity.location)
+            elif isinstance(activity, Tabletop):
+                members = [member.id for member in self.tabletop_groups.active_members(activity)]
+                if sg.id in members and 2 <= len(members) <= 4:
+                    result[sg.id].update({
+                        "total_duration": activity.total_duration,
+                        "tabletop_members": members,
+                        "tabletop_location": list(activity.location),
+                        "tabletop_minutes": {mid: activity.member_minutes[mid] for mid in members},
+                    })
             elif isinstance(activity, DailyActivity):
                 result[sg.id]["total_duration"] = activity.total_duration
                 if isinstance(activity, Workout):
@@ -381,7 +403,7 @@ class ActivityManager:
             activity_id = entry.get("activity_id")
             duration = entry.get("duration")
             if (
-                isinstance(activity_id, str) and activity_id not in ("free", "canteen_chat")
+                isinstance(activity_id, str) and activity_id not in ("free", "canteen_chat", "tabletop")
                 and activity_id in ACTIVITY_REGISTRY
                 and type(duration) is int and duration > 0
             ):
@@ -427,3 +449,4 @@ class ActivityManager:
 
         # 多人聊天必须在所有角色和路径恢复后重建共享实例。
         self.chat_groups.restore(records)
+        self.tabletop_groups.restore(records)

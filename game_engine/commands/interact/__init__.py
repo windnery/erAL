@@ -1,5 +1,7 @@
 from . import (
     activity_together,
+    arcade,
+    tabletop,
     leisure,
     akashi_shop,
     ass_caress_i,

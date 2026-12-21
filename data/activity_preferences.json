@@ -5,7 +5,8 @@
   },
   "javelin": {
     "canteen_chat": 1.8,
-    "snack": 1.2
+    "snack": 1.2,
+    "workout": 1.35
   },
   "Z23": {
     "read": 2.5
@@ -16,6 +17,51 @@
   },
   "queen_elizabeth": {
     "canteen_chat": 1.6,
-    "refreshment_black_tea": 0.30
+    "refreshment_black_tea": 0.3
+  },
+  "ayanami": {
+    "arcade": 2.8,
+    "tabletop": 1.2
+  },
+  "long_island": {
+    "arcade": 3.0,
+    "relax": 2.0,
+    "snack": 1.4,
+    "workout": 0.2
+  },
+  "hermes": {
+    "tabletop": 3.2
+  },
+  "bogue": {
+    "workout": 2.5
+  },
+  "cleveland": {
+    "workout": 2.2
+  },
+  "cassin": {
+    "nap": 2.5,
+    "relax": 2.3,
+    "workout": 0.3
+  },
+  "hood": {
+    "refreshment_black_tea": 0.35
+  },
+  "ning_hai": {
+    "workout": 2.1
+  },
+  "ping_hai": {
+    "workout": 1.5,
+    "snack": 1.3
+  },
+  "saratoga": {
+    "canteen_chat": 1.8
+  },
+  "amazon": {
+    "read": 2.2,
+    "workout": 1.6
+  },
+  "suffolk": {
+    "relax": 2.0,
+    "snack": 1.4
   }
 }

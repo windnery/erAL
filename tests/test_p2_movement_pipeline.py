@@ -20,8 +20,10 @@ class TestMovementPipeline:
         res = world.command_manager.do_cmd("move", "living_room")
         assert res == ["已经在该地点"]
 
-    def test_local_move_multi_step_encounter_and_stop(self, world: World):
+    def test_local_move_multi_step_encounter_and_stop(self, world: World, monkeypatch):
         """单区域多步移动遇到舰娘拦截并选择停下"""
+        # 测试固定走廊偶遇，避免随机自由移动让指定对象提前离开。
+        monkeypatch.setattr('game_engine.managers.NpcManager.randint', lambda a, b: b)
         # 白鹰宿舍跨分区移动：拉菲房间经分区走廊及大厅前往俄克拉荷马房间。
         world.player.location = {"region": "eagle_union_dorm", "node": "laffey_room"}
         corridor_node = "destroyer_a_corridor"

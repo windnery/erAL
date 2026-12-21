@@ -14,7 +14,7 @@
     "links": {
       "lobby": 2
     },
-    "tags": ["can_sit"]
+    "tags": ["can_sit", "can_arcade"]
   },
   "cinema": {
     "name": "电影院",
@@ -28,7 +28,7 @@
     "links": {
       "lobby": 2
     },
-    "tags": ["can_sit", "can_snack", "can_canteen_chat"]
+    "tags": ["can_sit", "can_snack", "can_canteen_chat", "can_tabletop"]
   },
   "karaoke": {
     "name": "KTV",

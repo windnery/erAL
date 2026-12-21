@@ -179,6 +179,11 @@ class NpcManager:
             if sg.talk_fatigue < TALK_FATIGUE_RECOVER_THRESHOLD:
                 sg.is_talk_fatigue = False
 
+        # 桌游结算先于位置或日程变化；每位参与者按实际离场时间独立扣费。
+        tabletop_messages, tabletop_processed = activities.tabletop_groups.advance(player, elapsed_minutes)
+        activity_msgs.extend(tabletop_messages)
+
+        for sg in self.shipgirls.values():
             # 调教状态下忽略所有调度
             if self.world.is_training():
                 continue
@@ -258,6 +263,10 @@ class NpcManager:
             if sg.id in activities.hosted_guests:
                 # 同步请客托管期间由请客流程接管，跳过自由行动调度。
                 sg.move_steps = []
+                continue
+
+            if sg.id in tabletop_processed and activities.activities[sg.id].id == "free":
+                # 本次时间已用于桌游，结束或离桌后从下一轮开始自由调度。
                 continue
 
             if not activities.pending_valid(sg.id):
@@ -393,7 +402,7 @@ class NpcManager:
             will_id = activities.will_activities[sg.id]
             if (
                 will_id != "free"
-                and will_id != "canteen_chat"
+                and will_id not in ("canteen_chat", "tabletop")
                 and activities.activities[sg.id].id == "free"
                 and not sg.move_steps
                 and activities.pending_valid(sg.id)
@@ -414,19 +423,26 @@ class NpcManager:
             ):
                 activity_msgs.extend(activities.activate_activity(sg.id, defer_tick=True))
 
-        mes_lst = activities.tick_all(player, elapsed_minutes)
+        mes_lst = activities.tick_all(player, elapsed_minutes, tabletop_advanced=True)
         activity_msgs.extend([m for m in mes_lst if m])
 
-        # 多人闲聊须在全部NPC位置调度和 tick_all 完成后再激活，避免新加入当轮被扣时
+        # 多人活动在全部位置调度及时间结算后再激活，避免新加入者获得此前的时间效果。
         for sg in self.shipgirls.values():
             if (
                 not self.world.is_training()
-                and activities.will_activities[sg.id] == "canteen_chat"
+                and activities.will_activities[sg.id] in ("canteen_chat", "tabletop")
                 and activities.activities[sg.id].id == "free"
                 and not sg.move_steps
                 and activities.pending_valid(sg.id)
+                and (
+                    activities.will_activities[sg.id] != "tabletop"
+                    or is_activity_location(sg, ACTIVITY_REGISTRY["tabletop"])
+                )
             ):
-                activity_msgs.extend(activities.activate_activity(sg.id))
+                if activities.will_activities[sg.id] == "tabletop":
+                    activity_msgs.extend(activities.tabletop_groups.activate(sg.id, excluded=tabletop_processed))
+                else:
+                    activity_msgs.extend(activities.activate_activity(sg.id))
 
         return activity_msgs
 
