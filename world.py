@@ -292,6 +292,7 @@ class World:
         # 体力和气力恢复
         if sleep:
             sleep_minutes = self.time_manager.get_sleep_time()
+            self.juus_manager.contact_calls.clear()
 
             # 睡觉解除咖啡因效果（舰娘走调度时 cflag_clear_except 自动清除）
             self.player.cflag['caffeine'] = False

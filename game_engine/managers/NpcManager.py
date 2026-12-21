@@ -151,6 +151,7 @@ class NpcManager:
         """
         activity_msgs: list[str] = []
         activities = self.world.activity_manager
+        contact_calls = self.world.juus_manager.contact_calls
         current = self.world.time_manager.get_total_minutes()
         secretary_end_time = (self.world.time_manager.day - 1) * 24 * 60 + SECRETARY_FOLLOWING_END_TIME
 
@@ -166,6 +167,9 @@ class NpcManager:
             ):
                 # 秘书舰在休息/睡觉/不在秘书时间时，取消秘书舰同行状态
                 self.secretary_ship.cflag["secretary_ship_following"] = False
+
+        # 先撤销与玩家位置、角色状态或固定日程冲突的赴约。
+        activity_msgs.extend(contact_calls.prepare(elapsed_minutes))
 
         for sg in self.shipgirls.values():
             # 情绪&理性&心情自然变化
@@ -263,6 +267,12 @@ class NpcManager:
             if sg.id in activities.hosted_guests:
                 # 同步请客托管期间由请客流程接管，跳过自由行动调度。
                 sg.move_steps = []
+                continue
+
+            # 赴约只接管自由行动阶段，固定日程及其他高优先级行为已经处理。
+            call_messages = contact_calls.advance(sg, elapsed_minutes)
+            if call_messages is not None:
+                activity_msgs.extend(call_messages)
                 continue
 
             if sg.id in tabletop_processed and activities.activities[sg.id].id == "free":

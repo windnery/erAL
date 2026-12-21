@@ -4,6 +4,7 @@ from . import (
     tabletop,
     leisure,
     akashi_shop,
+    gifts,
     ass_caress_i,
     body_touch,
     breast_caress_i,

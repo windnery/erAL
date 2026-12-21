@@ -61,7 +61,11 @@ class CommandManager:
 
     def get_cmd_options(self, command: str, target_id: str | None = None):
         # 根据指令名 返回这个指令所需的选项列表
-        if command == 'buy_refreshment':
+        if command == 'give_gift':
+            from game_engine.commands.interact.gifts import get_gift_options
+            npc = self.world.npc_manager.shipgirls.get(target_id) if isinstance(target_id, str) else None
+            return get_gift_options(self.world, npc) if npc is not None else []
+        elif command == 'buy_refreshment':
             # 购买餐饮：全局资格校验后返回菜单选项
             from game_engine.commands.interact.refreshment import can_buy, get_refreshment_options
             if not can_buy(self.world):
@@ -172,9 +176,9 @@ class CommandManager:
         if is_target_command:
             if option is None:
                 return ''
-            # 请客餐饮：option 为 {target_id, product_id}，先提取目标 id 走原有资格校验
+            # 请客及赠礼的选项同时包含目标和商品，先提取目标ID走原有资格校验。
             target_id = option
-            if command == 'treat_refreshment' and isinstance(option, dict):
+            if command in ('treat_refreshment', 'give_gift') and isinstance(option, dict):
                 target_id = option.get('target_id')
             if not isinstance(target_id, str) or not target_id:
                 return ''
@@ -232,6 +236,7 @@ class CommandManager:
                 'name': REGISTER_CMD_NAME[key],
                 'needs_target': False,
                 'cat': REGISTER_CAT[key],
+                'frontend': REGISTER_FRONTEND.get(key, False),
             })
         return commands
 

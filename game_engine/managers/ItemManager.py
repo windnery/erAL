@@ -46,7 +46,11 @@ class ItemManager:
         成功时消息分为两类：narrative 为初始使用文本，item 为道具效果输出。
         """
         mes_lst: list[str] = []
+        if type(num) is not int or num <= 0:
+            return False, ['无效道具或数量']
         info = self.items_db[item_id]
+        if info.get('gift', False):
+            return False, ['请通过送礼指令赠送礼物']
         if info.get('is_consumable', False) and self.items.get(item_id, 0) < num:
             return False, [f'{info["name"]} 数量不足']
 
@@ -69,7 +73,10 @@ class ItemManager:
 
     def buy_items(self, item_id: str, num: int=1):
         """购买道具"""
-        total_price = self.items_db[item_id]['price'] * num
+        info = self.items_db[item_id]
+        if type(num) is not int or num <= 0 or item_id not in self.get_shop_items():
+            return False, '商品或购买数量无效'
+        total_price = info['price'] * num
         if self.player.get_money() >= total_price:
             self.player.set_money(self.player.get_money() - total_price)
             self.gain_items(item_id, num)
@@ -82,8 +89,12 @@ class ItemManager:
         return self.items.get(item_id, 0) > 0
 
     def get_shop_items(self):
-        """返回商店道具"""
-        return self.items_db
+        """按当前店铺筛选商品，综合商店保留原有道具。"""
+        location = self.player.location
+        shop = location['node'] if location['region'] == 'shop_street' else None
+        if shop in ('gift_shop', 'flower_shop'):
+            return {item_id: info for item_id, info in self.items_db.items() if info.get('shop') == shop}
+        return {item_id: info for item_id, info in self.items_db.items() if not info.get('gift', False)}
 
     def get_item_name_by_id(self, item_id: str):
         """根据道具ID获取道具名称"""

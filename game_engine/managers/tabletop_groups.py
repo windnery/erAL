@@ -66,6 +66,7 @@ class TabletopGroups:
         return [
             other for other in self.manager.npc_manager.get_npcs_at(*self._location(sg))
             if other.id != sg.id and other.id not in excluded
+            and not self.manager.npc_manager.world.juus_manager.contact_calls.is_reserved(other.id)
             and self.manager.activities[other.id].id == 'free'
             and self.manager.will_activities[other.id] in ('free', 'tabletop')
             and self._eligible(other)

@@ -2,6 +2,7 @@
 // 特性：平板大视窗、双栏Master-Detail架构、纯文字无Emoji终端风格、通讯录/即时状态雷达
 
 import { call } from '../api.js';
+import { showToast } from './daily_shop.js';
 
 const FACTIONS = [
     { key: 'all', label: '[全部]' },
@@ -283,6 +284,40 @@ async function renderDetailView(container) {
     }
     locRow.appendChild(gotoBtn);
     statusSec.appendChild(locRow);
+
+    // 呼叫沿用游戏中的实际时间推进，通讯面板本身不推进时间。
+    const callRow = document.createElement('div');
+    callRow.className = 'juus-info-row';
+    const callLabel = document.createElement('span');
+    callLabel.className = 'juus-info-label';
+    callLabel.textContent = '赴约状态：';
+    callRow.appendChild(callLabel);
+    const callStatus = document.createElement('span');
+    callStatus.className = 'juus-info-val';
+    const hasCall = detail.call_status === 'travel' || detail.call_status === 'arrived';
+    callStatus.textContent = detail.call_status === 'travel'
+        ? `赴约途中（预计${detail.call_eta}分钟）`
+        : detail.call_status === 'arrived' ? '已到达约定地点' : detail.call_reason || '可以呼叫';
+    callRow.appendChild(callStatus);
+    const callBtn = document.createElement('span');
+    const enabled = hasCall || detail.call_available;
+    callBtn.className = 'juus-goto-btn' + (enabled ? '' : ' disabled');
+    callBtn.textContent = hasCall ? '[取消呼叫]' : '[呼叫]';
+    if (enabled) {
+        callBtn.onclick = async () => {
+            callBtn.onclick = null;
+            try {
+                const result = await call('juus_manager', hasCall ? 'cancel_call' : 'call_contact', detail.id);
+                showToast(result?.message || '呼叫失败');
+            } catch (err) {
+                console.error('呼叫操作失败:', err);
+                showToast('呼叫操作失败');
+            }
+            await fetchAndRenderContacts();
+        };
+    }
+    callRow.appendChild(callBtn);
+    statusSec.appendChild(callRow);
 
     const actRow = document.createElement('div');
     actRow.className = 'juus-info-row';

@@ -53,7 +53,7 @@ function makeCmdSpan(cmd, callbacks, type) {
                 callbacks.openSkinShop(callbacks.refresh);
                 return;
             }
-            if (cmd.key === 'shiranui_shop') {
+            if (cmd.key === 'shiranui_shop' || cmd.key === 'gift_store') {
                 callbacks.openDailyShop(callbacks.refresh);
                 return;
             }
@@ -75,8 +75,8 @@ function makeCmdSpan(cmd, callbacks, type) {
             }
             return;
         }
-        // 餐饮专用指令：拉取商品菜单后走全屏选项幕
-        if (cmd.key === 'buy_refreshment' || cmd.key === 'treat_refreshment') {
+        // 餐饮和赠礼指令：拉取商品或礼物后走全屏选项幕
+        if (['buy_refreshment', 'treat_refreshment', 'give_gift'].includes(cmd.key)) {
             const targetId = cmd.needs_target ? callbacks.getSelectedNpc() : null;
             const options = await callbacks.getCmdOptions(cmd.key, targetId);
             if (!options || options.length === 0) {
@@ -92,7 +92,7 @@ function makeCmdSpan(cmd, callbacks, type) {
                 }
                 const result = await callbacks.doCmd(cmd.key, option.value);
                 show_text_result(result, callbacks);
-            }, cmd.key === 'treat_refreshment' ? '选择请客商品' : '选择商品');
+            }, cmd.key === 'give_gift' ? '选择礼物' : cmd.key === 'treat_refreshment' ? '选择请客商品' : '选择商品');
             return;
         }
         if (cmd.needs_target) {

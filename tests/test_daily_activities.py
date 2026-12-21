@@ -62,10 +62,12 @@ class TestDailyActivities:
         # 吃饭时长在区间内随机，断言范围并按实际时长推进。
         duration = self.am.activities["Z23"].duration
         assert 20 <= duration <= 40
+        # 餐次按开饭时间记录，随机用餐时长可能恰好跨过饭点结束。
+        meal_slot = self.am.meal_slot(self.am.activities["Z23"].start_time)
 
         self.advance(duration)
         assert self.am.activities["Z23"].id == "free"
-        assert self.am.meal_history["Z23"] == self.am.meal_slot()
+        assert self.am.meal_history["Z23"] == meal_slot
         # 吃饭结算后饥饿清零。
         assert self.z23.hungry == 0
         assert self.z23.get_stamina() == 500 + self.z23.get_max_stamina() // 10

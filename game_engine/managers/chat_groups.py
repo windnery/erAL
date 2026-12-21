@@ -64,6 +64,7 @@ class ChatGroups:
             for other in self.manager.npc_manager.get_npcs_at(sg.location["region"], sg.location["node"])
             if other.id != sg.id
             and other.id in self.manager.npc_manager.shipgirls
+            and not self.manager.npc_manager.world.juus_manager.contact_calls.is_reserved(other.id)
             and self._is_eligible(other)
             and self.manager.will_activities.get(other.id) in ("free", "canteen_chat")
             and self.manager.activities[other.id].id == "free"

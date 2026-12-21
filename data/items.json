@@ -26,5 +26,50 @@
     "is_usable": true,
     "desc": "提神醒脑的咖啡，打工人必备！饮用后可以恢复中量气力。疲倦的影响变小，效果持续到睡觉。",
     "price": 80
+  },
+  "gift_plush": {
+    "name": "毛绒玩偶", "is_consumable": true, "is_usable": false,
+    "desc": "柔软的兔子造型玩偶。可作为礼物赠送给舰娘。", "price": 100,
+    "gift": true, "shop": "gift_shop"
+  },
+  "gift_game": {
+    "name": "电子游戏", "is_consumable": true, "is_usable": false,
+    "desc": "一盒可以与朋友合作游玩的电子游戏。", "price": 180,
+    "gift": true, "shop": "gift_shop"
+  },
+  "gift_book": {
+    "name": "精装书", "is_consumable": true, "is_usable": false,
+    "desc": "包含丰富趣味知识的精装读物。", "price": 120,
+    "gift": true, "shop": "gift_shop"
+  },
+  "gift_tea_set": {
+    "name": "茶具套装", "is_consumable": true, "is_usable": false,
+    "desc": "精致的茶壶和配套茶杯，适合在茶会上使用。", "price": 160,
+    "gift": true, "shop": "gift_shop"
+  },
+  "gift_card_deck": {
+    "name": "桌游卡牌", "is_consumable": true, "is_usable": false,
+    "desc": "一套适合收藏与对局的纸质卡牌。", "price": 100,
+    "gift": true, "shop": "gift_shop"
+  },
+  "gift_potted_plant": {
+    "name": "小盆栽", "is_consumable": true, "is_usable": false,
+    "desc": "可以摆放在窗边悉心照料的小盆栽。", "price": 90,
+    "gift": true, "shop": "flower_shop"
+  },
+  "gift_rose": {
+    "name": "玫瑰花", "is_consumable": true, "is_usable": false,
+    "desc": "一支带有浪漫意味的红玫瑰。", "price": 70,
+    "gift": true, "shop": "flower_shop"
+  },
+  "gift_lily": {
+    "name": "百合花", "is_consumable": true, "is_usable": false,
+    "desc": "清雅的白色百合花。", "price": 70,
+    "gift": true, "shop": "flower_shop"
+  },
+  "gift_bouquet": {
+    "name": "彩色花束", "is_consumable": true, "is_usable": false,
+    "desc": "几种颜色相间的鲜花扎成的花束。", "price": 110,
+    "gift": true, "shop": "flower_shop"
   }
 }

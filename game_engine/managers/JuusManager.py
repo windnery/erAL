@@ -3,6 +3,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any
 
 from game_engine.models.presentation import MessageResult
+from game_engine.managers.contact_calls import ContactCalls
 
 if TYPE_CHECKING:
     from world import World
@@ -47,6 +48,7 @@ class JuusManager:
 
     def __init__(self, world: World):
         self.world = world
+        self.contact_calls = ContactCalls(world)
 
     def get_contacts_list(self) -> list[dict[str, Any]]:
         """获取所有已登记且已相识舰娘的即时状态列表（通讯录）"""
@@ -85,6 +87,9 @@ class JuusManager:
                 status_tags.append("秘书舰")
             if sg.cflag.get("tired", False):
                 status_tags.append("疲倦")
+            if self.contact_calls.is_reserved(sg.id):
+                record = self.contact_calls.calls[sg.id]
+                status_tags.append("已到达约定地点" if record['arrived_until'] else "赴约途中")
 
             # 在线/通讯状态（工作中是忙碌，睡觉时是离线，其余都是在线）
             if sg.is_sleeping():
@@ -186,7 +191,14 @@ class JuusManager:
         contact_base["sleep_schedule"] = sleep_str
         contact_base["work_schedule"] = work_str
         contact_base["schedule_list"] = schedule_list
+        contact_base.update(self.contact_calls.detail(sg))
         return contact_base
+
+    def call_contact(self, shipgirl_id: str) -> dict:
+        return self.contact_calls.call_contact(shipgirl_id)
+
+    def cancel_call(self, shipgirl_id: str) -> dict:
+        return self.contact_calls.cancel_call(shipgirl_id)
 
     def _calc_travel_time(
         self, src_reg: str, src_node: str, dst_reg: str, dst_node: str
@@ -248,7 +260,8 @@ class JuusManager:
 
     def serialize(self) -> dict[str, Any]:
         """序列化供 SaveManager 保存"""
-        return {}
+        return {'calls': self.contact_calls.serialize()}
 
     def deserialize(self, data: dict[str, Any] | None):
         """反序列化读档"""
+        self.contact_calls.deserialize(data.get('calls') if isinstance(data, dict) else None)

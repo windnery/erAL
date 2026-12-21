@@ -235,9 +235,6 @@ class SaveManager:
             events = d.get('events')
             self.world.event_manager.load_state(events)
 
-            juus_data = d.get('juus')
-            self.world.juus_manager.deserialize(juus_data)
-
             if hasattr(self.world, 'movement_manager'):
                 self.world.movement_manager.deserialize(d.get('movement'))
 
@@ -273,6 +270,8 @@ class SaveManager:
                 self.world.train_manager.train = train
                 self.world.train_mode = True
 
+            # 赴约恢复需要已经复原的舰娘路径、活动与会话状态。
+            self.world.juus_manager.deserialize(d.get('juus'))
             return None
         except (KeyError, TypeError, ValueError) as e:
             return f'存档数据损坏：{e}'

@@ -1,0 +1,180 @@
+"""礼物购买、赠送、赴约和日程优先的实际入口验证。"""
+import json
+
+from game_engine.commands._common import new_source
+from game_engine.commands.interact.gifts import GIFT_PREFERENCES, get_preference
+from game_engine.data_pipeline.favor.favor_calc import favor_calc
+from game_engine.data_pipeline.trust.trust_calc import trust_calc
+from game_engine.activities.daily import Read
+
+
+def _place(world, npc_id, npc_location, player_location=None):
+    world.time_manager.hour, world.time_manager.minute = 12, 0
+    npc = world.npc_manager.shipgirls[npc_id]
+    npc.schedule['works'] = []
+    npc.schedule['activities'] = []
+    npc.cflag['have_encountered'] = True
+    world.npc_manager.set_loc(npc.id, *npc_location)
+    world.activity_manager.reset_activity(npc.id)
+    world.activity_manager.reset_will_activity(npc.id)
+    world.player.location = dict(zip(('region', 'node'), player_location or npc_location))
+    return npc
+
+
+def test_gift_catalog_and_purchase_guards(world):
+    im = world.item_manager
+    world.player.set_money(1000)
+    assert 'oath_ring' in im.get_shop_items()
+    assert not im.buy_items('gift_book')[0]
+    world.player.location = {'region': 'shop_street', 'node': 'gift_shop'}
+    command = next(c for c in world.command_manager.get_act_com() if c['key'] == 'gift_store')
+    assert command['frontend'] and not command['needs_target']
+    assert set(im.get_shop_items()) == {'gift_plush', 'gift_game', 'gift_book', 'gift_tea_set', 'gift_card_deck'}
+    assert not im.buy_items('gift_rose')[0]
+    assert not im.buy_items('gift_book', -1)[0]
+    assert not im.buy_items('gift_book', True)[0]
+    assert im.buy_items('gift_book', 2)[0]
+    assert world.player.get_money() == 760 and im.items['gift_book'] == 2
+    assert not im.use_items('gift_book')[0]
+    assert im.items['gift_book'] == 2
+    world.player.location['node'] = 'flower_shop'
+    assert set(im.get_shop_items()) == {'gift_potted_plant', 'gift_rose', 'gift_lily', 'gift_bouquet'}
+    assert im.buy_items('gift_rose')[0]
+    assert not im.buy_items('gift_book')[0]
+
+
+def test_persona_preferences_reference_real_roles_and_catalog(world):
+    assert len(GIFT_PREFERENCES) == 15
+    for npc_id, gifts in GIFT_PREFERENCES.items():
+        assert npc_id in world.npc_manager.shipgirls
+        for item_id, preference in gifts.items():
+            assert world.item_manager.items_db[item_id]['gift']
+            assert preference in ('like', 'dislike')
+    assert get_preference('ayanami', 'gift_game') == 'like'
+    assert get_preference('cleveland', 'gift_rose') == 'dislike'
+    assert get_preference('enterprise', 'gift_game') == 'neutral'
+
+
+def test_gift_per_target_daily_cooldown_and_save(world, monkeypatch):
+    npc = _place(world, 'Z23', ('shop_street', 'plaza'))
+    other = _place(world, 'javelin', ('shop_street', 'plaza'))
+    cleveland = _place(world, 'cleveland', ('shop_street', 'plaza'))
+    monkeypatch.setattr('game_engine.managers.NpcManager.randint', lambda a, b: b)
+    monkeypatch.setattr(world.activity_manager, 'roll_activity', lambda sg_id: None)
+    im, cm = world.item_manager, world.command_manager
+    im.gain_items('gift_book', 3)
+    source = new_source({})
+    expected = favor_calc(world.player, npc, source) + 12, trust_calc(world.player, npc, source) + 3
+    favor, trust = npc.favor, npc.trust
+    opt = cm.get_cmd_options('give_gift', npc.id)[0]
+    assert opt['value'] == {'target_id': npc.id, 'item_id': 'gift_book'}
+    assert cm.do_cmd('give_gift', opt['value'])
+    assert (npc.favor - favor, npc.trust - trust) == expected
+    assert world.time_manager.minute == 1 and im.items['gift_book'] == 2
+    assert not cm.do_cmd('give_gift', opt['value'])
+    assert im.items['gift_book'] == 2
+    neutral_expected = favor_calc(world.player, other, source) + 5, trust_calc(world.player, other, source) + 1
+    favor, trust = other.favor, other.trust
+    assert cm.do_cmd('give_gift', {'target_id': other.id, 'item_id': 'gift_book'})
+    assert (other.favor - favor, other.trust - trust) == neutral_expected
+    im.gain_items('gift_rose')
+    disliked_expected = favor_calc(world.player, cleveland, source) - 2, trust_calc(world.player, cleveland, source)
+    favor, trust = cleveland.favor, cleveland.trust
+    assert cm.do_cmd('give_gift', {'target_id': cleveland.id, 'item_id': 'gift_rose'})
+    assert (cleveland.favor - favor, cleveland.trust - trust) == disliked_expected
+    assert 'gift_rose' not in im.items
+    saved = json.loads(json.dumps(world.save_manager.serialize_world()))
+    assert world.save_manager.deserialize_world(saved) is None
+    assert world.item_manager.items['gift_book'] == 1
+    assert not cm.get_cmd_options('give_gift', npc.id)
+    world.time_manager.day += 1
+    _place(world, npc.id, ('shop_street', 'plaza'))
+    assert cm.get_cmd_options('give_gift', npc.id)
+
+
+def test_gift_invalid_target_and_schedule_preserve_inventory(world):
+    npc = _place(world, 'Z23', ('shop_street', 'plaza'))
+    im, cm = world.item_manager, world.command_manager
+    im.gain_items('gift_book')
+    im.gain_items('royal_tea')
+    assert not cm.do_cmd('give_gift', {'target_id': npc.id, 'item_id': 'royal_tea'})
+    npc.schedule['activities'] = [{'desc': '固定活动', 'location': dict(npc.location),
+                                   'time': {'start': [12, 1], 'end': [13, 0]}}]
+    assert not cm.do_cmd('give_gift', {'target_id': npc.id, 'item_id': 'gift_book'})
+    assert im.items == {'gift_book': 1, 'royal_tea': 1}
+    assert not npc.is_cmd_cooling_down('give_gift', world.time_manager.get_total_minutes())
+    assert world.time_manager.minute == 0
+
+
+def test_call_actual_path_time_wait_and_cancel(world):
+    npc = _place(world, 'Z23', ('shop_street', 'street'), ('shop_street', 'gift_shop'))
+    jm = world.juus_manager
+    assert jm.get_contact_detail(npc.id)['call_available']
+    res = jm.call_contact(npc.id)
+    assert res['success'] and res['minutes'] == 3
+    assert world.time_manager.minute == 0 and npc.location['node'] == 'street'
+    assert jm.get_contact_detail(npc.id)['call_status'] == 'travel'
+    world.advance_time_with_events(1)
+    assert npc.location['node'] == 'street'
+    assert jm.get_contact_detail(npc.id)['call_eta'] == 2
+    world.advance_time_with_events(2)
+    assert npc.location == world.player.location
+    assert jm.get_contact_detail(npc.id)['call_status'] == 'arrived'
+    world.advance_time_with_events(9)
+    assert npc.location == world.player.location
+    assert jm.get_contact_detail(npc.id)['call_status'] == 'arrived'
+    assert jm.cancel_call(npc.id)['success']
+    assert jm.get_contact_detail(npc.id)['call_status'] == 'idle'
+
+
+def test_call_rejects_activity_schedule_and_home_access(world):
+    npc = _place(world, 'akashi', ('shop_street', 'street'), ('shop_street', 'gift_shop'))
+    jm = world.juus_manager
+    am = world.activity_manager
+    activity = Read('read', world.time_manager.get_total_minutes())
+    am.activities[npc.id] = activity
+    assert not jm.call_contact(npc.id)['success']
+    assert am.activities[npc.id] is activity
+    am.reset_activity(npc.id)
+    npc.schedule['works'] = [{'desc': '工作', 'location': {'region': 'shop_street', 'node': 'shop'},
+                              'time': {'start': [12, 2], 'end': [13, 0]}}]
+    assert not jm.call_contact(npc.id)['success']
+    assert not npc.move_steps
+    npc.schedule['works'] = []
+    world.player.location = {'region': 'home', 'node': 'living_room'}
+    assert not jm.call_contact(npc.id)['success']
+    assert not npc.move_steps
+
+
+def test_call_player_leaves_and_new_schedule_preempts(world):
+    npc = _place(world, 'Z23', ('shop_street', 'street'), ('shop_street', 'gift_shop'))
+    jm = world.juus_manager
+    assert jm.call_contact(npc.id)['success']
+    world.player.location['node'] = 'flower_shop'
+    world.advance_time_with_events(0)
+    assert not jm.contact_calls.is_reserved(npc.id) and not npc.move_steps
+
+    assert jm.call_contact(npc.id)['success']
+    npc.schedule['works'] = [{'desc': '临时工作', 'location': {'region': 'shop_street', 'node': 'shop'},
+                              'time': {'start': [12, 1], 'end': [13, 0]}}]
+    world.advance_time_with_events(1)
+    assert npc.is_working() and npc.location['node'] == 'shop'
+    assert not jm.contact_calls.is_reserved(npc.id)
+
+
+def test_call_save_restore_and_old_save(world):
+    npc = _place(world, 'Z23', ('shop_street', 'street'), ('shop_street', 'gift_shop'))
+    jm = world.juus_manager
+    assert jm.call_contact(npc.id)['success']
+    world.advance_time_with_events(1)
+    saved = json.loads(json.dumps(world.save_manager.serialize_world()))
+    assert world.save_manager.deserialize_world(saved) is None
+    assert jm.get_contact_detail(npc.id)['call_status'] == 'travel'
+    assert jm.get_contact_detail(npc.id)['call_eta'] == 2
+    world.advance_time_with_events(2)
+    assert jm.get_contact_detail(npc.id)['call_status'] == 'arrived'
+    assert world.npc_manager.shipgirls[npc.id].location == world.player.location
+    old_save = json.loads(json.dumps(world.save_manager.serialize_world()))
+    old_save['data']['juus'] = {}
+    assert world.save_manager.deserialize_world(old_save) is None
+    assert jm.get_contact_detail(npc.id)['call_status'] == 'idle'

@@ -1,0 +1,17 @@
+{
+  "ayanami": { "gift_game": "like" },
+  "long_island": { "gift_game": "like" },
+  "hermes": { "gift_card_deck": "like" },
+  "Z23": { "gift_book": "like" },
+  "amazon": { "gift_book": "like" },
+  "hood": { "gift_tea_set": "like" },
+  "illustrious": { "gift_tea_set": "like" },
+  "queen_elizabeth": { "gift_tea_set": "like" },
+  "unicorn": { "gift_plush": "like" },
+  "cleveland": { "gift_potted_plant": "like", "gift_rose": "dislike" },
+  "shiranui": { "gift_tea_set": "like" },
+  "london": { "gift_book": "like" },
+  "souryuu": { "gift_card_deck": "like" },
+  "san_diego": { "gift_book": "dislike" },
+  "laffey": { "gift_plush": "like" }
+}

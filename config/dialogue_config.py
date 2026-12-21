@@ -53,7 +53,7 @@ json 口上数据格式（``data/dialogue/<chara_id>.json``）
   如 ``{"virgin": 1, "sense_of_shame": [0, 1]}``。
 - ``marks``: ``{mark_key: {"min": int}}`` —— 刻印等级下限，如 ``{"disappointment_mark": {"min": 1}}``。
 - ``mood``: int 或 ``{"min": int, "max": int}`` —— 心情（-1 生气 / 0 普通 / 1 好心情 / 2 幸福）。
-- ``outcome``: ``"success"`` | ``"fail"`` —— 带成功率判定的指令的结果分支；
+- ``outcome``: 指令结果分支，例如 ``"success"``、``"fail"`` 或礼物偏好的 ``"like"``、``"neutral"``、``"dislike"``；
   仅在调用方传入对应 ``outcome`` 时命中（见各 action 的 ``outcomes`` 字段）。
 - ``favor`` / ``trust``: ``{"min": int, "max": int}`` —— 数值区间判定（能用 relationship 表达时优先用 relationship）。
 
@@ -80,6 +80,7 @@ ACTION_CONTRACT: dict[str, dict] = {
     "sea_watch_together": {"name": "一起看海", "cat": "日常", "source": "commands/interact/leisure.py"},
     "arcade_together": {"name": "一起玩街机", "cat": "日常", "source": "commands/interact/arcade.py"},
     "tabletop": {"name": "一起玩桌游", "cat": "日常", "source": "commands/interact/tabletop.py"},
+    "give_gift": {"name": "送礼", "cat": "日常", "source": "commands/interact/gifts.py", "outcomes": ("like", "neutral", "dislike")},
     "work_together": {"name": "一起工作", "cat": "日常", "source": "commands/interact/work_together.py"},
     "invite_date": {"name": "约会邀请", "cat": "日常", "source": "commands/interact/invite_date.py", "outcomes": ("success", "fail")},
     "invite_follow": {"name": "邀请同行", "cat": "日常", "source": "commands/interact/invite_follow.py", "outcomes": ("success", "fail")},
