@@ -334,13 +334,13 @@ test('三区域门洞与地图连接一致且出口在外墙', () => {
 // 露景地图：墙砖只表示建筑，露天地点不设墙、以地形为地面、以相邻表示通行。
 const LANDSCAPE_REGIONS = [
     // 区域、标题、面板尺寸、出口标记坐标、露天地点。
-    ['seaside', '海滨休闲区', { width: 600, height: 468 }, { x: 55, y: 228 },
+    ['seaside', '海滨休闲区', { width: 1008, height: 600 }, { x: 55, y: 246 },
         ['promenade', 'beach', 'viewpoint', 'fishing_spot']],
     ['park', '港区公园', { width: 600, height: 408 }, { x: 55, y: 164 },
         ['garden', 'lawn', 'pavilion', 'lakefront']],
     ['harbor', '港区码头', { width: 600, height: 408 }, { x: 55, y: 252 },
         ['plaza', 'pier', 'berths']],
-    ['sports_area', '运动区', { width: 840, height: 432 }, { x: 163, y: 372 },
+    ['sports_area', '运动区', { width: 1056, height: 636 }, { x: 284, y: 390 },
         ['sports_field', 'rest_area', 'basketball_court', 'entrance', 'tennis_court']],
 ];
 
@@ -546,6 +546,10 @@ test('露景细节：公园湖中无船，游泳池为水面建筑', () => {
     const panelOf = region => getMapLayout({
         region, nodes: loadNodes(region), current_node: Object.keys(loadNodes(region))[0],
     }).pages[0].panels[0];
+    const seaside = panelOf('seaside');
+    const beach = seaside.rooms.find(room => room.node === 'beach');
+    const restaurant = seaside.rooms.find(room => room.node === 'restaurant');
+    assert.ok(beach.w * beach.h >= 3 * restaurant.w * restaurant.h, '沙滩应明显大于餐厅');
     const park = panelOf('park');
     const parkKinds = park.rooms.flatMap(room => room.decor.map(decor => decor.kind))
         .concat(park.decor.map(decor => decor.kind));
@@ -566,11 +570,20 @@ test('运动区建筑门洞与地图连接一致', () => {
     }).pages[0].panels[0];
     const roomOf = id => panel.rooms.find(item => item.node === id);
     assert.deepEqual(roomOf('changing_room').openings.bottom,
-        [...door(6), ...door(19), ...door(29), ...door(44)]);
+        [...door(3), ...door(16), ...door(30), ...door(42)]);
     assert.deepEqual(roomOf('changing_room').openings.right, door(4));
     assert.deepEqual(roomOf('shower_room').openings.left, door(4));
-    assert.deepEqual(roomOf('gym').openings, { top: door(5), bottom: door(5) });
-    assert.deepEqual(roomOf('swimming_pool').openings, { top: door(7), bottom: door(7) });
+    assert.deepEqual(roomOf('gym').openings, { top: door(7), bottom: door(7) });
+    assert.deepEqual(roomOf('swimming_pool').openings, { top: door(4), bottom: door(4) });
+    // 运动设施占用更合理的空间，球场使用横向长方形布局。
+    const area = room => room.w * room.h;
+    const changing = roomOf('changing_room');
+    assert.ok(area(roomOf('sports_field')) > area(changing));
+    for (const id of ['basketball_court', 'tennis_court']) {
+        const court = roomOf(id);
+        assert.ok(area(court) > area(changing));
+        assert.ok(court.w / court.h >= 1.5 && court.w / court.h <= 2.5);
+    }
     // 露天地点没有门洞，以相邻表示通行。
     for (const id of ['sports_field', 'rest_area', 'entrance', 'basketball_court', 'tennis_court']) {
         assert.equal(roomOf(id).open, true, id);

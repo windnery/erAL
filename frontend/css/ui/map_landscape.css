@@ -144,6 +144,67 @@
     background-image: linear-gradient(90deg, transparent 0px, transparent calc(50% - 1px), rgba(220, 225, 215, 0.28) calc(50% - 1px), rgba(220, 225, 215, 0.28) 50%, transparent 50%);
 }
 
+/* 横向室外球场：使用与原球场一致的青灰色，细线表示实际场地边界。 */
+.terrain-basketball,
+.terrain-tennis {
+    background-color: #1c2a2e;
+    box-shadow: inset 0 0 0 1px rgba(220, 225, 215, 0.35);
+    background-repeat: no-repeat;
+    --court-line: rgba(220, 225, 215, 0.40);
+}
+
+.terrain-basketball {
+    background-image:
+        linear-gradient(var(--court-line), var(--court-line)),
+        radial-gradient(circle, transparent 23px, var(--court-line) 24px, transparent 25px),
+        linear-gradient(var(--court-line), var(--court-line)),
+        linear-gradient(var(--court-line), var(--court-line)),
+        linear-gradient(var(--court-line), var(--court-line)),
+        linear-gradient(var(--court-line), var(--court-line)),
+        linear-gradient(var(--court-line), var(--court-line)),
+        linear-gradient(var(--court-line), var(--court-line));
+    background-size:
+        1px 100%, 52px 52px,
+        56px 1px, 56px 1px, 1px 44%,
+        56px 1px, 56px 1px, 1px 44%;
+    background-position:
+        center, center,
+        left 28%, left 72%, 55px center,
+        right 28%, right 72%, calc(100% - 55px) center;
+}
+
+.terrain-tennis {
+    background-image:
+        linear-gradient(var(--court-line), var(--court-line)),
+        linear-gradient(var(--court-line), var(--court-line)),
+        linear-gradient(var(--court-line), var(--court-line)),
+        linear-gradient(var(--court-line), var(--court-line)),
+        linear-gradient(var(--court-line), var(--court-line)),
+        linear-gradient(var(--court-line), var(--court-line));
+    background-size:
+        1px 100%, 100% 1px, 100% 1px,
+        1px 76%, 1px 76%, 50% 1px;
+    background-position: center, center 12%, center 88%, 25% center, 75% center, center;
+}
+
+/* 横向场地的球门、篮架和球网顺着端线或中线摆放。 */
+.theme-sports_area .decor-goal,
+.theme-sports_area .decor-hoop,
+.theme-sports_area .decor-net {
+    transform: rotate(90deg);
+}
+
+.theme-sports_area .decor-goal:last-child,
+.theme-sports_area .decor-hoop:last-child {
+    transform: rotate(-90deg);
+}
+
+/* 球场中线与中心圈保留，文字边缘稍作衬色以避免标线干扰阅读。 */
+.theme-sports_area .visual-map-destination[data-node="basketball_court"],
+.theme-sports_area .visual-map-destination[data-node="tennis_court"] {
+    text-shadow: -1px -1px #1c2a2e, 1px -1px #1c2a2e, -1px 1px #1c2a2e, 1px 1px #1c2a2e;
+}
+
 /* 树篱：浓密绿块 */
 .terrain-hedge {
     background-color: #1a2c1a;

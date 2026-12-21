@@ -428,81 +428,59 @@ function medicalCenterLayout() {
     };
 }
 
-// 海滨休闲区（露景）：陆地在北、大海在南，北面是成片的树林。观景台是西侧的木平台，
-// 海滨餐厅是唯一的建筑，海滨步道沿东西横贯，南侧接沙滩、东端接垂钓区的木栈平台；
-// 步道西端为区域出口。沙滩南缘逐段错落，外侧是浅海带与浪花线。
+// 海滨休闲区：扩大沙滩与海面，观景台、餐厅和垂钓平台沿海滨步道布置。
 function seasideLayout() {
     return {
         defaultPage: 'seaside',
         pages: [{ id: 'seaside', title: '海滨休闲区', panels: [{
-            title: '海滨休闲区', theme: 'seaside', width: 600, height: 468,
-            // 地形自下而上叠放：先草地与海面，再沙滩、浅海、浪花线、步道铺装、木平台与出口道路。
+            title: '海滨休闲区', theme: 'seaside', width: 1008, height: 600,
             terrain: [
-                terrain('grass', 1, 1, 48, 14),
-                terrain('sea', 1, 15, 48, 24),
-                terrain('sand', 1, 23, 10, 7), terrain('sand', 11, 23, 12, 9),
-                terrain('sand', 23, 23, 8, 8), terrain('sand', 31, 23, 8, 7),
-                terrain('shallow', 1, 30, 10, 1), terrain('shallow', 11, 32, 12, 1),
-                terrain('shallow', 23, 31, 8, 2), terrain('shallow', 31, 30, 8, 2),
-                terrain('shallow', 39, 23, 4, 9),
-                terrain('foam', 1, 31, 10, 1), terrain('foam', 11, 33, 12, 1),
-                terrain('foam', 23, 33, 8, 1), terrain('foam', 31, 32, 8, 1),
-                terrain('foam', 39, 32, 4, 1),
-                // 垂钓平台南侧的小栈桥伸入海面。
-                terrain('wood', 43, 23, 4, 11),
-                terrain('paving', 1, 15, 38, 8),
-                terrain('wood', 1, 7, 15, 8),
-                terrain('wood', 39, 15, 10, 8),
-                terrain('road', 1, 17, 6, 4),
+                terrain('grass', 1, 1, 82, 16), terrain('sea', 1, 17, 82, 32),
+                // 沙滩向海面过渡，浅水和浪花沿错落的岸线铺设。
+                terrain('shallow', 1, 38, 57, 5),
+                terrain('sand', 1, 24, 57, 14),
+                terrain('sand', 1, 38, 14, 1), terrain('sand', 15, 38, 18, 2),
+                terrain('sand', 33, 38, 13, 1), terrain('sand', 46, 38, 12, 2),
+                terrain('foam', 1, 41, 14, 1), terrain('foam', 15, 42, 18, 1),
+                terrain('foam', 33, 41, 13, 1), terrain('foam', 46, 42, 12, 1),
+                terrain('paving', 1, 17, 62, 7), terrain('road', 1, 19, 6, 3),
+                terrain('wood', 3, 8, 19, 9), terrain('wood', 63, 17, 16, 13),
+                terrain('wood', 69, 30, 4, 5),
             ],
             rooms: [
-                zone('viewpoint', 1, 7, 15, 8, {
+                zone('viewpoint', 3, 8, 19, 9, {
                     label: '观景台',
-                    decor: [railing(6, 6), bench(104, 6), scope(12, 34), flag(150, 26), planter(16, 64)],
+                    decor: [railing(66, 10), scope(20, 44), bench(136, 84), flag(190, 20)],
                 }),
-                // 海滨餐厅是区内唯一的建筑，门开向南侧的步道。
-                room('restaurant', 21, 5, 16, 10, { bottom: door(8) }, {
+                room('restaurant', 39, 4, 20, 13, { bottom: door(10) }, {
                     label: '海滨餐厅', floor: 'wood',
-                    decor: [counter(29, 10), table(16, 44), table(144, 44), table(16, 96), table(144, 96)],
+                    decor: [counter(36, 18), table(28, 62), table(180, 62), table(28, 116), table(180, 116)],
                 }),
-                zone('promenade', 1, 15, 38, 8, {
+                zone('promenade', 1, 17, 62, 7, {
                     label: '海滨步道',
-                    decor: [lamp(12, 8), bench(40, 8), palm(128, 8), bin(170, 12), bench(190, 6),
-                        flowerbed(196, 76), tree(272, 24), planter(392, 10), bench(380, 66), lamp(438, 40),
-                        flowerbed(20, 74), bench(100, 70)],
+                    decor: [lamp(84, 12), lamp(264, 8), lamp(524, 8), bench(168, 60), bench(478, 60), palm(672, 10)],
                 }),
-                zone('fishing_spot', 39, 15, 10, 8, {
-                    label: '垂钓区', labelAt: [52, 34],
-                    decor: [lamp(6, 8), lamp(102, 8), rod(88, 34), bucket(84, 74), bench(8, 76)],
+                zone('fishing_spot', 63, 17, 16, 13, {
+                    label: '垂钓区',
+                    decor: [lamp(144, 24), rod(24, 105), rod(148, 105), bucket(169, 137)],
                 }),
-                zone('beach', 1, 23, 38, 8, {
+                zone('beach', 1, 24, 57, 14, {
                     label: '沙滩',
-                    decor: [hut(12, 10), parasol(72, 12), mat(68, 48), parasol(120, 16), mat(116, 52),
-                        net(160, 6), ball(180, 32), castle(264, 8), parasol(300, 10), mat(296, 46),
-                        ball(330, 20), parasol(360, 16), mat(356, 52), tower(410, 10),
-                        shell(260, 60), starfish(286, 64), crab(170, 74), shell(340, 72),
-                        starfish(100, 74), rock(428, 64)],
+                    // 西侧集中布置遮阳伞与躺椅，东侧保留运动和救生设施，中部及岸边留空。
+                    decor: [parasol(60, 36), mat(36, 84), mat(100, 84),
+                        parasol(228, 36), mat(204, 84), mat(268, 120), net(510, 48), tower(612, 24)],
                 }),
             ],
-            // 面板级景物：北面的树林、平台与步道之间的台阶、餐厅门口的雨篷、海面上的波浪与船只。
+            // 树林集中在北侧，海面仅用少量船只和浪花点缀。
             decor: [
-                pine(8, 12), tree(40, 8), pine(74, 14), bush(104, 32), tree(136, 8), pine(168, 14),
-                tree(196, 10), bush(220, 34), tree(24, 48), pine(150, 50), bush(190, 56),
-                tree(456, 10), pine(490, 14), tree(524, 8), pine(560, 14), bush(486, 44), tree(530, 46),
-                bush(562, 66), pine(456, 50), bush(498, 66),
-                steps(96, 174), awning(322, 182), steps(240, 270),
-                boat(60, 404), boat(236, 428),
-                wave(40, 436), wave(150, 424), wave(290, 424), wave(380, 412), wave(420, 440),
-                wave(476, 300), wave(476, 336), wave(480, 400), wave(520, 416), wave(556, 398),
-                wave(170, 444), wave(300, 446), wave(400, 452),
-                gull(150, 372), gull(356, 380), gull(500, 350), gull(576, 300), gull(410, 418), gull(250, 388),
-                buoy(584, 376), buoy(480, 316), buoy(110, 416),
+                tree(60, 36), pine(108, 48), tree(156, 30), tree(204, 54),
+                tree(312, 36), bush(360, 60), pine(744, 42), tree(792, 66),
+                tree(840, 36), bush(888, 60), pine(936, 42),
+                tree(540, 10), tree(612, 10), steps(135, 198),
+                boat(120, 522), boat(384, 540), boat(900, 510),
+                wave(264, 506), wave(552, 528), wave(778, 545), gull(336, 470), gull(672, 480),
             ],
-            notes: [
-                { x: 55, y: 228, text: '← 离开', exit: true },
-                { x: 120, y: 450, text: '海' },
-                { x: 520, y: 446, text: '海' },
-            ],
+            notes: [{ x: 55, y: 246, text: '← 离开', exit: true }, { x: 156, y: 570, text: '海' }],
         }] }],
     };
 }
@@ -638,85 +616,72 @@ function harborLayout() {
     };
 }
 
-// 运动区（露景）：北侧一排建筑由更衣间与洗浴间组成；运动场、健身房、休息区与游泳池
-// 自西向东排成一列，北接更衣间、南接入口广场；篮球场与网球场分列入口广场两端。
-// 游泳池是室内泳池，整栋建筑的地面都是水面。入口广场西侧为区域出口。
+// 运动区：北侧更衣与洗浴设施，中部横向运动场和室内设施，南侧为入口步道及两个独立球场。
 function sportsAreaLayout() {
     return {
         defaultPage: 'sports_area',
         pages: [{ id: 'sports_area', title: '运动区', panels: [{
-            title: '运动区', theme: 'sports_area', width: 840, height: 432,
+            title: '运动区', theme: 'sports_area', width: 1056, height: 636,
             terrain: [
-                terrain('grass', 1, 1, 68, 34),
-                // 运动场：外侧跑道（两道跑道线）与中央草坪。
-                terrain('clay', 11, 9, 12, 18),
-                terrain('lane', 12, 10, 10, 16, '48px'),
-                terrain('lane', 13, 11, 8, 14, '34px'),
-                terrain('lawn', 14, 13, 6, 10, '24px'),
-                terrain('court', 1, 27, 9, 8), terrain('court', 62, 27, 7, 8),
-                terrain('plaza', 10, 27, 52, 8),
-                terrain('hedge', 1, 1, 10, 1), terrain('hedge', 1, 9, 1, 18),
-                terrain('road', 10, 30, 5, 2),
-                terrain('poolwater', 48, 9, 13, 18),
+                terrain('grass', 1, 1, 86, 51),
+                // 横向环形跑道及中央草坪。
+                terrain('clay', 2, 10, 30, 18, '108px'),
+                terrain('lane', 3, 11, 28, 16, '96px'),
+                terrain('lane', 4, 12, 26, 14, '84px'),
+                terrain('lawn', 5, 13, 24, 12, '72px'),
+                terrain('poolwater', 64, 9, 22, 20),
+                terrain('plaza', 20, 29, 54, 7), terrain('road', 1, 31, 19, 3),
+                terrain('basketball', 7, 37, 28, 13), terrain('tennis', 51, 37, 28, 13),
             ],
             rooms: [
-                // 更衣间底部四门通向四间设施，右门通洗浴间。
-                room('changing_room', 11, 1, 50, 8, {
-                    right: door(4), bottom: [...door(6), ...door(19), ...door(29), ...door(44)],
+                room('changing_room', 26, 1, 46, 8, {
+                    bottom: [...door(3), ...door(16), ...door(30), ...door(42)], right: door(4),
                 }, {
                     label: '更衣间', floor: 'paving',
-                    decor: [locker(76, 8), locker(190, 8), locker(388, 8), locker(488, 8),
-                        bench(120, 66), bench(430, 66), bench(262, 78), bin(560, 60)],
+                    decor: [locker(22, 8), locker(150, 8), locker(332, 8), locker(445, 8)],
                 }),
-                room('shower_room', 61, 1, 8, 8, { left: door(4) }, {
+                room('shower_room', 72, 1, 14, 8, { left: door(4) }, {
                     label: '洗浴间', floor: 'paving',
-                    decor: [shower(6, 8), shower(80, 8), bench(8, 78)],
+                    decor: [shower(18, 8), shower(140, 8), bench(48, 76)],
                 }),
-                zone('sports_field', 11, 9, 12, 18, {
+                zone('sports_field', 1, 9, 32, 20, {
                     label: '运动场',
-                    decor: [goal(54, 6), goal(54, 198), hurdle(10, 60), hurdle(110, 60), hurdle(110, 140),
-                        cone(12, 186)],
+                    decor: [goal(68, 114), goal(280, 114)],
                 }),
-                // 健身房上下各一门，分别通更衣间与入口广场。
-                room('gym', 25, 9, 10, 18, { top: door(5), bottom: door(5) }, {
+                room('gym', 35, 9, 14, 20, { top: door(7), bottom: door(7) }, {
                     label: '健身房', floor: 'paving',
-                    decor: [treadmill(8, 8), treadmill(40, 8), treadmill(72, 8), rack(8, 48), mat(60, 62),
-                        dumbbell(78, 46), rack(8, 150), dumbbell(78, 150), bench(25, 184)],
+                    decor: [treadmill(10, 14), treadmill(130, 14), rack(10, 62), dumbbell(128, 62),
+                        rack(10, 176), dumbbell(126, 172), bench(84, 210)],
                 }),
-                zone('rest_area', 37, 9, 9, 18, {
+                zone('rest_area', 51, 9, 11, 20, {
                     label: '休息区',
-                    decor: [canopy(18, 8), table(38, 12), bench(6, 40), bench(26, 150), vend(6, 178),
-                        bin(90, 178), table(44, 178)],
+                    decor: [canopy(30, 14), bench(31, 47), bench(31, 192), pot(10, 164)],
                 }),
-                // 游泳池：ground 表示建筑地面取自地形层（水面），墙体照常绘制。
-                room('swimming_pool', 48, 9, 13, 18, { top: door(7), bottom: door(7) }, {
+                room('swimming_pool', 64, 9, 22, 20, { top: door(4), bottom: door(4) }, {
                     label: '游泳池', ground: true,
-                    decor: [wave(24, 60), wave(96, 150), wave(30, 170), wave(92, 50)],
+                    decor: [wave(32, 56), wave(180, 172)],
                 }),
-                zone('basketball_court', 1, 27, 9, 8, {
-                    label: '篮球场', labelAt: [54, 62],
-                    decor: [hoop(6, 6), hoop(82, 6), ball(6, 72)],
+                zone('basketball_court', 5, 36, 32, 15, {
+                    label: '篮球场',
+                    decor: [hoop(36, 78), hoop(328, 78)],
                 }),
-                zone('entrance', 10, 27, 52, 8, {
+                zone('entrance', 20, 29, 54, 7, {
                     label: '入口',
-                    decor: [lamp(60, 10), sign(90, 10), bike(110, 62), bench(160, 66), lamp(236, 10),
-                        banner(250, 6), bench(390, 66), planter(360, 14), lamp(500, 10), planter(540, 14),
-                        bin(580, 12), cone(596, 72), cone(608, 76)],
+                    decor: [banner(120, 8), lamp(220, 8), lamp(458, 8), bench(110, 62), bench(500, 62)],
                 }),
-                zone('tennis_court', 62, 27, 7, 8, {
+                zone('tennis_court', 49, 36, 32, 15, {
                     label: '网球场',
-                    decor: [net(18, 6), net(18, 78)],
+                    decor: [net(168, 24), net(168, 138)],
                 }),
             ],
-            // 面板级景物：西侧的看台、记分牌与林带，东侧的树木、花坛与标志桶。
+            // 看台和记分牌集中布置于运动场北侧，其他景物仅作为外围绿化。
             decor: [
-                tree(34, 30), pine(70, 34), bush(40, 78), tree(84, 84),
-                bleacher(34, 150), bleacher(34, 172), scoreboard(50, 200),
-                bush(40, 236), pine(60, 260), bush(30, 300), tree(90, 270),
-                flowerbed(746, 114), tree(744, 134), tree(796, 138), bush(782, 182), pine(758, 226),
-                bush(742, 276), cone(776, 298), cone(800, 294),
+                bleacher(42, 66), bleacher(124, 66), scoreboard(210, 64),
+                tree(22, 18), pine(62, 20), bush(108, 28), tree(174, 16), tree(262, 36),
+                tree(450, 466), pine(490, 480), bush(536, 500),
+                tree(990, 448), pine(1008, 486), bush(990, 542),
             ],
-            notes: [{ x: 163, y: 372, text: '← 离开', exit: true }],
+            notes: [{ x: 284, y: 390, text: '← 离开', exit: true }],
         }] }],
     };
 }
