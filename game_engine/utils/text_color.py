@@ -32,13 +32,13 @@ class Palette:
     # 提示
     NOTICE: Final[str] = "#ffd400"
 
-    # 危险 / 严重惩罚 / 超标 (红色系)
+    # 危险 / 严重惩罚 / 体力气力消耗 (红色系)
     DANGER: Final[str] = "#ff0000"
 
     # 射精 / 纯白高亮 (纯白/亮白系)
     EJACULATION: Final[str] = "#f5f5f5"
 
-    # 次要信息 / 数值消耗 (浅灰色系)
+    # 次要信息 / 一般数值扣减 (浅灰色系)
     MUTED: Final[str] = "#999999"
 
 
@@ -96,7 +96,7 @@ def c_notice(text: str) -> str:
 
 
 def c_danger(text: str) -> str:
-    """危险 / 严重惩罚 / 昏倒高亮（红色）"""
+    """危险 / 严重惩罚 / 昏倒 / 体力气力消耗高亮（红色）"""
     return color_text(text, Palette.DANGER)
 
 
@@ -106,7 +106,7 @@ def c_ejaculation(text: str) -> str:
 
 
 def c_muted(text: str) -> str:
-    """次要信息 / 数值扣减（浅灰色）"""
+    """次要信息 / 一般数值扣减（浅灰色）"""
     return color_text(text, Palette.MUTED)
 
 

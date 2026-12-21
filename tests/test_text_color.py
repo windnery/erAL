@@ -12,6 +12,7 @@ from game_engine.utils.text_color import (
     c_initiative,
     c_success,
     c_danger,
+    c_recover,
     c_notice,
     c_ejaculation,
     c_muted,
@@ -37,5 +38,40 @@ class TestTextColor:
         assert c_notice("提示信息") == f"[[c:{Palette.NOTICE}]]提示信息[[/c]]"
         assert c_danger("会话疲劳超标") == f"[[c:{Palette.DANGER}]]会话疲劳超标[[/c]]"
         assert c_ejaculation("射精了") == f"[[c:{Palette.EJACULATION}]]射精了[[/c]]"
-        assert c_muted("体力-20") == f"[[c:{Palette.MUTED}]]体力-20[[/c]]"
+        assert c_muted("次要信息") == f"[[c:{Palette.MUTED}]]次要信息[[/c]]"
+        assert c_danger("体力-20") == "[[c:#ff0000]]体力-20[[/c]]"
+        assert c_recover("气力+30") == "[[c:#50c878]]气力+30[[/c]]"
         assert c_chara("拉菲台词", "#ffffff") == "[[c:#ffffff]]拉菲台词[[/c]]"
+
+
+def test_resource_change_messages(world, z23):
+    """指令、活动、道具和日终的实际变化文案统一使用语义颜色。"""
+    from game_engine.activities.daily import Eat
+    from game_engine.activities.leisure import Workout
+    from game_engine.commands._context import CommandContext
+    from game_engine.items.effect import royal_tea
+
+    world.player.set_stamina(1000)
+    world.player.set_energy(1000)
+    z23.set_stamina(1000)
+    z23.set_energy(1000)
+    ctx = CommandContext(world)
+    ctx.consume(20, 30)
+    assert c_danger("体力-20") + f" ({world.player.name})" in ctx.result()
+    assert c_danger("气力-30") + f" ({world.player.name})" in ctx.result()
+
+    workout = Workout("workout")
+    message = workout.tick(z23, 30)
+    assert c_danger("体力-250") in message
+    assert c_danger("气力-350") in message
+
+    meal = Eat("eat")
+    message = meal.tick(z23, meal.duration)
+    assert c_recover(f"体力+{z23.get_max_stamina() // 10}") in message
+    assert c_recover(f"气力+{z23.get_max_energy() // 5}") in message
+    assert c_recover(
+        f"体力+{z23.get_max_stamina() // 10} 气力+{z23.get_max_energy() // 10}"
+    ) in royal_tea(z23)[0]
+
+    result = world.settle_day(sleep=True)
+    assert any("[[c:#50c878]]体力+" in line and "气力+" in line for line in result)

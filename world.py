@@ -20,6 +20,7 @@ from game_engine.managers.TrainManager import TrainManager
 from game_engine.managers.WorkManager import WorkManager
 from game_engine.models.player import Player
 from game_engine.models.presentation import MessageResult
+from game_engine.utils.text_color import c_recover
 
 
 class World:
@@ -307,7 +308,11 @@ class World:
                 npc.set_stamina(npc.get_stamina() + npc.base['max_stamina'] * sleep_minutes // 480)
                 npc.set_energy(npc.get_energy() + npc.base['max_energy'] * sleep_minutes // 480)
             narrative.append(f'{self.player.name}准备睡觉……')
-            stamina.append(f'睡了一觉（{sleep_minutes // 60}时{sleep_minutes % 60}分）\n体力+{stamina_gain}　气力+{energy_gain}　精力+{self.player.get_vitality() - current_vitality}')
+            stamina.append(
+                f'睡了一觉（{sleep_minutes // 60}时{sleep_minutes % 60}分）\n'
+                + c_recover(f'体力+{stamina_gain}　气力+{energy_gain}')
+                + f'　精力+{self.player.get_vitality() - current_vitality}'
+            )
 
             # 舰娘回家睡觉
             for sg_id in self.npc_manager.shipgirls:
@@ -340,7 +345,7 @@ class World:
                 npc.set_stamina(npc.base['max_stamina'])
                 npc.set_energy(npc.base['max_energy'])
 
-            stamina.append('强制休息了一段时间，恢复了全部体力与气力')
+            stamina.append('强制休息了一段时间，' + c_recover('恢复了全部体力与气力'))
             # 体力耗尽也可能推进到深夜/次日，统一走调度，处理约会超时与舰娘回位
             self.npc_manager.update_positions(exhaustion_minutes, self.map_manager, self.player)
 

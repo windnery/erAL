@@ -77,7 +77,7 @@ def nap(world: World, option=None):
     energy_recovered = max(0, int(player.get_max_energy() * 0.25) + randint(-80, 100))
     ctx.recover(stamina=stamina_recovered, energy=energy_recovered)
 
-    ctx.say_block('stamina', f"小睡了一会儿，恢复了{stamina_recovered}点体力和{energy_recovered}点气力")
+    ctx.say_block('stamina', "小睡了一会儿，" + c_recover(f"恢复了{stamina_recovered}点体力和{energy_recovered}点气力"))
     return ctx.result()
 
 
