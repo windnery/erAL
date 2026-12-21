@@ -1,6 +1,83 @@
 {
   "id": "enterprise",
   "actions": {
+    "juus_chat": [
+      {
+        "when": {
+          "outcome": "greet"
+        },
+        "variants": [
+          [
+            "「指挥官，今天也辛苦了。」"
+          ],
+          [
+            "「收到。指挥官，今天过得还好吗？」"
+          ]
+        ]
+      },
+      {
+        "when": {
+          "outcome": "status"
+        },
+        "variants": [
+          [
+            "「我现在{status}。有事直接告诉我吧。」"
+          ],
+          [
+            "「指挥官，我{status}。」"
+          ]
+        ]
+      },
+      {
+        "when": {
+          "outcome": "chat"
+        },
+        "variants": [
+          [
+            "「可以。说吧，今天有什么事？」"
+          ],
+          [
+            "「嗯，偶尔聊聊也好。」"
+          ]
+        ]
+      },
+      {
+        "when": {
+          "outcome": "proactive"
+        },
+        "variants": [
+          [
+            "「指挥官，今天辛苦了，注意休息。」"
+          ],
+          [
+            "「想起来问候一下。你那边还顺利吗？」"
+          ]
+        ]
+      },
+      {
+        "when": {
+          "outcome": "invite"
+        },
+        "variants": [
+          [
+            "「指挥官，我现在{status}。有空的话一起吧。」"
+          ],
+          [
+            "「我在{location}{activity}。你想来吗？」"
+          ]
+        ]
+      },
+      {
+        "variants": [
+          [
+            "「指挥官，今天也辛苦了。」"
+          ],
+          [
+            "「收到。指挥官，今天过得还好吗？」"
+          ]
+        ]
+      }
+    ],
     "give_gift": [
       {
         "when": {

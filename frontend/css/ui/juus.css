@@ -321,3 +321,86 @@
 .juus-goto-btn.disabled {
     color: var(--color-text-disabled) !important;
 }
+
+/* 私聊沿用啾信的纯文字终端风格，消息历史单独滚动。 */
+.juus-chat-panel {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    font-size: 14px;
+}
+
+.juus-chat-header, .juus-chat-footer {
+    flex-shrink: 0;
+    padding: 14px 22px;
+    background: #090e15;
+    border-bottom: 1px solid var(--color-border-divider);
+}
+
+.juus-chat-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: var(--color-text-main);
+}
+
+.juus-chat-footer {
+    border-bottom: 0;
+    border-top: 1px solid var(--color-border-divider);
+}
+
+.juus-chat-log {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    padding: 18px 22px;
+}
+
+.juus-chat-message {
+    margin-bottom: 15px;
+}
+
+.juus-chat-meta, .juus-chat-empty, .juus-chat-hint {
+    color: var(--color-text-dim);
+    font-size: 12px;
+    margin: 0 0 5px;
+}
+
+.juus-chat-text {
+    color: var(--color-text-main);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    line-height: 1.6;
+}
+
+.juus-chat-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.juus-chat-action {
+    font: inherit;
+    color: var(--color-active-green);
+    border: 0;
+    padding: 2px 0;
+    background: transparent;
+    cursor: default;
+}
+
+.juus-chat-action:hover:not(:disabled) {
+    color: var(--color-hover);
+    text-decoration: none;
+}
+
+.juus-chat-action:disabled {
+    color: var(--color-text-disabled);
+}
+
+.juus-chat-unread {
+    color: var(--color-hover);
+    font-size: 12px;
+    margin-left: 10px;
+}

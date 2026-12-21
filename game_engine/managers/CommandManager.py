@@ -213,6 +213,12 @@ class CommandManager:
         sys_com = [{'key': k, 'name': REGISTER_CMD_NAME[k], 'cat': REGISTER_CAT[k],
                     'frontend': REGISTER_FRONTEND.get(k, False)}
                    for k in REGISTER_CMD if REGISTER_CAT.get(k) == '系统']
+        unread = self.world.juus_manager.private_chats.unread_count()
+        if unread:
+            for cmd in sys_com:
+                if cmd['key'] == 'juus':
+                    cmd['name'] += f' [{unread}条未读]'
+                    break
         return sys_com
 
     def _get_location_commands(self):

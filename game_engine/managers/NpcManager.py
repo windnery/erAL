@@ -454,6 +454,8 @@ class NpcManager:
                 else:
                     activity_msgs.extend(activities.activate_activity(sg.id))
 
+        # 私聊的等候回复和主动消息在本轮日程、位置及活动更新完毕后处理。
+        self.world.juus_manager.private_chats.tick(elapsed_minutes)
         return activity_msgs
 
     @staticmethod

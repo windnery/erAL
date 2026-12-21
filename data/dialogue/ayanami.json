@@ -1,6 +1,83 @@
 {
   "id": "ayanami",
   "actions": {
+    "juus_chat": [
+      {
+        "when": {
+          "outcome": "greet"
+        },
+        "variants": [
+          [
+            "「指挥官，今天也请多关照的说。」"
+          ],
+          [
+            "「嗯……指挥官的消息，收到的说。」"
+          ]
+        ]
+      },
+      {
+        "when": {
+          "outcome": "status"
+        },
+        "variants": [
+          [
+            "「绫波现在{status}的说。」"
+          ],
+          [
+            "「指挥官，绫波{status}呢。」"
+          ]
+        ]
+      },
+      {
+        "when": {
+          "outcome": "chat"
+        },
+        "variants": [
+          [
+            "「聊聊天的话，绫波没有意见的说。」"
+          ],
+          [
+            "「指挥官最近有玩什么游戏吗？」"
+          ]
+        ]
+      },
+      {
+        "when": {
+          "outcome": "proactive"
+        },
+        "variants": [
+          [
+            "「指挥官……今天好吗？绫波想问候一下的说。」"
+          ],
+          [
+            "「绫波来打招呼的说。」"
+          ]
+        ]
+      },
+      {
+        "when": {
+          "outcome": "invite"
+        },
+        "variants": [
+          [
+            "「绫波{status}的说。指挥官有空的话，一起来吧。」"
+          ],
+          [
+            "「指挥官，绫波在{location}{activity}。要一起的说？」"
+          ]
+        ]
+      },
+      {
+        "variants": [
+          [
+            "「指挥官，今天也请多关照的说。」"
+          ],
+          [
+            "「嗯……指挥官的消息，收到的说。」"
+          ]
+        ]
+      }
+    ],
     "give_gift": [
       {
         "when": {

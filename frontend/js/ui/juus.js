@@ -3,6 +3,7 @@
 
 import { call } from '../api.js';
 import { showToast } from './daily_shop.js';
+import { renderPrivateChat } from './juus_chat.js';
 
 const FACTIONS = [
     { key: 'all', label: '[全部]' },
@@ -18,10 +19,14 @@ let contactsList = [];
 let selectedContactId = null;
 let selectedFaction = 'all';
 let callbacksRef = null;
+let viewMode = 'detail';
+let fetchRevision = 0;
+let viewRevision = 0;
 
 export async function openJuus(callbacks) {
     callbacksRef = callbacks;
     selectedFaction = 'all';
+    viewMode = 'detail';
 
     const el = document.getElementById('juus_screen');
     const game = document.getElementById('game_screen');
@@ -37,6 +42,8 @@ export async function openJuus(callbacks) {
 }
 
 export function closeJuus() {
+    fetchRevision++;
+    viewRevision++;
     const el = document.getElementById('juus_screen');
     el.style.display = 'none';
     el.innerHTML = '';
@@ -46,12 +53,16 @@ export function closeJuus() {
 }
 
 async function fetchAndRenderContacts(preserveSelection = true) {
+    const revision = ++fetchRevision;
+    let list;
     try {
-        contactsList = await call('juus_manager', 'get_contacts_list') || [];
+        list = await call('juus_manager', 'get_contacts_list') || [];
     } catch (e) {
         console.error('获取通讯录失败:', e);
-        contactsList = [];
+        list = [];
     }
+    if (revision !== fetchRevision || document.getElementById('juus_screen').style.display === 'none') return;
+    contactsList = list;
 
     if (!preserveSelection || !selectedContactId || !contactsList.some(c => c.id === selectedContactId)) {
         selectedContactId = contactsList[0]?.id || null;
@@ -87,9 +98,17 @@ function renderJuusPad() {
     tabs.className = 'juus-tabs';
 
     const contactTab = document.createElement('span');
-    contactTab.className = 'juus-tab-btn active';
+    contactTab.className = 'juus-tab-btn' + (viewMode === 'detail' ? ' active' : '');
     contactTab.textContent = '[通讯录]';
+    contactTab.onclick = () => changeView('detail');
     tabs.appendChild(contactTab);
+
+    const chatTab = document.createElement('span');
+    chatTab.className = 'juus-tab-btn' + (viewMode === 'chat' ? ' active' : '');
+    chatTab.dataset.juusChatTab = '';
+    chatTab.textContent = chatTabLabel();
+    chatTab.onclick = () => changeView('chat');
+    tabs.appendChild(chatTab);
 
     const groupTab = document.createElement('span');
     groupTab.className = 'juus-tab-btn disabled';
@@ -123,11 +142,63 @@ function renderJuusPad() {
     mainArea.className = 'juus-main';
     mainArea.id = 'juus_main_area';
 
-    renderDetailView(mainArea);
-
     body.appendChild(mainArea);
     pad.appendChild(body);
     container.appendChild(pad);
+    renderCurrentView(mainArea);
+}
+
+function chatTabLabel() {
+    const unread = contactsList.reduce((total, contact) => total + (contact.unread_count || 0), 0);
+    return unread ? `[私聊 ${unread}条未读]` : '[私聊]';
+}
+
+function changeView(mode) {
+    viewMode = mode;
+    renderJuusPad();
+}
+
+function markContactRead(id) {
+    const contact = contactsList.find(item => item.id === id);
+    if (contact) contact.unread_count = 0;
+    const tab = document.querySelector('[data-juus-chat-tab]');
+    if (tab) tab.textContent = chatTabLabel();
+    document.querySelectorAll('[data-juus-unread]').forEach(badge => {
+        if (badge.dataset.juusUnread === id) badge.remove();
+    });
+}
+
+function renderCurrentView(container) {
+    const revision = ++viewRevision;
+    if (viewMode === 'detail') {
+        renderDetailView(container, revision);
+        return;
+    }
+    const contact = contactsList.find(item => item.id === selectedContactId);
+    if (!contact) {
+        container.innerHTML = '';
+        return;
+    }
+    renderPrivateChat(container, contact, {
+        isCurrent: () => revision === viewRevision && container.isConnected && viewMode === 'chat' && selectedContactId === contact.id,
+        onRead: markContactRead,
+        onBack: () => changeView('detail'),
+        refresh: fetchAndRenderContacts,
+        onNavigate: async (id, messageId) => {
+            try {
+                const result = await call('juus_manager', 'navigate_chat_invitation', id, messageId);
+                if (result?.success) {
+                    closeJuus();
+                    callbacksRef?.showFullscreenText?.(result.messages);
+                } else {
+                    showToast(result?.message || '活动邀约已失效');
+                    await fetchAndRenderContacts();
+                }
+            } catch (error) {
+                showToast('前往失败');
+            }
+        },
+    });
 }
 
 function renderSidebar() {
@@ -170,7 +241,7 @@ function renderSidebar() {
                     item.classList.add('selected');
 
                     const main = document.getElementById('juus_main_area');
-                    if (main) renderDetailView(main);
+                    if (main) renderCurrentView(main);
                 }
             };
 
@@ -190,6 +261,13 @@ function renderSidebar() {
             name.className = 'juus-contact-name';
             name.textContent = c.name;
             topRow.appendChild(name);
+            if (c.unread_count) {
+                const unread = document.createElement('span');
+                unread.className = 'juus-chat-unread';
+                unread.dataset.juusUnread = c.id;
+                unread.textContent = `${c.unread_count}条未读`;
+                topRow.appendChild(unread);
+            }
 
             meta.appendChild(topRow);
 
@@ -228,18 +306,19 @@ function renderSidebar() {
     return sidebar;
 }
 
-async function renderDetailView(container) {
+async function renderDetailView(container, revision) {
     container.innerHTML = '';
 
+    const contactId = selectedContactId;
     let detail = null;
 
     if (selectedContactId) {
-        detail = await call('juus_manager', 'get_contact_detail', selectedContactId);
+        detail = await call('juus_manager', 'get_contact_detail', contactId);
     } else {
         return;
     }
 
-    if (!detail) {
+    if (!detail || revision !== viewRevision || !container.isConnected || viewMode !== 'detail' || selectedContactId !== contactId) {
         return;
     }
 
@@ -253,6 +332,11 @@ async function renderDetailView(container) {
     const secTitle = document.createElement('div');
     secTitle.className = 'juus-section-title';
     secTitle.textContent = '舰娘状态';
+    const privateButton = document.createElement('span');
+    privateButton.className = 'juus-goto-btn';
+    privateButton.textContent = '[私聊]';
+    privateButton.onclick = () => changeView('chat');
+    secTitle.appendChild(privateButton);
     statusSec.appendChild(secTitle);
 
     const locRow = document.createElement('div');

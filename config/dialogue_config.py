@@ -81,6 +81,7 @@ ACTION_CONTRACT: dict[str, dict] = {
     "arcade_together": {"name": "一起玩街机", "cat": "日常", "source": "commands/interact/arcade.py"},
     "tabletop": {"name": "一起玩桌游", "cat": "日常", "source": "commands/interact/tabletop.py"},
     "give_gift": {"name": "送礼", "cat": "日常", "source": "commands/interact/gifts.py", "outcomes": ("like", "neutral", "dislike")},
+    "juus_chat": {"name": "啾信私聊", "cat": "啾信", "source": "managers/private_chats.py", "outcomes": ("greet", "status", "chat", "proactive", "invite")},
     "work_together": {"name": "一起工作", "cat": "日常", "source": "commands/interact/work_together.py"},
     "invite_date": {"name": "约会邀请", "cat": "日常", "source": "commands/interact/invite_date.py", "outcomes": ("success", "fail")},
     "invite_follow": {"name": "邀请同行", "cat": "日常", "source": "commands/interact/invite_follow.py", "outcomes": ("success", "fail")},

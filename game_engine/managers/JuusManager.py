@@ -4,6 +4,7 @@ from typing import TYPE_CHECKING, Any
 
 from game_engine.models.presentation import MessageResult
 from game_engine.managers.contact_calls import ContactCalls
+from game_engine.managers.private_chats import PrivateChats
 
 if TYPE_CHECKING:
     from world import World
@@ -49,6 +50,7 @@ class JuusManager:
     def __init__(self, world: World):
         self.world = world
         self.contact_calls = ContactCalls(world)
+        self.private_chats = PrivateChats(world)
 
     def get_contacts_list(self) -> list[dict[str, Any]]:
         """获取所有已登记且已相识舰娘的即时状态列表（通讯录）"""
@@ -95,7 +97,7 @@ class JuusManager:
             if sg.is_sleeping():
                 chat_status = "🔴离线"
                 chat_status_type = "offline"
-            elif sg.is_working():
+            elif not self.private_chats.can_reply(sg):
                 chat_status = "🟡忙碌"
                 chat_status_type = "busy"
             else:
@@ -115,6 +117,8 @@ class JuusManager:
                 {
                     "id": sg.id,
                     "name": sg.name,
+                    "color": sg.color,
+                    "unread_count": self.private_chats.unread_count(sg.id),
                     "alignment": align_val,
                     "alignment_name": ALIGNMENT_MAP.get(align_val, "其他"),
                     "ship_type": type_val,
@@ -200,6 +204,17 @@ class JuusManager:
     def cancel_call(self, shipgirl_id: str) -> dict:
         return self.contact_calls.cancel_call(shipgirl_id)
 
+    def get_chat_thread(self, shipgirl_id: str, mark_read: bool = True) -> dict | None:
+        return self.private_chats.get_thread(shipgirl_id, mark_read)
+
+    def send_chat_message(self, shipgirl_id: str, topic: str) -> dict:
+        return self.private_chats.send_message(shipgirl_id, topic)
+
+    def navigate_chat_invitation(self, shipgirl_id: str, message_id: int) -> dict:
+        if not self.private_chats.invitation_available(shipgirl_id, message_id):
+            return {'success': False, 'message': '活动邀约已失效。'}
+        return self.navigate_to_contact(shipgirl_id)
+
     def _calc_travel_time(
         self, src_reg: str, src_node: str, dst_reg: str, dst_node: str
     ) -> int:
@@ -260,8 +275,9 @@ class JuusManager:
 
     def serialize(self) -> dict[str, Any]:
         """序列化供 SaveManager 保存"""
-        return {'calls': self.contact_calls.serialize()}
+        return {'calls': self.contact_calls.serialize(), 'private_chat': self.private_chats.serialize()}
 
     def deserialize(self, data: dict[str, Any] | None):
         """反序列化读档"""
         self.contact_calls.deserialize(data.get('calls') if isinstance(data, dict) else None)
+        self.private_chats.deserialize(data.get('private_chat') if isinstance(data, dict) else None)
