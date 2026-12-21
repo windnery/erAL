@@ -56,6 +56,22 @@ def test_message_cooldown_is_per_contact_and_validates_topics(world):
     assert len(manager.get_chat_thread(first.id)['messages']) == 4
 
 
+def test_generic_chat_replies_answer_the_player_and_use_natural_status(world, monkeypatch):
+    npc = _place(world, 'atlanta')
+    manager = world.juus_manager
+    for variant, expected in enumerate(('今天过得还不错', '还好')):
+        monkeypatch.setattr(manager.private_chats.rng, 'choice', lambda choices: choices[variant])
+        assert manager.send_chat_message(npc.id, 'greet')['success']
+        messages = manager.get_chat_thread(npc.id)['messages']
+        assert messages[-2]['text'] == '你好，今天过得怎么样？'
+        assert expected in messages[-1]['text']
+        assert '？' not in messages[-1]['text']
+        world.time_manager.advance_time(15)
+    assert manager.send_chat_message(npc.id, 'status')['success']
+    reply = manager.get_chat_thread(npc.id)['messages'][-1]['text']
+    assert '阅览室' in reply and '自由活动' not in reply
+
+
 def test_pending_reply_respects_fixed_schedule(world):
     npc = _place(world)
     npc.schedule['activities'] = [{

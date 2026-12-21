@@ -76,12 +76,12 @@ class PrivateChats:
         activity = self.world.activity_manager.activities.get(sg.id)
         action = getattr(activity, 'activity_name', '') if activity and activity.id != 'free' else ''
         location = self._location_text(sg)
-        status = f'在{location}{action}' if action else f'在{location}自由活动'
+        status = f'在{location}{action}' if action else f'在{location}这边'
         # 未有专属口上的舰娘使用简短通用文字，情境变量始终来自实际状态。
         fallback = {
-            'greet': ['「你好，指挥官。今天过得还不错。」', '「指挥官，今天过得怎么样？」'],
+            'greet': ['「你好！今天过得还不错，谢谢关心。」', '「还好，指挥官也辛苦了。」'],
             'status': ['「我现在{status}。」', '「我{status}，指挥官有什么事吗？」'],
-            'chat': ['「可以呀，今天港区还挺热闹的。」', '「嗯，刚好有空看看消息。」'],
+            'chat': ['「可以呀，正好有空。」', '「嗯，偶尔这样聊聊也挺好的。」'],
             'proactive': ['「指挥官，今天还顺利吗？」', '「指挥官，最近在港区过得怎么样？」'],
             'invite': ['「我现在{status}，有空的话要不要过来一起？」'],
         }
