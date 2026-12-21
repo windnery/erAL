@@ -17,7 +17,7 @@
       "entrance": 2,
       "changing_room": 2
     },
-    "tags": []
+    "tags": ["can_workout"]
   },
   "gym": {
     "name": "健身房",
@@ -25,7 +25,7 @@
       "entrance": 2,
       "changing_room": 1
     },
-    "tags": []
+    "tags": ["can_workout"]
   },
   "rest_area": {
     "name": "休息区",
