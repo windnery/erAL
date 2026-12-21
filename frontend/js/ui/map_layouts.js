@@ -70,8 +70,6 @@ const stones = (x, y) => ({ kind: 'stones', x, y });
 const lantern = (x, y) => ({ kind: 'lantern', x, y });
 const duck = (x, y) => ({ kind: 'duck', x, y });
 const lotus = (x, y) => ({ kind: 'lotus', x, y });
-const swing = (x, y) => ({ kind: 'swing', x, y });
-const slide = (x, y) => ({ kind: 'slide', x, y });
 const log = (x, y) => ({ kind: 'log', x, y });
 // 港区码头。
 const ship = (x, y) => ({ kind: 'ship', x, y });
@@ -109,8 +107,6 @@ const zone = (node, x, y, w, h, extra = {}) => room(node, x, y, w, h, {}, { open
 const terrain = (kind, x, y, w, h, radius) => (radius === undefined
     ? { kind, x, y, w, h }
     : { kind, x, y, w, h, radius });
-// trail：小径，格网坐标折线，仅示意通行路线。
-const trail = (...points) => ({ points });
 // scene：面板级景物（不属于任何地点的树木、波浪、船只等），kind 对应 .decor-* 样式，坐标为 CSS 像素。
 const scene = (kind, x, y) => ({ kind, x, y });
 
@@ -545,24 +541,39 @@ function seasideLayout() {
     };
 }
 
-// 港区公园（露景）：整片草地上的开放公园，北、西、东三面是树篱，南面是林带。
-// 花园靠着西门，草坪在东北并带一组游乐设施，凉亭在西南，湖畔占东南一角并带一片湖面和小岛；
-// 小径把四处连成一圈，另有一条支路通向湖岸。花园西侧为区域出口。
+// 港区公园：以实地铺装串联花圃、草坪、凉亭及湖畔。
 function parkLayout() {
     return {
         defaultPage: 'park',
         pages: [{ id: 'park', title: '港区公园', panels: [{
             title: '港区公园', theme: 'park', width: 1008, height: 600,
             terrain: [
-                // 底图：草地、湖（东南）、湖心岛，广场在西门内侧。
+                // 底图：草地、湖（东南）、湖心岛；广场在西门内侧。
                 terrain('grass', 1, 1, 82, 48),
-                terrain('plaza', 4, 6, 10, 6, '35%'),
-                terrain('lawn', 45, 4, 35, 13, '24px'),
-                terrain('soil', 71, 3, 10, 7, '10px'),
-                terrain('plaza', 12, 28, 12, 8, '12px'),
+                terrain('plaza', 1, 12, 8, 4),            // 出入口广场，出口(55,168)在此
+                terrain('plaza', 7, 9, 8, 5, '24px'),   // 喷泉所在的小广场
+                terrain('lawn', 43, 3, 38, 16, '28px'),   // 右上连续草坪，中下方无物件
+                terrain('plaza', 12, 28, 12, 8, '12px'), // 凉亭前广场
                 terrain('lake', 51, 30, 30, 18, '45%'),
-                terrain('grass', 65, 38, 4, 3, '50%'),
-                terrain('plaza', 1, 12, 8, 4),
+                terrain('grass', 65, 38, 4, 3, '50%'),   // 湖心岛
+
+                // 花园地形花圃：两色交替，不再用小型花坛景物。
+                terrain('park_flowerbed', 4, 3, 10, 4, '6px'),
+                terrain('park_flowerbed_gold', 17, 3, 10, 4, '6px'),
+                terrain('park_flowerbed', 30, 3, 8, 4, '6px'),
+                terrain('park_flowerbed_gold', 17, 16, 10, 4, '6px'),
+                terrain('park_flowerbed', 30, 16, 8, 4, '6px'),
+
+                // 主步道：灰褐色实心铺装，各段互相接触。
+                terrain('park_path', 7, 16, 2, 5),       // 广场向下接主步道
+                terrain('park_path', 7, 21, 56, 2),      // 水平主步道，东端接草坪
+                terrain('park_path', 14, 8, 2, 13),      // 北段：连花园北侧步道
+                terrain('park_path', 7, 8, 30, 2),       // 花园北侧步道，经过喷泉旁
+                terrain('park_path', 61, 19, 2, 2),      // 主步道向上进草坪
+                terrain('park_path', 15, 23, 2, 5),      // 主步道向下接凉亭广场
+                terrain('park_path', 47, 23, 2, 11),     // 湖岸纵向步道（西岸，不跨湖）
+                terrain('park_path', 49, 32, 2, 2),      // 伸向湖畔的短堤
+
                 // 树篱围合：北、西（留西门缺口）、南、东。
                 terrain('hedge', 1, 1, 82, 1),
                 terrain('hedge', 1, 2, 1, 10),
@@ -570,40 +581,32 @@ function parkLayout() {
                 terrain('hedge', 1, 48, 82, 1),
                 terrain('hedge', 83, 1, 1, 48),
             ],
-            // 小径连接四个地点，并向湖的西岸延伸，避免穿过水面。
-            paths: [
-                trail([1, 14], [9, 14], [9, 20], [69, 20], [69, 27], [28, 27], [28, 42], [9, 42], [9, 20]),
-                trail([9, 14], [7, 11]),
-                trail([47, 27], [47, 34], [50, 34]),
-            ],
             rooms: [
-                // 花园：花坛与喷泉集中西侧，灯和长椅沿路布置。
+                // 花园：喷泉居中偏上，灯与长椅沿边，避开步道和花圃。
                 zone('garden', 1, 1, 39, 23, {
                     label: '花园',
-                    decor: [flowerbed(16, 24), flowerbed(96, 24), flowerbed(150, 82), flowerbed(115, 118), fountain(48, 72),
-                        lamp(132, 164), bench(16, 194), tree(300, 40)],
+                    decor: [fountain(99, 114), bench(16, 170), lamp(36, 108), lamp(348, 108)],
                 }),
-                // 草坪：秋千滑梯放东北远端，其余保持大片开阔草地，仅留少量树。
+                // 草坪：只留右上边缘三株互不重叠的树灌，其余开阔。
                 zone('lawn', 40, 1, 43, 23, {
                     label: '草坪',
-                    decor: [swing(380, 36), slide(452, 40), pine(484, 176), tree(312, 216)],
+                    decor: [tree(420, 18), pine(466, 18), bush(480, 72)],
                 }),
-                // 凉亭：亭与桌椅成一组，四周留白。
+                // 凉亭：亭与桌椅一组，四周留白。
                 zone('pavilion', 1, 24, 39, 25, {
                     label: '凉亭',
                     decor: [pavilion(140, 60), table(236, 84), bench(120, 172)],
                 }),
-                // 湖畔：标签在西岸；湖面点缀莲叶与鸭，西岸芦苇，岛上有树、边缘成片绿化。
+                // 湖畔：标签在西岸；莲叶、鸭在湖面，岛上保留一棵树。
                 zone('lakefront', 40, 24, 43, 25, {
                     label: '湖畔', labelAt: [50, 96],
-                    decor: [bench(16, 48), reeds(132, 76), lantern(103, 112), pine(36, 224), tree(72, 228), bush(108, 224),
+                    decor: [reeds(132, 76), lantern(78, 132), bench(8, 48),
                         lotus(200, 132), lotus(252, 168), duck(300, 144), duck(228, 204),
-                        tree(300, 172)],
+                        tree(300, 172)], // 湖心岛上的树
                 }),
             ],
-            // 面板级景物：岛上的树、南缘林带，其余保持留白。
+            // 面板级景物：只留远离步道的南端林带，彼此留空。
             decor: [
-                pine(796, 156), bush(800, 252), tree(844, 232),
                 tree(140, 536), pine(200, 540), bush(260, 536),
             ],
             notes: [

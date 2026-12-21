@@ -260,7 +260,7 @@ const THEME_REGIONS = [
     ['public_bath', 'lobby', 'indoor', ['locker', 'pool']],
     ['medical_center', 'clinic', 'indoor', ['medical_cross', 'bed']],
     ['seaside', 'promenade', 'landscape', ['parasol', 'tree', 'lamp', 'palm', 'wave', 'boat', 'gull']],
-    ['park', 'garden', 'landscape', ['flowerbed', 'fountain', 'swing', 'slide', 'lantern', 'duck', 'lotus']],
+    ['park', 'garden', 'landscape', ['fountain', 'lantern', 'duck', 'lotus']],
     ['harbor', 'plaza', 'landscape', ['crane', 'bench', 'lamp', 'stack', 'ship', 'lighthouse', 'dolphin', 'kiosk']],
     ['sports_area', 'entrance', 'landscape',
         ['hoop', 'net', 'goal', 'dumbbell', 'shower', 'treadmill', 'rack', 'banner', 'bleacher']],
@@ -521,7 +521,7 @@ for (const [region, title, size, exitNote, openIds] of LANDSCAPE_REGIONS) {
         items.forEach((item, i) => {
             for (const label of labels) assert.ok(!hit(item.r, label.r), `${item.id} 压住标签 ${label.node}`);
             for (const other of items.slice(i + 1)) {
-                const allowed = (SOFT_DECOR.has(item.kind) && SOFT_DECOR.has(other.kind))
+                const allowed = (region !== 'park' && SOFT_DECOR.has(item.kind) && SOFT_DECOR.has(other.kind))
                     || ROOF_DECOR.has(item.kind) || ROOF_DECOR.has(other.kind);
                 if (!allowed) assert.ok(!hit(item.r, other.r), `${item.id} 与 ${other.id} 重叠`);
             }
@@ -556,6 +556,17 @@ test('露景细节：公园湖中无船，游泳池为水面建筑', () => {
     const parkKinds = park.rooms.flatMap(room => room.decor.map(decor => decor.kind))
         .concat(park.decor.map(decor => decor.kind));
     assert.ok(!parkKinds.includes('boat'));
+    // 花圃和步道由实际地形表示，草坪保持休闲绿地，避免游乐器材与景物遮叠。
+    assert.ok(!parkKinds.includes('swing') && !parkKinds.includes('slide'));
+    assert.equal((park.paths || []).length, 0);
+    const garden = park.rooms.find(room => room.node === 'garden');
+    const lawn = park.rooms.find(room => room.node === 'lawn');
+    const flowerbeds = park.terrain.filter(patch => patch.kind.startsWith('park_flowerbed'));
+    assert.ok(flowerbeds.length >= 3 && new Set(flowerbeds.map(patch => patch.kind)).size >= 2);
+    assert.ok(flowerbeds.every(patch => patch.x >= garden.x && patch.y >= garden.y
+        && patch.x + patch.w <= garden.x + garden.w && patch.y + patch.h <= garden.y + garden.h));
+    assert.ok(park.terrain.some(patch => patch.kind === 'park_path'));
+    assert.ok(park.terrain.some(patch => patch.kind === 'lawn' && patch.x >= lawn.x && patch.y >= lawn.y));
     const lake = park.terrain.find(patch => patch.kind === 'lake');
     assert.ok(lake.w * MAP_GRID_SIZE >= 200 && lake.h * MAP_GRID_SIZE >= 100, '湖面应有足够大小');
 
