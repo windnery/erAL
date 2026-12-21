@@ -187,9 +187,9 @@ for (const [region] of DORM_REGIONS) {
 
 // 新增三个单页区域：节点数、主题、面板尺寸与出口坐标。
 const NEW_REGIONS = [
-    ['office', 3, '指挥室', 'office', { width: 360, height: 372 }, { x: 55, y: 132 }],
-    ['library', 3, '图书室', 'library', { width: 504, height: 360 }, { x: 55, y: 180 }],
-    ['shop_street', 9, '商店街', 'shop_street', { width: 780, height: 408 }, { x: 55, y: 204 }],
+    ['office', 3, '指挥室', 'office', { width: 504, height: 444 }, { x: 55, y: 132 }],
+    ['library', 3, '图书室', 'library', { width: 744, height: 456 }, { x: 55, y: 228 }],
+    ['shop_street', 9, '商店街', 'shop_street', { width: 1008, height: 516 }, { x: 55, y: 252 }],
 ];
 
 for (const [region, count, title, theme, size, exitNote] of NEW_REGIONS) {
@@ -242,6 +242,7 @@ test('三区域装饰类型符合各自定位', () => {
 
     // 街道与广场为露天地点（没有墙），店铺为室内建筑。
     const street = layoutOf('shop_street');
+    assert.equal(street.rooms[0].node, 'street', '入口编号应保持第一位');
     assert.equal(street.rooms.find(r => r.node === 'street').open, true);
     assert.equal(street.rooms.find(r => r.node === 'plaza').open, true);
     for (const shop of ['shop', 'gift_shop', 'flower_shop', 'clothing_shop', 'cafe', 'snack_shop', 'dessert_shop']) {
@@ -272,6 +273,7 @@ for (const [region, entry, style, decorKinds] of THEME_REGIONS) {
         assert.equal(layout.pages.length, 1);
         const panel = layout.pages[0].panels[0];
         assert.equal(panel.theme, region);
+        if (region === 'entertainment_center') assert.equal(panel.rooms[0].node, 'lobby');
         const exits = panel.notes.filter(note => note.exit);
         assert.equal(exits.length, 1);
         const rootRoom = panel.rooms.find(room => room.node === entry);
@@ -295,20 +297,20 @@ test('三区域门洞与地图连接一致且出口在外墙', () => {
         .pages[0].panels[0];
     // 办公桌底部门通会客室与档案室，左侧门为出口（外墙无房间）。
     const deskRoom = office.rooms.find(r => r.node === 'desk');
-    assert.deepEqual(deskRoom.openings.bottom, [...door(8), ...door(22)]);
+    assert.deepEqual(deskRoom.openings.bottom, [...door(11), ...door(31)]);
     assert.deepEqual(deskRoom.openings.left, door(10));
     // 会客室与档案室顶部门分别对准办公桌底部两门。
-    assert.deepEqual(office.rooms.find(r => r.node === 'reception').openings.top, door(8));
-    assert.deepEqual(office.rooms.find(r => r.node === 'archives').openings.top, door(6));
+    assert.deepEqual(office.rooms.find(r => r.node === 'reception').openings.top, door(11));
+    assert.deepEqual(office.rooms.find(r => r.node === 'archives').openings.top, door(9));
 
     const library = getMapLayout({ region: 'library', nodes: loadNodes('library'), current_node: 'reading_room' })
         .pages[0].panels[0];
     // 阅览室右侧双门通自习室与藏书区，左侧门为出口。
     const reading = library.rooms.find(r => r.node === 'reading_room');
-    assert.deepEqual(reading.openings.right, [...door(7), ...door(21)]);
-    assert.deepEqual(reading.openings.left, door(14));
-    assert.deepEqual(library.rooms.find(r => r.node === 'study_room').openings.left, door(7));
-    assert.deepEqual(library.rooms.find(r => r.node === 'stacks').openings.left, door(7));
+    assert.deepEqual(reading.openings.right, [...door(9), ...door(27)]);
+    assert.deepEqual(reading.openings.left, door(18));
+    assert.deepEqual(library.rooms.find(r => r.node === 'study_room').openings.left, door(9));
+    assert.deepEqual(library.rooms.find(r => r.node === 'stacks').openings.left, door(9));
 
     const street = getMapLayout({ region: 'shop_street', nodes: loadNodes('shop_street'), current_node: 'street' })
         .pages[0].panels[0];
@@ -323,11 +325,11 @@ test('三区域门洞与地图连接一致且出口在外墙', () => {
     // 店铺底部门对准街道顶部四门，下排店铺顶部门对准街道底部三门。
     const topShops = ['shop', 'gift_shop', 'flower_shop', 'clothing_shop'];
     for (const id of topShops) {
-        assert.deepEqual(street.rooms.find(r => r.node === id).openings.bottom, door(6));
+        assert.deepEqual(street.rooms.find(r => r.node === id).openings.bottom, door(8));
     }
     const bottomShops = ['cafe', 'snack_shop', 'dessert_shop'];
     for (const id of bottomShops) {
-        assert.deepEqual(street.rooms.find(r => r.node === id).openings.top, door(6));
+        assert.deepEqual(street.rooms.find(r => r.node === id).openings.top, door(8));
     }
 });
 
@@ -336,9 +338,9 @@ const LANDSCAPE_REGIONS = [
     // 区域、标题、面板尺寸、出口标记坐标、露天地点。
     ['seaside', '海滨休闲区', { width: 1008, height: 600 }, { x: 55, y: 246 },
         ['promenade', 'beach', 'viewpoint', 'fishing_spot']],
-    ['park', '港区公园', { width: 600, height: 408 }, { x: 55, y: 164 },
+    ['park', '港区公园', { width: 1008, height: 600 }, { x: 55, y: 168 },
         ['garden', 'lawn', 'pavilion', 'lakefront']],
-    ['harbor', '港区码头', { width: 600, height: 408 }, { x: 55, y: 252 },
+    ['harbor', '港区码头', { width: 1008, height: 600 }, { x: 55, y: 348 },
         ['plaza', 'pier', 'berths']],
     ['sports_area', '运动区', { width: 1056, height: 636 }, { x: 284, y: 390 },
         ['sports_field', 'rest_area', 'basketball_court', 'entrance', 'tennis_court']],
@@ -608,7 +610,9 @@ test('室内地图修缮：地面纹理、露天地点与点缀', () => {
         const center = rooms.find(room => room.node === page.id);
         assert.equal(center.floor, 'carpet', page.id);
         assert.equal(center.decor.filter(decor => decor.kind === 'pot').length, 2, page.id);
-        for (const room of rooms.slice(1)) assert.equal(room.floor, 'wood', room.node);
+        for (const room of rooms.slice(1)) {
+            assert.equal(room.floor, room.node === 'common_kitchen' ? 'paving' : 'wood', room.node);
+        }
     }
     // 食堂三楼的露天用餐区是露天地点，铺木平台，紧挨着楼梯间。
     const third = getMapLayout({
@@ -617,6 +621,12 @@ test('室内地图修缮：地面纹理、露天地点与点缀', () => {
     const terrace = third.rooms.find(room => room.node === 'terrace');
     assert.equal(terrace.open, true);
     assert.ok(third.terrain.some(patch => patch.kind === 'wood' && coveredBy([patch], terrace)));
+    // 屋顶三面护栏为地形纹理，不参与墙格与门洞判定。
+    assert.deepEqual(third.terrain.filter(patch => patch.kind.startsWith('balustrade_')), [
+        { kind: 'balustrade_horizontal', x: terrace.x, y: terrace.y, w: terrace.w, h: 1 },
+        { kind: 'balustrade_vertical', x: terrace.x, y: terrace.y + 1, w: 1, h: terrace.h - 1 },
+        { kind: 'balustrade_vertical', x: terrace.x + terrace.w - 1, y: terrace.y + 1, w: 1, h: terrace.h - 1 },
+    ]);
     for (const id of ['west_dining', 'east_dining']) {
         assert.equal(getMapLayout({ region: 'canteen', nodes: loadNodes('canteen'), current_node: id })
             .pages[0].panels[1].rooms.find(room => room.node === id).floor, 'wood');

@@ -764,8 +764,8 @@
 
 /* 大浴池：浅青水面 + 边框 + 细波纹线（无渐变） */
 .decor-pool {
-    width: 192px;
-    height: 112px;
+    width: 320px;
+    height: 220px;
     background-color: rgba(98, 154, 158, 0.18); /* 浅青水面 */
     border: 1px solid #629a9e; /* 池边描线 */
     border-radius: 8px;

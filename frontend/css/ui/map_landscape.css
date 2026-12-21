@@ -144,6 +144,25 @@
     background-image: linear-gradient(90deg, transparent 0px, transparent calc(50% - 1px), rgba(220, 225, 215, 0.28) calc(50% - 1px), rgba(220, 225, 215, 0.28) 50%, transparent 50%);
 }
 
+/* 屋顶护栏：细金属横杆和间隔立柱，露台仍属于开放地点。 */
+.terrain-balustrade_horizontal {
+    background-image:
+        linear-gradient(0deg, transparent 3px, #9a9a8b 3px 4px, transparent 4px 8px, #72776f 8px 9px, transparent 9px),
+        repeating-linear-gradient(90deg, #878e83 0 1px, transparent 1px 24px);
+    background-size: 100% 12px, 100% 8px;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+.terrain-balustrade_vertical {
+    background-image:
+        linear-gradient(90deg, transparent 3px, #9a9a8b 3px 4px, transparent 4px 8px, #72776f 8px 9px, transparent 9px),
+        repeating-linear-gradient(0deg, #878e83 0 1px, transparent 1px 24px);
+    background-size: 12px 100%, 8px 100%;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
 /* 横向室外球场：使用与原球场一致的青灰色，细线表示实际场地边界。 */
 .terrain-basketball,
 .terrain-tennis {

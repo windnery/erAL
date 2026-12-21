@@ -115,69 +115,76 @@ const trail = (...points) => ({ points });
 const scene = (kind, x, y) => ({ kind, x, y });
 
 function canteenLayout() {
-    // 三层并排展示，楼梯与各层取餐窗口可直接选择。
+    // 三楼同宽并排展示，楼梯与各层取餐窗口可直接选择。
     const first = {
-        title: '一楼', width: 400, height: 390,
+        title: '一楼', width: 444, height: 444,
         rooms: [
-            room('hall', 1, 1, 31, 20, { bottom: door(16), right: door(14) }, {
-                label: '大厅', floor: 'paving', decor: [rug(111, 106), table(30, 32), table(100, 32), table(175, 32),
-                    table(250, 32), table(320, 32), table(30, 190), table(100, 190),
-                    table(175, 190), table(250, 190), table(320, 190), stair(325, 92)],
+            room('hall', 1, 1, 35, 22, { bottom: door(17), right: door(14) }, {
+                label: '大厅', floor: 'paving', decor: [table(30, 36), table(100, 36), table(175, 36),
+                    table(250, 36), table(320, 36), table(30, 190), table(100, 190),
+                    table(175, 190), table(250, 190), table(320, 190), stair(348, 78)],
             }),
-            room('food_window', 8, 21, 17, 10, { top: door(9) }, {
-                label: '取餐窗口', floor: 'paving', decor: [counter(24, 96)],
+            room('food_window', 9, 23, 19, 12, { top: door(9) }, {
+                label: '取餐窗口', floor: 'paving', decor: [counter(24, 120)],
             }),
         ],
         notes: [
-            { x: 345, y: 138, text: '↑ 2F', node: 'second_floor' },
-            { x: 351, y: 178, text: '离开 →', exit: true },
+            { x: 390, y: 142, text: '↑ 2F', node: 'second_floor' },
+            { x: 399, y: 180, text: '离开 →', exit: true },
         ],
     };
     const second = {
-        title: '二楼', width: 400, height: 390,
+        title: '二楼', width: 444, height: 444,
         rooms: [
-            room('west_dining', 1, 1, 16, 12, { bottom: door(8) }, {
-                label: '西侧用餐厅', floor: 'wood', decor: [table(22, 20), table(136, 20), table(22, 112), table(136, 112)],
+            room('west_dining', 1, 1, 18, 14, { bottom: door(9) }, {
+                label: '西侧用餐厅', floor: 'wood', decor: [table(24, 24), table(136, 24), table(24, 130), table(136, 130)],
             }),
-            room('east_dining', 17, 1, 15, 12, { bottom: door(7) }, {
-                label: '东侧用餐厅', floor: 'wood', decor: [table(22, 20), table(136, 20), table(22, 112), table(136, 112)],
+            room('east_dining', 19, 1, 17, 14, { bottom: door(8) }, {
+                label: '东侧用餐厅', floor: 'wood', decor: [table(22, 24), table(130, 24), table(22, 130), table(130, 130)],
             }),
-            room('second_floor', 1, 13, 31, 7, {
-                top: [...door(8), ...door(23)], bottom: door(16),
-            }, { label: '楼梯间', floor: 'plaza', decor: [stair(23, 15), stair(324, 15)] }),
-            room('food_window_2', 8, 20, 17, 11, { top: door(9) }, {
-                label: '取餐窗口', floor: 'paving', decor: [counter(24, 105)],
+            // 楼梯间：楼梯居两边，中间留通道。
+            room('second_floor', 1, 15, 35, 8, {
+                top: [...door(9), ...door(26)], bottom: door(17),
+            }, { label: '楼梯间', floor: 'plaza', decor: [stair(24, 10), stair(348, 10)] }),
+            // 取餐柜台贴底边。
+            room('food_window_2', 9, 23, 19, 12, { top: door(9) }, {
+                label: '取餐窗口', floor: 'paving', decor: [counter(24, 120)],
             }),
         ],
         notes: [
-            { x: 54, y: 221, text: '↓ 1F', node: 'hall' },
-            { x: 352, y: 221, text: '↑ 3F', node: 'third_floor' },
+            { x: 54, y: 238, text: '↓ 1F', node: 'hall' },
+            { x: 395, y: 238, text: '↑ 3F', node: 'third_floor' },
         ],
     };
     const third = {
-        title: '三楼', width: 400, height: 390,
-        // 露天用餐区是露天地点，地面为木平台；楼梯间顶部的门通向这里。
-        terrain: [terrain('wood', 1, 1, 31, 12)],
+        title: '三楼', width: 444, height: 444,
+        // 屋顶露台：楼梯间通向木平台，三面安全护栏只作为景观绘制。
+        terrain: [
+            terrain('wood', 1, 1, 35, 14),
+            terrain('balustrade_horizontal', 1, 1, 35, 1),
+            terrain('balustrade_vertical', 1, 2, 1, 13),
+            terrain('balustrade_vertical', 35, 2, 1, 13),
+        ],
         rooms: [
-            zone('terrace', 1, 1, 31, 12, {
+            zone('terrace', 1, 1, 35, 14, {
                 label: '露天用餐区',
-                decor: [table(32, 22), table(106, 22), table(246, 22), table(320, 22), railing(140, 6),
-                    planter(16, 100), planter(330, 100)],
+                decor: [table(30, 24), table(106, 24), table(246, 24), table(320, 24),
+                    planter(18, 104), planter(330, 104)],
             }),
-            room('third_floor', 1, 13, 31, 7, {
-                top: door(16), bottom: [...door(5), ...door(16), ...door(26)],
-            }, { label: '楼梯间', floor: 'plaza', decor: [stair(23, 15)] }),
-            room('private_room', 1, 20, 10, 11, { top: door(5) }, {
-                label: '包厢', floor: 'carpet', decor: [table(44, 105)],
+            room('third_floor', 1, 15, 35, 8, {
+                top: door(17), bottom: [...door(6), ...door(18), ...door(30)],
+            }, { label: '楼梯间', floor: 'plaza', decor: [stair(24, 10)] }),
+            room('private_room', 1, 23, 12, 12, { top: door(6) }, {
+                label: '包厢', floor: 'carpet', decor: [table(44, 112)],
             }),
-            room('food_window_3', 11, 20, 11, 11, { top: door(6) }, {
-                label: '取餐窗口', floor: 'paving', decor: [counter(15, 105)],
+            room('food_window_3', 13, 23, 12, 12, { top: door(6) }, {
+                label: '取餐窗口', floor: 'paving', decor: [counter(15, 120)],
             }),
-            room('rest_area', 22, 20, 10, 11, { top: door(5) }, {
-                label: '休息区', floor: 'carpet', decor: [bench(21, 105)],
+            room('rest_area', 25, 23, 11, 12, { top: door(6) }, {
+                label: '休息区', floor: 'carpet', decor: [bench(21, 112)],
             }),
         ],
-        notes: [{ x: 54, y: 221, text: '↓ 2F', node: 'second_floor' }],
+        notes: [{ x: 54, y: 238, text: '↓ 2F', node: 'second_floor' }],
     };
     return { defaultPage: 'canteen', pages: [{ id: 'canteen', title: '食堂', panels: [first, second, third] }] };
 }
@@ -185,35 +192,48 @@ function canteenLayout() {
 // 大厅及各宿舍分区共用上下两排房间、中央走廊的布局模板。
 function dormPanel(view, centerId, destinations, title, isLobby) {
     const columns = Math.ceil(destinations.length / 2);
-    const roomWidth = 16;
+    const roomWidth = 18;
+    const roomHeight = 13;
+    const corridorY = roomHeight + 1;
+    const corridorHeight = 8;
     const gridWidth = columns * roomWidth;
     const upper = destinations.slice(0, columns);
     const lower = destinations.slice(columns);
-    const doorsFor = ids => ids.flatMap((_, i) => door(i * roomWidth + 8));
+    const doorsFor = ids => ids.flatMap((_, i) => door(i * roomWidth + roomWidth / 2));
     const centerLabel = isLobby && !view.nodes[centerId].name.endsWith('走廊') ? '宿舍大厅' : '走廊';
-    const center = room(centerId, 1, 12, gridWidth, 8, {
+    const center = room(centerId, 1, corridorY, gridWidth, corridorHeight, {
         top: doorsFor(upper), bottom: doorsFor(lower), left: [[2, 6]],
     }, {
         label: centerLabel, floor: 'carpet',
         decor: [pot(8, 60), pot(gridWidth * MAP_GRID_SIZE - 26, 60)],
     });
     const rooms = [center];
-    // appendRow 的 y/h 为整数网格单位；上排 y=1 h=11、下排 y=20 h=11。
-    const appendRow = (ids, y, h, side) => ids.forEach((id, i) => {
+    // 公共设施按实际用途配置；住宿房间的家具靠远离走廊的一侧，保留中央活动空间。
+    const appendRow = (ids, y, side) => ids.forEach((id, i) => {
         const node = view.nodes[id];
-        rooms.push(room(id, 1 + i * roomWidth, y, roomWidth, h, { [side]: door(8) }, {
+        const upperSide = side === 'bottom';
+        let decor = [];
+        if (id.endsWith('_room')) {
+            decor = [bed(18, upperSide ? 18 : 118), desk(132, upperSide ? 12 : 112)];
+        } else if (id === 'common_kitchen') {
+            decor = [counter(32, upperSide ? 12 : 130), table(24, upperSide ? 118 : 18)];
+        } else if (id === 'lounge' || id === 'common_hall') {
+            decor = [sofa(18, upperSide ? 12 : 118), table(145, upperSide ? 18 : 118)];
+        }
+        rooms.push(room(id, 1 + i * roomWidth, y, roomWidth, roomHeight, { [side]: door(roomWidth / 2) }, {
             label: isLobby ? node.name.replace(/走廊$/, '') : node.name,
-            floor: 'wood',
-            decor: id.endsWith('_room') ? [bed(18, side === 'bottom' ? 18 : 106)] : [],
+            floor: id === 'common_kitchen' ? 'paving' : 'wood',
+            decor,
         }));
     });
-    appendRow(upper, 1, 11, 'bottom');
-    appendRow(lower, 20, 11, 'top');
+    appendRow(upper, 1, 'bottom');
+    appendRow(lower, corridorY + corridorHeight, 'top');
+    const noteY = (corridorY + corridorHeight / 2) * MAP_GRID_SIZE;
     return {
-        title, width: (gridWidth + 2) * MAP_GRID_SIZE, height: 385, rooms,
+        title, width: (gridWidth + 2) * MAP_GRID_SIZE, height: (2 * roomHeight + corridorHeight + 2) * MAP_GRID_SIZE, rooms,
         notes: [isLobby
-            ? { x: 63, y: 190, text: '← 离开', exit: true }
-            : { x: 63, y: 190, text: '← 大厅', node: 'corridor' }],
+            ? { x: 63, y: noteY, text: '← 离开', exit: true }
+            : { x: 63, y: noteY, text: '← 大厅', node: 'corridor' }],
     };
 }
 
@@ -241,17 +261,26 @@ function officeLayout() {
     return {
         defaultPage: 'office',
         pages: [{ id: 'office', title: '指挥室', panels: [{
-            title: '指挥室', theme: 'office', width: 360, height: 372,
+            title: '指挥室', theme: 'office', width: 504, height: 444,
             rooms: [
-                // 办公桌底部双门通下方会客室与档案室，左侧门为区域出口。
-                room('desk', 1, 1, 28, 17, { bottom: [...door(8), ...door(22)], left: door(10) }, {
-                    label: '办公桌', floor: 'wood', decor: [desk(136, 25), sofa(250, 155)],
+                // 办公桌底部双门通下方会客室与档案室，左侧门为区域出口；桌面靠上排开，下方留空。
+                room('desk', 1, 1, 40, 19, { bottom: [...door(11), ...door(31)], left: door(10) }, {
+                    label: '办公桌', floor: 'wood', decor: [
+                        desk(155, 20), desk(300, 20),
+                        sofa(55, 164), table(140, 164), shelf(348, 192),
+                    ],
                 }),
-                room('reception', 1, 18, 16, 12, { top: door(8) }, {
-                    label: '会客室', floor: 'carpet', decor: [rug(21, 58), sofa(34, 12), bench(104, 104)],
+                // 会客室：沙发对茶桌成组，中央留出落座空间。
+                room('reception', 1, 20, 22, 16, { top: door(11) }, {
+                    label: '会客室', floor: 'carpet', decor: [
+                        sofa(30, 24), sofa(184, 24), table(116, 30), bench(40, 156),
+                    ],
                 }),
-                room('archives', 17, 18, 12, 12, { top: door(6) }, {
-                    label: '档案室', floor: 'wood', decor: [shelf(12, 12), shelf(60, 108)],
+                // 档案室：书架沿边成组，中间保持通行。
+                room('archives', 23, 20, 18, 16, { top: door(9) }, {
+                    label: '档案室', floor: 'wood', decor: [
+                        shelf(16, 24), shelf(100, 24), shelf(16, 156), shelf(100, 156),
+                    ],
                 }),
             ],
             notes: [{ x: 55, y: 132, text: '← 离开', exit: true }],
@@ -264,27 +293,35 @@ function libraryLayout() {
     return {
         defaultPage: 'library',
         pages: [{ id: 'library', title: '图书室', panels: [{
-            title: '图书室', theme: 'library', width: 504, height: 360,
+            title: '图书室', theme: 'library', width: 744, height: 456,
             rooms: [
-                // 阅览室右侧双门通自习室与藏书区，左侧门为区域出口。
-                room('reading_room', 1, 1, 24, 28, {
-                    right: [...door(7), ...door(21)], left: door(14),
+                // 阅览室右侧双门通自习室与藏书区，左侧门为区域出口；桌椅分列两侧，中央留宽通道。
+                room('reading_room', 1, 1, 34, 36, {
+                    right: [...door(9), ...door(27)], left: door(18),
                 }, {
                     label: '阅览室', floor: 'carpet', decor: [
-                        rug(75, 154), table(30, 26), table(150, 26), table(30, 92), table(150, 92),
-                        table(30, 240), table(150, 240), table(30, 278), table(150, 278),
+                        table(50, 28), table(120, 28), table(260, 28), table(330, 28),
+                        table(50, 92), table(120, 92), table(260, 92), table(330, 92),
+                        table(50, 288), table(120, 288), table(260, 288), table(330, 288),
+                        table(50, 352), table(120, 352), table(260, 352), table(330, 352),
                     ],
                 }),
-                room('study_room', 25, 1, 16, 14, { left: door(7) }, {
-                    label: '自习室', floor: 'wood', decor: [table(24, 20), table(128, 20), table(24, 124), table(128, 124)],
+                // 自习室：自习桌成排，右侧留空通行。
+                room('study_room', 35, 1, 26, 18, { left: door(9) }, {
+                    label: '自习室', floor: 'wood', decor: [
+                        table(24, 20), table(104, 20), table(184, 20),
+                        table(24, 156), table(104, 156), table(184, 156),
+                    ],
                 }),
-                room('stacks', 25, 15, 16, 14, { left: door(7) }, {
+                // 藏书区：书柜成排靠边，中间过道。
+                room('stacks', 35, 19, 26, 18, { left: door(9) }, {
                     label: '藏书区', floor: 'wood', decor: [
-                        shelf(16, 14), shelf(108, 14), shelf(16, 128), shelf(108, 128),
+                        shelf(20, 20), shelf(104, 20), shelf(188, 20),
+                        shelf(20, 156), shelf(104, 156), shelf(188, 156),
                     ],
                 }),
             ],
-            notes: [{ x: 55, y: 180, text: '← 离开', exit: true }],
+            notes: [{ x: 55, y: 228, text: '← 离开', exit: true }],
         }] }],
     };
 }
@@ -294,48 +331,51 @@ function shopStreetLayout() {
     return {
         defaultPage: 'shop_street',
         pages: [{ id: 'shop_street', title: '商店街', panels: [{
-            title: '商店街', theme: 'shop_street', width: 780, height: 408,
-            // 街道与街心广场是露天地点，地面由地形层铺出；西端留一小段出口道路。
+            title: '商店街', theme: 'shop_street', width: 1008, height: 516,
+            // 街道与广场地面由地形铺出，西端留出口道路。
             terrain: [
-                terrain('paving', 1, 12, 48, 10),
-                terrain('road', 1, 15, 4, 4),
-                terrain('plaza', 49, 9, 15, 16),
+                terrain('paving', 1, 15, 64, 12),
+                terrain('road', 1, 19, 5, 4),
+                terrain('plaza', 65, 11, 18, 21), terrain('grass', 49, 27, 16, 14),
             ],
             rooms: [
-                // 上排店铺底边开门朝街，下排三店顶边开门朝街；街道西端为区域出口，东端接广场。
-                zone('street', 1, 12, 48, 10, {
+                // 街道是区域入口，沿用原有编号顺序。
+                zone('street', 1, 15, 64, 12, {
                     label: '街道',
-                    decor: [lamp(70, 60), lamp(220, 12), lamp(490, 60), bench(150, 96), bench(390, 96),
-                        tree(100, 10), tree(420, 12), flowerbed(250, 100), bin(96, 66)],
+                    decor: [lamp(30, 12), lamp(390, 12), lamp(746, 12), bench(180, 120), bench(520, 120),
+                        tree(66, 12), tree(700, 12), flowerbed(280, 118), bin(104, 12)],
                 }),
-                room('shop', 1, 1, 12, 11, { bottom: door(6) }, {
-                    label: '商店', floor: 'paving', decor: [shelf(36, 12), counter(20, 104)],
+                // 上排四店底边开门朝街，下排三店顶边开门朝街。
+                room('shop', 1, 1, 16, 14, { bottom: door(8) }, {
+                    label: '商店', floor: 'paving', decor: [shelf(16, 12), shelf(104, 12), counter(26, 132)],
                 }),
-                room('gift_shop', 13, 1, 12, 11, { bottom: door(6) }, {
-                    label: '礼品店', floor: 'paving', decor: [shelf(36, 12), counter(20, 104)],
+                room('gift_shop', 17, 1, 16, 14, { bottom: door(8) }, {
+                    label: '礼品店', floor: 'paving', decor: [shelf(16, 12), planter(144, 12), counter(26, 132)],
                 }),
-                room('flower_shop', 25, 1, 12, 11, { bottom: door(6) }, {
-                    label: '花店', floor: 'paving', decor: [planter(12, 12), planter(108, 12), counter(20, 104)],
+                room('flower_shop', 33, 1, 16, 14, { bottom: door(8) }, {
+                    label: '花店', floor: 'paving', decor: [planter(30, 12), planter(150, 12), counter(26, 132)],
                 }),
-                room('clothing_shop', 37, 1, 12, 11, { bottom: door(6) }, {
-                    label: '服装店', floor: 'paving', decor: [shelf(36, 12), counter(20, 104)],
+                room('clothing_shop', 49, 1, 16, 14, { bottom: door(8) }, {
+                    label: '服装店', floor: 'paving', decor: [shelf(16, 12), shelf(104, 12), counter(26, 132)],
                 }),
-                room('cafe', 1, 22, 12, 11, { top: door(6) }, {
-                    label: '咖啡馆', floor: 'wood', decor: [table(18, 20), table(94, 20), counter(20, 104)],
+                room('cafe', 1, 27, 16, 14, { top: door(8) }, {
+                    label: '咖啡馆', floor: 'wood', decor: [table(20, 20), table(140, 20), counter(26, 132)],
                 }),
-                room('snack_shop', 13, 22, 12, 11, { top: door(6) }, {
-                    label: '小吃店', floor: 'paving', decor: [counter(20, 12), counter(20, 104)],
+                room('snack_shop', 17, 27, 16, 14, { top: door(8) }, {
+                    label: '小吃店', floor: 'paving', decor: [bench(16, 18), table(140, 20), counter(26, 132)],
                 }),
-                room('dessert_shop', 25, 22, 12, 11, { top: door(6) }, {
-                    label: '甜品店', floor: 'paving', decor: [counter(20, 12), counter(20, 104)],
+                room('dessert_shop', 33, 27, 16, 14, { top: door(8) }, {
+                    label: '甜品店', floor: 'paving', decor: [table(20, 20), planter(146, 18), counter(26, 132)],
                 }),
-                zone('plaza', 49, 9, 15, 16, {
+                // 广场：喷泉靠上满足 y<60，灯、长椅沿边。
+                zone('plaza', 65, 11, 18, 21, {
                     label: '街心广场',
-                    decor: [fountain(70, 18), bench(20, 140), planter(130, 140),
-                        planter(20, 16), tree(132, 16), lamp(100, 128), flowerbed(56, 164)],
+                    decor: [fountain(74, 18), lamp(30, 12), lamp(174, 12), bench(30, 198), planter(150, 198), tree(30, 60)],
                 }),
             ],
-            notes: [{ x: 55, y: 204, text: '← 离开', exit: true }],
+            // 店铺南侧的绿化带只是环境景物，不属于可进入地点。
+            decor: [tree(620, 360), tree(708, 402), bush(650, 445)],
+            notes: [{ x: 55, y: 252, text: '← 离开', exit: true }],
         }] }],
     };
 }
@@ -345,29 +385,44 @@ function entertainmentCenterLayout() {
     return {
         defaultPage: 'entertainment_center',
         pages: [{ id: 'entertainment_center', title: '娱乐中心', panels: [{
-            title: '娱乐中心', theme: 'entertainment_center', width: 408, height: 408,
+            title: '娱乐中心', theme: 'entertainment_center', width: 648, height: 516,
             rooms: [
-                room('lobby', 1, 13, 32, 8, {
-                    top: [...door(8), ...door(24)], bottom: [...door(8), ...door(24)],
+                // 大厅：长凳靠边，中央保持通道畅通。
+                room('lobby', 1, 17, 52, 9, {
+                    top: [...door(11), ...door(37)], bottom: [...door(14), ...door(40)],
                     left: door(4),
                 }, {
-                    label: '大厅', floor: 'carpet',
-                    decor: [rug(117, 34), bench(20, 16), bench(294, 16), bench(20, 74), bench(294, 74)],
+                    label: '大厅', floor: 'carpet', decor: [bench(24, 16), bench(492, 16), bench(24, 76), bench(492, 76)],
                 }),
-                room('arcade', 1, 1, 16, 12, { bottom: door(8) }, {
-                    label: '游戏厅', floor: 'carpet', decor: [gameConsole(24, 12), gameConsole(138, 12)],
+                // 游戏厅：街机靠边成组，中间留活动空间。
+                room('arcade', 1, 1, 22, 16, { bottom: door(11) }, {
+                    label: '游戏厅', floor: 'carpet', decor: [
+                        gameConsole(24, 20), gameConsole(84, 20), gameConsole(192, 20),
+                        gameConsole(24, 132), gameConsole(192, 132),
+                    ],
                 }),
-                room('cinema', 17, 1, 16, 12, { bottom: door(8) }, {
-                    label: '电影院', floor: 'carpet', decor: [screen(41, 10), bench(24, 118), bench(100, 118)],
+                // 电影院：银幕居上，座位分三排，门前留空。
+                room('cinema', 23, 1, 30, 16, { bottom: door(15) }, {
+                    label: '电影院', labelAt: [180, 72], floor: 'carpet', decor: [
+                        screen(125, 14), bench(40, 108), bench(246, 108), bench(40, 136), bench(246, 136),
+                        bench(40, 164), bench(246, 164),
+                    ],
                 }),
-                room('tabletop', 1, 21, 16, 12, { top: door(8) }, {
-                    label: '桌游室', floor: 'wood', decor: [table(24, 14), table(130, 14), table(24, 92), table(130, 92)],
+                // 桌游室：方桌成组分布。
+                room('tabletop', 1, 26, 28, 16, { top: door(14) }, {
+                    label: '桌游室', floor: 'wood', decor: [
+                        table(30, 20), table(132, 20), table(252, 20),
+                        table(30, 136), table(132, 136), table(252, 136),
+                    ],
                 }),
-                room('karaoke', 17, 21, 16, 12, { top: door(8) }, {
-                    label: 'KTV', floor: 'carpet', decor: [speaker(24, 12), speaker(130, 12), sofa(24, 116)],
+                // KTV：沙发与音响成组，留出舞池空间。
+                room('karaoke', 29, 26, 24, 16, { top: door(12) }, {
+                    label: 'KTV', floor: 'carpet', decor: [
+                        sofa(30, 20), speaker(120, 20), speaker(228, 20), sofa(30, 136), rug(110, 136),
+                    ],
                 }),
             ],
-            notes: [{ x: 55, y: 204, text: '← 离开', exit: true }],
+            notes: [{ x: 55, y: 252, text: '← 离开', exit: true }],
         }] }],
     };
 }
@@ -377,30 +432,32 @@ function publicBathLayout() {
     return {
         defaultPage: 'public_bath',
         pages: [{ id: 'public_bath', title: '公共浴场', panels: [{
-            title: '公共浴场', theme: 'public_bath', width: 648, height: 312,
+            title: '公共浴场', theme: 'public_bath', width: 840, height: 432,
             rooms: [
-                room('lobby', 1, 1, 14, 12, {
-                    bottom: door(7), right: door(6), left: door(6),
+                room('lobby', 1, 1, 18, 17, {
+                    bottom: door(9), right: door(8), left: door(8),
                 }, {
-                    label: '前厅', floor: 'paving', decor: [bench(12, 12), bench(94, 12), table(58, 116)],
+                    label: '前厅', floor: 'paving', decor: [bench(24, 24), bench(132, 24), table(86, 140)],
                 }),
-                room('rest_area', 1, 13, 14, 12, { top: door(7), right: door(6) }, {
-                    label: '休息室', floor: 'wood', decor: [sofa(16, 12), bench(16, 120), table(100, 116)],
+                room('rest_area', 1, 18, 18, 17, { top: door(9), right: door(8) }, {
+                    label: '休息室', floor: 'wood', decor: [sofa(24, 24), bench(24, 150), table(150, 146)],
                 }),
-                room('changing_room', 15, 1, 18, 24, {
-                    left: [...door(6), ...door(18)], right: door(12),
+                // 更衣间柜子集中靠上下边与侧边，中间留出通道。
+                room('changing_room', 19, 1, 18, 34, {
+                    left: [...door(8), ...door(25)], right: door(17),
                 }, {
                     label: '更衣间', floor: 'paving', decor: [
-                        locker(20, 20), locker(124, 20),
-                        locker(20, 228), locker(124, 228),
+                        locker(24, 18), locker(108, 18),
+                        locker(24, 336), locker(108, 336),
                     ],
                 }),
-                room('bath_pool', 33, 5, 20, 16, { left: door(8) }, {
-                    label: '大浴池', floor: 'paving', decor: [pool(24, 16), steam(60, 20), steam(150, 30), wave(40, 70), wave(160, 90),
-                        bench(24, 150), planter(180, 150)],
+                // 大浴池扩大：池居中，热气水纹贴边，池边走道留空。
+                room('bath_pool', 37, 4, 32, 28, { left: door(14) }, {
+                    label: '大浴池', floor: 'paving', decor: [pool(32, 46), steam(72, 30), steam(296, 36), wave(66, 198), wave(292, 198),
+                        bench(24, 288), planter(330, 288)],
                 }),
             ],
-            notes: [{ x: 42, y: 84, text: '← 离开', exit: true }],
+            notes: [{ x: 55, y: 108, text: '← 离开', exit: true }],
         }] }],
     };
 }
@@ -410,20 +467,23 @@ function medicalCenterLayout() {
     return {
         defaultPage: 'medical_center',
         pages: [{ id: 'medical_center', title: '医疗中心', panels: [{
-            title: '医疗中心', theme: 'medical_center', width: 504, height: 204,
+            title: '医疗中心', theme: 'medical_center', width: 648, height: 324,
             rooms: [
-                room('clinic', 1, 1, 18, 15, { right: door(7), left: door(7) }, {
+                // 医务室：诊疗床与十字标记靠边，工作台贴墙，中间留诊疗通道。
+                room('clinic', 1, 1, 21, 25, { right: door(12), left: door(12) }, {
                     label: '医务室', floor: 'paving', decor: [
-                        bed(16, 14), bed(90, 14), medicalCross(150, 14), counter(16, 128),
+                        bed(16, 20), bed(112, 20), medicalCross(196, 20), counter(16, 252),
                     ],
                 }),
-                room('recovery_room', 19, 1, 22, 15, { left: door(7) }, {
+                // 休养室：床位沿墙分布，中央通道保持宽敞。
+                room('recovery_room', 22, 1, 31, 25, { left: door(12) }, {
                     label: '休养室', floor: 'paving', decor: [
-                        bed(20, 14), bed(100, 14), bed(20, 128), bed(100, 128),
+                        bed(24, 20), bed(128, 20), bed(232, 20),
+                        bed(24, 256), bed(128, 256), bed(232, 256),
                     ],
                 }),
             ],
-            notes: [{ x: 50, y: 96, text: '← 离开', exit: true }],
+            notes: [{ x: 50, y: 156, text: '← 离开', exit: true }],
         }] }],
     };
 }
@@ -492,58 +552,63 @@ function parkLayout() {
     return {
         defaultPage: 'park',
         pages: [{ id: 'park', title: '港区公园', panels: [{
-            title: '港区公园', theme: 'park', width: 600, height: 408,
+            title: '港区公园', theme: 'park', width: 1008, height: 600,
             terrain: [
-                terrain('grass', 1, 1, 48, 32),
-                terrain('lake', 30, 23, 18, 10, '45%'),
-                terrain('grass', 38, 27, 3, 2, '50%'),
-                terrain('plaza', 1, 14, 8, 3),
-                terrain('hedge', 1, 1, 47, 1),
-                terrain('hedge', 1, 2, 1, 12),
-                terrain('hedge', 1, 17, 1, 16),
-                terrain('hedge', 48, 1, 1, 32),
+                // 底图：草地、湖（东南）、湖心岛，广场在西门内侧。
+                terrain('grass', 1, 1, 82, 48),
+                terrain('plaza', 4, 6, 10, 6, '35%'),
+                terrain('lawn', 45, 4, 35, 13, '24px'),
+                terrain('soil', 71, 3, 10, 7, '10px'),
+                terrain('plaza', 12, 28, 12, 8, '12px'),
+                terrain('lake', 51, 30, 30, 18, '45%'),
+                terrain('grass', 65, 38, 4, 3, '50%'),
+                terrain('plaza', 1, 12, 8, 4),
+                // 树篱围合：北、西（留西门缺口）、南、东。
+                terrain('hedge', 1, 1, 82, 1),
+                terrain('hedge', 1, 2, 1, 10),
+                terrain('hedge', 1, 16, 1, 32),
+                terrain('hedge', 1, 48, 82, 1),
+                terrain('hedge', 83, 1, 1, 48),
             ],
-            // 小径：西门进入后沿外圈绕行一周，串起花园、草坪、湖畔与凉亭；支路通向湖岸。
+            // 小径连接四个地点，并向湖的西岸延伸，避免穿过水面。
             paths: [
-                trail([1, 15], [7, 15]),
-                trail([7, 14], [43, 14], [43, 19], [23, 19], [23, 30], [7, 30], [7, 14]),
-                trail([23, 22], [29, 22]),
+                trail([1, 14], [9, 14], [9, 20], [69, 20], [69, 27], [28, 27], [28, 42], [9, 42], [9, 20]),
+                trail([9, 14], [7, 11]),
+                trail([47, 27], [47, 34], [50, 34]),
             ],
             rooms: [
-                zone('garden', 1, 1, 24, 16, {
+                // 花园：花坛与喷泉集中西侧，灯和长椅沿路布置。
+                zone('garden', 1, 1, 39, 23, {
                     label: '花园',
-                    decor: [flowerbed(24, 20), flowerbed(200, 20), fountain(24, 56), lamp(96, 22), lamp(200, 60),
-                        bench(100, 50), tree(216, 66), bush(208, 120), flowerbed(200, 136),
-                        sign(10, 102), bike(64, 104), flowerbed(76, 140), stones(144, 150), bin(12, 170)],
+                    decor: [flowerbed(16, 24), flowerbed(96, 24), flowerbed(150, 82), flowerbed(115, 118), fountain(48, 72),
+                        lamp(132, 164), bench(16, 194), tree(300, 40)],
                 }),
-                zone('lawn', 25, 1, 24, 16, {
+                // 草坪：秋千滑梯放东北远端，其余保持大片开阔草地，仅留少量树。
+                zone('lawn', 40, 1, 43, 23, {
                     label: '草坪',
-                    decor: [swing(20, 14), slide(72, 10), bench(110, 20), pine(190, 14), tree(244, 44),
-                        tree(178, 104), bush(40, 130), log(56, 100), lamp(84, 124), mat(130, 134)],
+                    decor: [swing(380, 36), slide(452, 40), pine(484, 176), tree(312, 216)],
                 }),
-                zone('pavilion', 1, 17, 24, 16, {
+                // 凉亭：亭与桌椅成一组，四周留白。
+                zone('pavilion', 1, 24, 39, 25, {
                     label: '凉亭',
-                    decor: [pavilion(102, 6), table(128, 30), bench(190, 30), lantern(94, 78), lantern(188, 78),
-                        tree(28, 108), bush(206, 112), stones(118, 138)],
+                    decor: [pavilion(140, 60), table(236, 84), bench(120, 172)],
                 }),
-                // 湖畔的标记放在西岸，湖面与其中的小岛在东南。
-                zone('lakefront', 25, 17, 24, 16, {
-                    label: '湖畔', labelAt: [30, 96],
-                    decor: [bench(80, 28), stones(52, 52), reeds(70, 76), reeds(110, 56), lantern(88, 102),
-                        duck(196, 92), duck(140, 156), lotus(150, 110), lotus(220, 160), lotus(120, 90),
-                        tree(226, 40), pine(34, 126)],
+                // 湖畔：标签在西岸；湖面点缀莲叶与鸭，西岸芦苇，岛上有树、边缘成片绿化。
+                zone('lakefront', 40, 24, 43, 25, {
+                    label: '湖畔', labelAt: [50, 96],
+                    decor: [bench(16, 48), reeds(132, 76), lantern(103, 112), pine(36, 224), tree(72, 228), bush(108, 224),
+                        lotus(200, 132), lotus(252, 168), duck(300, 144), duck(228, 204),
+                        tree(300, 172)],
                 }),
             ],
-            // 面板级景物：树篱内侧的树木与灌木、南面的林带、湖中岛上的树、西门外的告示牌。
+            // 面板级景物：岛上的树、南缘林带，其余保持留白。
             decor: [
-                tree(122, 22), pine(150, 24), bush(176, 40), tree(522, 22), bush(556, 34),
-                tree(552, 92), bush(548, 150), pine(544, 196),
-                tree(104, 366), pine(150, 362), bush(196, 372), tree(240, 366), pine(290, 366),
-                tree(460, 318),
+                pine(796, 156), bush(800, 252), tree(844, 232),
+                tree(140, 536), pine(200, 540), bush(260, 536),
             ],
             notes: [
-                { x: 55, y: 164, text: '← 离开', exit: true },
-                { x: 408, y: 342, text: '湖' },
+                { x: 55, y: 168, text: '← 离开', exit: true },
+                { x: 874, y: 538, text: '湖' },
             ],
         }] }],
     };
@@ -556,61 +621,59 @@ function harborLayout() {
     return {
         defaultPage: 'harbor',
         pages: [{ id: 'harbor', title: '港区码头', panels: [{
-            title: '港区码头', theme: 'harbor', width: 600, height: 408,
+            title: '港区码头', theme: 'harbor', width: 1008, height: 600,
             terrain: [
-                terrain('sea', 1, 1, 48, 32),
-                terrain('grass', 1, 1, 24, 12),
-                terrain('plaza', 1, 13, 26, 16),
-                // 岸沿：陆地与广场朝水的一侧，以及东缘的防波堤。
-                terrain('quay', 25, 1, 1, 12),
-                terrain('quay', 25, 13, 2, 1),
-                terrain('quay', 27, 13, 1, 16),
-                terrain('quay', 1, 29, 27, 1),
-                terrain('quay', 48, 3, 1, 23),
-                terrain('wood', 27, 17, 12, 8),
-                terrain('road', 1, 20, 6, 4),
+                // 底图：海面、西北草地、广场；栈桥接停泊区，窄码头与两条停靠平台伸向东侧。
+                terrain('sea', 1, 1, 82, 48),
+                terrain('grass', 1, 1, 36, 16),
+                terrain('plaza', 1, 17, 40, 24),
+                terrain('wood', 41, 23, 16, 11),
+                terrain('wood', 57, 8, 3, 36),
+                terrain('wood', 60, 14, 14, 4),
+                terrain('wood', 60, 32, 14, 4),
+                // 岸沿：草地与广场朝水一侧、南缘，以及东侧防波堤。
+                terrain('quay', 36, 1, 1, 15),
+                terrain('quay', 1, 16, 37, 1),
+                terrain('quay', 41, 17, 1, 6), terrain('quay', 41, 34, 1, 7),
+                terrain('quay', 1, 41, 40, 1),
+                terrain('quay', 82, 2, 1, 20),
+                // 西侧公路，出口在其旁。
+                terrain('road', 1, 27, 6, 4),
             ],
             rooms: [
-                room('commission_office', 4, 3, 15, 10, { bottom: door(8) }, {
-                    label: '委托中心', labelAt: [90, 66], floor: 'carpet',
-                    decor: [desk(8, 10), shelf(100, 12), planter(150, 44), table(16, 96), table(140, 96)],
+                // 委托中心：柜、桌、书架与小桌靠边摆放，中间留空。
+                room('commission_office', 7, 4, 21, 13, { bottom: door(10) }, {
+                    label: '委托中心', floor: 'carpet',
+                    decor: [locker(16, 12), desk(166, 12), shelf(16, 124), table(208, 128)],
                 }),
-                zone('plaza', 1, 13, 26, 16, {
+                // 广场：西侧入口与休息设施清晰，货物成组集中在东侧。
+                zone('plaza', 1, 17, 40, 24, {
                     label: '码头广场',
-                    decor: [lamp(40, 12), planter(60, 14), bench(12, 48), bin(100, 60), stack(198, 10),
-                        stack(244, 12), cargo(200, 40), barrel(236, 42), anchor(236, 120),
-                        bollard(292, 16), bollard(292, 60), lifebuoy(282, 80), bollard(292, 104),
-                        lamp(280, 118), bollard(292, 148), stack(250, 164),
-                        planter(52, 148), kiosk(76, 146), bench(120, 150), flowerbed(124, 172),
-                        cargo(200, 168), barrel(226, 172)],
+                    decor: [kiosk(32, 198), bench(32, 242), lamp(42, 30), lamp(450, 30), planter(82, 24),
+                        stack(348, 30), stack(402, 30), cargo(348, 64), barrel(394, 64),
+                        cargo(348, 220), stack(402, 220), barrel(356, 252)],
                 }),
-                zone('pier', 27, 17, 12, 8, {
+                // 栈桥：吊机与少量货物、系缆桩。
+                zone('pier', 41, 23, 16, 11, {
                     label: '栈桥',
-                    decor: [crane(8, 6), lamp(102, 8), bollard(48, 8), bollard(120, 8), rod(100, 36),
-                        cargo(12, 62), barrel(52, 76), lamp(126, 66)],
+                    decor: [crane(12, 12), cargo(142, 16), barrel(142, 100), bollard(12, 108), bollard(164, 108)],
                 }),
-                zone('berths', 39, 5, 10, 24, {
+                // 停泊区：两艘轮船靠平台，少量浮标。
+                zone('berths', 57, 8, 26, 36, {
                     label: '停泊区',
-                    decor: [ship(6, 36), boat(6, 78), ship(6, 200), boat(6, 238),
-                        buoy(6, 12), buoy(96, 150), buoy(104, 70)],
+                    decor: [ship(56, 38), ship(56, 338), buoy(232, 42), buoy(252, 368)],
                 }),
             ],
-            // 面板级景物：陆地上的树木与灌木、灯塔、海面上的波浪、海鸥与海豚。
+            // 面板级景物：陆地成组树木、灯塔、防波堤端灯塔旁的浪、海鸥与海豚。
             decor: [
-                bush(56, 14), bush(104, 16), bush(160, 14), bush(206, 16),
-                tree(14, 44), bush(10, 96), pine(258, 44), tree(240, 86), bush(256, 124),
-                lighthouse(568, 36),
-                wave(340, 36), wave(400, 24), wave(470, 44), wave(524, 30), wave(360, 84), wave(434, 100),
-                wave(520, 78), wave(350, 136), wave(420, 148), wave(500, 130), wave(548, 160),
-                wave(380, 186), wave(454, 180), wave(500, 240), wave(480, 336),
-                wave(30, 380), wave(110, 380), wave(200, 372), wave(260, 382), wave(330, 370),
-                wave(410, 378), wave(474, 362), wave(556, 350), boat(150, 358),
-                gull(392, 60), gull(486, 84), gull(440, 200), gull(466, 236), gull(400, 292), gull(544, 66),
-                dolphin(562, 330), dolphin(72, 368),
+                tree(44, 48), pine(40, 100), bush(44, 148), tree(368, 44),
+                lighthouse(974, 28),
+                wave(700, 60), wave(780, 96), wave(860, 60), wave(730, 280), wave(850, 260), wave(760, 480),
+                gull(720, 140), gull(880, 200), gull(900, 448),
+                dolphin(900, 360), dolphin(660, 520),
             ],
             notes: [
-                { x: 55, y: 252, text: '← 离开', exit: true },
-                { x: 520, y: 384, text: '海' },
+                { x: 55, y: 348, text: '← 离开', exit: true },
             ],
         }] }],
     };
