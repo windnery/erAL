@@ -615,6 +615,7 @@ function parkLayout() {
             ],
             notes: [
                 { x: 55, y: 168, text: '← 离开', exit: true },
+                { x: 360, y: 420, text: '喷泉' },
                 { x: 874, y: 538, text: '湖' },
             ],
         }] }],
