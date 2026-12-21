@@ -1,6 +1,7 @@
 """锻炼与看海的活动、指令、数值结算及存档回归验证。"""
 import json
 
+from game_engine.utils.text_color import c_resource_delta
 import pytest
 
 from game_engine.activities.leisure import SeaWatch, Workout
@@ -43,8 +44,8 @@ def test_solo_workout_command(world):
     before, start = _maxima(player), world.time_manager.get_total_minutes()
     palam_before = dict(player.palam)
     result = cm.do_cmd('workout')
-    assert any('最大体力+' in line for line in result)
-    assert any('最大气力+' in line for line in result)
+    assert any('最大体力[[c:#50c878]]+' in line for line in result)
+    assert any('最大气力[[c:#50c878]]+' in line for line in result)
     assert player.get_stamina() == 750 and player.get_energy() == 650
     _assert_growth(player, before)
     assert player.palam != palam_before
@@ -138,12 +139,12 @@ def test_sea_watch_commands_restore_energy(world):
     assert npc.get_energy() == npc_energy + SeaWatch.progress_delta(npc.get_max_energy() // 20, 10, 20, 30)
     assert player.get_stamina() == npc.get_stamina() == 1000
     assert world.time_manager.get_total_minutes() - start == 20
-    assert any(f'气力+{expected}' in line for line in result)
+    assert any(c_resource_delta('气力', expected) in line for line in result)
     player.set_energy(player.get_max_energy())
     assert 'sea_watch' in {c['key'] for c in cm.get_act_com()}
     result = cm.do_cmd('sea_watch')
     assert player.get_energy() == player.get_max_energy()
-    assert any(f'气力+{player.get_max_energy() // 20}' in line for line in result)
+    assert any(c_resource_delta('气力', player.get_max_energy() // 20) in line for line in result)
 
 
 def test_workout_cancels_if_remaining_cost_unaffordable(world):

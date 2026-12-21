@@ -2,6 +2,7 @@
 
 import json
 
+from game_engine.utils.text_color import c_resource_delta
 import pytest
 
 
@@ -34,8 +35,8 @@ def test_solo_meal_requires_hunger_and_location(world):
     player.set_energy(player.get_max_energy() - 10)
     start = world.time_manager.get_total_minutes()
     messages = commands.do_cmd('eat')
-    assert any(f'体力+{player.get_max_stamina() // 10}' in msg
-               and f'气力+{player.get_max_energy() // 5}' in msg for msg in messages)
+    assert any(c_resource_delta('体力', player.get_max_stamina() // 10) in msg
+               and c_resource_delta('气力', player.get_max_energy() // 5) in msg for msg in messages)
     assert world.time_manager.get_total_minutes() - start == 30
     assert player.get_stamina() == player.get_max_stamina()
     assert player.get_energy() == player.get_max_energy()

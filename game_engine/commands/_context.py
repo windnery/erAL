@@ -7,7 +7,7 @@ from config.attr_defs import ATTR_DEFS
 from game_engine.models.presentation import MessageResult
 from game_engine.models.player import Player
 from game_engine.models.shipgirl import ShipGirl
-from game_engine.utils.text_color import c_danger, c_notice, color_text
+from game_engine.utils.text_color import c_notice, c_resource_delta, color_text
 
 if TYPE_CHECKING:
     from world import World
@@ -78,9 +78,9 @@ class CommandContext:
         )
         for info in sorted_items:
             if info['stamina'] > 0:
-                lines.append(c_danger(f"体力-{info['stamina']}") + f" ({info['name']})")
+                lines.append(c_resource_delta("体力", -info['stamina']) + f" ({info['name']})")
             if info['energy'] > 0:
-                lines.append(c_danger(f"气力-{info['energy']}") + f" ({info['name']})")
+                lines.append(c_resource_delta("气力", -info['energy']) + f" ({info['name']})")
         self.blocks['stamina'] = lines
 
     def recover(self, stamina: int = 0, energy: int = 0):

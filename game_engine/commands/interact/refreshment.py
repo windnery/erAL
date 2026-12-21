@@ -9,7 +9,7 @@ from game_engine.commands._common import favor_trust_proc, new_source, say_chara
 from game_engine.commands._context import CommandContext
 from game_engine.managers.MapManager import MapManager
 from game_engine.models.refreshment import PRODUCTS, SHOP_TAGS, Refreshment
-from game_engine.utils.text_color import c_recover
+from game_engine.utils.text_color import c_resource_delta
 
 if TYPE_CHECKING:
     from game_engine.models.character import Character
@@ -91,11 +91,11 @@ def _apply_product(ctx: CommandContext, chara: Character, product: Refreshment):
     chara.set_energy(chara.get_energy() + energy)
     product.apply_completion(chara)
     changes = [
-        f'{name}+{amount}' for name, amount in (('体力', stamina), ('气力', energy))
+        c_resource_delta(name, amount) for name, amount in (('体力', stamina), ('气力', energy))
         if amount > 0
     ]
     if changes:
-        ctx.say_block('stamina', f'{chara.name} ' + c_recover(' '.join(changes)))
+        ctx.say_block('stamina', f'{chara.name} ' + ' '.join(changes))
 
 
 def _purchase(world: World, product: Refreshment, npc: ShipGirl | None = None):

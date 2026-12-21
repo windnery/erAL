@@ -1,6 +1,7 @@
 """活动情境指令、进行中恢复与住所门禁的回归验证。"""
 
 import json
+from game_engine.utils.text_color import c_resource_delta
 import pytest
 
 from game_engine.activities.daily import Eat, Read
@@ -83,8 +84,8 @@ def test_situational_commands_follow_selected_activity(world):
     world.player.set_energy(before_energy)
     assert 'read_together' in keys() and 'eat_together' not in keys()
     messages = world.command_manager.do_cmd('read_together', npc.id)
-    assert not any('体力-' in line and world.player.name in line for line in messages)
-    assert any('气力-40' in line for line in messages)
+    assert not any('体力[[c:#ff0000]]-' in line and world.player.name in line for line in messages)
+    assert any(c_resource_delta('气力', -40) in line for line in messages)
     assert world.player.get_stamina() == before_stamina
     assert world.player.get_energy() == before_energy - 40
     assert am.activities[npc.id].id == 'free'

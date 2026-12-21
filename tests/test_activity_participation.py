@@ -1,6 +1,7 @@
 """统一活动时长分段结算，验证中途参与、舍入、饥饿及存档。"""
 import json
 
+from game_engine.utils.text_color import c_resource_delta
 import pytest
 
 from game_engine.activities.daily import Eat, Read, Snack
@@ -53,7 +54,7 @@ def test_meal_join_23_minutes_and_independent_effects(world):
     assert npc.get_stamina() == 700 and npc.get_energy() == 900
     assert npc.hungry == 0
     assert player.hungry == 70
-    assert any('体力+153' in line for line in result)
+    assert any(c_resource_delta('体力', 153) in line for line in result)
     assert world.activity_manager.activities[npc.id].id == 'free'
 
 

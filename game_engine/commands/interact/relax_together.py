@@ -11,7 +11,7 @@ from game_engine.commands._common import (
 )
 from game_engine.data_pipeline.common_src_modify import common_src_modify
 from game_engine.data_pipeline.mood.mood_calc import apply_activity_completion_mood
-from game_engine.utils.text_color import c_recover
+from game_engine.utils.text_color import c_resource_delta
 
 from ...models.shipgirl import ShipGirl
 
@@ -88,7 +88,8 @@ def relax_together(world: World, option: str):
     ctx.consume(energy=energy_cost, chara=npc)
     ctx.say_block(
         "stamina",
-        f"{world.player.name} " + c_recover(f"体力+{stamina_recovery} 气力+{energy_recovery}"),
+        f"{world.player.name} {c_resource_delta('体力', stamina_recovery)} "
+        f"{c_resource_delta('气力', energy_recovery)}",
     )
 
     # 处理好感和信赖

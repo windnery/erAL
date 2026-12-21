@@ -7,7 +7,7 @@ from game_engine.models.activity import Activity
 from game_engine.models.shipgirl import ShipGirl
 from game_engine.data_pipeline.mood.mood_calc import apply_activity_completion_mood
 from game_engine.models.activity_preferences import get_base_weight
-from game_engine.utils.text_color import c_danger, c_recover
+from game_engine.utils.text_color import c_resource_delta
 
 
 class DailyActivity(Activity):
@@ -45,8 +45,8 @@ class DailyActivity(Activity):
             if not delta:
                 continue
             text = f"{name}{delta:+d}"
-            if name in ("体力", "气力"):
-                text = c_recover(text) if delta > 0 else c_danger(text)
+            if name in ("体力", "气力", "精力"):
+                text = c_resource_delta(name, delta)
             parts.append(text)
         return "，".join(parts)
 
@@ -84,9 +84,9 @@ class DailyActivity(Activity):
             ("气力", energy_delta, sg.get_energy() - before_energy),
         ):
             if delta > 0:
-                changes.append(c_recover(f"{name}{delta:+d}"))
+                changes.append(c_resource_delta(name, delta))
             elif actual < 0:
-                changes.append(c_danger(f"{name}{actual:+d}"))
+                changes.append(c_resource_delta(name, actual))
         return f"{sg.name} 正在{self.activity_name} {' '.join(changes)}" if changes else ""
 
     def resource_totals(self, chara) -> tuple[int, int]:

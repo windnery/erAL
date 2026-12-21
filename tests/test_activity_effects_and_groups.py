@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """活动效果与食堂闲聊群组测试：覆盖共享实例、存档往返和数值结算。"""
 import json
+from game_engine.utils.text_color import c_resource_delta
 import pytest
 
 import game_engine.managers.activity_manager as activity_mod
@@ -252,7 +253,7 @@ def test_daily_activity_effects_on_complete(world, monkeypatch):
 
     eat = Eat("eat", am.time_manager.get_total_minutes())
     first = eat.tick(z23, 5)
-    assert '体力+' in first and '气力+' in first
+    assert '体力[[c:#50c878]]+' in first and '气力[[c:#50c878]]+' in first
     assert '饥饿' not in first
     assert z23.hungry == 500 - (500 + eat.total_duration) * 5 // eat.total_duration
     assert z23.get_stamina() > stamina_before
@@ -272,8 +273,8 @@ def test_daily_activity_effects_on_complete(world, monkeypatch):
     full_meal = Eat("eat", am.time_manager.get_total_minutes())
     # 满值时 tick 仍显示体力/气力的目标恢复量，只是实际数值不溢出。
     msg = full_meal.tick(z23, full_meal.duration)
-    assert f'体力+{z23.get_max_stamina() // 10}' in msg
-    assert f'气力+{z23.get_max_energy() // 5}' in msg
+    assert c_resource_delta('体力', z23.get_max_stamina() // 10) in msg
+    assert c_resource_delta('气力', z23.get_max_energy() // 5) in msg
     full_meal.on_end(z23)
     assert z23.get_stamina() == z23.get_max_stamina()
     assert z23.get_energy() == z23.get_max_energy()
@@ -283,8 +284,8 @@ def test_daily_activity_effects_on_complete(world, monkeypatch):
     z23.set_energy(z23.get_max_energy())
     near_meal = Eat("eat", am.time_manager.get_total_minutes())
     msg = near_meal.tick(z23, near_meal.duration // 2)
-    assert f'体力+{z23.get_max_stamina() // 10 * (near_meal.total_duration // 2) // near_meal.total_duration}' in msg
-    assert f'气力+{z23.get_max_energy() // 5 * (near_meal.total_duration // 2) // near_meal.total_duration}' in msg
+    assert c_resource_delta('体力', z23.get_max_stamina() // 10 * (near_meal.total_duration // 2) // near_meal.total_duration) in msg
+    assert c_resource_delta('气力', z23.get_max_energy() // 5 * (near_meal.total_duration // 2) // near_meal.total_duration) in msg
     assert z23.get_stamina() == z23.get_max_stamina()
     assert z23.get_energy() == z23.get_max_energy()
 

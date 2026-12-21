@@ -32,7 +32,7 @@ class Palette:
     # 提示
     NOTICE: Final[str] = "#ffd400"
 
-    # 危险 / 严重惩罚 / 体力气力消耗 (红色系)
+    # 危险 / 严重惩罚 / 体力气力精力消耗 (红色系)
     DANGER: Final[str] = "#ff0000"
 
     # 射精 / 纯白高亮 (纯白/亮白系)
@@ -96,8 +96,14 @@ def c_notice(text: str) -> str:
 
 
 def c_danger(text: str) -> str:
-    """危险 / 严重惩罚 / 昏倒 / 体力气力消耗高亮（红色）"""
+    """危险 / 严重惩罚 / 昏倒 / 体力气力精力消耗高亮（红色）"""
     return color_text(text, Palette.DANGER)
+
+
+def c_resource_delta(name: str, delta: int) -> str:
+    """属性名称保持正文色，仅对带正负号的数值使用红色或绿色。"""
+    value = f"{delta:+d}"
+    return name + (c_danger(value) if delta < 0 else c_recover(value))
 
 
 def c_ejaculation(text: str) -> str:

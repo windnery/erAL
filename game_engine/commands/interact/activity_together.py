@@ -13,7 +13,7 @@ from game_engine.commands._common import (
 from game_engine.data_pipeline.common_src_modify import common_src_modify
 from game_engine.managers.MapManager import MapManager
 from game_engine.models.schedule import first_schedule_offset
-from game_engine.utils.text_color import c_recover
+from game_engine.utils.text_color import c_resource_delta
 
 from .._commands import register_cmd
 from .._context import CommandContext
@@ -95,7 +95,8 @@ def eat_together(world: World, option: str):
     # 显示原始计算恢复量（即使已满值也照常显示）
     ctx.say_block(
         "stamina",
-        f"{player.name} " + c_recover(f"体力+{stamina_delta} 气力+{energy_delta}"),
+        f"{player.name} {c_resource_delta('体力', stamina_delta)} "
+        f"{c_resource_delta('气力', energy_delta)}",
     )
     _finish(ctx, npc, minutes)
     # 只减少实际进食时长的饥饿量，保留自然增长及未食用部分。

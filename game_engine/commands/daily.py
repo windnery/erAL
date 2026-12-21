@@ -9,7 +9,7 @@ from game_engine.commands._common import work_abl_modifier
 from game_engine.commands._context import CommandContext
 from data.time.time_data import COMMAND_TIME_DATA
 from game_engine.data_pipeline.exp_calc import exp_calc
-from game_engine.utils.text_color import c_recover
+from game_engine.utils.text_color import c_recover, c_resource_delta
 
 if TYPE_CHECKING:
     from world import World
@@ -77,7 +77,11 @@ def nap(world: World, option=None):
     energy_recovered = max(0, int(player.get_max_energy() * 0.25) + randint(-80, 100))
     ctx.recover(stamina=stamina_recovered, energy=energy_recovered)
 
-    ctx.say_block('stamina', "小睡了一会儿，" + c_recover(f"恢复了{stamina_recovered}点体力和{energy_recovered}点气力"))
+    ctx.say_block(
+        'stamina',
+        f"小睡了一会儿，恢复了{c_recover(str(stamina_recovered))}点体力和"
+        f"{c_recover(str(energy_recovered))}点气力",
+    )
     return ctx.result()
 
 
@@ -112,8 +116,10 @@ def eat(world: World, option=None):
     player.hungry = 0
     player.hunger_natural_change(world.time_manager.get_total_minutes() - meal_end)
 
-    ctx.say_block('stamina', f'{player.name} ' + c_recover(
-        f'体力+{stamina_total} 气力+{energy_total}'))
+    ctx.say_block(
+        'stamina', f'{player.name} {c_resource_delta("体力", stamina_total)} '
+        f'{c_resource_delta("气力", energy_total)}',
+    )
     return ctx.result()
 
 

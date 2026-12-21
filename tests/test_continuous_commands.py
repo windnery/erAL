@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 import pytest
 from config.chara_config import PLAYER_ID
-from game_engine.utils.text_color import Palette, c_danger
+from game_engine.utils.text_color import Palette, c_resource_delta
 
 
 @pytest.fixture(autouse=True)
@@ -257,14 +257,14 @@ def test_continuous_source_halved_and_consumption(world, z23_nearby):
     # 5) 体力与气力消耗按角色合并展示，无重复行
     stamina_lines = [
         line for line in res2
-        if line.startswith((f'[[c:{Palette.DANGER}]]体力-', f'[[c:{Palette.DANGER}]]气力-'))
+        if line.startswith((f'体力[[c:{Palette.DANGER}]]-', f'气力[[c:{Palette.DANGER}]]-'))
     ]
     # 指挥官: 体力-10, 气力-10; Z23: 体力-5, 气力-70
     assert stamina_lines == [
-        c_danger('体力-10') + ' (指挥官)',
-        c_danger('气力-10') + ' (指挥官)',
-        c_danger('体力-5') + ' (Z23)',
-        c_danger('气力-70') + ' (Z23)'
+        c_resource_delta('体力', -10) + ' (指挥官)',
+        c_resource_delta('气力', -10) + ' (指挥官)',
+        c_resource_delta('体力', -5) + ' (Z23)',
+        c_resource_delta('气力', -70) + ' (Z23)'
     ]
 
 

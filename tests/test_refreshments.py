@@ -2,6 +2,7 @@
 
 import json
 
+from game_engine.utils.text_color import c_resource_delta
 from game_engine.managers import ACTIVITY_REGISTRY
 from game_engine.models.refreshment import PRODUCTS, SHOP_TAGS
 
@@ -54,7 +55,7 @@ def test_solo_consumption_and_invalid_orders(world):
     assert world.time_manager.get_total_minutes() == start
     messages = cm.do_cmd('buy_refreshment', product.id)
     stamina, energy = product.resource_totals(player)
-    assert any(f'体力+{stamina}' in line and f'气力+{energy}' in line for line in messages)
+    assert any(c_resource_delta('体力', stamina) in line and c_resource_delta('气力', energy) in line for line in messages)
     assert any(f'资金-{product.price}' in line for line in messages)
     assert player.get_money() == 0
     assert player.get_stamina() == player.get_max_stamina()

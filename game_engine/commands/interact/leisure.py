@@ -23,7 +23,7 @@ from game_engine.commands._common import (
 )
 from game_engine.data_pipeline.common_src_modify import common_src_modify
 from game_engine.data_pipeline.mood.mood_calc import apply_activity_completion_mood
-from game_engine.utils.text_color import c_recover
+from game_engine.utils.text_color import c_resource_delta
 
 from .._commands import register_cmd
 from .._context import CommandContext
@@ -57,8 +57,8 @@ def _show_growth(
 
 def _show_growth_delta(ctx: CommandContext, chara: Character, stamina: int, energy: int):
     ctx.say_block(
-        'stamina', f'最大体力+{stamina} ({chara.name})',
-        f'最大气力+{energy} ({chara.name})',
+        'stamina', f'{c_resource_delta("最大体力", stamina)} ({chara.name})',
+        f'{c_resource_delta("最大气力", energy)} ({chara.name})',
     )
 
 
@@ -176,7 +176,7 @@ def sea_watch(world: World, option=None):
     ctx.say(f'{player.name}静静地看着海。')
     energy = SeaWatch.resource_totals(player)[1]
     ctx.recover(energy=energy)
-    ctx.say_block('stamina', f'{player.name} ' + c_recover(f'气力+{energy}'))
+    ctx.say_block('stamina', f'{player.name} {c_resource_delta("气力", energy)}')
     _solo_source(ctx, {'happiness_source': 100, 'passivity_source': 30})
     ctx.advance_time(SEA_WATCH_MINUTES)
     return ctx.result()
@@ -201,6 +201,6 @@ def sea_watch_together(world: World, option: str):
     # 玩家只恢复实际陪同份额，舰娘的原活动继续正常推进。
     _, energy = activity.resource_delta(player, 0, minutes)
     ctx.recover(energy=energy)
-    ctx.say_block('stamina', f'{player.name} ' + c_recover(f'气力+{energy}'))
+    ctx.say_block('stamina', f'{player.name} {c_resource_delta("气力", energy)}')
     _finish(ctx, npc, minutes)
     return ctx.result()

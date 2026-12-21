@@ -55,7 +55,7 @@ class TestActivityDisplay:
         self.world.activity_manager.activities["Z23"] = relax_act
 
         msgs = self.nm.update_positions(10, self.world.map_manager, self.player)
-        assert any("Z23 正在放松" in m and "体力+" in m for m in msgs)
+        assert any("Z23 正在放松" in m and "体力[[c:#50c878]]+" in m for m in msgs)
 
     def test_update_positions_zero_minutes_no_messages(self):
         """minutes == 0 时不产生无效 tick 消息"""

@@ -15,6 +15,7 @@ from game_engine.models.character import Character
 from game_engine.models.shipgirl import ShipGirl
 from game_engine.data_pipeline.mood.mood_calc import apply_activity_completion_mood
 from game_engine.models.activity_preferences import get_base_weight
+from game_engine.utils.text_color import c_resource_delta
 
 # 锻炼固定花费：一次完整锻炼的时长与资源消耗
 WORKOUT_MINUTES = COMMAND_TIME_DATA['workout']
@@ -126,7 +127,7 @@ class Workout(DailyActivity):
             new_stamina, new_energy = self.settle_growth(sg)
             stamina += new_stamina
             energy += new_energy
-        gains = [f"{name}+{amount}" for name, amount in (
+        gains = [c_resource_delta(name, amount) for name, amount in (
             ("最大体力", stamina), ("最大气力", energy)
         ) if amount > 0]
         if gains:
