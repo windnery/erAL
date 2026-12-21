@@ -567,6 +567,8 @@ test('露景细节：公园湖中无船，游泳池为水面建筑', () => {
         && patch.x + patch.w <= garden.x + garden.w && patch.y + patch.h <= garden.y + garden.h));
     assert.ok(park.terrain.some(patch => patch.kind === 'park_path'));
     assert.ok(park.terrain.some(patch => patch.kind === 'lawn' && patch.x >= lawn.x && patch.y >= lawn.y));
+    assert.ok(lawn.decor.some(decor => decor.kind === 'grass_tuft'));
+    assert.ok(lawn.decor.every(decor => decor.kind === 'grass_tuft'), '草坪内部只放低矮草丛点缀');
     const lake = park.terrain.find(patch => patch.kind === 'lake');
     assert.ok(lake.w * MAP_GRID_SIZE >= 200 && lake.h * MAP_GRID_SIZE >= 100, '湖面应有足够大小');
 

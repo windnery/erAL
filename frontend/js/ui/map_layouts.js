@@ -64,6 +64,7 @@ const rod = (x, y) => ({ kind: 'rod', x, y });
 const bucket = (x, y) => ({ kind: 'bucket', x, y });
 // 港区公园。
 const flowerbed = (x, y) => ({ kind: 'flowerbed', x, y });
+const grassTuft = (x, y) => ({ kind: 'grass_tuft', x, y });
 const pavilion = (x, y) => ({ kind: 'pavilion', x, y });
 const reeds = (x, y) => ({ kind: 'reeds', x, y });
 const stones = (x, y) => ({ kind: 'stones', x, y });
@@ -587,10 +588,13 @@ function parkLayout() {
                     label: '花园',
                     decor: [fountain(99, 114), bench(16, 170), lamp(36, 108), lamp(348, 108)],
                 }),
-                // 草坪：只留右上边缘三株互不重叠的树灌，其余开阔。
+                // 草坪保留开阔空间，以零散的小草丛作为低矮点缀。
                 zone('lawn', 40, 1, 43, 23, {
                     label: '草坪',
-                    decor: [tree(420, 18), pine(466, 18), bush(480, 72)],
+                    decor: [grassTuft(78, 54), grassTuft(102, 69), grassTuft(170, 40),
+                        grassTuft(350, 51), grassTuft(378, 67), grassTuft(438, 104),
+                        grassTuft(112, 157), grassTuft(141, 186), grassTuft(320, 191),
+                        grassTuft(358, 174), grassTuft(414, 194)],
                 }),
                 // 凉亭：亭与桌椅一组，四周留白。
                 zone('pavilion', 1, 24, 39, 25, {
@@ -605,8 +609,9 @@ function parkLayout() {
                         tree(300, 172)], // 湖心岛上的树
                 }),
             ],
-            // 面板级景物：只留远离步道的南端林带，彼此留空。
+            // 西侧及南侧的空地形成稀疏林带，彼此留空。
             decor: [
+                tree(55, 348), pine(96, 386), bush(52, 420),
                 tree(140, 536), pine(200, 540), bush(260, 536),
             ],
             notes: [

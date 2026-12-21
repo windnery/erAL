@@ -37,6 +37,17 @@
     --park-flower-center: #e8d3a1;
 }
 
+/* 草坪内低矮的草叶：细绿线由底部向不同方向伸展。 */
+.decor-grass_tuft {
+    width: 16px;
+    height: 12px;
+    background:
+        linear-gradient(to top right, transparent 44%, #5f7a5e 45% 55%, transparent 56%) 2px bottom / 6px 9px no-repeat,
+        linear-gradient(90deg, transparent 38%, #79936b 39% 64%, transparent 65%) 7px bottom / 3px 12px no-repeat,
+        linear-gradient(to top left, transparent 44%, #64835c 45% 55%, transparent 56%) 8px bottom / 6px 8px no-repeat,
+        linear-gradient(to top right, transparent 44%, #55704f 45% 55%, transparent 56%) 1px bottom / 7px 5px no-repeat;
+}
+
 /* 花坛：圆角外框内两排错位的三色小花点 */
 .decor-flowerbed {
     width: 64px;
