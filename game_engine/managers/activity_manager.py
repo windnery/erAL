@@ -4,6 +4,7 @@ import game_engine.activities
 from config.cflag_config import NOT_MAPPING
 from game_engine.activities.daily import CanteenChat, DailyActivity
 from game_engine.activities.free import Free
+from game_engine.activities.leisure import Workout
 from game_engine.activities.refreshment import RefreshmentActivity
 from game_engine.managers import ACTIVITY_REGISTRY
 from game_engine.managers.chat_groups import ChatGroups
@@ -313,6 +314,8 @@ class ActivityManager:
                     result[sg.id]["chat_location"] = list(activity.location)
             elif isinstance(activity, DailyActivity):
                 result[sg.id]["total_duration"] = activity.total_duration
+                if isinstance(activity, Workout):
+                    result[sg.id]["workout_growth"] = activity.growth_state()
         return result
 
     def deserialize(self, data: dict[str, dict] | None):
@@ -360,6 +363,8 @@ class ActivityManager:
                     total = entry.get("total_duration")
                     # 旧存档尚未结算进行中效果，剩余时长内发放完整效果。
                     activity.total_duration = total if type(total) is int and total >= duration else duration
+                    if isinstance(activity, Workout):
+                        activity.restore_growth_state(entry.get("workout_growth"))
                 self.activities[sg.id] = activity
 
             steps = entry.get("move_steps")

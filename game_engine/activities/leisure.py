@@ -25,31 +25,36 @@ WORKOUT_ENERGY_COST = 350
 SEA_WATCH_MINUTES = COMMAND_TIME_DATA['sea_watch']
 
 
-def workout_ready(chara: Character) -> bool:
-    """锻炼开始条件：体力至少 350、气力必须超过 350。
+def workout_ready(
+    chara: Character, stamina_cost: int = WORKOUT_STAMINA_COST,
+    energy_cost: int = WORKOUT_ENERGY_COST,
+) -> bool:
+    """预留100点体力，并判断是否足够支付本次实际训练消耗。"""
+    return chara.get_stamina() >= stamina_cost + 100 and chara.get_energy() > energy_cost
 
-    体力阈值 350 高于实际花费 250，为 NPC DailyActivity tick
-    最低保留 100 体力的规则留出余量。
-    """
-    return chara.get_stamina() >= 350 and chara.get_energy() > 350
 
-
-def grow_workout(chara: Character, together: bool = False) -> tuple[int, int]:
-    """锻炼成长结算：分别独立随机提升最大体力与最大气力上限。
-
-    独自：最大体力 +1~3，最大气力 +2~5；
-    共同：最大体力 +2~6，最大气力 +4~10。
-    只增加上限、不补充当前值；base 字段随角色数据自动存档。
-    """
+def _roll_workout_growth(together: bool) -> tuple[int, int]:
     if together:
-        stamina_gain = random.randint(2, 6)
-        energy_gain = random.randint(4, 10)
-    else:
-        stamina_gain = random.randint(1, 3)
-        energy_gain = random.randint(2, 5)
-    chara.base['max_stamina'] += stamina_gain
-    chara.base['max_energy'] += energy_gain
-    return stamina_gain, energy_gain
+        return random.randint(2, 6), random.randint(4, 10)
+    return random.randint(1, 3), random.randint(2, 5)
+
+
+def _apply_workout_growth(chara: Character, stamina: int, energy: int) -> tuple[int, int]:
+    chara.base['max_stamina'] += stamina
+    chara.base['max_energy'] += energy
+    return stamina, energy
+
+
+def grow_workout(
+    chara: Character, together: bool = False, minutes: int = WORKOUT_MINUTES,
+) -> tuple[int, int]:
+    """完整30分钟随机增长，部分时间按实际参与比例向下取整。"""
+    if minutes <= 0:
+        return 0, 0
+    stamina, energy = _roll_workout_growth(together)
+    return _apply_workout_growth(
+        chara, stamina * minutes // WORKOUT_MINUTES, energy * minutes // WORKOUT_MINUTES
+    )
 
 
 @register_activity('workout')
@@ -59,7 +64,12 @@ class Workout(DailyActivity):
     loc_tags: ClassVar[list[str]] = ['CAN_WORKOUT_LOC']
     duration_minutes: ClassVar[int | tuple[int, int]] = WORKOUT_MINUTES
     activity_name = '锻炼'
-    interrupted = False
+
+    def __init__(self, id: str = "", start_time=None):
+        super().__init__(id, start_time)
+        self.interrupted = False
+        self.growth_stamina, self.growth_energy = _roll_workout_growth(False)
+        self.growth_elapsed = 0
 
     @classmethod
     def can_start(cls, sg: ShipGirl, hour: int) -> bool:
@@ -79,21 +89,49 @@ class Workout(DailyActivity):
         """整个活动固定消耗：体力 -250、气力 -350"""
         return -WORKOUT_STAMINA_COST, -WORKOUT_ENERGY_COST
 
+    def settle_growth(self, sg: ShipGirl) -> tuple[int, int]:
+        """按已训练的时间累计成长，存档记录已结算进度。"""
+        elapsed = self.total_duration - self.duration
+        minutes = elapsed - self.growth_elapsed
+        if minutes <= 0:
+            return 0, 0
+        stamina = self.progress_delta(
+            self.growth_stamina, self.growth_elapsed, minutes, self.total_duration
+        )
+        energy = self.progress_delta(
+            self.growth_energy, self.growth_elapsed, minutes, self.total_duration
+        )
+        self.growth_elapsed = elapsed
+        return _apply_workout_growth(sg, stamina, energy)
+
     def tick(self, sg: ShipGirl, minutes: int) -> str:
-        # 如果活动期间发生额外的体力气力消耗，无法支付剩余训练时提前结束。
-        if minutes > 0 and self.duration:
-            elapsed = self.total_duration - self.duration
-            remaining_stamina = self.progress_delta(
-                WORKOUT_STAMINA_COST, elapsed, self.duration, self.total_duration
-            )
-            remaining_energy = self.progress_delta(
-                WORKOUT_ENERGY_COST, elapsed, self.duration, self.total_duration
-            )
-            if sg.get_stamina() < remaining_stamina + 100 or sg.get_energy() < remaining_energy:
-                self.interrupted = True
-                self.duration = 0
-                return ""
-        return super().tick(sg, minutes)
+        if minutes <= 0 or not self.duration:
+            return ""
+        # 补齐旧版存档在此前实际训练时尚未结算的成长。
+        stamina, energy = self.settle_growth(sg)
+        elapsed = self.total_duration - self.duration
+        remaining_stamina = self.progress_delta(
+            WORKOUT_STAMINA_COST, elapsed, self.duration, self.total_duration
+        )
+        remaining_energy = self.progress_delta(
+            WORKOUT_ENERGY_COST, elapsed, self.duration, self.total_duration
+        )
+        if sg.get_stamina() < remaining_stamina + 100 or sg.get_energy() < remaining_energy:
+            # 已完成部分的增长保留，剩余未训练的时间不结算。
+            self.interrupted = True
+            self.duration = 0
+            message = ""
+        else:
+            message = super().tick(sg, minutes)
+            new_stamina, new_energy = self.settle_growth(sg)
+            stamina += new_stamina
+            energy += new_energy
+        gains = [f"{name}+{amount}" for name, amount in (
+            ("最大体力", stamina), ("最大气力", energy)
+        ) if amount > 0]
+        if gains:
+            message = (message or f"{sg.name} 正在锻炼") + " " + " ".join(gains)
+        return message
 
     def on_end(self, sg: ShipGirl) -> str:
         if self.interrupted:
@@ -101,18 +139,36 @@ class Workout(DailyActivity):
         return super().on_end(sg)
 
     def apply_effect(self, sg: ShipGirl) -> None:
-        """正常完成时结算：锻炼成长并附带完成心情加成"""
-        grow_workout(sg)
+        """完成时只判定心情，训练过程已结算最大值成长。"""
         apply_activity_completion_mood(sg)
 
-    def effect_message(self, sg: ShipGirl) -> str:
-        """完成反馈：记录上限初值，结算一次后返回实际增量"""
-        before_stamina = sg.base['max_stamina']
-        before_energy = sg.base['max_energy']
-        self.apply_effect(sg)
-        stamina_gain = sg.base['max_stamina'] - before_stamina
-        energy_gain = sg.base['max_energy'] - before_energy
-        return f"最大体力+{stamina_gain}，最大气力+{energy_gain}"
+    def growth_state(self) -> dict[str, int]:
+        return {
+            "stamina": self.growth_stamina,
+            "energy": self.growth_energy,
+            "elapsed": self.growth_elapsed,
+        }
+
+    def restore_growth_state(self, state) -> None:
+        """恢复整轮成长目标和实际结算进度；旧版存档在继续训练时补齐。"""
+        if state is None:
+            return
+        elapsed = self.total_duration - self.duration
+        if isinstance(state, dict):
+            stamina, energy, settled = (
+                state.get("stamina"), state.get("energy"), state.get("elapsed")
+            )
+            if (
+                type(stamina) is int and 1 <= stamina <= 3
+                and type(energy) is int and 2 <= energy <= 5
+                and type(settled) is int and 0 <= settled <= elapsed
+            ):
+                self.growth_stamina = stamina
+                self.growth_energy = energy
+                self.growth_elapsed = settled
+                return
+        # 已存在但损坏的进度记录无法判断此前增长，避免重复发放。
+        self.growth_elapsed = elapsed
 
     def get_description(self, sg: ShipGirl) -> str:
         """按当前地点返回锻炼描述"""

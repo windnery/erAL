@@ -60,7 +60,8 @@ def new_source(base: dict[str, int]):
     return s
 
 
-def source_proc(source: dict[str, int], actor: Character, target: Character, ctx: CommandContext, block: str = 'palam'):
+def source_proc(source: dict[str, int], actor: Character, target: Character, ctx: CommandContext, block: str = 'palam',
+                *, apply_mood: bool = True):
     """source的统一转换过程（单对）"""
     # 刻印处理（仅舰娘有刻印）
     if isinstance(target, ShipGirl):
@@ -82,7 +83,9 @@ def source_proc(source: dict[str, int], actor: Character, target: Character, ctx
     # source->情绪/理性/心情（仅舰娘）
     if isinstance(target, ShipGirl):
         emotion_rationality_calc(source, target)
-        mood_proc(source, target)
+        # 共同活动可能另行结算完成心情，关闭此处的 source 概率判定以避免叠加。
+        if apply_mood:
+            mood_proc(source, target)
 
 
 def source_proc_batch(pairs: list[tuple[dict[str, int], Character, Character]], ctx: CommandContext,

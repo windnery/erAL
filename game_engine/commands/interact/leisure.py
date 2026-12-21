@@ -12,6 +12,7 @@ from game_engine.activities.leisure import (
     WORKOUT_MINUTES,
     WORKOUT_STAMINA_COST,
     SeaWatch,
+    Workout,
     grow_workout,
     workout_ready,
 )
@@ -36,7 +37,6 @@ if TYPE_CHECKING:
     from world import World
 
 
-WORKOUT_TOGETHER_MINUTES = COMMAND_TIME_DATA['workout_together']
 SEA_WATCH_TOGETHER_MINUTES = COMMAND_TIME_DATA['sea_watch_together']
 
 
@@ -67,8 +67,15 @@ def _solo_source(ctx: CommandContext, base: dict):
     source_proc(source, player, player, ctx)
 
 
-def _show_growth(ctx: CommandContext, chara: Character, together: bool = False):
-    stamina, energy = grow_workout(chara, together)
+def _show_growth(
+    ctx: CommandContext, chara: Character, together: bool = False,
+    minutes: int = WORKOUT_MINUTES,
+):
+    stamina, energy = grow_workout(chara, together, minutes=minutes)
+    _show_growth_delta(ctx, chara, stamina, energy)
+
+
+def _show_growth_delta(ctx: CommandContext, chara: Character, stamina: int, energy: int):
     ctx.say_block(
         'stamina', f'最大体力+{stamina} ({chara.name})',
         f'最大气力+{energy} ({chara.name})',
@@ -97,10 +104,30 @@ def workout(world: World, option=None):
     return ctx.result()
 
 
+def _joint_costs(activity: Workout) -> tuple[tuple[int, int], tuple[int, int]]:
+    """玩家按剩余时间支付；舰娘扣除原训练尚未支付的部分。"""
+    minutes = activity.duration
+    elapsed = activity.total_duration - minutes
+    totals = WORKOUT_STAMINA_COST, WORKOUT_ENERGY_COST
+    player_costs = tuple(
+        (cost * minutes + WORKOUT_MINUTES - 1) // WORKOUT_MINUTES for cost in totals
+    )
+    npc_costs = tuple(
+        activity.progress_delta(cost, elapsed, minutes, activity.total_duration)
+        for cost in totals
+    )
+    return player_costs, npc_costs
+
+
 def can_workout_together(world: World, npc: ShipGirl) -> bool:
+    if not _at_location(world.player, CAN_WORKOUT_LOC) or not _can_join(world, npc, 'workout'):
+        return False
+    activity = world.activity_manager.activities[npc.id]
+    player_costs, npc_costs = _joint_costs(activity)
     return (
-        can_workout(world) and workout_ready(npc)
-        and _joinable(world, npc, 'workout', WORKOUT_TOGETHER_MINUTES)
+        workout_ready(world.player, *player_costs)
+        and workout_ready(npc, *npc_costs)
+        and _joinable(world, npc, 'workout', activity.duration)
     )
 
 
@@ -113,21 +140,27 @@ def workout_together(world: World, option: str):
     player = world.player
     activities = world.activity_manager
     location = dict(player.location)
-    ctx.say(f'{player.name}和{npc.name}一起开始一轮锻炼。')
+    activity = activities.activities[npc.id]
+    minutes = activity.duration
+    player_costs, npc_costs = _joint_costs(activity)
+    ctx.say(f'{player.name}加入了{npc.name}正在进行的锻炼。')
     say_chara_line(npc, ctx, 'workout_together')
 
-    # 结束之前的独自训练，由本轮共同训练统一处理时间、消耗及成长。
+    # 补齐旧存档尚未结算的独自锻炼成长，再接管原训练剩余时间。
+    previous_growth = activity.settle_growth(npc)
     activities.reset_activity(npc.id)
     activities.reset_will_activity(npc.id)
     npc.move_steps.clear()
     activities.hosted_guests.add(npc.id)
     try:
-        ctx.consume(WORKOUT_STAMINA_COST, WORKOUT_ENERGY_COST, player)
-        ctx.consume(WORKOUT_STAMINA_COST, WORKOUT_ENERGY_COST, npc)
-        ctx.advance_time(WORKOUT_TOGETHER_MINUTES)
+        ctx.consume(*player_costs, chara=player)
+        ctx.consume(*npc_costs, chara=npc)
+        ctx.advance_time(minutes)
     finally:
         activities.hosted_guests.discard(npc.id)
 
+    if any(previous_growth):
+        _show_growth_delta(ctx, npc, *previous_growth)
     if (
         player.location != location or npc.location != location
         or any(npc.cflag.get(flag, False) for flag in NOT_MAPPING['activity'])
@@ -135,14 +168,18 @@ def workout_together(world: World, option: str):
         ctx.say('共同锻炼被打断了。')
         return ctx.result()
     source = common_src_modify(
-        new_source({'achievement_source': 200, 'happiness_source': 120}), npc
+        new_source({
+            'achievement_source': 200 * minutes // WORKOUT_MINUTES,
+            'happiness_source': 120 * minutes // WORKOUT_MINUTES,
+        }), npc
     )
     ctx.say_source(source, npc.name)
-    source_proc(source, player, npc, ctx)
+    # 心情由活动完成判定统一结算一次，避免 source 概率再次叠加。
+    source_proc(source, player, npc, ctx, apply_mood=False)
     favor_trust_proc(source, npc, ctx)
     apply_activity_completion_mood(npc)
-    _show_growth(ctx, player, together=True)
-    _show_growth(ctx, npc, together=True)
+    _show_growth(ctx, player, together=True, minutes=minutes)
+    _show_growth(ctx, npc, together=True, minutes=minutes)
     return ctx.result()
 
 

@@ -11,6 +11,7 @@ from game_engine.commands._common import (
     source_proc,
 )
 from game_engine.data_pipeline.common_src_modify import common_src_modify
+from game_engine.data_pipeline.mood.mood_calc import apply_activity_completion_mood
 from game_engine.utils.text_color import c_recover
 
 from ...models.shipgirl import ShipGirl
@@ -54,7 +55,9 @@ def relax_together(world: World, option: str):
     # abl: 亲密、好感度系数、时间系数修正
     favor_lst = [100, 500, 1000, 5000, 10000, 30000]
     score = bisect.bisect_right(favor_lst, npc.favor)
-    activity_remaining_time = world.activity_manager.activities[npc.id].duration
+    # 保留原活动对象引用，时间推进后据此判断是否真正完成放松。
+    activity = world.activity_manager.activities[npc.id]
+    activity_remaining_time = activity.duration
     minutes = min(activity_remaining_time, COMMAND_TIME_DATA["relax_together"])
     time_ratio = minutes / 10
     source["happiness_source"] = int((
@@ -82,7 +85,8 @@ def relax_together(world: World, option: str):
     ctx.say_source(source, npc.name)
 
     # source转换过程统一处理
-    source_proc(source, world.player, npc, ctx)
+    # 共同放松本身不触发 source 心情概率，统一改由下方活动完成判定处理。
+    source_proc(source, world.player, npc, ctx, apply_mood=False)
 
     # 体力和气力消耗
     energy_cost = 10
@@ -94,5 +98,8 @@ def relax_together(world: World, option: str):
 
     # 推进时间
     ctx.advance_time(minutes)
+    # 仅当原放松活动确实在本次共同放松中完成时结算一次心情，避免每段都刷心情。
+    if activity.id == 'relax' and activity.duration == 0:
+        apply_activity_completion_mood(npc)
 
     return ctx.result()
