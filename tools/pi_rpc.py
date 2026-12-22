@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""通过 Pi 的 JSONL RPC 协议管理相互独立的本地 Qwen 任务。"""
+"""通过 Pi 的 JSONL RPC 协议管理相互独立的本地模型任务。"""
 
 from __future__ import annotations
 
@@ -20,7 +20,8 @@ from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 TASK_ROOT = PROJECT_ROOT / 'build' / 'pi-rpc'
-MODEL = 'local-strata/qwen4-35b-strata'
+MODEL = 'local-muse/muse-glimmer-1.5-30b'
+THINKING = 'xhigh'
 CONTROL_ACTIONS = ('steer', 'follow_up', 'prompt', 'abort', 'stop')
 TERMINAL_PHASES = ('completed', 'failed', 'aborted', 'timed_out')
 
@@ -62,7 +63,7 @@ def print_json(value: dict | list) -> None:
     print(json.dumps(value, ensure_ascii=False), flush=True)
 
 
-def build_pi_command(tools: str) -> list[str]:
+def build_pi_command(tools: str, model: str = MODEL, thinking: str = THINKING) -> list[str]:
     """Windows 上直接启动 npm 包的 Node.js 入口，避免额外命令解释器进程。"""
     if os.name == 'nt':
         launcher = shutil.which('pi.cmd')
@@ -80,9 +81,9 @@ def build_pi_command(tools: str) -> list[str]:
             raise RuntimeError('找不到 Pi 可执行程序')
         command = [launcher]
     return command + [
-        '--model', MODEL, '--offline', '--no-approve', '--no-context-files',
+        '--model', model, '--offline', '--no-approve', '--no-context-files',
         '--no-skills', '--no-mcp', '--tools', tools, '--no-session',
-        '--thinking', 'off', '--mode', 'rpc',
+        '--thinking', thinking, '--mode', 'rpc',
     ]
 
 
@@ -397,7 +398,8 @@ class TaskRunner:
 
 
 def run_task(args, command=None, task_root: Path = TASK_ROOT) -> int:
-    runner = TaskRunner(task_dir(task_root, args.task), command or build_pi_command(args.tools),
+    runner = TaskRunner(task_dir(task_root, args.task),
+                        command or build_pi_command(args.tools, args.model, args.thinking),
                         collect_prompt(args), args.timeout, args.keep_open, args.idle_timeout)
     return runner.run()
 
@@ -444,7 +446,7 @@ def seconds(value: str) -> float:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description='管理本地 Qwen 的 Pi RPC 会话')
+    parser = argparse.ArgumentParser(description='管理本地模型的 Pi RPC 会话')
     sub = parser.add_subparsers(dest='command', required=True)
     run = sub.add_parser('run', help='启动独立任务，会话结束后默认关闭')
     run.add_argument('task')
@@ -452,6 +454,8 @@ def build_parser() -> argparse.ArgumentParser:
     prompt.add_argument('--prompt')
     prompt.add_argument('--prompt-file', help='UTF-8 提示词文件')
     run.add_argument('--context', action='append', default=[], help='追加文件上下文，可重复使用')
+    run.add_argument('--model', default=MODEL, help=f'Pi 模型标识，默认 {MODEL}')
+    run.add_argument('--thinking', default=THINKING, help=f'Pi 推理档位，默认 {THINKING}')
     run.add_argument('--tools', default='read,edit,write', help='逗号分隔的 Pi 工具')
     run.add_argument('--timeout', type=seconds, default=600, help='每轮秒数，0 表示不限')
     run.add_argument('--keep-open', action='store_true', help='结算后保留会话供后续 prompt')

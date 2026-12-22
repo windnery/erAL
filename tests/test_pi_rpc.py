@@ -72,6 +72,28 @@ def run_args(task, message, keep_open=False, timeout=5):
                            timeout=timeout, keep_open=keep_open, idle_timeout=5)
 
 
+def test_model_and_thinking_selection(tmp_path, monkeypatch):
+    """默认使用 Muse xhigh，同时允许显式切换本地模型和推理档位。"""
+    cli = tmp_path / 'node_modules/@earendil-works/pi-coding-agent/dist/bundle/cli.js'
+    cli.parent.mkdir(parents=True)
+    cli.touch()
+    monkeypatch.setattr(pi_rpc.shutil, 'which', lambda name: str(tmp_path / name))
+    parser = pi_rpc.build_parser()
+    default = parser.parse_args(['run', 'default', '--prompt', '测试'])
+    override = parser.parse_args([
+        'run', 'override', '--prompt', '测试',
+        '--model', 'local-strata/qwen4-35b-strata', '--thinking', 'off',
+    ])
+
+    for args, model, thinking in (
+        (default, 'local-muse/muse-glimmer-1.5-30b', 'xhigh'),
+        (override, 'local-strata/qwen4-35b-strata', 'off'),
+    ):
+        command = pi_rpc.build_pi_command(args.tools, args.model, args.thinking)
+        assert command[command.index('--model') + 1] == model
+        assert command[command.index('--thinking') + 1] == thinking
+
+
 def wait_for_status(root, task, predicate):
     deadline = time.monotonic() + 6
     path = root / task / 'status.json'
