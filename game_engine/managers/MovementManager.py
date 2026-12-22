@@ -63,6 +63,9 @@ class MovementManager:
 
     def start_leave(self, target_region: str) -> list[str]:
         """发起跨区域离开"""
+        if (not isinstance(target_region, str) or target_region not in self.world.map_manager.regions
+                or target_region == self.world.player.location["region"]):
+            return []
         dst_entry_node = self.world.map_manager.regions[target_region]["entry_node"]
         return self.start_move(target_region, dst_entry_node)
 

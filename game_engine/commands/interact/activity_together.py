@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from config.cflag_config import NOT_MAPPING
 from game_engine.commands._common import (
     favor_trust_proc,
     global_can,
@@ -40,7 +39,7 @@ def _joinable(world: World, npc: ShipGirl, activity_id: str | tuple[str, ...]) -
     """共同参与原活动的剩余时长，固定日程优先。"""
     if not _can_join(world, npc, activity_id):
         return False
-    if any(npc.cflag.get(flag, False) for flag in NOT_MAPPING['activity']):
+    if world.activity_manager.activity_blocked(npc):
         return False
     activity = world.activity_manager.activities[npc.id]
     home = world.npc_manager.shipgirls_db[npc.id]['location']
@@ -86,7 +85,8 @@ def eat_together(world: World, option: str):
     activity = world.activity_manager.activities[npc.id]
     minutes = activity.duration
     ctx.say(f"{player.name}和{npc.name}一起享用餐点。")
-    say_chara_line(npc, ctx, "eat_together")
+    if npc.id not in world.activity_manager.hosted_guests:
+        say_chara_line(npc, ctx, "eat_together")
 
     # 玩家从自己的参与起点开始结算，舰娘此前已经独立获得前段收益。
     stamina_delta, energy_delta = activity.resource_delta(player, 0, minutes)

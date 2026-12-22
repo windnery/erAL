@@ -194,8 +194,20 @@
         min-width: 200px;
     }
 
-    /* 更窄时改为上下布局，通讯录横向滚动 */
-    @media (max-width: 700px) {
+    /* 矮横屏保留两栏，确保筛选区下方仍可选择联系人。 */
+    @media (max-height: 480px) {
+        .juus-header { height: 34px; padding: 0 6px; }
+        .juus-filter-bar { padding: 3px 6px; gap: 1px 3px; }
+        .juus-filter-tag { padding: 2px 1px; }
+        .juus-search { padding: 4px 6px; gap: 4px; }
+        .juus-tab-btn { padding: 2px; }
+        .juus-tabs { gap: 4px; }
+        .juus-chat-header, .juus-chat-footer, .juus-chat-log { padding: 8px; }
+        .juus-contact-avatar { width: 32px; height: 32px; }
+    }
+
+    /* 竖屏再改为上下布局。 */
+    @media (max-width: 700px) and (orientation: portrait) {
         .juus-body {
             flex-direction: column;
         }

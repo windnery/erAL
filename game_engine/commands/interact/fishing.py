@@ -110,10 +110,10 @@ def fishing_together(world: World, option: str):
     ctx = CommandContext(world)
     player = world.player
     rod_name = '轻量海竿' if upgraded else '普通竿'
-    ctx.say(
-        f'{player.name}加入了{npc.name}在{SPOT_NAMES[spot]}的垂钓，'
-        f'使用{rod_name}。'
-    )
+    if npc.id in world.activity_manager.hosted_guests:
+        ctx.say(f'{player.name}和{npc.name}在{SPOT_NAMES[spot]}开始垂钓，使用{rod_name}。')
+    else:
+        ctx.say(f'{player.name}加入了{npc.name}在{SPOT_NAMES[spot]}的垂钓，使用{rod_name}。')
     ctx.consume(-stamina, -energy)
     ctx.advance_time(minutes)
     _settle_player_fishing(ctx, world, spot, start_time, minutes, upgraded)

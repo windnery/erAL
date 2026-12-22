@@ -3,7 +3,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from game_engine.activities.nature import NatureWatch, record_sightings
-from game_engine.activities.outing import OUTINGS, Outing
+from game_engine.activities.outing import OUTINGS, Karaoke, Outing
 from game_engine.commands._common import favor_trust_proc, new_source, source_proc
 from game_engine.data_pipeline.common_src_modify import common_src_modify
 from game_engine.models.activity_route import is_activity_location
@@ -38,7 +38,8 @@ def _settle_source(ctx: CommandContext, chara, activity: Outing, minutes: int, *
     if is_npc:
         raw["love_source"] = raw.get("love_source", 0) + 2 * minutes
     source = common_src_modify(new_source(raw), chara)
-    ctx.say_source(source, chara.name)
+    label = f"{chara.name}（{minutes}分钟）" if is_npc and isinstance(activity, Karaoke) else chara.name
+    ctx.say_source(source, label)
     source_proc(source, chara, chara, ctx, apply_mood=False)
     if is_npc:
         favor_trust_proc(source, chara, ctx)
@@ -50,14 +51,28 @@ def _participate(world: World, activity: Outing, npc: ShipGirl | None = None):
     start = world.time_manager.get_total_minutes()
     spot = world.player.location['node']
     ctx = CommandContext(world)
-    who = world.player.name + (f"和{npc.name}一起" if npc else "独自")
+    who = world.player.name
+    if npc:
+        who += f"和{npc.name}一起"
+    elif not isinstance(activity, Karaoke):
+        who += "独自"
     ctx.say(f"{who}{activity.activity_name}{activity.detail()}。")
     _apply_resources(ctx, *activity.resource_delta(world.player, 0, minutes))
-    ctx.advance_time(minutes)
+    if isinstance(activity, Karaoke):
+        with world.npc_manager.observe_room(minutes) as audience:
+            ctx.advance_time(minutes)
+    else:
+        ctx.advance_time(minutes)
     if isinstance(activity, NatureWatch):
         ctx.say(*record_sightings(world, spot, start, minutes))
     _settle_source(ctx, world.player, activity, minutes)
-    if npc is not None:
+    if isinstance(activity, Karaoke):
+        # 合唱对象也在同一份名单中，旁听不影响原活动、资源消耗或日程。
+        for sg_id, heard in audience.items():
+            if heard > 0:
+                listener = world.npc_manager.shipgirls[sg_id]
+                _settle_source(ctx, listener, activity, heard, is_npc=True)
+    elif npc is not None:
         _settle_source(ctx, npc, activity, minutes, is_npc=True)
     return ctx.result()
 

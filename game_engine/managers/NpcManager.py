@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from contextlib import contextmanager
 from random import choice, randint
 from typing import TYPE_CHECKING
 
@@ -14,7 +15,7 @@ from game_engine.models.location_preferences import (
     LOCATION_PREFERENCES, choose_node, choose_region, get_location_weight, stay_move_chance,
 )
 from game_engine.models.player import Player
-from game_engine.models.schedule import current_schedule, time_check
+from game_engine.models.schedule import current_schedule, first_schedule_offset, time_check
 from game_engine.models.shipgirl import ShipGirl
 
 if TYPE_CHECKING:
@@ -40,6 +41,7 @@ class NpcManager:
         # 秘书舰
         self.secretary_ship: ShipGirl | None = None
         self.world = world
+        self._room_observer = None
         self.home_owners = {
             (data['location']['region'], data['location']['node']): sg_id
             for sg_id, data in self.shipgirls_db.items()
@@ -83,6 +85,26 @@ class NpcManager:
                 return owner
         return None
 
+    @contextmanager
+    def observe_room(self, minutes: int):
+        """按走到每个节点、切换日程的时刻修正在场时长，不改变整轮调度频率。"""
+        room = dict(self.world.player.location)
+        attendance = {sg.id: minutes for sg in self.get_npcs_at(room['region'], room['node'])}
+
+        def moved(sg: ShipGirl, destination: dict, remaining: int):
+            # 开始时假设原地停留；移动后把尚未经过的时间从旧地点转到新地点。
+            was_here = sg.location == room
+            here = destination['region'] == room['region'] and destination['node'] == room['node']
+            if was_here != here:
+                attendance[sg.id] = attendance.get(sg.id, 0) + (remaining if here else -remaining)
+
+        previous = self._room_observer
+        self._room_observer = moved
+        try:
+            yield attendance
+        finally:
+            self._room_observer = previous
+
     def set_loc(self, shipgirl_id: str, region: str, node: str):
         """设置舰娘位置"""
         self.shipgirls[shipgirl_id].location = {"region": region, "node": node}
@@ -107,6 +129,8 @@ class NpcManager:
             if temp_time >= step["time"]:
                 # 到达下一节点
                 temp_time -= step["time"]
+                if self._room_observer:
+                    self._room_observer(sg, step, temp_time)
                 sg.location["region"] = step["region"]
                 sg.location["node"] = step["node"]
                 sg.move_steps.pop(0)
@@ -228,6 +252,11 @@ class NpcManager:
                     activities.reset_activity(sg.id)
                     sg.move_steps = []
                     continue
+                if self._room_observer:
+                    home = self.shipgirls_db[sg.id]['location']
+                    offset = first_schedule_offset(sg, home, current - elapsed_minutes, elapsed_minutes)
+                    if offset is not None:
+                        self._room_observer(sg, entry.location, elapsed_minutes - offset)
                 self.set_loc(sg.id, entry.location["region"], entry.location["node"])
                 if entry.kind == "sleep":
                     sg.cflag_clear_except(EXCEPT_MAPPING["sleeping"])

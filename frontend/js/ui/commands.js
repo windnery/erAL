@@ -1,5 +1,6 @@
 import { openSecretarySelector } from './secretary_selector.js';
 import { openClaw } from './claw.js';
+import { openLeaveSelector } from './map_panel.js';
 import { openCollections } from './collections.js';
 
 const CAT_ORDER = ['日常', '亲昵', '性骚扰'];
@@ -48,7 +49,10 @@ function makeCmdSpan(cmd, callbacks, type) {
     let span = document.createElement('span');
     span.className = 'com-cmd';
     span.textContent = cmd.name;
+    const selected = callbacks.getSelectedNpc?.();
     span.onclick = async function () {
+        // 切换头像后，在新指令列表返回前不执行旧指令。
+        if (type === 'act' && selected !== callbacks.getSelectedNpc()) return;
         // 纯前端指令优先（不分 needs_target）
         if (cmd.frontend) {
             if (cmd.key === 'collections') {
@@ -113,6 +117,9 @@ function makeCmdSpan(cmd, callbacks, type) {
             callbacks.openMap(callbacks);
             return;
         }
+        if (cmd.key === 'leave') {
+            return openLeaveSelector(callbacks);
+        }
         let options = await callbacks.getCmdOptions(cmd.key);
         if (options.length > 0) {
             show_options(cmd.key, options, callbacks);
@@ -174,6 +181,14 @@ function renderActDivider(allCats, cmdPanel, groups, callbacks, type) {
     line.className = 'section-line';
     divider.appendChild(line);
 
+    if (type === 'act' && callbacks.getSelectedNpc()) {
+        const clear = document.createElement('button');
+        clear.type = 'button';
+        clear.className = 'act-clear-selection';
+        clear.textContent = '[取消选择]';
+        clear.onclick = callbacks.clearSelection;
+        divider.appendChild(clear);
+    }
     return divider;
 }
 

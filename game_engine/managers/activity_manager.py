@@ -1,3 +1,4 @@
+from contextlib import contextmanager
 from random import choices
 
 import game_engine.activities
@@ -37,7 +38,7 @@ class ActivityManager:
         self.library_visits: dict[str, int] = {}
         self.last_activities: dict[str, str] = {}
         self.newly_started: set[str] = set()
-        # 同步请客期间托管的舰娘，仅在当轮推进中使用，无需存档。
+        # 同步指令中的参与者不再随机移动，仅在当轮推进中使用，无需存档。
         self.hosted_guests: set[str] = set()
         self.time_manager = time_manager
         self.npc_manager = npc_manager
@@ -156,6 +157,22 @@ class ActivityManager:
         """闲聊资格判定委托给聊天组管理器。"""
         return self.chat_groups.can_chat(sg)
 
+    @contextmanager
+    def host(self, *ids: str):
+        """仅在同步活动期间保留参与者，嵌套指令结束时不提前解除外层托管。"""
+        added = set(ids) - self.hosted_guests
+        self.hosted_guests.update(added)
+        try:
+            yield
+        finally:
+            self.hosted_guests.difference_update(added)
+
+    def activity_blocked(self, sg: ShipGirl) -> bool:
+        """同行可以一起参与玩家发起的活动，睡眠、工作和休息仍优先。"""
+        if sg.id in self.hosted_guests:
+            return sg.is_sleeping() or sg.is_working() or sg.is_resting()
+        return any(sg.cflag.get(flag, False) for flag in NOT_MAPPING['activity'])
+
     def activate_activity(self, sg_id: str, defer_tick: bool = False):
         """激活候选，移动抵达后开始的活动从下次推进扣时。"""
         activity_id = self.will_activities[sg_id]
@@ -248,7 +265,7 @@ class ActivityManager:
         if (
             minutes <= 0 or activity.id in ("free", "canteen_chat", "tabletop")
             or sg.id in self.newly_started
-            or any(sg.cflag.get(key, False) for key in NOT_MAPPING["activity"])
+            or self.activity_blocked(sg)
         ):
             return []
         home = self.npc_manager.shipgirls_db[sg.id]["location"]
@@ -276,9 +293,7 @@ class ActivityManager:
             if activity.id in ("free", "canteen_chat", "tabletop"):
                 continue
             sg = self.npc_manager.get_npc_by_id(sg_id)
-            if sg_id in self.scheduled or any(
-                sg.cflag.get(key, False) for key in NOT_MAPPING["activity"]
-            ):
+            if sg_id in self.scheduled or self.activity_blocked(sg):
                 self.reset_activity(sg_id)
                 continue
             if sg_id in self.newly_started:

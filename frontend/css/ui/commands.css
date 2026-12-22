@@ -46,6 +46,21 @@
     color: var(--color-selected);
 }
 
+.act-clear-selection {
+    margin-left: 8px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-text-main);
+    font: inherit;
+    cursor: default;
+    white-space: nowrap;
+}
+
+.act-clear-selection:hover {
+    color: var(--color-hover);
+}
+
 /* 指令文本 */
 #Act_COM .com-cmd,
 #Ex_COM .com-cmd {

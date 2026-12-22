@@ -72,7 +72,9 @@ def test_generic_chat_replies_answer_the_player_and_use_natural_status(world, mo
     assert '阅览室' in reply and '自由活动' not in reply
 
 
-def test_pending_reply_respects_fixed_schedule(world):
+def test_pending_reply_respects_fixed_schedule(world, monkeypatch):
+    # 日程结束这一刻保持空闲，避免随机出行把回复推迟到抵达后。
+    monkeypatch.setattr('game_engine.managers.NpcManager.randint', lambda a, b: b)
     npc = _place(world)
     npc.schedule['activities'] = [{
         'desc': '固定活动', 'location': {'region': 'library', 'node': 'study_room'},
@@ -94,7 +96,9 @@ def test_pending_reply_respects_fixed_schedule(world):
     assert npc.id not in world.activity_manager.scheduled
 
 
-def test_message_waits_for_sleeping_contact_and_restores_save(world):
+def test_message_waits_for_sleeping_contact_and_restores_save(world, monkeypatch):
+    # 本例只验证睡眠与存档，醒来后立刻在途的情况单独覆盖。
+    monkeypatch.setattr('game_engine.managers.NpcManager.randint', lambda a, b: b)
     npc, other = _place(world, 'laffey'), _place(world, 'Z23')
     manager = world.juus_manager
     assert manager.send_chat_message(other.id, 'greet')['success']
@@ -115,6 +119,23 @@ def test_message_waits_for_sleeping_contact_and_restores_save(world):
     assert world.save_manager.deserialize_world(old) is None
     assert manager.get_chat_thread(other.id)['messages'] == []
     assert manager.private_chats.unread_count() == 0
+
+
+def test_pending_reply_after_waking_waits_until_arrival(world):
+    npc = _place(world, 'laffey')
+    manager = world.juus_manager
+    npc.cflag['sleeping'] = True
+    assert manager.send_chat_message(npc.id, 'greet')['queued']
+    home = world.npc_manager.shipgirls_db[npc.id]['location']
+    npc.move_steps = world.map_manager.find_path('library', 'reading_room', home['region'], home['node'])
+    eta = sum(step['time'] for step in npc.move_steps)
+    assert eta > 1
+    world.advance_time_with_events(1)
+    assert not npc.is_sleeping() and npc.move_steps
+    assert manager.get_chat_thread(npc.id, False)['pending']
+    world.advance_time_with_events(eta - 1)
+    assert npc.location == home and not npc.move_steps
+    assert not manager.get_chat_thread(npc.id, False)['pending']
 
 
 def test_proactive_invitation_observes_activity_and_expiry(world, monkeypatch):

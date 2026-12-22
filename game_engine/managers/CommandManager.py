@@ -12,6 +12,7 @@ from game_engine.commands._commands import (
     REGISTER_COOLDOWN,
 )
 from game_engine.logging_config import set_runtime_context
+from game_engine.commands.interact.participation import PAIRED, SOLO_KEY, can_invite, invited_activity
 
 if TYPE_CHECKING:
     from world import World
@@ -50,10 +51,24 @@ class CommandManager:
             target.set_cmd_cooldown(command, current_time + cd)
 
     def get_act_com(self, selected_npc_id: str | None = None):
-        """获取交互指令"""
-        act_com = self._get_location_commands()
-        act_com += self._get_npc_commands(selected_npc_id)
-        return act_com
+        """选中同室对象后原位切换共同指令，避免把失效的邀请悄悄当作独自执行。"""
+        local = self._get_location_commands()
+        npc = self.world.npc_manager.shipgirls.get(selected_npc_id) if isinstance(selected_npc_id, str) else None
+        if npc is None or npc.location != self.world.player.location:
+            return local
+        targeted = {cmd['key']: cmd for cmd in self._get_npc_commands(npc.id)}
+        commands = []
+        for cmd in local:
+            key = cmd['key']
+            if key not in PAIRED:
+                commands.append(cmd)
+            elif PAIRED[key] in targeted:
+                commands.append(targeted.pop(PAIRED[key]))
+            elif key == 'karaoke':
+                # 听众不必空闲，即使对方不能合唱也可以唱给全室听。
+                commands.append(cmd)
+        # 剩余时间足够而整轮资源不足、或已过开放时段时，仍可中途加入。
+        return commands + list(targeted.values())
 
     def get_ex_com(self):
         """获取通用指令(系统指令)"""
@@ -146,6 +161,9 @@ class CommandManager:
             return []
 
     def do_cmd(self, command: str, option: str | dict | None = None):
+        # 原指令携带对象时，与前端返回的共同指令键走同一条执行路径。
+        if command in PAIRED and isinstance(option, str):
+            command = PAIRED[command]
         # Keep only the last attempted action in memory for a possible crash report.
         set_runtime_context(
             action='command',
@@ -203,8 +221,14 @@ class CommandManager:
                 nearby_npcs = self.world.npc_manager.get_npcs_at(
                     self.world.player.location['region'],
                     self.world.player.location['node'])
-                if npc not in nearby_npcs or not can(self.world, npc):
+                if npc not in nearby_npcs:
                     return ''
+                if not can(self.world, npc):
+                    solo = SOLO_KEY.get(command)
+                    if not solo or not can_invite(self.world, npc, solo):
+                        return ''
+                    with invited_activity(self.world, npc, solo):
+                        return func(self.world, option)
             elif not can(self.world):
                 return ''
 
@@ -282,11 +306,19 @@ class CommandManager:
                 continue
 
             can = REGISTER_CAN.get(key)
-            if can and not can(self.world, npc):
+            solo = SOLO_KEY.get(key)
+            joining = not can or can(self.world, npc)
+            if not joining and not (solo and can_invite(self.world, npc, solo)):
                 continue
+            name = REGISTER_CMD_NAME[solo or key]
+            if solo in ('cinema', 'karaoke'):
+                from game_engine.activities.outing import OUTINGS
+                program = (self.world.activity_manager.activities[npc.id] if joining
+                           else OUTINGS[solo](solo, self.world.time_manager.get_total_minutes()))
+                name += f'{program.detail()} · {program.duration}分钟'
             commands.append({
                 'key': key,
-                'name': REGISTER_CMD_NAME[key],
+                'name': name,
                 'needs_target': True,
                 'npc_id': npc.id,
                 'cat': REGISTER_CAT[key],

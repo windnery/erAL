@@ -51,11 +51,7 @@ function renderMap(view, callbacks) {
     const el = document.getElementById('fullscreen_options');
     el.innerHTML = '';
 
-    const pre = document.createElement('div');
-    pre.className = 'map-art';
-    for (const line of view.lines) {
-        pre.appendChild(renderLine(line, view, callbacks));
-    }
+    const pre = createArt(view, callbacks);
     el.appendChild(pre);
 
     // 底部 [返回]：关闭全屏地图并刷新主界面
@@ -74,6 +70,15 @@ function renderMap(view, callbacks) {
     // 与 showFullscreenOptions 同款行为：隐藏主界面，显示全屏容器
     document.getElementById('game_screen').style.display = 'none';
     el.style.display = 'block';
+}
+
+function createArt(view, callbacks) {
+    const pre = document.createElement('div');
+    pre.className = 'map-art';
+    for (const line of view.lines) {
+        pre.appendChild(renderLine(line, view, callbacks));
+    }
+    return pre;
 }
 
 const TILE_CLASS_MAP = {
@@ -127,26 +132,12 @@ function makeToken(token, meta, view, callbacks) {
     span.textContent = token;
     span.title = meta.label || '';
 
+    span.className = 'map-token';
+    if (!callbacks) return span;
     if (meta.exit) {
-        // 出口记号：打开区域选择（沿用 leave 指令的选项列表）
-        // 注意：区域选择列表与地图共用 fullscreen_options 容器，选择列表会覆盖地图画面
-        span.className = 'map-token';
-        span.onclick = async () => {
-            const options = await callbacks.getCmdOptions('leave');
-            callbacks.showFullscreenOptions(options, async (opt) => {
-                // 取消：重新拉取视图渲染地图（选择列表已覆盖地图画面）
-                if (opt.key === 'return') {
-                    await openMap(callbacks);
-                    return;
-                }
-                const result = await doCmd('leave', opt.key);
-                showMoveResult(result, callbacks);
-            }, '离开到哪里？');
-        };
+        span.onclick = () => openLeaveSelector(callbacks, true);
         return span;
     }
-
-    span.className = 'map-token';
     // 玩家当前所在节点：高亮且不可点击
     if (view.region === view.current_region && meta.node === view.current_node) {
         span.classList.add('map-token-current');
@@ -175,40 +166,12 @@ function renderVisualMap(layout, view, callbacks, pageId) {
     const el = document.getElementById('fullscreen_options');
     el.innerHTML = '';
 
-    // 当前页面 id：优先 defaultPage，找不到则退回第一页
-    const pages = Array.isArray(layout.pages) ? layout.pages : [];
-    if (pages.length === 0) return;
-    let activeId = pageId || layout.defaultPage;
-    if (!pages.some((p) => p.id === activeId)) {
-        activeId = pages[0].id;
-    }
-
     // 根容器
     const root = document.createElement('div');
     root.className = 'visual-map';
     el.appendChild(root);
-
-    // 地图内容区：左侧页签 + 面板画板
-    const content = document.createElement('div');
-    content.className = 'visual-map-content';
-    root.appendChild(content);
-    const nav = document.createElement('div');
-    nav.className = 'visual-map-pages';
-    for (const page of pages) {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'visual-map-page-tab';
-        btn.dataset.pageId = page.id;
-        btn.textContent = `[${page.title || page.id}]`;
-        btn.onclick = () => switchVisualMapPage(page.id);
-        nav.appendChild(btn);
-    }
-    if (pages.length > 1) content.appendChild(nav);
-
-    // 面板容器：宽高固定，房间/注释绝对定位
-    const panelsEl = document.createElement('div');
-    panelsEl.className = 'visual-map-panels';
-    content.appendChild(panelsEl);
+    visualMapState = createMapContent(layout, view, callbacks, pageId);
+    root.appendChild(visualMapState.content);
 
     // 底部 [返回]：始终显示（无同室舰娘时也可退出），关闭全屏地图并刷新主界面
     const footer = document.createElement('div');
@@ -229,6 +192,43 @@ function renderVisualMap(layout, view, callbacks, pageId) {
     const nearbyEl = renderNearbyNpcs(view);
     if (nearbyEl) root.appendChild(nearbyEl);
 
+    // 与 showFullscreenOptions 同款行为：隐藏主界面，显示全屏容器
+    document.getElementById('game_screen').style.display = 'none';
+    el.style.display = 'block';
+    el.scrollTop = 0;
+}
+
+// 区域移动和只读预览使用同一套布局、页签与编号，各自保留浏览状态。
+function createMapContent(layout, view, callbacks, pageId) {
+    // 当前页面 id：优先 defaultPage，找不到则退回第一页
+    const pages = Array.isArray(layout.pages) ? layout.pages : [];
+    if (pages.length === 0) return;
+    let activeId = pageId || layout.defaultPage;
+    if (!pages.some((p) => p.id === activeId)) {
+        activeId = pages[0].id;
+    }
+    // 地图内容区：左侧页签 + 面板画板
+    const content = document.createElement('div');
+    content.className = 'visual-map-content';
+    const state = { layout, view, callbacks, activeId, content, busy: false };
+    const nav = document.createElement('div');
+    nav.className = 'visual-map-pages';
+    for (const page of pages) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'visual-map-page-tab';
+        btn.dataset.pageId = page.id;
+        btn.textContent = `[${page.title || page.id}]`;
+        btn.onclick = () => switchVisualMapPage(state, page.id);
+        nav.appendChild(btn);
+    }
+    if (pages.length > 1) content.appendChild(nav);
+
+    // 面板容器：宽高固定，房间/注释绝对定位
+    const panelsEl = document.createElement('div');
+    panelsEl.className = 'visual-map-panels';
+    content.appendChild(panelsEl);
+
     // 同一地点在各页中的编号保持一致。
     const nodeNumbers = new Map();
     for (const page of pages) {
@@ -238,27 +238,18 @@ function renderVisualMap(layout, view, callbacks, pageId) {
             }
         }
     }
-    visualMapState = { layout, view, callbacks, activeId, panelsEl, nodeNumbers, busy: false };
-    switchVisualMapPage(activeId);
-
-    // 与 showFullscreenOptions 同款行为：隐藏主界面，显示全屏容器
-    document.getElementById('game_screen').style.display = 'none';
-    el.style.display = 'block';
-    el.scrollTop = 0;
+    Object.assign(state, { nav, panelsEl, nodeNumbers });
+    switchVisualMapPage(state, activeId);
+    return state;
 }
 
-/**
- * 切换地图页：只重绘面板区并同步导航高亮，不请求后端
- */
-function switchVisualMapPage(pageId) {
-    if (!visualMapState || visualMapState.busy) return;
-    const { layout, view, callbacks, panelsEl } = visualMapState;
-    const page = (layout.pages || []).find((p) => p.id === pageId);
+function switchVisualMapPage(state, pageId) {
+    if (state.busy) return;
+    const { layout, view, callbacks, panelsEl, nav, nodeNumbers } = state;
+    const page = layout.pages.find((p) => p.id === pageId);
     if (!page) return;
 
-    visualMapState.activeId = pageId;
-    // 同步导航高亮
-    const nav = document.querySelector('.visual-map-pages');
+    state.activeId = pageId;
     if (nav) {
         for (const btn of nav.querySelectorAll('.visual-map-page-tab')) {
             btn.classList.toggle('is-active', btn.dataset.pageId === pageId);
@@ -268,14 +259,15 @@ function switchVisualMapPage(pageId) {
     panelsEl.innerHTML = '';
     const panels = Array.isArray(page.panels) ? page.panels : [];
     for (const panel of panels) {
-        panelsEl.appendChild(renderPanel(panel, view, callbacks));
+        panelsEl.appendChild(renderPanel(panel, view, callbacks, nodeNumbers));
     }
+    state.onPageChange?.();
 }
 
 /**
  * 渲染单个面板：固定宽高容器 + 标题，内部房间/注释绝对定位
  */
-function renderPanel(panel, view, callbacks) {
+function renderPanel(panel, view, callbacks, nodeNumbers) {
     const panelEl = document.createElement('div');
     panelEl.className = 'visual-map-panel';
     if (panel.width) panelEl.style.width = `${panel.width}px`;
@@ -306,7 +298,7 @@ function renderPanel(panel, view, callbacks) {
 
     // 房间地面：room.x/y/w/h 为网格单位，乘 MAP_GRID_SIZE 转像素；露天地点不绘制地面。
     for (const room of panel.rooms || []) {
-        board.appendChild(renderRoom(room, view, callbacks));
+        board.appendChild(renderRoom(room, view, callbacks, nodeNumbers));
     }
 
     // 面板级景物：不属于任何地点的树木、波浪、船只等，位于墙体层之下。
@@ -340,7 +332,7 @@ function renderPanel(panel, view, callbacks) {
 /**
  * 渲染房间：.visual-map-room 绝对定位，内含目的地按钮与装饰
  */
-function renderRoom(room, view, callbacks) {
+function renderRoom(room, view, callbacks, nodeNumbers) {
     const roomEl = document.createElement('div');
     roomEl.className = 'visual-map-room';
     // 房间左上角与宽高为网格单位，乘 MAP_GRID_SIZE 转像素
@@ -371,7 +363,7 @@ function renderRoom(room, view, callbacks) {
         const label = room.label || (nodeInfo && nodeInfo.name) || room.node;
         const index = document.createElement('span');
         index.className = 'visual-map-dest-index';
-        index.textContent = `[${String(visualMapState.nodeNumbers.get(room.node)).padStart(2, '0')}]`;
+        index.textContent = `[${String(nodeNumbers.get(room.node)).padStart(2, '0')}]`;
         const name = document.createElement('span');
         name.className = 'visual-map-dest-name';
         name.textContent = label;
@@ -392,7 +384,7 @@ function renderRoom(room, view, callbacks) {
         }
 
         // current/locked 禁止点击；提交期间锁定防止重复提交，异常时释放
-        if (!isCurrent && !isLocked) {
+        if (callbacks && !isCurrent && !isLocked) {
             btn.onclick = () => handleDestinationClick(btn, room.node, callbacks);
         } else {
             btn.disabled = true;
@@ -477,7 +469,8 @@ function renderNote(note, view, callbacks) {
         btn.type = 'button';
         btn.className = 'visual-map-note-action';
         btn.textContent = note.text || '[离开]';
-        btn.onclick = () => openLeaveSelector(callbacks);
+        if (callbacks) btn.onclick = () => openLeaveSelector(callbacks, true);
+        else btn.disabled = true;
         noteEl.appendChild(btn);
     } else if (note.node) {
         // 节点注释：直接移动，current/locked 禁止点击
@@ -492,7 +485,7 @@ function renderNote(note, view, callbacks) {
         btn.title = `${nodeInfo.name}（${nodeInfo.time}分钟）${nodeInfo.locked ? ' · 已锁门' : ''}`;
         if (isCurrent) btn.classList.add('is-current');
         if (isLocked) btn.classList.add('is-locked');
-        if (!isCurrent && !isLocked) {
+        if (callbacks && !isCurrent && !isLocked) {
             btn.onclick = () => handleDestinationClick(btn, note.node, callbacks);
         } else {
             btn.disabled = true;
@@ -524,30 +517,147 @@ async function handleDestinationClick(btn, node, callbacks) {
     }
 }
 
-/**
- * 打开 leave 区域选择列表（覆盖当前地图画面），取消时重新拉取视图回到原页
- */
-async function openLeaveSelector(callbacks) {
-    const state = visualMapState;
-    if (!state || state.busy) return;
-    state.busy = true;
-    const pageId = state.activeId;
-    let options;
-    try {
-        options = await callbacks.getCmdOptions('leave');
-    } catch (err) {
-        state.busy = false;
-        throw err;
+// 只等比缩放完成绘制的画板，不重算各格坐标。窄屏保留可读字号，超出部分可滚动。
+function fitPreview(state) {
+    const sheet = state.panelsEl;
+    const viewport = document.createElement('div');
+    const size = document.createElement('div');
+    viewport.className = 'leave-viewport';
+    size.className = 'leave-map-size';
+    state.content.appendChild(viewport);
+    viewport.appendChild(size);
+    size.appendChild(sheet);
+    function resize() {
+        const width = sheet.offsetWidth;
+        const height = sheet.offsetHeight;
+        if (!width || !height) return;
+        const scale = Math.max(0.68, Math.min(1, viewport.clientWidth / width, viewport.clientHeight / height));
+        size.style.width = Math.floor(width * scale) + 'px';
+        size.style.height = Math.floor(height * scale) + 'px';
+        sheet.style.transform = 'scale(' + scale + ')';
     }
-    callbacks.showFullscreenOptions(options, async (opt) => {
-        // 取消：重新拉取视图渲染地图（选择列表已覆盖地图画面）
-        if (opt.key === 'return') {
-            await openMap(callbacks, pageId);
-            return;
+    state.onPageChange = () => {
+        viewport.scrollTop = viewport.scrollLeft = 0;
+        resize();
+    };
+    resize();
+    window.addEventListener('resize', resize);
+    return () => window.removeEventListener('resize', resize);
+}
+
+// 两种地图出口与主界面共用同一个选择器。保留原地图的页签和滚动位置。
+export async function openLeaveSelector(callbacks, fromMap = false) {
+    const el = document.getElementById('fullscreen_options');
+    if (el.querySelector('.leave-browser') || visualMapState?.busy) return;
+    const original = fromMap ? Array.from(el.childNodes) : [];
+    const scrollTop = el.scrollTop;
+    const root = document.createElement('div');
+    root.className = 'leave-browser visual-map';
+    const list = document.createElement('div');
+    list.className = 'leave-regions';
+    list.setAttribute('aria-label', '目的地区域');
+    const preview = document.createElement('div');
+    preview.className = 'leave-preview';
+    const footer = document.createElement('div');
+    footer.className = 'leave-actions';
+    const go = document.createElement('button');
+    const back = document.createElement('button');
+    go.className = back.className = 'visual-map-action';
+    go.type = back.type = 'button';
+    go.textContent = '前往';
+    back.textContent = '返回';
+    go.disabled = true;
+    const trip = document.createElement('span');
+    trip.setAttribute('aria-live', 'polite');
+    footer.append(go, back, trip);
+    root.append(list, preview, footer);
+    el.replaceChildren(root);
+    el.scrollTop = 0;
+    document.getElementById('game_screen').style.display = 'none';
+    el.style.display = 'block';
+
+    let selected = null;
+    let releasePreview = null;
+    let revision = 0;
+    let busy = false;
+    back.onclick = () => {
+        if (busy) return;
+        releasePreview?.();
+        if (fromMap) {
+            el.replaceChildren(...original);
+            el.scrollTop = scrollTop;
+        } else {
+            closeMap();
+            callbacks.refresh();
         }
-        const result = await doCmd('leave', opt.key);
-        showMoveResult(result, callbacks);
-    }, '离开到哪里？');
+    };
+    go.onclick = async () => {
+        if (busy || !selected || go.disabled) return;
+        busy = go.disabled = back.disabled = true;
+        try {
+            const result = await callbacks.doCmd('leave', selected.key);
+            releasePreview?.();
+            showMoveResult(result, callbacks);
+        } catch {
+            trip.textContent = '移动失败，请重试';
+            busy = go.disabled = back.disabled = false;
+        }
+    };
+
+    async function selectRegion(option, button) {
+        if (busy) return;
+        const request = ++revision;
+        selected = option;
+        for (const item of list.children) {
+            item.setAttribute('aria-pressed', String(item === button));
+        }
+        go.disabled = true;
+        trip.textContent = option.name;
+        releasePreview?.();
+        releasePreview = null;
+        preview.textContent = '正在读取地图…';
+        try {
+            const view = await getMapView(option.key);
+            if (!root.isConnected || request !== revision) return;
+            const layout = getMapLayout(view);
+            if (layout?.pages.length) {
+                const state = createMapContent(layout, view, null);
+                preview.replaceChildren(state.content);
+                releasePreview = fitPreview(state);
+            } else if (view?.lines?.length) {
+                preview.replaceChildren(createArt(view, null));
+            } else {
+                preview.textContent = '该区域暂无地图';
+            }
+            preview.scrollTop = preview.scrollLeft = 0;
+            const minutes = view?.nodes?.[view.entry_node]?.time ?? option.time;
+            trip.textContent = option.name + ' · ' + minutes + '分钟';
+            go.disabled = false;
+        } catch {
+            if (root.isConnected && request === revision) {
+                preview.textContent = '读取失败，点击地名重试';
+            }
+        }
+    }
+
+    try {
+        const options = await callbacks.getCmdOptions('leave');
+        if (!root.isConnected) return;
+        for (const option of options) {
+            if (option.key === 'return') continue;
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'leave-region';
+            button.textContent = '[' + option.name + ']';
+            button.dataset.region = option.key;
+            button.onclick = () => selectRegion(option, button);
+            list.appendChild(button);
+        }
+        if (list.firstElementChild) list.firstElementChild.click();
+        else preview.textContent = '暂无可前往的区域';
+    } catch {
+        preview.textContent = '读取区域失败，请返回后重试';
+    }
 }
 
 /**

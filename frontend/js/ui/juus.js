@@ -17,7 +17,8 @@ const FACTIONS = [
 
 let contactsList = [];
 let selectedContactId = null;
-let selectedFaction = 'all';
+const emptyFilters = () => ({ faction: 'all', query: '', relation: '', status: '' });
+let filters = emptyFilters();
 let callbacksRef = null;
 let viewMode = 'detail';
 let fetchRevision = 0;
@@ -25,7 +26,7 @@ let viewRevision = 0;
 
 export async function openJuus(callbacks) {
     callbacksRef = callbacks;
-    selectedFaction = 'all';
+    filters = emptyFilters();
     viewMode = 'detail';
 
     const el = document.getElementById('juus_screen');
@@ -64,18 +65,26 @@ async function fetchAndRenderContacts(preserveSelection = true) {
     if (revision !== fetchRevision || document.getElementById('juus_screen').style.display === 'none') return;
     contactsList = list;
 
-    if (!preserveSelection || !selectedContactId || !contactsList.some(c => c.id === selectedContactId)) {
-        selectedContactId = contactsList[0]?.id || null;
-    }
-
+    if (!preserveSelection) selectedContactId = null;
     renderJuusPad();
 }
 
-function getFilteredContacts() {
-    if (selectedFaction === 'all') {
-        return contactsList;
-    }
-    return contactsList.filter(c => c.alignment === selectedFaction);
+// 名称和内部代号均可搜索，忽略大小写、全半角和空格。仅处理已经相识的联系人。
+export function filterContacts(contacts, { faction = 'all', query = '', relation = '', status = '' }) {
+    const normalize = text => text.normalize('NFKC').toLowerCase().replace(/\s+/g, '');
+    const keyword = normalize(query);
+    return contacts.filter(c =>
+        (faction === 'all' || String(c.alignment) === faction) &&
+        (!relation || c.relationship_label === relation) &&
+        (!status || c.chat_status_type === status) &&
+        (!keyword || normalize(c.name).includes(keyword) || normalize(c.id).includes(keyword))
+    );
+}
+
+function resolveSelection(filtered) {
+    if (filtered.some(c => c.id === selectedContactId)) return;
+    // 切换私聊筛选条件时，不自动打开其他人的会话，避免误读消息。
+    selectedContactId = viewMode === 'detail' ? filtered[0]?.id || null : null;
 }
 
 function renderJuusPad() {
@@ -135,7 +144,9 @@ function renderJuusPad() {
     body.className = 'juus-body';
 
     // 左侧通讯录
-    body.appendChild(renderSidebar());
+    const filtered = filterContacts(contactsList, filters);
+    resolveSelection(filtered);
+    body.appendChild(renderSidebar(filtered));
 
     // 右侧主展示区（即时监视看板）
     const mainArea = document.createElement('div');
@@ -170,6 +181,16 @@ function markContactRead(id) {
 
 function renderCurrentView(container) {
     const revision = ++viewRevision;
+    if (!selectedContactId) {
+        container.textContent = '';
+        if (viewMode === 'chat' && filterContacts(contactsList, filters).length) {
+            const hint = document.createElement('p');
+            hint.className = 'juus-chat-empty';
+            hint.textContent = '选择联系人查看消息';
+            container.appendChild(hint);
+        }
+        return;
+    }
     if (viewMode === 'detail') {
         renderDetailView(container, revision);
         return;
@@ -201,35 +222,100 @@ function renderCurrentView(container) {
     });
 }
 
-function renderSidebar() {
+function renderSidebar(filtered) {
     const sidebar = document.createElement('div');
     sidebar.className = 'juus-sidebar';
-
-    // 阵营筛选栏
+    const list = document.createElement('div');
+    list.className = 'juus-contacts-list';
     const filterBar = document.createElement('div');
     filterBar.className = 'juus-filter-bar';
 
+    function updateList() {
+        const previous = selectedContactId;
+        const matches = filterContacts(contactsList, filters);
+        resolveSelection(matches);
+        renderContactList(list, matches);
+        list.scrollTop = 0;
+        for (const tag of filterBar.children) {
+            tag.classList.toggle('selected', tag.dataset.faction === filters.faction);
+        }
+        // 仅在目标变化时更新右栏，避免中断输入、私聊阅读及异步取数。
+        if (previous !== selectedContactId || !selectedContactId) {
+            renderCurrentView(document.getElementById('juus_main_area'));
+        }
+    }
+
     for (const f of FACTIONS) {
-        const tag = document.createElement('span');
-        tag.className = 'juus-filter-tag' + (selectedFaction === f.key ? ' selected' : '');
+        const tag = document.createElement('button');
+        tag.type = 'button';
+        tag.dataset.faction = f.key;
+        tag.className = 'juus-filter-tag' + (filters.faction === f.key ? ' selected' : '');
         tag.textContent = f.label;
         tag.onclick = () => {
-            selectedFaction = f.key;
-            // 切换阵营时默认选中筛选结果中的第一位
-            const filtered = getFilteredContacts();
-            selectedContactId = filtered[0]?.id || null;
-            renderJuusPad();
+            filters.faction = f.key;
+            updateList();
         };
         filterBar.appendChild(tag);
     }
-    sidebar.appendChild(filterBar);
 
-    // 舰娘列表
-    const list = document.createElement('div');
-    list.className = 'juus-contacts-list';
+    const controls = document.createElement('div');
+    controls.className = 'juus-search';
+    const search = document.createElement('input');
+    search.type = 'search';
+    search.placeholder = '搜索舰娘名称';
+    search.setAttribute('aria-label', search.placeholder);
+    search.autocomplete = 'off';
+    search.value = filters.query;
+    function applyQuery() {
+        if (filters.query === search.value) return;
+        filters.query = search.value;
+        updateList();
+    }
+    search.oncompositionend = applyQuery;
+    search.oninput = event => { if (!event.isComposing) applyQuery(); };
+    search.onkeydown = event => event.stopPropagation();
 
-    const filtered = getFilteredContacts();
-    if (filtered.length !== 0) {
+    function makeSelect(key, label, options) {
+        const select = document.createElement('select');
+        select.setAttribute('aria-label', label);
+        for (const [value, text] of [['', label], ...options]) {
+            const option = document.createElement('option');
+            option.value = value;
+            option.textContent = text;
+            select.appendChild(option);
+        }
+        select.value = filters[key];
+        select.onchange = () => {
+            filters[key] = select.value;
+            updateList();
+        };
+        return select;
+    }
+    const relations = new Set(contactsList.map(c => c.relationship_label).filter(Boolean));
+    const relation = makeSelect('relation', '全部关系', [...relations].map(name => [name, name]));
+    const status = makeSelect('status', '全部状态', [['online', '在线'], ['busy', '忙碌'], ['offline', '离线']]);
+    const clear = document.createElement('button');
+    clear.type = 'button';
+    clear.textContent = '[重置]';
+    clear.onclick = () => {
+        filters = emptyFilters();
+        search.value = relation.value = status.value = '';
+        updateList();
+    };
+    controls.append(search, clear, relation, status);
+    sidebar.append(filterBar, controls, list);
+    renderContactList(list, filtered);
+    return sidebar;
+}
+
+function renderContactList(list, filtered) {
+    list.replaceChildren();
+    if (!filtered.length) {
+        const empty = document.createElement('div');
+        empty.className = 'juus-list-empty';
+        empty.textContent = contactsList.length ? '没有符合条件的舰娘' : '暂无联系人';
+        list.appendChild(empty);
+    } else {
         for (const c of filtered) {
             const item = document.createElement('div');
             item.className = 'juus-contact-item' + (c.id === selectedContactId ? ' selected' : '');
@@ -302,8 +388,6 @@ function renderSidebar() {
         }
     }
 
-    sidebar.appendChild(list);
-    return sidebar;
 }
 
 async function renderDetailView(container, revision) {

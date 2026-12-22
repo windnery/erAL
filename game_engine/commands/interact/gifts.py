@@ -10,8 +10,9 @@ import json
 from typing import TYPE_CHECKING
 
 from game_engine.commands._commands import register_cmd
-from game_engine.commands._common import favor_trust_proc, new_source, say_chara_line
+from game_engine.commands._common import favor_trust_proc, new_source, say_chara_line, source_proc
 from game_engine.commands._context import CommandContext
+from game_engine.data_pipeline.common_src_modify import common_src_modify
 from game_engine.managers.MapManager import MapManager
 from game_engine.models.schedule import first_schedule_offset
 from game_engine.utils.text_color import c_dialogue
@@ -25,6 +26,13 @@ if TYPE_CHECKING:
 # 加载礼物偏好表：{角色id: {商品id: 'like'|'dislike'}}，未列出即 neutral
 with open(DATA_DIR / 'gift_preferences.json', encoding='utf-8') as _f:
     GIFT_PREFERENCES: dict[str, dict[str, str]] = json.load(_f)
+
+# 偏好只决定原始来源，实际数值受角色状态和关系修正。
+GIFT_SOURCES = {
+    'like': {'happiness_source': 600, 'love_source': 600, 'achievement_source': 360},
+    'neutral': {'happiness_source': 210, 'love_source': 160},
+    'dislike': {'disgust_source': 90, 'depression_source': 45},
+}
 
 
 def get_preference(npc_id: str, item_id: str) -> str:
@@ -120,15 +128,12 @@ def give_gift(world: World, option=None):
     item_name = world.item_manager.items_db[item_id].get('name', item_id)
     ctx.say(f'{player.name}将{item_name}送给了{npc.name}。')
 
-    # 根据偏好结算好感/信赖：喜欢+12/+3，一般+5/+1，不喜欢-2/0；不额外修改心情
+    # 展示、参数与关系共用同一份修正结果，送礼不另行判定心情。
     preference = get_preference(npc.id, item_id)
-    if preference == 'like':
-        ex_favor, ex_trust = 12, 3
-    elif preference == 'dislike':
-        ex_favor, ex_trust = -2, 0
-    else:
-        ex_favor, ex_trust = 5, 1
-    favor_trust_proc(new_source({}), npc, ctx, ex_favor=ex_favor, ex_trust=ex_trust)
+    source = common_src_modify(new_source(GIFT_SOURCES[preference]), npc)
+    ctx.say_source(source, npc.name)
+    source_proc(source, player, npc, ctx, apply_mood=False)
+    favor_trust_proc(source, npc, ctx)
 
     # 角色口上：优先取 give_gift 配置台词，无配置时回退到简洁自然的通用对白
     said = say_chara_line(npc, ctx, 'give_gift', outcome=preference)

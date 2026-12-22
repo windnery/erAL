@@ -217,6 +217,28 @@ def test_visual_map_view_exposes_destinations_and_travel_times(world):
     assert view['nodes']['second_floor']['link_order'] == list(world.map_manager.maps['canteen']['second_floor']['links'])
 
 
+def test_leave_previews_are_read_only_and_include_real_route_time(world):
+    world.player.location = {'region': 'canteen', 'node': 'food_window_3'}
+    now = world.time_manager.get_total_minutes()
+    options = world.command_manager.get_cmd_options('leave')
+    assert {o['key'] for o in options} == (set(world.map_manager.regions) - {'canteen'}) | {'return'}
+    for option in options:
+        if option['key'] == 'return':
+            continue
+        region = option['key']
+        view = world.get_map_view(region)
+        entry = world.map_manager.regions[region]['entry_node']
+        assert view['entry_node'] == entry
+        assert 'current_node' not in view
+        route = world.map_manager.find_path('canteen', 'food_window_3', region, entry)
+        assert view['nodes'][entry]['time'] == sum(step['time'] for step in route)
+    for key in ('return', 'canteen', 'missing', None, {}):
+        assert not world.command_manager.do_cmd('leave', key)
+    assert world.time_manager.get_total_minutes() == now
+    assert world.player.location == {'region': 'canteen', 'node': 'food_window_3'}
+    assert world.movement_manager.session is None
+
+
 def test_visual_map_does_not_disclose_other_rooms_npcs(world):
     region = 'eagle_union_dorm'
     world.player.location = {'region': region, 'node': 'corridor'}

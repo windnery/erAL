@@ -3,7 +3,6 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from config.cflag_config import NOT_MAPPING
 from config.map_config import CAN_SEA_WATCH_LOC, CAN_WORKOUT_LOC
 from game_engine.activities.leisure import (
     SEA_WATCH_MINUTES,
@@ -123,27 +122,27 @@ def workout_together(world: World, option: str):
     activity = activities.activities[npc.id]
     minutes = activity.duration
     player_costs, npc_costs = _joint_costs(activity)
-    ctx.say(f'{player.name}加入了{npc.name}正在进行的锻炼。')
-    say_chara_line(npc, ctx, 'workout_together')
+    if npc.id in activities.hosted_guests:
+        ctx.say(f'{player.name}和{npc.name}开始锻炼。')
+    else:
+        ctx.say(f'{player.name}加入了{npc.name}正在进行的锻炼。')
+        say_chara_line(npc, ctx, 'workout_together')
 
     # 补齐旧存档尚未结算的独自锻炼成长，再接管原训练剩余时间。
     previous_growth = activity.settle_growth(npc)
     activities.reset_activity(npc.id)
     activities.reset_will_activity(npc.id)
     npc.move_steps.clear()
-    activities.hosted_guests.add(npc.id)
-    try:
+    with activities.host(npc.id):
         ctx.consume(*player_costs, chara=player)
         ctx.consume(*npc_costs, chara=npc)
         ctx.advance_time(minutes)
-    finally:
-        activities.hosted_guests.discard(npc.id)
 
     if any(previous_growth):
         _show_growth_delta(ctx, npc, *previous_growth)
     if (
         player.location != location or npc.location != location
-        or any(npc.cflag.get(flag, False) for flag in NOT_MAPPING['activity'])
+        or activities.activity_blocked(npc)
     ):
         ctx.say('共同锻炼被打断了。')
         return ctx.result()
@@ -196,7 +195,8 @@ def sea_watch_together(world: World, option: str):
     activity = world.activity_manager.activities[npc.id]
     minutes = activity.duration
     ctx.say(f'{player.name}陪{npc.name}一起看海。')
-    say_chara_line(npc, ctx, 'sea_watch_together')
+    if npc.id not in world.activity_manager.hosted_guests:
+        say_chara_line(npc, ctx, 'sea_watch_together')
 
     # 玩家只恢复实际陪同份额，舰娘的原活动继续正常推进。
     _, energy = activity.resource_delta(player, 0, minutes)

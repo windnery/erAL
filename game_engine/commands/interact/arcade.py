@@ -73,8 +73,11 @@ def arcade_together(world: World, option: str):
     player = world.player
     activity = world.activity_manager.activities[npc.id]
     minutes = activity.duration
-    ctx.say(f'{player.name}加入了{npc.name}的街机挑战。')
-    say_chara_line(npc, ctx, 'arcade_together')
+    if npc.id in world.activity_manager.hosted_guests:
+        ctx.say(f'{player.name}和{npc.name}开始挑战街机。')
+    else:
+        ctx.say(f'{player.name}加入了{npc.name}的街机挑战。')
+        say_chara_line(npc, ctx, 'arcade_together')
     stamina, energy = activity.resource_delta(player, 0, minutes)
     ctx.consume(-stamina, -energy)
     ctx.advance_time(minutes)

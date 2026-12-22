@@ -129,6 +129,58 @@
     color: var(--color-hover);
 }
 
+.juus-search {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px 8px;
+    padding: 7px 10px;
+    border-bottom: 1px dashed var(--color-border-dashed);
+    font-size: 13px;
+}
+
+.juus-search input,
+.juus-search select {
+    font: inherit;
+    min-width: 0;
+    padding: 4px 6px;
+    background: var(--color-bg-panel);
+    border: 1px solid #334151;
+    color: var(--color-text-main);
+    color-scheme: dark;
+    cursor: default;
+}
+
+.juus-search input {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    margin-right: 54px;
+    cursor: text;
+}
+
+.juus-search button {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+    padding: 0 2px;
+    font: inherit;
+    color: #9ab8e8;
+}
+
+.juus-search button:hover { color: var(--color-hover); }
+
+.juus-search :focus-visible,
+.juus-filter-tag:focus-visible {
+    outline: 1px solid var(--color-selected);
+    outline-offset: 1px;
+}
+
+.juus-list-empty,
+.juus-main > .juus-chat-empty {
+    padding: 10px;
+    color: var(--color-text-dim);
+    font-size: 13px;
+}
+
 .juus-contacts-list {
     flex: 1;
     overflow-y: auto;

@@ -1,11 +1,34 @@
 """礼物购买、赠送、赴约和日程优先的实际入口验证。"""
 import json
 
+from config.attr_defs import ATTR_DEFS
 from game_engine.commands._common import new_source
-from game_engine.commands.interact.gifts import GIFT_PREFERENCES, get_preference
+from game_engine.commands.interact.gifts import GIFT_PREFERENCES, GIFT_SOURCES, get_preference
+from game_engine.data_pipeline.common_src_modify import common_src_modify
 from game_engine.data_pipeline.favor.favor_calc import favor_calc
 from game_engine.data_pipeline.trust.trust_calc import trust_calc
 from game_engine.activities.daily import Read
+
+
+def _gift_result(world, npc, preference):
+    """独立计算经角色修正后的来源与关系变化，防止叠加旧的固定加成。"""
+    src = common_src_modify(new_source(GIFT_SOURCES[preference]), npc)
+    deltas = favor_calc(world.player, npc, src), trust_calc(world.player, npc, src)
+    return src, deltas
+
+
+def _check_gift(world, npc, option, preference):
+    source, expected = _gift_result(world, npc, preference)
+    before = npc.favor, npc.trust, dict(npc.palam)
+    messages = world.command_manager.do_cmd('give_gift', option)
+    assert (npc.favor - before[0], npc.trust - before[1]) == expected
+    assert npc.palam != before[2]
+    lines = [line for block in messages.blocks if block['kind'] == 'source' for line in block['lines']]
+    assert len(lines) == 1 and lines[0].startswith(npc.name + ' ')
+    for key, amount in source.items():
+        if amount:
+            assert f"{ATTR_DEFS['source'][key]['name']}({amount})" in lines[0]
+    return messages
 
 
 def _place(world, npc_id, npc_location, player_location=None):
@@ -77,11 +100,9 @@ def test_persona_gifts_can_be_bought_and_trigger_matching_dialogue(world, monkey
         npc = world.npc_manager.shipgirls[npc_id]
         world.player.location = {'region': 'shop_street', 'node': shop}
         assert im.buy_items(item_id)[0]
-        expected = favor_calc(world.player, npc, new_source({})) + 12
-        before = npc.favor
-        result = cm.do_cmd('give_gift', {'target_id': npc.id, 'item_id': item_id})
+        result = _check_gift(world, npc, {'target_id': npc.id, 'item_id': item_id}, 'like')
         assert any('「' in line and keyword in line for line in result), npc_id
-        assert npc.favor - before == expected and item_id not in im.items
+        assert item_id not in im.items
     assert world.player.get_money() == 710
 
 
@@ -93,25 +114,20 @@ def test_gift_per_target_daily_cooldown_and_save(world, monkeypatch):
     monkeypatch.setattr(world.activity_manager, 'roll_activity', lambda sg_id: None)
     im, cm = world.item_manager, world.command_manager
     im.gain_items('gift_book', 3)
-    source = new_source({})
-    expected = favor_calc(world.player, npc, source) + 12, trust_calc(world.player, npc, source) + 3
-    favor, trust = npc.favor, npc.trust
+    liked, neutral, disliked = [_gift_result(world, npc, p) for p in ('like', 'neutral', 'dislike')]
+    assert liked[0]['happiness_source'] > neutral[0]['happiness_source'] > 0
+    assert disliked[0]['disgust_source'] > 0
+    assert liked[1][0] > neutral[1][0] > disliked[1][0]
+    assert liked[1][1] > neutral[1][1] > disliked[1][1]
     opt = cm.get_cmd_options('give_gift', npc.id)[0]
     assert opt['value'] == {'target_id': npc.id, 'item_id': 'gift_book'}
-    assert cm.do_cmd('give_gift', opt['value'])
-    assert (npc.favor - favor, npc.trust - trust) == expected
+    _check_gift(world, npc, opt['value'], 'like')
     assert world.time_manager.minute == 1 and im.items['gift_book'] == 2
     assert not cm.do_cmd('give_gift', opt['value'])
     assert im.items['gift_book'] == 2
-    neutral_expected = favor_calc(world.player, other, source) + 5, trust_calc(world.player, other, source) + 1
-    favor, trust = other.favor, other.trust
-    assert cm.do_cmd('give_gift', {'target_id': other.id, 'item_id': 'gift_book'})
-    assert (other.favor - favor, other.trust - trust) == neutral_expected
+    _check_gift(world, other, {'target_id': other.id, 'item_id': 'gift_book'}, 'neutral')
     im.gain_items('gift_rose')
-    disliked_expected = favor_calc(world.player, cleveland, source) - 2, trust_calc(world.player, cleveland, source)
-    favor, trust = cleveland.favor, cleveland.trust
-    assert cm.do_cmd('give_gift', {'target_id': cleveland.id, 'item_id': 'gift_rose'})
-    assert (cleveland.favor - favor, cleveland.trust - trust) == disliked_expected
+    _check_gift(world, cleveland, {'target_id': cleveland.id, 'item_id': 'gift_rose'}, 'dislike')
     assert 'gift_rose' not in im.items
     saved = json.loads(json.dumps(world.save_manager.serialize_world()))
     assert world.save_manager.deserialize_world(saved) is None

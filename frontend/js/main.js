@@ -233,8 +233,11 @@ let currentExpDefs = {};
 let currentTrainMode = false;
 let currentTrainParticipants = [];
 
+let refreshRevision = 0;
 async function refresh() {
+    const revision = ++refreshRevision;
     const state = await getState(selectedNpcId);
+    if (revision !== refreshRevision) return;
     currentPlayer = state.player || {};
     currentNearby = state.nearby_npcs || [];
     currentActCom = state.act_com || [];
@@ -253,6 +256,7 @@ async function refresh() {
         selectedNpcId = null;
     }
     const callbacks = { doCmd, getCmdOptions, refresh, showFullscreenText, showFullscreenOptions, getSelectedNpc: () => selectedNpcId, getSelectedTarget: () => { const npc = currentNearby.find(n => n.id === selectedNpcId); return npc ? { id: npc.id, name: npc.name } : null; }, showCharaInfo, showPlayerInfo: showPlayerInfoPanel, openSkinShop, openDailyShop, openInventory, openJuus, openMap, toggleActor, toggleTarget, cancelContinuousCmd };
+    callbacks.clearSelection = () => selectNpc(null);
     renderStatusBar(state.location, state.time, state.player, state.cflag_defs);
 
     // 若有挂起的事件选择，直接展示选项幕

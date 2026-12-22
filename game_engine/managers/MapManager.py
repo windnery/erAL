@@ -255,6 +255,7 @@ class MapManager:
         return {
             "region": region_id,
             "region_name": self.get_region_name(region_id),
+            "entry_node": self.regions[region_id]["entry_node"],
             "lines": lines,
             "tokens": tokens,
             "has_art": bool(lines),
