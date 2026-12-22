@@ -44,7 +44,7 @@ def _dating_ok(world: World, npc: ShipGirl) -> bool:
         return False
     if not MapManager.is_same_loc(world.player, npc):
         return False
-    if not npc.cflag.get('dating_following'):
+    if not npc.cflag.get('dating_following') or not npc.is_following():
         return False
     if npc.is_sleeping() or npc.is_working() or npc.is_resting() or npc.cflag.get('unconscious', False):
         return False
@@ -180,7 +180,10 @@ def _settle(world: World, option, together: bool) -> list:
         ctx.consume(energy=ENERGY_COST, chara=npc)
     player.set_money(player.get_money() - CLAW_COST)
     ctx.say_block('work', f'资金-{CLAW_COST}（剩余{player.get_money()}）')
-    ctx.advance_time(CLAW_MINUTES)
+    # 约会对象完成本局后才可以离队用餐，独自游玩不占用其他同行者的时间。
+    guests = (npc.id,) if npc is not None else ()
+    with world.activity_manager.host(*guests):
+        ctx.advance_time(CLAW_MINUTES)
     if hit:
         first = world.collection.record_plush(plush_id, world.time_manager.get_total_minutes())
         world.item_manager.gain_items('gift_plush', 1)

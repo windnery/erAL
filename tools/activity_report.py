@@ -5,18 +5,18 @@
 from __future__ import annotations
 
 import argparse
-from collections import Counter
 import json
-from pathlib import Path
 import random
 import sys
+from collections import Counter
+from pathlib import Path
 from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-import game_engine.commands
+import game_engine.commands  # noqa: F401  加载新开局所需的指令注册表
 from game_engine.managers import ACTIVITY_REGISTRY
 from game_engine.managers.NpcManager import NpcManager
 from game_engine.models.activity_route import is_activity_location
@@ -31,7 +31,8 @@ def _clock(world):
 
 def _label(key):
     fixed = {'working': '工作', 'sleeping': '睡眠', 'scheduled': '固定活动', 'free': '空闲',
-             'moving': '移动', 'pending': '准备活动', 'resting': '休养', 'home_eat': '居家用餐'}
+             'moving': '移动', 'pending': '准备活动', 'resting': '休养', 'home_eat': '居家用餐',
+             'following': '同行', 'returning': '归队'}
     if key in fixed:
         return fixed[key]
     return getattr(ACTIVITY_REGISTRY.get(key), 'activity_name', '') or key
@@ -47,6 +48,10 @@ def _state(world, npc):
     activity = manager.activities[npc.id]
     if activity.id != 'free':
         return activity.id
+    if npc.meal_trip == 'returning':
+        return 'returning'
+    if npc.is_following():
+        return 'following'
     if npc.move_steps:
         return 'moving'
     return 'pending' if manager.will_activities[npc.id] != 'free' else 'free'
@@ -66,6 +71,7 @@ class Recorder:
         self.late = Counter()
         self.late_states = Counter()
         self.focus_time = Counter()
+        self.duty_meals = Counter()
         self.last = {}
         self.events = []
         self.problems = []
@@ -91,6 +97,12 @@ class Recorder:
                 return '日程地点或活动冲突'
             if (entry.kind == 'work') != npc.is_working() or (entry.kind == 'sleep') != npc.is_sleeping():
                 return '日程标记错误'
+        if npc.meal_trip and not npc.has_follow_assignment():
+            return '同行已结束但仍在离队用餐'
+        if npc.is_following() and npc.location != self.world.player.location:
+            return '显示同行但与玩家异地'
+        if npc.id in self.world.activity_manager.work_meals and not npc.is_working():
+            return '未在岗却正在吃工作餐'
         if activity.id in ('home_eat', 'home_bath') and npc.location != home:
             return '居家活动发生在外面'
         room = npc.location['region'], npc.location['node']
@@ -119,6 +131,9 @@ class Recorder:
             activity = manager.activities[key]
             state = _state(world, npc)
             self.time[state] += minutes
+            duty = manager.work_meals.get(key)
+            if duty:
+                self.duty_meals[key] += minutes
             self.regions[npc.location['region']] += minutes
             room = npc.location['region'], npc.location['node']
             rooms[room] += 1
@@ -129,7 +144,7 @@ class Recorder:
             destination = npc.move_steps[-1] if npc.move_steps else None
             target = (destination['region'], destination['node']) if destination else None
             started = activity.start_time if activity.id != 'free' else None
-            signature = (activity.id, started, state, room, planned, target)
+            signature = (activity.id, started, state, room, planned, target, bool(duty), npc.meal_trip)
             previous = self.last.get(key)
             if activity.id != 'free' and (not previous or previous[:2] != signature[:2]):
                 self.started[activity.id] += 1
@@ -140,7 +155,8 @@ class Recorder:
                         'time': _clock(world), 'id': key, 'state': state, 'pending': planned,
                         'place': world.map_manager.get_current_loc(npc),
                         'destination': world.map_manager.get_node_name(*target) if target else None,
-                        'remaining': activity.duration, 'hunger': npc.hungry,
+                        'remaining': duty.duration if duty else activity.duration, 'hunger': npc.hungry,
+                        'work_meal': bool(duty), 'meal_trip': npc.meal_trip,
                     })
             self.last[key] = signature
             problem = self.check(npc, activity)
@@ -193,11 +209,12 @@ class Recorder:
             'state_minutes': dict(self.time), 'region_minutes': dict(self.regions),
             'room_peaks': rooms, 'hunger_over_480': dict(self.late.most_common()),
             'hungry_states': dict(self.late_states), 'focus': actors, 'events': self.events,
+            'work_meal_minutes': dict(self.duty_meals),
             'problems': self.problems,
         }
 
 
-def run_report(days=1, step=10, seed=42, npc=(), roundtrip=False):
+def run_report(days=1, step=10, seed=42, npc=(), roundtrip=False, secretary=None):
     """只使用新的世界，每日自然醒来后观察至 22 点，以各段起点估算停留时间。"""
     if days < 1 or not 1 <= step <= 60:
         raise ValueError('天数须为正整数，采样步长为 1 到 60 分钟')
@@ -206,9 +223,12 @@ def run_report(days=1, step=10, seed=42, npc=(), roundtrip=False):
         random.seed(seed)
         world = World()
         lookup = {alias: s.id for s in world.npc_manager.get_all_npcs() for alias in (s.id, s.name)}
-        if any(key not in lookup for key in npc):
-            raise ValueError('没有找到舰娘 ' + '、'.join(k for k in npc if k not in lookup))
-        recorder = Recorder(world, {lookup[k] for k in npc})
+        tracked = list(npc) + ([secretary] if secretary else [])
+        if any(key not in lookup for key in tracked):
+            raise ValueError('没有找到舰娘 ' + '、'.join(k for k in tracked if k not in lookup))
+        if secretary:
+            world.npc_manager.set_secretary_ship_proc(lookup[secretary], world.player)
+        recorder = Recorder(world, {lookup[k] for k in tracked})
         world.activity_manager.roll_observer = recorder.roll
         build = ROOT / 'build'
         build.mkdir(exist_ok=True)
@@ -248,6 +268,7 @@ def show(report):
         print(_label(key), report['rolls'].get(key, 0), report['observed_starts'].get(key, 0),
               report['state_minutes'].get(key, 0), sep='　')
     print('房间峰值人数', _summary(report['room_peaks']))
+    print('在岗用餐采样分钟', _summary(report['work_meal_minutes'], lambda key: NpcManager.shipgirls_db[key]['name']))
     print('饥饿超过 480 的人分钟', sum(report['hunger_over_480'].values()), _summary(report['hungry_states'], _label))
     top = dict(list(report['hunger_over_480'].items())[:8])
     print('累计时间较长的角色', _summary(top, lambda key: NpcManager.shipgirls_db[key]['name']))
@@ -260,6 +281,7 @@ def show(report):
                   '、'.join(f'{_label(k)} {v:.1f}%' for k, v in dist))
         else:
             print(event['time'], event['id'], event['place'], _label(event['state']),
+                  '工作餐' if event['work_meal'] else '',
                   f"计划{_label(event['pending'])}" if event['pending'] != 'free' else '',
                   f"前往{event['destination']}" if event['destination'] else '',
                   f"剩余{event['remaining']}分钟" if event['remaining'] else '', f"饥饿{event['hunger']}")
@@ -274,11 +296,12 @@ def main():
     parser.add_argument('--step', type=int, default=10, help='每次推进分钟数，影响实际抽取频率')
     parser.add_argument('--seed', type=int, default=42, help='随机种子')
     parser.add_argument('--npc', action='append', default=[], help='按名字或编号跟踪，可重复指定')
+    parser.add_argument('--secretary', help='按名字或编号设定秘书舰并跟踪离队和归队')
     parser.add_argument('--roundtrip', action='store_true', help='每天中午在内存中保存并重新读取')
     parser.add_argument('--json', action='store_true', help='向标准输出写入完整 JSON 报告')
     args = parser.parse_args()
     try:
-        report = run_report(args.days, args.step, args.seed, args.npc, args.roundtrip)
+        report = run_report(args.days, args.step, args.seed, args.npc, args.roundtrip, args.secretary)
     except ValueError as exc:
         parser.error(str(exc))
     if args.json:

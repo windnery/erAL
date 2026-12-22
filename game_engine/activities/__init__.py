@@ -1,3 +1,5 @@
+# 各模块导入时注册活动，保留顺序以便相同种子重放相同的候选抽取。
+# ruff: noqa: F401
 from .free import Free
 from .relax import Relax
 from . import daily

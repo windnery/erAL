@@ -46,6 +46,7 @@ class ScheduleEntry:
     location: dict[str, str]
     start: list[int]
     end: list[int]
+    meal_on_duty: bool = False
 
 
 def current_schedule(
@@ -105,6 +106,7 @@ def current_schedule(
                     location=dict(work["location"]),
                     start=work_start,
                     end=work_end,
+                    meal_on_duty=work.get('meal_on_duty') is True,
                 )
 
     return None

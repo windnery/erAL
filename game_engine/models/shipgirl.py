@@ -16,8 +16,10 @@ class ShipGirl(Character):
     talk_fatigue: int = 0  # 会话疲劳值
     is_talk_fatigue: bool = False  # 是否会话疲劳
     home_access_granted: bool = False  # 住所已永久向玩家解锁
+    meal_trip: str | None = None  # 临时离队用餐，保留原同行约定以便步行归队
     schedule: dict[str, Any] = field(default_factory=dict)  # 作息时间表
     color: str = '#ffffff'
+    HUNGRY_THRESHOLD: ClassVar[int] = 300
     DEFAULT_BODY_SLOTS: ClassVar[dict[str, int]] = {
         'hands': 2,
         'mouth': 1,
@@ -44,7 +46,9 @@ class ShipGirl(Character):
             "trust": self.trust,
             "base": self.base,
             "abl": self.abl,
-            "cflag": self.cflag,
+            "cflag": self.cflag if not self.meal_trip else {
+                **self.cflag, 'following': False, 'dating_following': False, 'secretary_ship_following': False,
+            },
             "exp": self.exp,
             "palam": self.palam,
             "palam_lv": self.palam_lv,
@@ -125,14 +129,17 @@ class ShipGirl(Character):
         """是否正在工作"""
         return self.cflag.get("working", False)
 
-    def is_following(self) -> bool:
-        """是否正在跟随"""
-        is_following = (
+    def has_follow_assignment(self) -> bool:
+        """是否仍有有效的同行约定（包括临时离队用餐）。"""
+        return (
             self.cflag.get("following", False)
             or self.cflag.get("secretary_ship_following", False)
             or self.cflag.get("dating_following", False)
         )
-        return is_following
+
+    def is_following(self) -> bool:
+        """临时离队期间不会随指挥官同步移动。"""
+        return not self.meal_trip and self.has_follow_assignment()
 
     def is_resting(self) -> bool:
         """是否正在休息"""
@@ -144,4 +151,4 @@ class ShipGirl(Character):
 
     def is_hungry(self) -> bool:
         """是否处于饥饿状态（饥饿度达到300及以上）"""
-        return self.hungry >= 300
+        return self.hungry >= self.HUNGRY_THRESHOLD

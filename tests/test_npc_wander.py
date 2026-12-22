@@ -15,8 +15,8 @@ from types import SimpleNamespace
 import pytest
 
 import game_engine.managers.NpcManager as npc_mod
-from game_engine.models import location_preferences
 from data.time.time_data import LEAVE_TIME_DATA
+from game_engine.models import location_preferences
 
 DORM = "eagle_union_dorm"
 ENTRY = "corridor"  # regions[DORM]["entry_node"]

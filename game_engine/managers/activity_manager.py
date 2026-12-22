@@ -14,6 +14,7 @@ from game_engine.activities.refreshment import RefreshmentActivity
 from game_engine.managers import ACTIVITY_REGISTRY
 from game_engine.managers.chat_groups import ChatGroups
 from game_engine.managers.tabletop_groups import TabletopGroups
+from game_engine.managers.work_meals import WorkMeal
 from game_engine.managers.MapManager import MapManager
 from game_engine.managers.NpcManager import NpcManager
 from game_engine.managers.TimeManager import TimeManager
@@ -34,6 +35,7 @@ class ActivityManager:
         self.will_activities: dict[str, str] = {}
         self.scheduled: dict[str, ScheduleEntry] = {}
         self.meal_history: dict[str, int] = {}
+        self.work_meals: dict[str, WorkMeal] = {}
         self.pending_meals: dict[str, int] = {}
         # 待用餐舰娘取餐时所在的食堂楼层，防止日程移动或读档造成跨楼用餐。
         self.pending_meal_floors: dict[str, int] = {}
@@ -56,6 +58,7 @@ class ActivityManager:
         self.will_activities.clear()
         self.scheduled.clear()
         self.meal_history.clear()
+        self.work_meals.clear()
         self.pending_meals.clear()
         self.pending_meal_floors.clear()
         self.library_visits.clear()
@@ -63,6 +66,7 @@ class ActivityManager:
         self.newly_started.clear()
         self.hosted_guests.clear()
         for sg in self.npc_manager.get_all_npcs():
+            sg.meal_trip = None
             self.reset_activity(sg.id)
             self.reset_will_activity(sg.id)
 
@@ -175,7 +179,7 @@ class ActivityManager:
 
     def activity_blocked(self, sg: ShipGirl) -> bool:
         """同行可以一起参与玩家发起的活动，睡眠、工作和休息仍优先。"""
-        if sg.id in self.hosted_guests:
+        if sg.id in self.hosted_guests or sg.meal_trip:
             return sg.is_sleeping() or sg.is_working() or sg.is_resting()
         return any(sg.cflag.get(flag, False) for flag in NOT_MAPPING['activity'])
 
@@ -219,9 +223,18 @@ class ActivityManager:
         """优先显示当前日程，再显示正在进行的自由活动。"""
         entry = self.scheduled.get(sg.id)
         if entry is not None:
+            meal = self.work_meals.get(sg.id)
+            if entry.meal_on_duty and meal:
+                return f'{sg.name}正在工作，顺便吃工作餐，还有{meal.duration}分钟吃完。'
             description = "工作" if entry.kind == "work" else entry.description
             return f"{sg.name} 正在{description}"
         activity = self.activities.get(sg.id)
+        if sg.meal_trip == 'returning':
+            return f'{sg.name}正在归队。'
+        if sg.meal_trip and activity and activity.id == 'free':
+            return f'{sg.name}正在去吃饭。'
+        if sg.meal_trip and activity and activity.id in ('eat', 'home_eat'):
+            return f'{sg.name}正在吃饭，还有{activity.duration}分钟结束。'
         if activity is None:
             return ""
         if activity.id == "canteen_chat":
@@ -303,6 +316,9 @@ class ActivityManager:
             if activity.id in ("free", "canteen_chat", "tabletop"):
                 continue
             sg = self.npc_manager.get_npc_by_id(sg_id)
+            # 离队期间的赶路、取餐和进食共用同一段时间，由同行用餐流程推进。
+            if sg.meal_trip:
+                continue
             if sg_id in self.scheduled or self.activity_blocked(sg):
                 self.reset_activity(sg_id)
                 continue
@@ -388,6 +404,10 @@ class ActivityManager:
                 "last_activity": self.last_activities.get(sg.id),
                 "move_steps": [dict(step) for step in sg.move_steps],
             }
+            if sg.meal_trip:
+                result[sg.id]['meal_trip'] = sg.meal_trip
+            if sg.id in self.work_meals:
+                result[sg.id]['work_meal'] = self.work_meals[sg.id].save()
             if isinstance(activity, CanteenChat):
                 members = [member.id for member in self.chat_groups.active_members(activity)]
                 if sg.id in members and len(members) >= 2:
@@ -493,6 +513,10 @@ class ActivityManager:
             schedule = self.update_schedule(sg)
             if schedule is not None and schedule.location != sg.location:
                 self.scheduled.pop(sg.id, None)
+            self.npc_manager.follower_meals.restore(sg, entry.get('meal_trip'), schedule)
+            meal = WorkMeal.restore(entry.get('work_meal'), sg, now, schedule)
+            if meal is not None:
+                self.work_meals[sg.id] = meal
 
         # 多人聊天必须在所有角色和路径恢复后重建共享实例。
         self.chat_groups.restore(records)

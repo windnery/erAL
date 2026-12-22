@@ -38,7 +38,7 @@ def can_treat(world: World, npc: ShipGirl | None = None) -> bool:
     """判断是否可以向同室舰娘提出请客。"""
     if not can_buy(world) or npc is None or not MapManager.is_same_loc(world.player, npc):
         return False
-    if npc.is_sleeping() or npc.is_working():
+    if npc.is_sleeping() or npc.is_working() or npc.meal_trip:
         return False
     activity = world.activity_manager.activities.get(npc.id)
     if activity is not None and activity.id.startswith('refreshment_'):

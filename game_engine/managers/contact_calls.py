@@ -33,7 +33,7 @@ class ContactCalls:
             return '尚未相识'
         if self.world.is_training():
             return '当前正在会话中'
-        if sg is nm.secretary_ship or sg.is_following() or sg.is_dating():
+        if sg is nm.secretary_ship or sg.has_follow_assignment() or sg.is_dating():
             return '当前已有同行或约会安排'
         if sg.cflag.get('unconscious', False) or any(sg.cflag.get(flag, False) for flag in NOT_MAPPING['activity']):
             return '当前无法赴约'

@@ -24,7 +24,7 @@ def can(world: World, npc: ShipGirl):
     if npc.cflag["have_dated_today"]:
         return False
     # 工作中
-    if npc.is_working():
+    if npc.is_working() or npc.meal_trip:
         return False
     # 约会中
     if npc.is_dating():

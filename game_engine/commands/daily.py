@@ -42,8 +42,7 @@ def can_sleep(world: World, npc=None):
 def regular_meal_location(world: World) -> bool:
     """日常餐点和自制热菜共用原有就餐地点。"""
     loc = world.player.location
-    return (loc['node'] in CAN_EAT_LOC.get(loc['region'], [])
-            or (loc['region'] == 'home' and loc['node'] in ('kitchen', 'living_room')))
+    return loc['node'] in CAN_EAT_LOC.get(loc['region'], ())
 
 
 def available_dishes(world: World, portions: int = 1):

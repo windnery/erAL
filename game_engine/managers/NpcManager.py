@@ -10,13 +10,23 @@ from config.map_config import PUBLIC_NAP_LOC
 from config.time_config import DATING_END_TIME, SECRETARY_FOLLOWING_END_TIME
 from data.data_loader import load_shipgirls
 from game_engine.managers import ACTIVITY_REGISTRY
+from game_engine.managers.follower_meals import FollowerMeals
 from game_engine.managers.MapManager import MapManager
+from game_engine.managers.work_meals import advance_work_meals
 from game_engine.models.activity_route import is_activity_location, plan_activity_route
 from game_engine.models.location_preferences import (
-    LOCATION_PREFERENCES, choose_node, choose_region, get_location_weight, stay_move_chance,
+    LOCATION_PREFERENCES,
+    choose_node,
+    choose_region,
+    get_location_weight,
+    stay_move_chance,
 )
 from game_engine.models.player import Player
-from game_engine.models.schedule import current_schedule, first_schedule_offset, time_check
+from game_engine.models.schedule import (
+    current_schedule,
+    first_schedule_offset,
+    time_check,  # noqa: F401  保留早期通过本模块导入的时间判断接口
+)
 from game_engine.models.shipgirl import ShipGirl
 
 if TYPE_CHECKING:
@@ -42,6 +52,7 @@ class NpcManager:
         # 秘书舰
         self.secretary_ship: ShipGirl | None = None
         self.world = world
+        self.follower_meals = FollowerMeals(self)
         self._room_observer = None
         self.home_owners = {
             (data['location']['region'], data['location']['node']): sg_id
@@ -51,11 +62,11 @@ class NpcManager:
     def can_access_player_home(self, character) -> bool:
         """判断角色是否可以进入指挥官家。
 
-        玩家本人、当前秘书舰以及处于跟随状态（普通/约会/秘书舰跟随）的舰娘可以进入。
+        玩家本人、当前秘书舰及仍有同行约定的舰娘可以进入，包含用餐后步行归队的同行者。
         """
         return (character is self.world.player
                 or (isinstance(character, ShipGirl)
-                    and (character is self.secretary_ship or character.is_following())))
+                    and (character is self.secretary_ship or character.has_follow_assignment())))
 
     def locked_home_owner(self, character, region: str, node: str,
                           check_schedule: bool = False) -> ShipGirl | Player | None:
@@ -112,8 +123,8 @@ class NpcManager:
         self.shipgirls[shipgirl_id].move_steps = []
 
     def _advance_move_steps(self, sg: ShipGirl, elapsed_minutes: int,
-                            allow_home_exit: bool = False) -> None:
-        """推进舰娘移动步数，扣减单步耗时并更新位置。
+                            allow_home_exit: bool = False, *, after: int = 0) -> int:
+        """推进真实移动，返回抵达后可以用于后续活动的分钟数。
 
         allow_home_exit=True 时，允许从 home 内部房间走到 home 内出口（仅限此次离家路径）。
         """
@@ -131,7 +142,7 @@ class NpcManager:
                 # 到达下一节点
                 temp_time -= step["time"]
                 if self._room_observer:
-                    self._room_observer(sg, step, temp_time)
+                    self._room_observer(sg, step, temp_time + after)
                 sg.location["region"] = step["region"]
                 sg.location["node"] = step["node"]
                 sg.move_steps.pop(0)
@@ -139,6 +150,7 @@ class NpcManager:
                 # 尚未到达下一节点，扣减单步耗时，物理位置仍留在原节点
                 step["time"] -= temp_time
                 temp_time = 0
+        return temp_time
 
     def get_all_npcs(self):
         """获取所有NPC列表"""
@@ -192,6 +204,8 @@ class NpcManager:
             # 移除当前秘书舰
             self.secretary_ship.cflag["secretary_ship"] = False
             self.secretary_ship.cflag["secretary_ship_following"] = False
+            if not self.secretary_ship.has_follow_assignment():
+                self.follower_meals.cancel(self.secretary_ship)
 
         self.secretary_ship = self.shipgirls[sg_id]
         self.secretary_ship.cflag["secretary_ship"] = True
@@ -208,6 +222,7 @@ class NpcManager:
         当前时间（hour/minute）直接读 self.world.time_manager，不靠参数传入
         """
         activity_msgs: list[str] = []
+        self.follower_meals.announced.clear()
         activities = self.world.activity_manager
         contact_calls = self.world.juus_manager.contact_calls
         current = self.world.time_manager.get_total_minutes()
@@ -221,7 +236,8 @@ class NpcManager:
             if (
                 self.secretary_ship.is_resting()
                 or self.secretary_ship.is_sleeping()
-                or current >= secretary_end_time
+                # 本轮中途到期时先保留随行身份，结清之前的行程后再解除。
+                or current - elapsed_minutes >= secretary_end_time
             ):
                 # 秘书舰在休息/睡觉/不在秘书时间时，取消秘书舰同行状态
                 self.secretary_ship.cflag["secretary_ship_following"] = False
@@ -250,13 +266,40 @@ class NpcManager:
             if self.world.is_training():
                 continue
 
-            # 固定日程开始前实际经过的活动时间先结算，日程到点再接管。
-            activity_msgs.extend(activities.settle_before_schedule(player, sg, elapsed_minutes))
+            # 固定日程和随行期到点之前的路程、排队、进食都按真实分钟数结算。
+            meal_settled = False
+            if sg.meal_trip or (sg.is_following() and sg.is_hungry()
+                                and activities.activities[sg.id].id == 'free'
+                                and sg.id not in activities.hosted_guests):
+                home = self.shipgirls_db[sg.id]['location']
+                start = current - elapsed_minutes
+                offset = first_schedule_offset(sg, home, start, elapsed_minutes)
+                expiry = self.follower_meals.expiry_during(sg, start, current)
+                if offset is not None:
+                    if offset:
+                        deadline = min(expiry or current, start + offset)
+                        activity_msgs.extend(self.follower_meals.advance(
+                            sg, offset, after=elapsed_minutes - offset, deadline=deadline))
+                    self.follower_meals.cancel(sg, interrupt=True)
+                    for flag in ('following', 'secretary_ship_following', 'dating_following'):
+                        sg.cflag[flag] = False
+                elif expiry is not None:
+                    activity_msgs.extend(self.follower_meals.advance(sg, elapsed_minutes, deadline=expiry))
+                    # 过期后交回普通活动调度。本轮时间已经支付，不能重复移动或进食。
+                    meal_settled = True
+                    if activities.activities[sg.id].id in self.follower_meals.FOOD:
+                        activities.newly_started.add(sg.id)
+            else:
+                activity_msgs.extend(activities.settle_before_schedule(player, sg, elapsed_minutes))
             # 固定日程统一接管位置和当前活动，保留原睡眠和工作状态。
+            previous = activities.scheduled.get(sg.id)
             entry = activities.update_schedule(sg)
+            if (entry and entry.meal_on_duty) or (previous and previous.meal_on_duty) or sg.id in activities.work_meals:
+                activity_msgs.extend(advance_work_meals(activities, sg, previous, entry, elapsed_minutes))
             sg.cflag["sleeping"] = False
             sg.cflag["working"] = False
             if entry is not None:
+                self.follower_meals.cancel(sg, interrupt=True)
                 if self.locked_home_owner(sg, entry.location['region'], entry.location['node'], True):
                     activities.scheduled.pop(sg.id, None)
                     activities.reset_activity(sg.id)
@@ -281,9 +324,7 @@ class NpcManager:
             # 睡觉结束后再判断一次秘书舰
             if sg == self.secretary_ship:
                 if not sg.is_sleeping() and not sg.is_resting() and current < secretary_end_time:
-                    # 秘书舰在秘书时间内且不在休息/睡觉状态时，跟随玩家
-                    if not self.locked_home_owner(sg, player.location['region'], player.location['node'], True):
-                        self.set_loc(sg.id, player.location["region"], player.location["node"])
+                    # 由下方的同行移动统一更新位置，不在离队期间把秘书舰传送回来。
                     sg.cflag_set_attach("secretary_ship")
                 else:
                     sg.cflag["secretary_ship_following"] = False
@@ -303,10 +344,21 @@ class NpcManager:
 
                     end_date(self.world, sg.id, True)
 
+            if sg.meal_trip and not sg.has_follow_assignment():
+                self.follower_meals.cancel(sg)
+            if meal_settled:
+                continue
+            if sg.meal_trip:
+                activity_msgs.extend(self.follower_meals.advance(sg, elapsed_minutes))
+                continue
             if sg.is_following() and not sg.is_sleeping() and not sg.is_resting():
                 # 同行中(且不在休息/睡觉)
                 if not self.locked_home_owner(sg, player.location['region'], player.location['node'], True):
                     self.set_loc(sg.id, player.location["region"], player.location["node"])
+                if sg.is_hungry() and sg.id not in activities.hosted_guests:
+                    activity_msgs.extend(self.follower_meals.advance(sg, elapsed_minutes))
+                    if sg.meal_trip:
+                        continue
 
             # 旧存档或同行权限取消后，已在指挥官家中的舰娘沿正常路径离开。
             if sg.location["region"] == "home" and not self.can_access_player_home(sg):
@@ -458,9 +510,10 @@ class NpcManager:
                         )
                         path = plan_activity_route(
                             sg, ACTIVITY_REGISTRY[will_activity], map_manager,
-                            can_enter=lambda r, n: not self.locked_home_owner(sg, r, n, True)
-                            and (will_activity != 'nap' or (r, n) not in self.home_owners or
-                                 self.home_owners[r, n] == sg.id),
+                            can_enter=lambda r, n, who=sg, nap=will_activity == 'nap': (
+                                not self.locked_home_owner(who, r, n, True)
+                                and (not nap or self.home_owners.get((r, n), who.id) == who.id)
+                            ),
                             destination_load=destination_load,
                             destination_floor=destination_floor,
                         )

@@ -85,7 +85,7 @@ def test_persona_preferences_reference_real_roles_and_catalog(world):
 
 
 def test_persona_gifts_can_be_bought_and_trigger_matching_dialogue(world, monkeypatch):
-    im, cm = world.item_manager, world.command_manager
+    im = world.item_manager
     world.player.set_money(1000)
     monkeypatch.setattr('game_engine.managers.NpcManager.randint', lambda a, b: b)
     monkeypatch.setattr(world.activity_manager, 'roll_activity', lambda sg_id: None)

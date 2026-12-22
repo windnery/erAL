@@ -1,3 +1,5 @@
+# 导入各指令模块以触发注册，注册顺序同时影响界面顺序。
+# ruff: noqa: F401
 from . import (
     activity_together,
     arcade,

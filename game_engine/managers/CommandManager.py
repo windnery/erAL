@@ -12,6 +12,7 @@ from game_engine.commands._commands import (
     REGISTER_COOLDOWN,
 )
 from game_engine.logging_config import set_runtime_context
+from game_engine.models.presentation import MessageResult
 from game_engine.commands.interact.participation import PAIRED, SOLO_KEY, can_invite, invited_activity
 
 if TYPE_CHECKING:
@@ -167,10 +168,36 @@ class CommandManager:
             return []
 
     def do_cmd(self, command: str, option: str | dict | None = None):
+        """共同指令完成并解除托管后，再让刚达到阈值的同行者安排用餐。"""
+        before = self.world.time_manager.get_total_minutes()
+        result = self._execute(command, option)
+        if (not isinstance(result, MessageResult) or self.world.time_manager.get_total_minutes() <= before
+                or command in ('load', 'sleep') or self.world.is_training()):
+            return result
+        messages = []
+        nm = self.world.npc_manager
+        for npc in nm.get_all_npcs():
+            if npc.is_hungry() and npc.is_following():
+                messages.extend(nm.follower_meals.advance(npc, 0))
+        if not messages:
+            return result
+        sections = [(b['kind'], b['lines']) for b in result.blocks]
+        for index, (kind, lines) in enumerate(sections):
+            if kind == 'npc_events':
+                sections[index] = (kind, [*lines, *messages])
+                break
+            if kind == 'time':
+                sections.insert(index, ('npc_events', messages))
+                break
+        else:
+            sections.append(('npc_events', messages))
+        return MessageResult(sections)
+
+    def _execute(self, command: str, option: str | dict | None = None):
         # 原指令携带对象时，与前端返回的共同指令键走同一条执行路径。
         if command in PAIRED and isinstance(option, str):
             command = PAIRED[command]
-        # Keep only the last attempted action in memory for a possible crash report.
+        # 仅保留最近一次尝试执行的指令，便于异常时诊断。
         set_runtime_context(
             action='command',
             command=command,

@@ -33,5 +33,7 @@ def cancel_follow(world: World, option: str):
 
     # 解除同行状态
     npc.cflag["following"] = False
+    if not npc.has_follow_assignment():
+        world.npc_manager.follower_meals.cancel(npc)
 
     return ctx.result()

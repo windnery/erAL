@@ -27,12 +27,12 @@ def test_personal_base_weights_and_existing_dynamic_modifiers(world):
     def weight(npc_id, activity_id, hour=10):
         return ACTIVITY_REGISTRY[activity_id].get_weight(npcs[npc_id], hour)
 
-    assert weight('laffey', 'nap') == 3.0
+    assert weight('laffey', 'nap') == 4.5
     assert weight('laffey', 'relax') == 2.0
     assert weight('enterprise', 'nap') == 1.0
     assert weight('enterprise', 'relax') == 0.0
     npcs['laffey'].set_energy(npcs['laffey'].get_max_energy() // 3)
-    assert weight('laffey', 'nap', 13) == 5.0
+    assert weight('laffey', 'nap', 13) == 6.5
     assert weight('javelin', 'canteen_chat') == pytest.approx(1.8)
     assert weight('javelin', 'snack', 15) == pytest.approx(3.7)
     assert weight('Z23', 'read') == 2.5

@@ -49,5 +49,7 @@ def end_date(world: World, option: str, time_out: bool = False):
     npc.cflag['dating'] = False
     world.player.cflag['dating'] = False
     npc.cflag['dating_following'] = False
+    if not npc.has_follow_assignment():
+        world.npc_manager.follower_meals.cancel(npc)
 
     return ctx.result()

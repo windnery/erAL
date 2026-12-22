@@ -27,7 +27,7 @@ def test_report_replays_real_schedule_without_mutating_existing_world(world):
 
 
 def test_noon_save_check_leaves_simulated_trajectory_intact():
-    inputs = dict(step=30, days=2, seed=71, npc=['明石', 'Z23', '拉菲'])
+    inputs = {'step': 30, 'days': 2, 'seed': 71, 'npc': ['明石', 'Z23', '拉菲']}
     continuous = run_report(**inputs)
     repeated = run_report(**inputs, roundtrip=True)
     assert repeated['checkpoints'] == 2
@@ -60,3 +60,13 @@ def test_verify_report_detects_bad_location_and_unexpected_save_change(world, mo
 def test_report_does_not_simulate_an_unrecognized_character():
     with pytest.raises(ValueError, match='没有找到舰娘'):
         run_report(npc=['unknown'])
+
+
+def test_secretary_meals_and_shopkeeper_meals_in_report():
+    result = run_report(step=10, days=2, seed=42, npc=['明石'], secretary='Z23', roundtrip=True)
+    assert not result['problems']
+    assert set(result['work_meal_minutes']) == {'akashi', 'shiranui'}
+    assert result['focus']['akashi']['minutes']['working'] == 2 * 660
+    assert any(event.get('work_meal') for event in result['events'] if event['id'] == 'akashi')
+    assert any(event.get('meal_trip') == 'meal' for event in result['events'] if event['id'] == 'Z23')
+    assert result['focus']['Z23']['minutes']['following'] > 0

@@ -31,7 +31,7 @@ def available_companion(world: World, npc: ShipGirl, minutes: int) -> bool:
     if (world.is_training() or not MapManager.is_same_loc(world.player, npc)
             or (npc.location['region'] == 'home' and not world.npc_manager.can_access_player_home(npc))
             or npc.is_sleeping() or npc.is_working() or npc.is_resting()
-            or npc.cflag.get('unconscious') or npc.move_steps
+            or npc.cflag.get('unconscious') or npc.move_steps or npc.meal_trip
             or manager.activities[npc.id].id != 'free'
             or manager.will_activities[npc.id] != 'free'
             or npc.id in manager.hosted_guests):

@@ -99,11 +99,15 @@ class TimeManager:
         for sg_id, name in before.items():
             if sg_id not in after:
                 sg = self.npc_manager.get_npc_by_id(sg_id)
+                if sg.meal_trip or sg_id in self.npc_manager.follower_meals.announced:
+                    continue
                 region_str = c_loc(self.map_manager.get_region_name(sg.location["region"]))
                 node_str = c_loc(self.map_manager.get_node_name(sg.location["region"], sg.location["node"]))
                 events.append(f'{name}前往了{region_str}的{node_str}')
         for sg_id, name in after.items():
             if sg_id not in before:
+                if sg_id in self.npc_manager.follower_meals.announced:
+                    continue
                 events.append(f'{name}走了过来。')
 
         # encounter 事件

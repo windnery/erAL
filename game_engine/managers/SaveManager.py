@@ -194,6 +194,9 @@ class SaveManager:
                 sg.juel = st['juel']
                 sg.palam = st['palam']
                 sg.cflag = st['cflag']
+                # 旧版拉菲的午睡被写成工作，删除班次后旧档应立即恢复自由状态。
+                if sg.id == 'laffey' and not sg.schedule.get('works'):
+                    sg.cflag['working'] = False
                 sg.talent = st['talent']
                 # 刻印（旧存档无该字段时保持默认0）
                 sg.mark = st.get('mark', sg.mark)

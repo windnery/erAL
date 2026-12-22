@@ -22,7 +22,7 @@ def can(world: World, npc: ShipGirl):
     if npc.is_working():
         return False
     # 同行中
-    if npc.is_following():
+    if npc.has_follow_assignment():
         return False
     # 关系未达到友好
     if npc.get_talent_value("relationship") < 1:

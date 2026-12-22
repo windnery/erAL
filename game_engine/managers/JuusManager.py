@@ -78,6 +78,8 @@ class JuusManager:
                 status_tags.append("工作中")
             elif sg.cflag.get("resting", False):
                 status_tags.append("休息中")
+            elif sg.meal_trip:
+                status_tags.append("归队途中" if sg.meal_trip == 'returning' else "离队用餐")
             elif sg.cflag.get("dating", False):
                 status_tags.append("约会中")
             elif sg.is_following():

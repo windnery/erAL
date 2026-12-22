@@ -36,6 +36,7 @@
     },
     "works": [
       {
+        "meal_on_duty": true,
         "desc": "{name}匆匆忙忙前往商店准备开张了……",
         "location": {
           "region": "shop_street",

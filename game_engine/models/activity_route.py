@@ -25,6 +25,7 @@ def plan_activity_route(
     can_enter: Callable[[str, str], bool] | None = None,
     destination_load: Callable[[str, str], int] | None = None,
     destination_floor: tuple[str, int] | None = None,
+    destination_region: str | None = None,
 ) -> list[dict[str, Any]] | None:
     """默认优先选择最近地点，需要分流时在该目标区域内按负荷加权选择。
 
@@ -33,6 +34,8 @@ def plan_activity_route(
     src_region, src_node = sg.location["region"], sg.location["node"]
 
     def matches_floor(region: str, node: str) -> bool:
+        if destination_region is not None and region != destination_region:
+            return False
         return destination_floor is None or (
             region == destination_floor[0]
             and map_manager.maps.get(region, {}).get(node, {}).get('floor') == destination_floor[1]

@@ -118,7 +118,7 @@ class PrivateChats:
 
     def _invitation_valid(self, sg: ShipGirl, record: dict) -> bool:
         activity = self.world.activity_manager.activities.get(sg.id)
-        if not activity or not self.can_reply(sg) or sg.is_following() or sg.is_dating():
+        if not activity or not self.can_reply(sg) or sg.has_follow_assignment() or sg.is_dating():
             return False
         if (activity.id != record['activity_id'] or activity.start_time != record['start_time']
                 or not activity.duration or sg.location != record['location']):
@@ -184,7 +184,7 @@ class PrivateChats:
                       if sg.cflag.get('have_encountered', False) and sg.get_talent_value('relationship') >= 1
                       and sg.id not in self.pending and not self._cooldown(sg.id)
                       and self.last_proactive.get(sg.id) != day and self.can_reply(sg)
-                      and sg.location != self.world.player.location and not sg.is_following() and not sg.is_dating()]
+                      and sg.location != self.world.player.location and not sg.has_follow_assignment() and not sg.is_dating()]
         if not candidates or self.rng.random() >= PROACTIVE_CHANCE:
             return
         sg = self.rng.choice(candidates)

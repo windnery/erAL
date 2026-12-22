@@ -39,8 +39,10 @@ def _prepare(world, region='entertainment_center', node='karaoke', hour=12):
     ('arcade', 'entertainment_center', 'arcade', 12, 30),
     ('eat', 'canteen', 'hall', 12, 30),
 ])
-def test_only_one_entry_and_invite_follower(world, action, region, node, hour, duration):
+@pytest.mark.parametrize('starting_hunger', [180, 300])
+def test_only_one_entry_and_invite_follower(world, action, region, node, hour, duration, starting_hunger):
     npc = _prepare(world, region, node, hour)
+    npc.hungry = starting_hunger
     npc.cflag['following'] = True
     manager = world.command_manager
     solo = next(c for c in manager.get_act_com() if c['key'] == action)
@@ -53,7 +55,13 @@ def test_only_one_entry_and_invite_follower(world, action, region, node, hour, d
     result = manager.do_cmd(cmd['key'], npc.id)
     assert result and npc.name in ' '.join(result)
     assert world.time_manager.get_total_minutes() == hour * 60 + duration
-    assert npc.is_following() and npc.location == world.player.location
+    assert npc.location == world.player.location and npc.has_follow_assignment()
+    if starting_hunger == 300 and action != 'eat':
+        # 共同活动的整段时间已经结算，离队路线尚未提前走掉任何一步。
+        assert not npc.is_following() and npc.meal_trip == 'meal'
+        assert npc.move_steps and any('暂时离队' in line for line in result)
+    else:
+        assert npc.is_following() and not npc.meal_trip and not npc.move_steps
     assert not world.activity_manager.hosted_guests
     assert world.activity_manager.activities[npc.id].id == 'free'
     assert any(b['kind'] == 'source' and any(npc.name in row for row in b['lines']) for b in result.blocks)

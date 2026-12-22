@@ -38,7 +38,7 @@
       "bedroom": 1,
       "kitchen": 1
     },
-    "tags": ["can_sit", "can_snack"]
+    "tags": ["can_sit", "can_snack", "can_eat"]
   },
   "bedroom": {
     "name": "卧室",
@@ -61,6 +61,6 @@
       "living_room": 1,
       "bedroom": 1
     },
-    "tags": ["can_sit"]
+    "tags": ["can_sit", "can_eat"]
   }
 }

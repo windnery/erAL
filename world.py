@@ -238,6 +238,8 @@ class World:
 
     def _start_rest(self, sg):
         """舰娘进入休息中：回家，等待体力气力恢复"""
+        self.npc_manager.follower_meals.cancel(sg, interrupt=True)
+        self.activity_manager.work_meals.pop(sg.id, None)
         sleep_loc = self.npc_manager.shipgirls_db[sg.id]['location']
         self.npc_manager.set_loc(sg.id, sleep_loc['region'], sleep_loc['node'])
         sg.cflag['resting'] = True
@@ -330,6 +332,11 @@ class World:
                 # 睡眠时间计入自然饥饿结算；同时保底早晨起床时饥饿至少300（旧版规则）
                 sg.hunger_natural_change(sleep_minutes)
                 sg.hungry = max(sg.hungry, 300)
+                if sg.meal_trip:
+                    sg.meal_trip = None
+                    for key in ('following', 'secretary_ship_following', 'dating_following'):
+                        sg.cflag[key] = False
+                self.activity_manager.work_meals.pop(sg_id, None)
                 sleep_loc = self.npc_manager.shipgirls_db[sg_id]['location']
                 self.npc_manager.set_loc(sg_id, sleep_loc['region'], sleep_loc['node'])
                 self.activity_manager.reset_activity(sg_id)
