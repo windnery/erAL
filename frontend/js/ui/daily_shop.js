@@ -1,11 +1,12 @@
 // 道具商店（不知火商店）
 // 数据源：item_manager.get_shop_items() / item_manager.buy_items()
 // 交互：
-//   - 点击道具 -> 选中（字体变黄），下方描述块显示 desc
+//   - 点击道具 -> 选中（字体变黄），下方描述块显示持有数与 desc
 //   - 选中状态点击数量设置 [-10][-5][-1][设为0][+1][+5][+10] 调整购买数量
-//   - 购买数量>0 的道具即使未选中也常驻黄色
-//   - 点「购买」 -> 调 buy_items(item_id, num)，成功留在商店（道具无限量，不消失）+ 同步金钱
+//   - 购买数量>0 的道具即使未选中也常驻黄色；列表中的 x 为购物车数量，与持有数分开显示
+//   - 点「购买」 -> 依次调 buy_items(item_id, num)，可一次买多种；成功清零该项并更新持有数，失败保留并停止后续购买，成功留在商店（道具无限量，不消失）+ 同步金钱
 //   - 点「返回」 -> 关闭商店，refresh 游戏界面
+//   - 购买期间锁定数量调整与退出；切换、调整、购买及失败重绘后保留列表滚动位置，新进入商店置顶
 
 import { call, getState } from '../api.js';
 import { parseColoredMessage } from './colored_text.js';
@@ -15,6 +16,7 @@ let selectedItemId = null; // 当前选中的道具 id
 let buyCounts = {};        // item_id -> 购买数量（>0 常驻黄）
 let playerMoney = 0;       // 玩家当前资金（用于购买禁用判断）
 let shopOnClose = null;    // 关闭回调（由 main.js 注入，用于 refresh）
+let isBuying = false;      // 购买请求进行中标志，防止连点与重复购买
 
 // 打开商店：拉取道具并渲染
 export async function openDailyShop(onClose) {
@@ -34,15 +36,21 @@ export async function openDailyShop(onClose) {
     el.style.display = 'flex';
     el.innerHTML = '';
 
-    await loadPlayerMoney();
+    await syncPlayerMoney();
     await loadShopItems();
 }
 
-// 拉取当前资金（用于购买禁用判断）
-async function loadPlayerMoney() {
+// 一次获取资金：同步 playerMoney 并刷新状态栏显示（避免重复请求）
+async function syncPlayerMoney() {
     try {
         const state = await getState(null);
-        playerMoney = (state && state.player && state.player.money) || 0;
+        if (state && state.player) {
+            playerMoney = state.player.money || 0;
+            const moneyEl = document.getElementById('money');
+            if (moneyEl) moneyEl.textContent = `资金: ${state.player.money}`;
+        } else {
+            playerMoney = 0;
+        }
     } catch (e) {
         console.error('获取资金失败:', e);
         playerMoney = 0;
@@ -57,28 +65,16 @@ async function loadShopItems() {
     try {
         const data = await call('item_manager', 'get_shop_items');
         // items_db 是 {item_id: {name, desc, price, ...}}，转成列表
-        shopItems = Object.entries(data || {}).map(([item_id, info]) => ({
-            item_id,
-            name: info.name,
-            desc: info.desc,
-            price: info.price,
-        }));
+        shopItems = Object.entries(data || {})
+            .sort(([, a], [, b]) => (a.order ?? 0) - (b.order ?? 0))
+            .map(([item_id, info]) => ({ item_id, ...info, owned: info.owned ?? 0 }));
     } catch (e) {
         console.error('获取道具列表失败:', e);
         shopItems = [];
     }
 
-    if (shopItems.length === 0) {
-        const empty = document.createElement('div');
-        empty.className = 'daily-shop-empty';
-        empty.textContent = '商店暂时没有可购买的道具';
-        el.appendChild(empty);
-    } else {
-        renderItemList(el);
-    }
-
-    renderDescBlock(el);
-    renderBottomBar(el);
+    renderAll();
+    el.scrollTop = 0;
 }
 
 // 渲染道具列表（纯文字，指令风格，竖排）
@@ -95,6 +91,7 @@ function renderItemList(el) {
             + (count > 0 ? ' has-count' : '');
         span.textContent = `${item.name}(¥${item.price}) x${count}`;
         span.onclick = function () {
+            if (isBuying) return;
             if (selectedItemId === item.item_id) {
                 // 已选中 -> 取消选中
                 selectedItemId = null;
@@ -111,6 +108,8 @@ function renderItemList(el) {
 // 全量重渲染（选中态/数量/描述/底部栏都更新）
 function renderAll() {
     const el = document.getElementById('daily_shop_screen');
+    if (!el) return;
+    const scrollTop = el.scrollTop;
     el.innerHTML = '';
     if (shopItems.length === 0) {
         const empty = document.createElement('div');
@@ -122,18 +121,20 @@ function renderAll() {
     }
     renderDescBlock(el);
     renderBottomBar(el);
+    el.scrollTop = scrollTop;
 }
 
-// 描述区：固定展示区域，选中道具时显示 desc，未选中为空
+// 描述区：固定展示区域，选中道具时显示持有数与 desc，未选中为空
 function renderDescBlock(el) {
     const desc = document.createElement('div');
     desc.className = 'daily-shop-desc';
     const selected = shopItems.find(i => i.item_id === selectedItemId);
     if (selected) {
-        desc.textContent = selected.desc;
+        desc.textContent = `持有 ${selected.owned}　${selected.desc}`;
     }
     el.appendChild(desc);
 }
+
 
 // 底部：分界线 + 数量设置行 + 购买/返回行
 function renderBottomBar(el) {
@@ -183,24 +184,7 @@ function renderBottomBar(el) {
     buyBtn.className = 'daily-shop-action' + (canBuy ? '' : ' disabled');
     buyBtn.textContent = '购买';
     if (canBuy) {
-        buyBtn.onclick = async function () {
-            // 依次购买所有数量>0的道具；中途失败（如资金不足）则提示并停止
-            for (const item of shopItems) {
-                const count = buyCounts[item.item_id] || 0;
-                if (count <= 0) continue;
-                const result = await call('item_manager', 'buy_items', item.item_id, count);
-                if (result && result[0]) {
-                    // 成功：数量清零（道具常驻，不消失）
-                    buyCounts[item.item_id] = 0;
-                } else {
-                    showToast((result && result[1]) || '购买失败');
-                    break;
-                }
-            }
-            await refreshMoneyDisplay();
-            await loadPlayerMoney();
-            renderAll();
-        };
+        buyBtn.onclick = handleBuy;
     }
     actionRow.appendChild(buyBtn);
 
@@ -221,8 +205,35 @@ function renderBottomBar(el) {
     el.appendChild(bar);
 }
 
+// 购买所有购物车数量>0 的道具（逐件购买，成功清零并更新持有数，失败保留并停止）
+async function handleBuy() {
+    if (isBuying) return;
+    isBuying = true;
+    try {
+        for (const item of shopItems) {
+            const count = buyCounts[item.item_id] || 0;
+            if (!count) continue;
+            const result = await call('item_manager', 'buy_items', item.item_id, count);
+            if (!result?.[0]) {
+                showToast(result?.[1] || '购买失败');
+                break;
+            }
+            buyCounts[item.item_id] = 0;
+            item.owned += count;
+        }
+    } catch (error) {
+        console.error('购买失败', error);
+        showToast('购买失败');
+    } finally {
+        await syncPlayerMoney();
+        isBuying = false;
+        renderAll();
+    }
+}
+
 // 调整选中道具的购买数量（不允许负数）
 function adjustCount(step) {
+    if (isBuying || selectedItemId === null) return;
     const current = buyCounts[selectedItemId] || 0;
     const next = step === 0 ? 0 : current + step;
     buyCounts[selectedItemId] = Math.max(0, next);
@@ -231,6 +242,7 @@ function adjustCount(step) {
 
 // 关闭商店并刷新游戏界面
 function closeDailyShop() {
+    if (isBuying) return;
     const el = document.getElementById('daily_shop_screen');
     el.style.display = 'none';
     el.innerHTML = '';
@@ -239,19 +251,6 @@ function closeDailyShop() {
     if (shopOnClose) shopOnClose();
 }
 
-// 购买成功后同步状态栏金钱显示
-async function refreshMoneyDisplay() {
-    try {
-        const state = await getState(null);
-        const moneyEl = document.getElementById('money');
-        if (moneyEl && state && state.player) {
-            moneyEl.textContent = `资金: ${state.player.money}`;
-            playerMoney = state.player.money;
-        }
-    } catch (e) {
-        console.error('刷新金钱失败:', e);
-    }
-}
 
 // 轻提示条：界面内短暂显示消息，不打断操作；支持 [[c:#...]]彩色标记
 let toastTimer = null;

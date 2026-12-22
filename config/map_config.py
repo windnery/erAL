@@ -25,6 +25,7 @@ def locations_with_tag(tag: str) -> dict[str, list[str]]:
 CAN_SIT_LOC = locations_with_tag("can_sit")
 CAN_QUEUE_LOC = locations_with_tag("can_queue")
 CAN_EAT_LOC = locations_with_tag("can_eat")
+CAN_PICNIC_LOC = locations_with_tag("can_picnic")
 CAN_CANTEEN_CHAT_LOC = locations_with_tag("can_canteen_chat")
 CAN_READ_LOC = locations_with_tag("can_read")
 CAN_SNACK_LOC = locations_with_tag("can_snack")

@@ -2,6 +2,7 @@ from typing import TYPE_CHECKING, Any
 
 from data.data_loader import load_items
 from game_engine.items import effect
+from game_engine.models.cooking import DISHES, QUALITY_NAMES
 from game_engine.models.player import Player
 from game_engine.models.presentation import MessageResult
 
@@ -18,6 +19,14 @@ class ItemManager:
         self.npc_manager = npc_manager
         # 道具数据库
         self.items_db: dict[str, dict[str, Any]] = load_items()
+        # 同名、同品质的菜品按份叠放在原背包中，存档只保存物品编号和数量。
+        for item_id, (recipe, quality) in DISHES.items():
+            extra = '便当也可带到公园草坪、凉亭、湖畔和海滨沙滩、观景台。' if recipe.portable else ''
+            self.items_db[item_id] = {
+                'name': f'{recipe.name}·{QUALITY_NAMES[quality]}',
+                'is_consumable': True, 'is_usable': False, 'prepared_meal': True, 'price': 0,
+                'desc': f'在用餐地点通过「吃饭」享用或分享，每人一份。{extra}',
+            }
         # 玩家的道具
         self.items: dict[str, int] = {}
 
@@ -38,9 +47,22 @@ class ItemManager:
         """获得道具"""
         self.items[item_id] = self.items.get(item_id, 0) + num
 
+    def take_items(self, needed: dict[str, int]) -> bool:
+        """统一校验后再扣除，材料或份数不足时保留全部库存。"""
+        if not needed or any(
+            type(count) is not int or count <= 0 or self.items.get(item_id, 0) < count
+            for item_id, count in needed.items()
+        ):
+            return False
+        for item_id, count in needed.items():
+            self.items[item_id] -= count
+            if not self.items[item_id]:
+                del self.items[item_id]
+        return True
+
     def use_items(self, item_id: str, num: int=1, target_id: str|None=None):
         """使用道具：返回 (是否成功, MessageResult)
-        is_usable 校验由前端按钮 disabled 承担，后端不重复校验；
+        仅供特定指令消耗的道具不能直接使用。
         is_consumable=True 使用时消耗。
         target_id 为舰娘 id 时对舰娘使用，否则默认对自己（玩家）使用。
         成功时消息分为两类：narrative 为初始使用文本，item 为道具效果输出。
@@ -49,6 +71,10 @@ class ItemManager:
         if type(num) is not int or num <= 0:
             return False, ['无效道具或数量']
         info = self.items_db[item_id]
+        if info.get('kitchen_supply'):
+            return False, ['请通过做饭或泡茶使用食材']
+        if info.get('prepared_meal'):
+            return False, ['请通过吃饭指令享用料理']
         if info.get('gift', False):
             return False, ['请通过送礼指令赠送礼物']
         if info.get('is_consumable', False) and self.items.get(item_id, 0) < num:
@@ -73,10 +99,9 @@ class ItemManager:
 
     def buy_items(self, item_id: str, num: int=1):
         """购买道具"""
-        info = self.items_db[item_id]
-        if type(num) is not int or num <= 0 or item_id not in self.get_shop_items():
+        if not isinstance(item_id, str) or type(num) is not int or num <= 0 or item_id not in self.get_shop_items():
             return False, '商品或购买数量无效'
-        total_price = info['price'] * num
+        total_price = self.items_db[item_id]['price'] * num
         if self.player.get_money() >= total_price:
             self.player.set_money(self.player.get_money() - total_price)
             self.gain_items(item_id, num)
@@ -92,9 +117,20 @@ class ItemManager:
         """按当前店铺筛选商品，综合商店保留原有道具。"""
         location = self.player.location
         shop = location['node'] if location['region'] == 'shop_street' else None
-        if shop in ('gift_shop', 'flower_shop'):
-            return {item_id: info for item_id, info in self.items_db.items() if info.get('shop') == shop}
-        return {item_id: info for item_id, info in self.items_db.items() if not info.get('gift', False)}
+        seller = self.npc_manager.shipgirls.get('shiranui') if self.npc_manager else None
+        kitchen_open = shop == 'shop' and seller and seller.location == location and seller.is_working()
+        available = {}
+        for item_id, info in self.items_db.items():
+            if info.get('prepared_meal') or (info.get('kitchen_supply') and not kitchen_open):
+                continue
+            if shop in ('gift_shop', 'flower_shop'):
+                if info.get('shop') != shop:
+                    continue
+            elif info.get('gift'):
+                continue
+            # 不依赖 HTTP 接口序列化后字典键的顺序，普通和精选材料始终相邻。
+            available[item_id] = {**info, 'owned': self.items.get(item_id, 0), 'order': len(available)}
+        return available
 
     def get_item_name_by_id(self, item_id: str):
         """根据道具ID获取道具名称"""

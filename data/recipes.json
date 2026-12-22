@@ -1,0 +1,38 @@
+{
+  "rice_box": {
+    "name": "蔬菜饭团便当",
+    "servings": 2,
+    "minutes": 15,
+    "stamina_cost": 18,
+    "energy_cost": 25,
+    "ingredients": {"rice": 1, "vegetable": 1},
+    "portable": true
+  },
+  "chicken_rice": {
+    "name": "照烧鸡肉饭",
+    "servings": 2,
+    "minutes": 25,
+    "stamina_cost": 30,
+    "energy_cost": 42,
+    "ingredients": {"rice": 1, "chicken": 1, "seasoning": 1},
+    "portable": false
+  },
+  "stew": {
+    "name": "时蔬炖鸡",
+    "servings": 3,
+    "minutes": 30,
+    "stamina_cost": 35,
+    "energy_cost": 50,
+    "ingredients": {"vegetable": 2, "chicken": 1, "seasoning": 1},
+    "portable": false
+  },
+  "picnic_box": {
+    "name": "野餐便当",
+    "servings": 4,
+    "minutes": 35,
+    "stamina_cost": 45,
+    "energy_cost": 60,
+    "ingredients": {"rice": 2, "vegetable": 1, "chicken": 1, "seasoning": 1},
+    "portable": true
+  }
+}

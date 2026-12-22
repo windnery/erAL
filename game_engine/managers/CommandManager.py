@@ -82,6 +82,12 @@ class CommandManager:
 
     def get_cmd_options(self, command: str, target_id: str | None = None):
         # 根据指令名 返回这个指令所需的选项列表
+        if command in ('cook', 'cook_together', 'brew_tea', 'brew_tea_together'):
+            from game_engine.commands.interact.kitchen import kitchen_options
+            return kitchen_options(self.world, command, target_id)
+        if command in ('eat', 'eat_together'):
+            from game_engine.commands.interact.prepared_meals import meal_options
+            return meal_options(self.world, command, target_id)
         if command == 'give_gift':
             from game_engine.commands.interact.gifts import get_gift_options
             npc = self.world.npc_manager.shipgirls.get(target_id) if isinstance(target_id, str) else None
@@ -202,7 +208,8 @@ class CommandManager:
                 return ''
             # 带商品或小游戏操作的选项从字典中提取目标，统一校验资格。
             target_id = option
-            if command in ('treat_refreshment', 'give_gift', 'claw_together') and isinstance(option, dict):
+            if command in ('treat_refreshment', 'give_gift', 'claw_together', 'cook_together',
+                           'brew_tea_together', 'eat_together') and isinstance(option, dict):
                 target_id = option.get('target_id')
             if not isinstance(target_id, str) or not target_id:
                 return ''
@@ -216,6 +223,11 @@ class CommandManager:
         if self.is_cmd_cooling_down(command, target_chara):
             return ''
 
+        # 已选成品时由用餐校验统一检查全部参加者，不能先启动一轮普通用餐。
+        if command in ('eat', 'eat_together') and isinstance(option, dict):
+            from game_engine.commands.interact.prepared_meals import serve_dish
+            return serve_dish(self.world, option, npc)
+
         if can and not is_system_command:
             if is_target_command:
                 nearby_npcs = self.world.npc_manager.get_npcs_at(
@@ -227,6 +239,10 @@ class CommandManager:
                     solo = SOLO_KEY.get(command)
                     if not solo or not can_invite(self.world, npc, solo):
                         return ''
+                    if solo == 'eat':
+                        from game_engine.commands.daily import regular_meal_location
+                        if not regular_meal_location(self.world):
+                            return ''
                     with invited_activity(self.world, npc, solo):
                         return func(self.world, option)
             elif not can(self.world):

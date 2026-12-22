@@ -161,6 +161,9 @@ class SaveManager:
             self.world.player.wake_time = p['wake_time']
             self.world.player.abl = p['abl']
             self.world.player.exp = p['exp']
+            # 旧存档未记录料理进度，和新开局一样从零开始。
+            self.world.player.abl.setdefault('cooking_abl', 0)
+            self.world.player.exp.setdefault('cooking_exp', 0)
             self.world.player.juel = p['juel']
             self.world.player.palam = p['palam']
             self.world.player.talent = p['talent']
@@ -186,6 +189,8 @@ class SaveManager:
                 sg.trust = st['trust']
                 sg.abl = st['abl']
                 sg.exp = st['exp']
+                sg.abl.setdefault('cooking_abl', 0)
+                sg.exp.setdefault('cooking_exp', 0)
                 sg.juel = st['juel']
                 sg.palam = st['palam']
                 sg.cflag = st['cflag']

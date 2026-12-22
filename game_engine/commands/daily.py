@@ -2,13 +2,14 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 from random import randint
 
-from config.map_config import CAN_EAT_LOC, NAP_LOC, SLEEP_LOC, WORK_LOC
+from config.map_config import CAN_EAT_LOC, CAN_PICNIC_LOC, NAP_LOC, SLEEP_LOC, WORK_LOC
 from game_engine.commands._commands import register_cmd
 from game_engine.activities.daily import Eat
 from game_engine.commands._common import work_abl_modifier
 from game_engine.commands._context import CommandContext
 from data.time.time_data import COMMAND_TIME_DATA
 from game_engine.data_pipeline.exp_calc import exp_calc
+from game_engine.models.cooking import DISHES
 from game_engine.models.rest import player_nap_tier, player_nap_totals
 from game_engine.utils.text_color import c_resource_delta
 
@@ -38,14 +39,28 @@ def can_sleep(world: World, npc=None):
         return False
     return True
 
-def can_eat_player(world: World, npc=None):
-    """判断是否可以吃饭：玩家饥饿度达标、非约会中，且位于可吃饭地点或自己家的厨房/客厅"""
-    player = world.player
-    if not player.can_eat() or player.is_dating():
-        return False
-    loc = player.location
+def regular_meal_location(world: World) -> bool:
+    """日常餐点和自制热菜共用原有就餐地点。"""
+    loc = world.player.location
     return (loc['node'] in CAN_EAT_LOC.get(loc['region'], [])
             or (loc['region'] == 'home' and loc['node'] in ('kitchen', 'living_room')))
+
+
+def available_dishes(world: World, portions: int = 1):
+    """户外野餐点只允许使用便当，不会凭空产生普通餐点。"""
+    loc = world.player.location
+    regular = regular_meal_location(world)
+    if not regular and loc['node'] not in CAN_PICNIC_LOC.get(loc['region'], []):
+        return {}
+    return {key: count for key, count in world.item_manager.items.items()
+            if key in DISHES and count >= portions and (regular or DISHES[key][0].portable)}
+
+
+def can_eat_player(world: World, npc=None):
+    """玩家需满足原有饥饿和约会条件，邀请时另查份数。"""
+    return (world.player.can_eat() and not world.player.is_dating() and not world.is_training()
+            and (regular_meal_location(world) or bool(available_dishes(world, 2 if npc else 1))))
+
 
 def can_work(world: World, npc=None):
     """判断是否可以工作"""
@@ -104,7 +119,7 @@ def sleep(world: World, option=None):
 @register_cmd('eat', '吃饭', '日常', can=can_eat_player, needs_target=False)
 def eat(world: World, option=None):
     """吃饭"""
-    if not can_eat_player(world):
+    if option is not None or not can_eat_player(world) or not regular_meal_location(world):
         return []
     ctx = CommandContext(world)
     player = world.player

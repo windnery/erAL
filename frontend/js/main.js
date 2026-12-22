@@ -110,6 +110,18 @@ function showFullscreenOptions(options, onPick, promptText = null) {
             };
         }
         span.textContent = option.name + (option.time ? ` (${option.time}分钟)` : '');
+        if (option.detail) {
+            // 每人一组消耗，窄屏时整组换行，不拆开属性名和数值。
+            span.classList.add('option-with-detail');
+            const detail = document.createElement('span');
+            detail.className = 'option-detail';
+            for (const line of option.detail) {
+                const group = document.createElement('span');
+                appendPresentationText(group, line);
+                detail.appendChild(group);
+            }
+            span.appendChild(detail);
+        }
         list.appendChild(span);
     }
     el.appendChild(list);

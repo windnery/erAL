@@ -6,6 +6,7 @@ from . import (
     leisure,
     akashi_shop,
     gifts,
+    kitchen,
     ass_caress_i,
     body_touch,
     claw,

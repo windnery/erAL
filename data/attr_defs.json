@@ -136,6 +136,11 @@
       "default": 0,
       "group": 4
     },
+    "cooking_abl": {
+      "name": "料理",
+      "default": 0,
+      "group": 4
+    },
     "work_abl": {
       "name": "工作",
       "default": 0,
@@ -380,6 +385,11 @@
     },
     "talk_exp": {
       "name": "会话经验",
+      "default": 0,
+      "group": 2
+    },
+    "cooking_exp": {
+      "name": "料理经验",
       "default": 0,
       "group": 2
     },

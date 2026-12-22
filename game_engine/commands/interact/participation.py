@@ -20,7 +20,8 @@ if TYPE_CHECKING:
 # 保留原有共同指令的执行、口上及冷却键，只合并玩家看见的入口。
 INVITABLE = frozenset((*OUTINGS, 'nature_watch', 'workout', 'sea_watch', 'arcade', 'fishing', 'eat'))
 PAIRED = {key: key + '_together' for key in INVITABLE}
-PAIRED.update(work='work_together', claw_machine='claw_together')
+PAIRED.update(work='work_together', claw_machine='claw_together',
+              cook='cook_together', brew_tea='brew_tea_together')
 SOLO_KEY = {joint: solo for solo, joint in PAIRED.items()}
 
 
@@ -28,6 +29,7 @@ def available_companion(world: World, npc: ShipGirl, minutes: int) -> bool:
     """仅邀请同室、空闲且接下来有完整时间的对象，保留已承诺的活动及路线。"""
     manager = world.activity_manager
     if (world.is_training() or not MapManager.is_same_loc(world.player, npc)
+            or (npc.location['region'] == 'home' and not world.npc_manager.can_access_player_home(npc))
             or npc.is_sleeping() or npc.is_working() or npc.is_resting()
             or npc.cflag.get('unconscious') or npc.move_steps
             or manager.activities[npc.id].id != 'free'
@@ -41,7 +43,10 @@ def available_companion(world: World, npc: ShipGirl, minutes: int) -> bool:
 
 def can_invite(world: World, npc: ShipGirl, key: str) -> bool:
     """查询时只读活动配置，不实例化活动或提前抽取随机结果。"""
-    if key not in INVITABLE or not global_can(world.player, npc) or not REGISTER_CAN[key](world):
+    if key not in INVITABLE or not global_can(world.player, npc):
+        return False
+    args = (world, npc) if key == 'eat' else (world,)
+    if not REGISTER_CAN[key](*args):
         return False
     cls = ACTIVITY_REGISTRY[key]
     if not cls.can_start(npc, world.time_manager.hour):

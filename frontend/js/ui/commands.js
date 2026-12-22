@@ -2,6 +2,7 @@ import { openSecretarySelector } from './secretary_selector.js';
 import { openClaw } from './claw.js';
 import { openLeaveSelector } from './map_panel.js';
 import { openCollections } from './collections.js';
+import { hasKitchenMenu, openKitchenMenu } from './kitchen.js';
 
 const CAT_ORDER = ['日常', '亲昵', '性骚扰'];
 const TRAIN_CAT_ORDER = ['特殊', '爱抚', '交流', '性交', '道具'];
@@ -86,6 +87,15 @@ function makeCmdSpan(cmd, callbacks, type) {
                 return;
             }
             return;
+        }
+        if (hasKitchenMenu(cmd.key)) {
+            if (span.getAttribute('aria-busy') === 'true') return;
+            span.setAttribute('aria-busy', 'true');
+            try {
+                return await openKitchenMenu(cmd, callbacks);
+            } finally {
+                span.removeAttribute('aria-busy');
+            }
         }
         // 餐饮和赠礼指令：拉取商品或礼物后走全屏选项幕
         if (['buy_refreshment', 'treat_refreshment', 'give_gift'].includes(cmd.key)) {

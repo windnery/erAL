@@ -14,14 +14,14 @@
     "links": {
       "promenade": 2
     },
-    "tags": ["can_sit", "can_snack", "can_sea_watch", "can_sunbathe", "can_nature_watch"]
+    "tags": ["can_sit", "can_snack", "can_sea_watch", "can_sunbathe", "can_nature_watch", "can_picnic"]
   },
   "viewpoint": {
     "name": "观景台",
     "links": {
       "promenade": 2
     },
-    "tags": ["can_sit", "can_snack", "can_sea_watch"]
+    "tags": ["can_sit", "can_snack", "can_sea_watch", "can_picnic"]
   },
   "fishing_spot": {
     "name": "垂钓区",

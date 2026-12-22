@@ -75,6 +75,22 @@
     transition: color 0.15s ease;
 }
 
+#fullscreen_options .option-with-detail,
+#fullscreen_options .option-detail {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 1em;
+    align-items: baseline;
+}
+
+#fullscreen_options .option-detail {
+    color: var(--color-text-main);
+}
+
+#fullscreen_options .option-detail > span {
+    white-space: nowrap;
+}
+
 #fullscreen_options .option-item:hover {
     color: var(--color-hover);
 }

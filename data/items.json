@@ -90,5 +90,41 @@
   "fishing_rod": {
     "name": "轻量海竿", "is_consumable": false, "is_usable": false,
     "desc": "在海滨垂钓区和码头栈桥垂钓时自动生效，提高捕获率。持有多根也不会叠加。", "price": 260
+  },
+  "rice": {
+    "name": "大米", "is_consumable": true, "is_usable": false, "kitchen_supply": true,
+    "desc": "可用于制作蔬菜饭团便当、照烧鸡肉饭和野餐便当的普通大米。", "price": 12
+  },
+  "rice_fine": {
+    "name": "精选大米", "is_consumable": true, "is_usable": false, "kitchen_supply": true,
+    "desc": "品质较好的大米，可用于制作蔬菜饭团便当、照烧鸡肉饭和野餐便当。", "price": 24
+  },
+  "vegetable": {
+    "name": "时蔬", "is_consumable": true, "is_usable": false, "kitchen_supply": true,
+    "desc": "可用于制作蔬菜饭团便当、时蔬炖鸡和野餐便当的普通时蔬。", "price": 10
+  },
+  "vegetable_fine": {
+    "name": "精选时蔬", "is_consumable": true, "is_usable": false, "kitchen_supply": true,
+    "desc": "品质较好的时蔬，可用于制作蔬菜饭团便当、时蔬炖鸡和野餐便当。", "price": 20
+  },
+  "chicken": {
+    "name": "鸡肉", "is_consumable": true, "is_usable": false, "kitchen_supply": true,
+    "desc": "可用于制作照烧鸡肉饭、时蔬炖鸡和野餐便当的普通鸡肉。", "price": 20
+  },
+  "chicken_fine": {
+    "name": "精选鸡肉", "is_consumable": true, "is_usable": false, "kitchen_supply": true,
+    "desc": "品质较好的鸡肉，可用于制作照烧鸡肉饭、时蔬炖鸡和野餐便当。", "price": 40
+  },
+  "seasoning": {
+    "name": "调味料", "is_consumable": true, "is_usable": false, "kitchen_supply": true,
+    "desc": "可用于制作照烧鸡肉饭、时蔬炖鸡和野餐便当的调味料。", "price": 6
+  },
+  "tea_black": {
+    "name": "红茶茶叶", "is_consumable": true, "is_usable": false, "kitchen_supply": true,
+    "desc": "红茶茶叶，每份可泡一杯红茶。", "price": 15
+  },
+  "tea_milk": {
+    "name": "奶茶茶包", "is_consumable": true, "is_usable": false, "kitchen_supply": true,
+    "desc": "奶茶茶包，每份可泡一杯奶茶。", "price": 18
   }
 }

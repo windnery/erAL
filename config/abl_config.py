@@ -35,7 +35,7 @@ EXP_LV: dict[int, int] = {
 }
 
 EXP2ABL: set[str] = {
-    'talk_exp', 'work_exp'
+    'talk_exp', 'work_exp', 'cooking_exp'
 }
 
 ABL2SRC_WEIGHTS = {
