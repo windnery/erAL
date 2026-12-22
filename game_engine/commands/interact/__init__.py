@@ -1,6 +1,7 @@
 from . import (
     activity_together,
     arcade,
+    bathing,
     tabletop,
     leisure,
     akashi_shop,

@@ -270,7 +270,10 @@ class CommandManager:
             if can and not can(self.world):
                 continue
             name = REGISTER_CMD_NAME[key]
-            if key in ('cinema', 'karaoke'):
+            if key == 'bathe':
+                from game_engine.commands.interact.bathing import bath_label
+                name = bath_label(self.world)
+            elif key in ('cinema', 'karaoke'):
                 program = OUTINGS[key](key, self.world.time_manager.get_total_minutes())
                 name += f'{program.detail()} · {program.duration}分钟'
             commands.append({

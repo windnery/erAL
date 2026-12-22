@@ -4,6 +4,7 @@ from random import choices
 import game_engine.activities
 from config.cflag_config import NOT_MAPPING
 from game_engine.activities.daily import CanteenChat, DailyActivity, FoodActivity
+from game_engine.activities.bathing import Bathing, SPORT_IDS, mark_after_sport
 from game_engine.activities.free import Free
 from game_engine.activities.entertainment import Tabletop
 from game_engine.activities.fishing import FISHING_MINUTES, Fishing
@@ -131,6 +132,8 @@ class ActivityManager:
         will_id = self.will_activities.get(sg_id, "free")
         sg = self.npc_manager.get_npc_by_id(sg_id)
         hour = self.time_manager.hour
+        if issubclass(ACTIVITY_REGISTRY[will_id], Bathing):
+            return not sg.is_cmd_cooling_down('bathe', self.time_manager.get_total_minutes())
         if will_id.startswith("refreshment_"):
             # 自主消费候选在冷却期内视为无效，避免重复抽取；
             # 移动途中饥饿或状态变化时还需重新校验活动自身的开始条件。
@@ -248,6 +251,10 @@ class ActivityManager:
         message = activity.on_end(sg)
         if message and same_loc:
             messages.append(message)
+        if activity.id in SPORT_IDS and not getattr(activity, 'interrupted', False):
+            end = (activity.start_time + activity.total_duration if type(activity.start_time) is int
+                   else self.time_manager.get_total_minutes())
+            mark_after_sport(sg, end)
         if activity.id == "queue_for_food":
             # 排到队时只要饥饿度达标即可取餐，不再强制同一餐次。
             if sg.hungry >= 60:
@@ -303,15 +310,17 @@ class ActivityManager:
         messages.extend(self.chat_groups.tick(player, minutes))
         return messages
 
-    def roll_activity(self, sg_id: str):
-        """根据角色状态、餐次、时段和地点抽取自由活动。"""
+    def activity_weights(self, sg_id: str) -> dict[str, float]:
+        """返回当前状态下的候选权重，查询本身不抽取或启动活动。"""
         sg = self.npc_manager.get_npc_by_id(sg_id)
         hour = self.time_manager.hour
         weights: dict[str, float] = {}
         now = self.time_manager.get_total_minutes()
         for activity_id, activity_cls in ACTIVITY_REGISTRY.items():
             # 不满足开始条件的活动权重直接置零。
-            if not activity_cls.can_start(sg, hour):
+            if issubclass(activity_cls, Bathing):
+                weights[activity_id] = activity_cls.visit_weight(sg, hour, now)
+            elif not activity_cls.can_start(sg, hour):
                 weights[activity_id] = 0.0
             else:
                 weight = max(0, activity_cls.get_weight(sg, hour))
@@ -322,6 +331,10 @@ class ActivityManager:
                     # 自主消费处于再访冷却时权重置零。
                     weight = 0.0
                 weights[activity_id] = weight
+        # 明显饥饿时先解决正餐，避免新运动和洗浴与已有用餐动机竞争。
+        if sg.hungry >= 240:
+            for key in (*SPORT_IDS, 'home_bath', 'public_bath', 'sports_shower'):
+                weights[key] *= 0.15
         # 总取餐动机按食堂2/3与自己居住房间1/3拆分。
         total_meal_weight = self.meal_weight(sg)
         weights["queue_for_food"] = total_meal_weight * (2 / 3)
@@ -345,6 +358,11 @@ class ActivityManager:
             and last not in ("free", "queue_for_food", "home_eat", "eat")
         ):
             weights[last] *= 0.2
+        return weights
+
+    def roll_activity(self, sg_id: str):
+        """根据角色状态、餐次、时段和地点抽取自由活动。"""
+        weights = self.activity_weights(sg_id)
         activity_id = choices(list(weights), weights=list(weights.values()))[0]
         self.add_activity(sg_id, activity_id)
 

@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING
 
 from config.base_config import TALK_FATIGUE_RECOVER_THRESHOLD
 from config.cflag_config import EXCEPT_MAPPING, NOT_MAPPING
+from config.map_config import PUBLIC_NAP_LOC
 from config.time_config import DATING_END_TIME, SECRETARY_FOLLOWING_END_TIME
 from data.data_loader import load_shipgirls
 from game_engine.managers import ACTIVITY_REGISTRY
@@ -142,6 +143,15 @@ class NpcManager:
     def get_all_npcs(self):
         """获取所有NPC列表"""
         return list(self.shipgirls.values())
+
+    def _rest_at_home(self, sg: ShipGirl, key: str) -> bool:
+        """居家活动只认本人住所；小憩可以在本区公共休息点就近进行。"""
+        if key in ('home_eat', 'home_bath'):
+            return True
+        if key != 'nap':
+            return False
+        region, node = sg.location['region'], sg.location['node']
+        return region not in PUBLIC_NAP_LOC or (region, node) in self.home_owners
 
     def _destination_load(self, region: str, node: str) -> int:
         """统计目标地点当前及正在前往的角色，同一角色只计一次。"""
@@ -409,8 +419,8 @@ class NpcManager:
 
                 elif will_activity != "free" and activity.id == "free" and not sg.move_steps:
                     # 候选活动有明确目的地；已在途中时继续原路线。
-                    if will_activity == "home_eat":
-                        # 回房进食直接以自己住所为目标，不使用 loc_tags。
+                    if self._rest_at_home(sg, will_activity):
+                        # 居家活动直接以本人住所为目标。
                         home = self.shipgirls_db[sg.id]["location"]
                         at_home = (
                             sg.location["region"] == home["region"]
@@ -448,7 +458,9 @@ class NpcManager:
                         )
                         path = plan_activity_route(
                             sg, ACTIVITY_REGISTRY[will_activity], map_manager,
-                            can_enter=lambda r, n: not self.locked_home_owner(sg, r, n, True),
+                            can_enter=lambda r, n: not self.locked_home_owner(sg, r, n, True)
+                            and (will_activity != 'nap' or (r, n) not in self.home_owners or
+                                 self.home_owners[r, n] == sg.id),
                             destination_load=destination_load,
                             destination_floor=destination_floor,
                         )
@@ -479,7 +491,7 @@ class NpcManager:
                 )
                 and (
                     is_activity_location(sg, ACTIVITY_REGISTRY[will_id])
-                    if will_id != "home_eat"
+                    if not self._rest_at_home(sg, will_id)
                     else sg.location == self.shipgirls_db[sg.id]["location"]
                 )
             ):

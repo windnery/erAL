@@ -9,7 +9,8 @@ from game_engine.commands._common import work_abl_modifier
 from game_engine.commands._context import CommandContext
 from data.time.time_data import COMMAND_TIME_DATA
 from game_engine.data_pipeline.exp_calc import exp_calc
-from game_engine.utils.text_color import c_recover, c_resource_delta
+from game_engine.models.rest import player_nap_tier, player_nap_totals
+from game_engine.utils.text_color import c_resource_delta
 
 if TYPE_CHECKING:
     from world import World
@@ -67,20 +68,27 @@ def nap(world: World, option=None):
     ctx = CommandContext(world)
     player = world.player
 
-    ctx.say(f"{player.name}在沙发上躺下……")
+    # 按实际位置判断设施档位。
+    tier = player_nap_tier(player.location['region'], player.location['node'])
+    if tier == 'bed':
+        ctx.say(f"{player.name}在床上躺下……")
+    elif tier == 'sofa':
+        ctx.say(f"{player.name}在沙发上躺下……")
+    else:
+        ctx.say(f"{player.name}在长椅上坐下……")
 
     # 推进时间
     ctx.advance_time(COMMAND_TIME_DATA['nap'])
 
-    # 回复体力和气力
-    stamina_recovered = max(0, int(player.get_max_stamina() * 0.25) + randint(-80, 100))
-    energy_recovered = max(0, int(player.get_max_energy() * 0.25) + randint(-80, 100))
+    # 回复体力和气力（完整 30 分钟按档位固定比例）
+    stamina_recovered, energy_recovered = player_nap_totals(
+        player.get_max_stamina(), player.get_max_energy(), tier)
     ctx.recover(stamina=stamina_recovered, energy=energy_recovered)
 
     ctx.say_block(
         'stamina',
-        f"小睡了一会儿，恢复了{c_recover(str(stamina_recovered))}点体力和"
-        f"{c_recover(str(energy_recovered))}点气力",
+        f'{player.name} {c_resource_delta("体力", stamina_recovered)} '
+        f'{c_resource_delta("气力", energy_recovered)}',
     )
     return ctx.result()
 

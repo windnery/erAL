@@ -4,10 +4,6 @@ from data.data_loader import load_maps
 
 MAP_DB: dict[str, dict[str, dict[str, Any]]] = load_maps()
 
-NAP_LOC: dict[str, list[str]] = {
-    'home': ['living_room', 'bedroom'],
-}
-
 SLEEP_LOC: dict[str, list[str]] = {
     'home': ['bedroom'],
 }
@@ -46,6 +42,13 @@ CAN_STARGAZE_LOC = locations_with_tag("can_stargaze")
 CAN_CINEMA_LOC = locations_with_tag("can_cinema")
 CAN_KARAOKE_LOC = locations_with_tag("can_karaoke")
 CAN_NATURE_WATCH_LOC = locations_with_tag("can_nature_watch")
+CAN_SWIM_LOC = locations_with_tag("can_swim")
+CAN_BASKETBALL_LOC = locations_with_tag("can_basketball")
+CAN_TENNIS_LOC = locations_with_tag("can_tennis")
+CAN_SHOWER_LOC = locations_with_tag("can_shower")
+CAN_BATH_LOC = locations_with_tag("can_bath")
+PUBLIC_NAP_LOC = locations_with_tag("can_nap")
+NAP_LOC = {**PUBLIC_NAP_LOC, 'home': ['living_room', 'bedroom']}
 
 # CAN_SIT_LOC: dict[str, list[str]] = {
 #     'home': ['living_room', 'bedroom', 'kitchen'],

@@ -45,8 +45,12 @@
   "bogue": {
     "workout": 2.5
   },
+  "takao": {
+    "swim": 2.0
+  },
   "cleveland": {
-    "workout": 2.2
+    "workout": 2.2,
+    "basketball": 2.8
   },
   "cassin": {
     "nap": 2.5,

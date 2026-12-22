@@ -7,6 +7,7 @@ from game_engine.models.activity import Activity
 from game_engine.models.shipgirl import ShipGirl
 from game_engine.data_pipeline.mood.mood_calc import apply_activity_completion_mood
 from game_engine.models.activity_preferences import get_base_weight
+from game_engine.models.rest import npc_nap_tier, npc_nap_totals
 from game_engine.utils.text_color import c_resource_delta
 
 
@@ -211,10 +212,9 @@ class HomeEat(Eat):
 @register_activity("nap")
 class Nap(DailyActivity):
     """小憩活动类"""
-    loc_tags: ClassVar[list[str]] = ["HAVE_BED_LOC"]  # 有床的地点标签
+    loc_tags: ClassVar[list[str]] = ["HAVE_BED_LOC", "PUBLIC_NAP_LOC"]  # 有床或公共小憩地点的地点标签
     duration_minutes = (20, 45)  # 小憩持续时间(分钟)，区间随机
     activity_name = "小憩"  # 活动名称(用于文案)
-
     def get_description(self, sg: ShipGirl) -> str:
         if sg.id == "laffey":
             return f"{sg.name}正迷迷糊糊地打瞌睡"
@@ -225,7 +225,9 @@ class Nap(DailyActivity):
         apply_activity_completion_mood(sg)
 
     def resource_totals(self, chara) -> tuple[int, int]:
-        return chara.get_max_stamina() // 10, chara.get_max_energy() * 15 // 100
+        """按整轮档位计算体力、气力恢复量。"""
+        tier = npc_nap_tier(chara.location['region'], chara.location['node'])
+        return npc_nap_totals(chara.get_max_stamina(), chara.get_max_energy(), tier)
 
     @classmethod
     def get_weight(cls, sg: ShipGirl, hour: int | None = None) -> float:

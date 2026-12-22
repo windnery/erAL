@@ -60,7 +60,7 @@
     "links": {
       "corridor": 1
     },
-    "tags": ["can_sit", "can_snack"]
+    "tags": ["can_sit", "can_snack", "can_nap"]
   },
   "ayanami_room": {
     "name": "绫波的房间",

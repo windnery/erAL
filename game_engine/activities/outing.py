@@ -161,4 +161,49 @@ class Karaoke(Outing):
         return f"（{genre}）"
 
 
-OUTINGS = {cls.key: cls for cls in (SkyWatch, Sunbathe, Stargaze, Cinema, Karaoke)}
+@register_activity("swim")
+class Swim(Outing):
+    """游泳。"""
+
+    key = "swim"
+    activity_name = "游泳"
+    loc_tags = ["CAN_SWIM_LOC"]
+    duration_minutes = 25
+    active_hours = (6, 22)
+    weight = 0.45
+    resources = (-140, -175)
+    source = {"happiness_source": 80, "achievement_source": 70}
+    target_regions = ("sports_area",)
+
+
+@register_activity("basketball")
+class Basketball(Outing):
+    """练习投篮。"""
+
+    key = "basketball"
+    activity_name = "练习投篮"
+    loc_tags = ["CAN_BASKETBALL_LOC"]
+    duration_minutes = 15
+    active_hours = (6, 22)
+    weight = 0.45
+    resources = (-65, -85)
+    source = {"happiness_source": 45, "achievement_source": 55}
+    target_regions = ("sports_area",)
+
+
+@register_activity("tennis")
+class Tennis(Outing):
+    """练习发球。"""
+
+    key = "tennis"
+    activity_name = "练习发球"
+    loc_tags = ["CAN_TENNIS_LOC"]
+    duration_minutes = 20
+    active_hours = (6, 22)
+    weight = 0.45
+    resources = (-95, -125)
+    source = {"happiness_source": 60, "achievement_source": 65}
+    target_regions = ("sports_area",)
+
+
+OUTINGS = {cls.key: cls for cls in (SkyWatch, Sunbathe, Stargaze, Cinema, Karaoke, Swim, Basketball, Tennis)}

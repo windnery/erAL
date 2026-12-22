@@ -21,7 +21,7 @@
     "links": {
       "changing_room": 1
     },
-    "tags": []
+    "tags": ["can_bath"]
   },
   "rest_area": {
     "name": "休息室",
@@ -29,6 +29,6 @@
       "lobby": 1,
       "changing_room": 1
     },
-    "tags": ["can_sit", "can_snack"]
+    "tags": ["can_sit", "can_snack", "can_nap"]
   }
 }

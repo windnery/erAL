@@ -4,6 +4,7 @@ from game_engine.managers import register_activity
 from game_engine.activities.daily import DailyActivity
 from game_engine.models.shipgirl import ShipGirl
 from game_engine.models.activity_preferences import get_base_weight
+from game_engine.models.rest import is_sofa_rest_location
 
 
 @register_activity("relax")
@@ -34,13 +35,11 @@ class Relax(DailyActivity):
         return self.resource_delta(chara, 0, self.total_duration)
 
     def resource_delta(self, chara, elapsed: int, minutes: int) -> tuple[int, int]:
-        """每分钟恢复体力0.3%、气力0.5%，累计整数差值避免分段舍入损失。"""
-        end = elapsed + minutes
-        stamina_rate = chara.get_max_stamina() * 3
-        energy_rate = chara.get_max_energy() * 5
+        """用累计差值结算，沙发上每分钟的恢复额外增加 20%。"""
+        factor = 12 if is_sofa_rest_location(chara.location['region'], chara.location['node']) else 10
         return (
-            stamina_rate * end // 1000 - stamina_rate * elapsed // 1000,
-            energy_rate * end // 1000 - energy_rate * elapsed // 1000,
+            self.progress_delta(chara.get_max_stamina() * 3 * factor, elapsed, minutes, 10000),
+            self.progress_delta(chara.get_max_energy() * 5 * factor, elapsed, minutes, 10000),
         )
 
     def tick(self, sg: ShipGirl, minutes: int):

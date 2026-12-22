@@ -12,5 +12,6 @@
   "Z23": {"library": {"reading_room": 2.4}},
   "hood": {"shop_street": {"cafe": 2.0}, "seaside": {"viewpoint": 1.6}},
   "cleveland": {"sports_area": {"basketball_court": 2.8}},
+  "takao": {"sports_area": {"swimming_pool": 2.2}},
   "javelin": {"sports_area": {"sports_field": 1.8}}
 }

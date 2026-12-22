@@ -4,6 +4,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from config.map_config import CAN_SEA_WATCH_LOC, CAN_WORKOUT_LOC
+from game_engine.activities.bathing import mark_after_sport
 from game_engine.activities.leisure import (
     SEA_WATCH_MINUTES,
     WORKOUT_ENERGY_COST,
@@ -157,6 +158,7 @@ def workout_together(world: World, option: str):
     source_proc(source, player, npc, ctx, apply_mood=False)
     favor_trust_proc(source, npc, ctx)
     apply_activity_completion_mood(npc)
+    mark_after_sport(npc, world.time_manager.get_total_minutes())
     _show_growth(ctx, player, together=True, minutes=minutes)
     _show_growth(ctx, npc, together=True, minutes=minutes)
     return ctx.result()

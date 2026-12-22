@@ -118,7 +118,7 @@
     "links": {
       "corridor": 1
     },
-    "tags": ["can_sit", "can_snack"]
+    "tags": ["can_sit", "can_snack", "can_nap"]
   },
   "laffey_room": {
     "name": "拉菲的房间",

@@ -33,7 +33,7 @@
       "entrance": 1,
       "changing_room": 1
     },
-    "tags": ["can_sit", "can_snack"]
+    "tags": ["can_sit", "can_snack", "can_nap"]
   },
   "changing_room": {
     "name": "更衣间",
@@ -51,7 +51,7 @@
     "links": {
       "changing_room": 1
     },
-    "tags": []
+    "tags": ["can_shower"]
   },
   "swimming_pool": {
     "name": "游泳池",
@@ -59,20 +59,20 @@
       "entrance": 2,
       "changing_room": 1
     },
-    "tags": []
+    "tags": ["can_swim"]
   },
   "basketball_court": {
     "name": "篮球场",
     "links": {
       "entrance": 2
     },
-    "tags": []
+    "tags": ["can_basketball"]
   },
   "tennis_court": {
     "name": "网球场",
     "links": {
       "entrance": 2
     },
-    "tags": []
+    "tags": ["can_tennis"]
   }
 }

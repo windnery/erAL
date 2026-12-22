@@ -7,3 +7,4 @@ from . import refreshment
 from . import fishing
 from . import outing
 from . import nature
+from . import bathing

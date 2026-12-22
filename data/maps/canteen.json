@@ -136,6 +136,6 @@
     "links": {
       "third_floor": 1
     },
-    "tags": ["can_sit", "can_canteen_chat", "can_snack"]
+    "tags": ["can_sit", "can_canteen_chat", "can_snack", "can_nap"]
   }
 }
