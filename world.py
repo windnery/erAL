@@ -19,6 +19,7 @@ from game_engine.managers.TimeManager import TimeManager
 from game_engine.managers.TrainManager import TrainManager
 from game_engine.managers.WorkManager import WorkManager
 from game_engine.models.player import Player
+from game_engine.models.collection import Collection
 from game_engine.models.presentation import MessageResult
 from game_engine.utils.text_color import c_resource_delta
 
@@ -26,6 +27,7 @@ from game_engine.utils.text_color import c_resource_delta
 class World:
     def __init__(self):
         self.player = Player()
+        self.collection = Collection()
         self.map_manager = MapManager()
         self.npc_manager = NpcManager(self)
         self.work_manager = WorkManager()
@@ -43,6 +45,10 @@ class World:
         self.save_manager = SaveManager(self)
         # 日常/调教模式
         self.train_mode = False
+
+    def get_collections(self):
+        """返回收藏状态"""
+        return self.collection.get_state()
 
     def get_state(self, selected_npc_id: str | None = None):
         """一次性返回前端需要的全部状态"""

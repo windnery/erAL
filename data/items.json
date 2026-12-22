@@ -29,7 +29,7 @@
   },
   "gift_plush": {
     "name": "毛绒玩偶", "is_consumable": true, "is_usable": false,
-    "desc": "柔软的兔子造型玩偶。可作为礼物赠送给舰娘。", "price": 100,
+    "desc": "柔软的动物造型玩偶。可作为礼物赠送给舰娘。", "price": 100,
     "gift": true, "shop": "gift_shop"
   },
   "gift_game": {
@@ -86,5 +86,9 @@
     "name": "木天蓼小枝", "is_consumable": true, "is_usable": false,
     "desc": "用细绳扎好的一小束木天蓼枝条，带有淡淡的植物气息。", "price": 80,
     "gift": true, "shop": "flower_shop"
+  },
+  "fishing_rod": {
+    "name": "轻量海竿", "is_consumable": false, "is_usable": false,
+    "desc": "在海滨垂钓区和码头栈桥垂钓时自动生效，提高捕获率。持有多根也不会叠加。", "price": 260
   }
 }

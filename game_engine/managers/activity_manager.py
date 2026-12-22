@@ -5,6 +5,7 @@ from config.cflag_config import NOT_MAPPING
 from game_engine.activities.daily import CanteenChat, DailyActivity, FoodActivity
 from game_engine.activities.free import Free
 from game_engine.activities.entertainment import Tabletop
+from game_engine.activities.fishing import FISHING_MINUTES, Fishing
 from game_engine.activities.leisure import Workout
 from game_engine.activities.refreshment import RefreshmentActivity
 from game_engine.managers import ACTIVITY_REGISTRY
@@ -369,6 +370,8 @@ class ActivityManager:
                     result[sg.id]["workout_growth"] = activity.growth_state()
                 if isinstance(activity, FoodActivity):
                     result[sg.id]["food_hunger"] = activity.hunger_state()
+                if isinstance(activity, Fishing):
+                    result[sg.id]["fishing_seed"] = activity.seed
         return result
 
     def deserialize(self, data: dict[str, dict] | None):
@@ -420,6 +423,12 @@ class ActivityManager:
                         activity.restore_growth_state(entry.get("workout_growth"))
                     if isinstance(activity, FoodActivity):
                         activity.restore_hunger_state(entry.get("food_hunger"), sg)
+                    if isinstance(activity, Fishing):
+                        seed = entry.get("fishing_seed")
+                        if type(seed) is int and 0 <= seed < 2**63:
+                            activity.seed = seed
+                        activity.duration = min(activity.duration, FISHING_MINUTES)
+                        activity.total_duration = FISHING_MINUTES
                 self.activities[sg.id] = activity
 
             steps = entry.get("move_steps")

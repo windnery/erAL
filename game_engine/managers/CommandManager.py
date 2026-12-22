@@ -22,6 +22,12 @@ if TYPE_CHECKING:
 class CommandManager:
     def __init__(self, world: World):
         self.world = world
+        self.claw_round = None
+
+    def get_claw_board(self, target_id=None):
+        """获取抓娃娃临时棋盘。"""
+        from game_engine.commands.interact.claw import open_board
+        return open_board(self.world, target_id)
 
     def get_cmd_cooldown_remaining(self, command: str, chara: Character | None = None) -> int:
         """获取指令剩余冷却时间（分钟），0 表示无冷却或冷却已结束"""
@@ -139,7 +145,7 @@ class CommandManager:
         else:
             return []
 
-    def do_cmd(self, command: str, option: str | None = None):
+    def do_cmd(self, command: str, option: str | dict | None = None):
         # Keep only the last attempted action in memory for a possible crash report.
         set_runtime_context(
             action='command',
@@ -176,9 +182,9 @@ class CommandManager:
         if is_target_command:
             if option is None:
                 return ''
-            # 请客及赠礼的选项同时包含目标和商品，先提取目标ID走原有资格校验。
+            # 带商品或小游戏操作的选项从字典中提取目标，统一校验资格。
             target_id = option
-            if command in ('treat_refreshment', 'give_gift') and isinstance(option, dict):
+            if command in ('treat_refreshment', 'give_gift', 'claw_together') and isinstance(option, dict):
                 target_id = option.get('target_id')
             if not isinstance(target_id, str) or not target_id:
                 return ''

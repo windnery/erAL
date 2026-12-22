@@ -33,6 +33,12 @@ def items(world: World, option: str):
     return []
 
 
+@register_cmd('collections', '收藏', '系统', needs_target=False, frontend=True)
+def collections(world: World, option: str):
+    """收藏"""
+    return []
+
+
 @register_cmd('juus', '☆啾信☆', '系统', needs_target=False, frontend=True)
 def juus(world: World, option: str):
     """打开啾信"""

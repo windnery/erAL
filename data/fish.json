@@ -1,0 +1,42 @@
+{
+  "sardine": {
+    "name": "沙丁鱼", "spots": ["fishing_spot", "pier"], "hours": [0, 24],
+    "weight": 3, "min_cm": 10, "max_cm": 18
+  },
+  "pomfret": {
+    "name": "鲳鱼", "spots": ["pier"], "hours": [0, 24],
+    "weight": 3, "min_cm": 25, "max_cm": 40
+  },
+  "mackerel": {
+    "name": "鲭鱼", "spots": ["fishing_spot", "pier"], "hours": [6, 18],
+    "weight": 4, "min_cm": 25, "max_cm": 40
+  },
+  "mullet": {
+    "name": "鲻鱼", "spots": ["fishing_spot", "pier"], "hours": [14, 22],
+    "weight": 3, "min_cm": 20, "max_cm": 35
+  },
+  "squid": {
+    "name": "鱿鱼", "spots": ["fishing_spot", "pier"], "hours": [20, 6],
+    "weight": 3, "min_cm": 15, "max_cm": 30
+  },
+  "black_seabream": {
+    "name": "黑鲷", "spots": ["fishing_spot", "pier"], "hours": [6, 20],
+    "weight": 3, "min_cm": 20, "max_cm": 35
+  },
+  "flatfish": {
+    "name": "鲽鱼", "spots": ["pier"], "hours": [18, 6],
+    "weight": 2, "min_cm": 25, "max_cm": 40
+  },
+  "sea_bass": {
+    "name": "鲈鱼", "spots": ["fishing_spot"], "hours": [5, 10],
+    "weight": 2, "min_cm": 30, "max_cm": 50
+  },
+  "yellow_croaker": {
+    "name": "黄鱼", "spots": ["fishing_spot"], "hours": [8, 17],
+    "weight": 1, "min_cm": 30, "max_cm": 45
+  },
+  "snapper": {
+    "name": "红鲷", "spots": ["pier"], "hours": [11, 15],
+    "weight": 1, "min_cm": 25, "max_cm": 40
+  }
+}

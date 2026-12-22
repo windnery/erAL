@@ -13,7 +13,7 @@
       "plaza": 2,
       "berths": 2
     },
-    "tags": ["can_sit", "can_snack"]
+    "tags": ["can_sit", "can_snack", "can_fish"]
   },
   "berths": {
     "name": "停泊区",

@@ -102,6 +102,7 @@ class SaveManager:
                 # 移动系统
                 'movement': world.movement_manager.serialize(),
                 'activities': world.activity_manager.serialize(),
+                'collection': world.collection.serialize(),
                 'train': None if train is None else {
                     'location': train.location,
                     'actors': list(train.actors),
@@ -240,6 +241,8 @@ class SaveManager:
 
             self.world.activity_manager.deserialize(d.get('activities'))
 
+            self.world.collection.deserialize(d.get('collection'))
+
             train_state = d.get('train')
             if train_state is None:
                 self.world.train_manager.train = None
@@ -272,6 +275,7 @@ class SaveManager:
 
             # 赴约恢复需要已经复原的舰娘路径、活动与会话状态。
             self.world.juus_manager.deserialize(d.get('juus'))
+            self.world.command_manager.claw_round = None
             return None
         except (KeyError, TypeError, ValueError) as e:
             return f'存档数据损坏：{e}'

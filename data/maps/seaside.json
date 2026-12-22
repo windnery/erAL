@@ -28,7 +28,7 @@
     "links": {
       "promenade": 2
     },
-    "tags": ["can_sit", "can_snack"]
+    "tags": ["can_sit", "can_snack", "can_fish"]
   },
   "restaurant": {
     "name": "海滨餐厅",

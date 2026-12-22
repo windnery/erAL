@@ -1,7 +1,8 @@
 {
   "laffey": {
     "nap": 3.0,
-    "relax": 3.0
+    "relax": 3.0,
+    "fishing": 0.9
   },
   "javelin": {
     "canteen_chat": 1.8,
@@ -10,7 +11,8 @@
   },
   "Z23": {
     "read": 2.5,
-    "workout": 1.4
+    "workout": 1.4,
+    "fishing": 1.35
   },
   "atlanta": {
     "read": 1.6,
@@ -26,7 +28,8 @@
   },
   "ayanami": {
     "arcade": 2.8,
-    "tabletop": 1.2
+    "tabletop": 1.2,
+    "fishing": 1.15
   },
   "long_island": {
     "arcade": 3.0,

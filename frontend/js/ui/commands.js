@@ -1,4 +1,6 @@
 import { openSecretarySelector } from './secretary_selector.js';
+import { openClaw } from './claw.js';
+import { openCollections } from './collections.js';
 
 const CAT_ORDER = ['日常', '亲昵', '性骚扰'];
 const TRAIN_CAT_ORDER = ['特殊', '爱抚', '交流', '性交', '道具'];
@@ -49,6 +51,12 @@ function makeCmdSpan(cmd, callbacks, type) {
     span.onclick = async function () {
         // 纯前端指令优先（不分 needs_target）
         if (cmd.frontend) {
+            if (cmd.key === 'collections') {
+                return openCollections(callbacks);
+            }
+            if (cmd.key === 'claw_machine' || cmd.key === 'claw_together') {
+                return openClaw(callbacks, cmd.needs_target ? callbacks.getSelectedNpc() : null);
+            }
             if (cmd.key === 'akashi_shop') {
                 callbacks.openSkinShop(callbacks.refresh);
                 return;
