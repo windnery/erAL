@@ -1,6 +1,12 @@
 """料理配方、库存规划与品质计算。"""
 from data.data_loader import load_items
-from game_engine.models.cooking import DISHES, QUALITY_NAMES, RECIPES, dish_quality, plan_ingredients
+from game_engine.models.cooking import (
+    DISHES,
+    QUALITY_NAMES,
+    RECIPES,
+    dish_quality,
+    plan_ingredients,
+)
 
 
 def test_recipe_ingredients_reference_real_kitchen_supplies():

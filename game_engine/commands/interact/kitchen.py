@@ -1,6 +1,11 @@
 """玩家发起的做饭和泡茶，复用同室邀请、库存与统一结算。"""
 from game_engine.commands._commands import register_cmd
-from game_engine.commands._common import favor_trust_proc, global_can, new_source, source_proc
+from game_engine.commands._common import (
+    favor_trust_proc,
+    global_can,
+    new_source,
+    source_proc,
+)
 from game_engine.commands._context import CommandContext
 from game_engine.commands.interact.participation import available_companion
 from game_engine.data_pipeline.common_src_modify import common_src_modify
@@ -9,7 +14,6 @@ from game_engine.data_pipeline.mood.mood_calc import apply_activity_completion_m
 from game_engine.models.cooking import DISHES, RECIPES, dish_quality, plan_ingredients
 from game_engine.models.refreshment import PRODUCTS
 from game_engine.utils.text_color import c_resource_delta
-
 
 TEAS = {'tea_black': PRODUCTS['black_tea'], 'tea_milk': PRODUCTS['milk_tea']}
 TEA_ROOMS = {('home', 'living_room'), ('royal_dorm', 'common_hall'), ('dragon_empiry_dorm', 'common_hall')}

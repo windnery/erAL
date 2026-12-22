@@ -5,7 +5,12 @@ import random
 from types import SimpleNamespace
 
 import game_engine.activities.nature as nature_module
-from game_engine.models.nature import NATURE, NATURE_SPOTS, available_species, roll_sightings
+from game_engine.models.nature import (
+    NATURE,
+    NATURE_SPOTS,
+    available_species,
+    roll_sightings,
+)
 
 
 def _in_interval(hours, hour):

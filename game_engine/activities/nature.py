@@ -2,10 +2,15 @@
 import random
 from typing import ClassVar
 
-from game_engine.models.activity_route import is_activity_location
 from game_engine.activities.outing import Outing
 from game_engine.managers import register_activity
-from game_engine.models.nature import NATURE, NATURE_SPOTS, available_species, roll_sightings
+from game_engine.models.activity_route import is_activity_location
+from game_engine.models.nature import (
+    NATURE,
+    NATURE_SPOTS,
+    available_species,
+    roll_sightings,
+)
 from game_engine.models.shipgirl import ShipGirl
 
 

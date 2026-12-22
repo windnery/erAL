@@ -1,6 +1,8 @@
 """按设施、作息及运动后需求安排的个人洗浴。"""
 from __future__ import annotations
 
+from typing import ClassVar
+
 from game_engine.activities.daily import DailyActivity
 from game_engine.data_pipeline.mood.mood_calc import apply_activity_completion_mood
 from game_engine.managers import register_activity
@@ -52,7 +54,7 @@ class Bathing(DailyActivity):
 class PublicBath(Bathing):
     key = 'public_bath'
     activity_name = '泡澡'
-    loc_tags = ['CAN_BATH_LOC']
+    loc_tags: ClassVar[list[str]] = ['CAN_BATH_LOC']
     duration_minutes = 25
     resources = (140, 210)
     weight = 0.45
@@ -63,7 +65,7 @@ class PublicBath(Bathing):
 class SportsShower(Bathing):
     key = 'sports_shower'
     activity_name = '冲澡'
-    loc_tags = ['CAN_SHOWER_LOC']
+    loc_tags: ClassVar[list[str]] = ['CAN_SHOWER_LOC']
     duration_minutes = 10
     resources = (45, 75)
     weight = 0.55

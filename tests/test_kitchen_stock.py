@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """厨房库存与存档兼容回归测试。"""
 import json
 

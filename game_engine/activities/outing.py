@@ -75,12 +75,12 @@ class SkyWatch(Outing):
 
     key = "sky_watch"
     activity_name = "看云"
-    loc_tags = ["CAN_SKY_WATCH_LOC"]
+    loc_tags: ClassVar[list[str]] = ["CAN_SKY_WATCH_LOC"]
     duration_minutes = 15
     active_hours = (6, 18)
     weight = 0.40
     resources = (0, 30)
-    source = {"happiness_source": 48}
+    source: ClassVar[dict[str, int]] = {"happiness_source": 48}
     target_regions = ("park",)
 
 
@@ -90,12 +90,12 @@ class Sunbathe(Outing):
 
     key = "sunbathe"
     activity_name = "晒太阳"
-    loc_tags = ["CAN_SUNBATHE_LOC"]
+    loc_tags: ClassVar[list[str]] = ["CAN_SUNBATHE_LOC"]
     duration_minutes = 20
     active_hours = (9, 16)
     weight = 0.50
     resources = (55, 20)
-    source = {"happiness_source": 52}
+    source: ClassVar[dict[str, int]] = {"happiness_source": 52}
     target_regions = ("park", "seaside")
 
 
@@ -105,12 +105,12 @@ class Stargaze(Outing):
 
     key = "stargaze"
     activity_name = "观星"
-    loc_tags = ["CAN_STARGAZE_LOC"]
+    loc_tags: ClassVar[list[str]] = ["CAN_STARGAZE_LOC"]
     duration_minutes = 20
     active_hours = (19, 5)
     weight = 0.60
     resources = (0, 45)
-    source = {"happiness_source": 68}
+    source: ClassVar[dict[str, int]] = {"happiness_source": 68}
     target_regions = ("park",)
 
 
@@ -124,12 +124,12 @@ class Cinema(Outing):
     )
     key = "cinema"
     activity_name = "看电影"
-    loc_tags = ["CAN_CINEMA_LOC"]
+    loc_tags: ClassVar[list[str]] = ["CAN_CINEMA_LOC"]
     duration_minutes = 60
     active_hours = (0, 24)
     weight = 0.42
     resources = (0, 80)
-    source = {"happiness_source": 130}
+    source: ClassVar[dict[str, int]] = {"happiness_source": 130}
     target_regions = ("entertainment_center",)
 
     def detail(self) -> str:
@@ -146,12 +146,12 @@ class Karaoke(Outing):
     _GENRES = ("流行", "摇滚", "抒情", "民谣")
     key = "karaoke"
     activity_name = "唱歌"
-    loc_tags = ["CAN_KARAOKE_LOC"]
+    loc_tags: ClassVar[list[str]] = ["CAN_KARAOKE_LOC"]
     duration_minutes = 20
     active_hours = (0, 24)
     weight = 0.55
     resources = (-12, -28)
-    source = {"happiness_source": 85, "achievement_source": 35}
+    source: ClassVar[dict[str, int]] = {"happiness_source": 85, "achievement_source": 35}
     target_regions = ("entertainment_center",)
 
     def detail(self) -> str:
@@ -167,12 +167,12 @@ class Swim(Outing):
 
     key = "swim"
     activity_name = "游泳"
-    loc_tags = ["CAN_SWIM_LOC"]
+    loc_tags: ClassVar[list[str]] = ["CAN_SWIM_LOC"]
     duration_minutes = 25
     active_hours = (6, 22)
     weight = 0.45
     resources = (-140, -175)
-    source = {"happiness_source": 80, "achievement_source": 70}
+    source: ClassVar[dict[str, int]] = {"happiness_source": 80, "achievement_source": 70}
     target_regions = ("sports_area",)
 
 
@@ -182,12 +182,12 @@ class Basketball(Outing):
 
     key = "basketball"
     activity_name = "练习投篮"
-    loc_tags = ["CAN_BASKETBALL_LOC"]
+    loc_tags: ClassVar[list[str]] = ["CAN_BASKETBALL_LOC"]
     duration_minutes = 15
     active_hours = (6, 22)
     weight = 0.45
     resources = (-65, -85)
-    source = {"happiness_source": 45, "achievement_source": 55}
+    source: ClassVar[dict[str, int]] = {"happiness_source": 45, "achievement_source": 55}
     target_regions = ("sports_area",)
 
 
@@ -197,12 +197,12 @@ class Tennis(Outing):
 
     key = "tennis"
     activity_name = "练习发球"
-    loc_tags = ["CAN_TENNIS_LOC"]
+    loc_tags: ClassVar[list[str]] = ["CAN_TENNIS_LOC"]
     duration_minutes = 20
     active_hours = (6, 22)
     weight = 0.45
     resources = (-95, -125)
-    source = {"happiness_source": 60, "achievement_source": 65}
+    source: ClassVar[dict[str, int]] = {"happiness_source": 60, "achievement_source": 65}
     target_regions = ("sports_area",)
 
 

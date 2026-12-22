@@ -2,7 +2,11 @@
 from data.time.time_data import COMMAND_TIME_DATA
 from game_engine.activities.daily import Eat
 from game_engine.commands._context import CommandContext
-from game_engine.commands.daily import available_dishes, can_eat_player, regular_meal_location
+from game_engine.commands.daily import (
+    available_dishes,
+    can_eat_player,
+    regular_meal_location,
+)
 from game_engine.commands.interact.kitchen import recover_meal, settle_source
 from game_engine.commands.interact.participation import can_invite
 from game_engine.models.cooking import DISHES

@@ -1,5 +1,10 @@
 """指挥官在住所及公共设施洗浴。"""
-from game_engine.activities.bathing import BATH_COOLDOWN, HomeBath, PublicBath, SportsShower
+from game_engine.activities.bathing import (
+    BATH_COOLDOWN,
+    HomeBath,
+    PublicBath,
+    SportsShower,
+)
 from game_engine.commands._commands import register_cmd
 from game_engine.commands._common import new_source, source_proc
 from game_engine.commands._context import CommandContext

@@ -1,5 +1,6 @@
 """外出活动指令：单人及共同参与。"""
 from __future__ import annotations
+
 from typing import TYPE_CHECKING
 
 from game_engine.activities.nature import NatureWatch, record_sightings
