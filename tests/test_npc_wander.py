@@ -10,9 +10,12 @@
 
 from __future__ import annotations
 
+from types import SimpleNamespace
+
 import pytest
 
 import game_engine.managers.NpcManager as npc_mod
+from game_engine.models import location_preferences
 from data.time.time_data import LEAVE_TIME_DATA
 
 DORM = "eagle_union_dorm"
@@ -47,6 +50,10 @@ class TestNpcWander:
         queue = list(randint_values or [])
         monkeypatch.setattr(npc_mod, "randint", lambda a, b: queue.pop(0) if queue else 1)
         monkeypatch.setattr(npc_mod, "choice", lambda seq: seq[0])
+        # Z23 也有地点偏好，权重相同与不同时均固定取第一个合法候选。
+        monkeypatch.setattr(location_preferences, "random", SimpleNamespace(
+            choice=lambda seq: seq[0], choices=lambda seq, weights, k: [seq[0]],
+        ))
 
     def _call(self, elapsed, will="free"):
         """重置活动后调用 update_positions（上一次 tick 的 roll 会污染暂存活动）
@@ -114,6 +121,20 @@ class TestNpcWander:
         self._call(10)
         assert self.z23.location == {"region": "office", "node": "desk"}
         assert self.z23.move_steps == []
+
+    def test_cross_region_prefers_library_and_walks_through_entrance(self, monkeypatch):
+        """固定抽取最高权重的候选，检验正常调度会经过真实路径前往阅览室。"""
+        self._patch_random(monkeypatch, [100, 1])
+        monkeypatch.setattr(location_preferences.random, "choices",
+                            lambda seq, weights, k: [seq[weights.index(max(weights))]])
+        self.nm.set_loc("Z23", DORM, ENTRY)
+        path = self.world.map_manager.find_path(DORM, ENTRY, "library", "reading_room")
+        self._call(2)
+        assert self.z23.move_steps and self.z23.move_steps[-1]["node"] == "reading_room"
+        assert sum(s["time"] for s in self.z23.move_steps) == sum(s["time"] for s in path) - 2
+        self._call(30)
+        assert self.z23.location == {"region": "library", "node": "reading_room"}
+        assert not self.z23.move_steps
 
     def test_cross_region_inflight_counts_down_then_arrives(self, monkeypatch):
         """回归（跨区在途永久冻结）：走不完时倒计时留存，下一 tick 续走并落地"""

@@ -21,7 +21,7 @@
     "links": {
       "lobby": 2
     },
-    "tags": ["can_sit"]
+    "tags": ["can_sit", "can_cinema"]
   },
   "tabletop": {
     "name": "桌游室",
@@ -35,6 +35,6 @@
     "links": {
       "lobby": 2
     },
-    "tags": ["can_sit"]
+    "tags": ["can_sit", "can_karaoke"]
   }
 }

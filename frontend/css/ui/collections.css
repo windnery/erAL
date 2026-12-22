@@ -13,11 +13,23 @@
 }
 
 .collection-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #000;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
+}
+
+/* 滚动时遮住全屏面板顶部内边距透出的表格文字。 */
+.collection-header::before {
+  content: "";
+  position: absolute;
+  inset: -32px 0 100%;
+  background: #000;
 }
 
 .collection-nav {
@@ -142,11 +154,11 @@
 @media (max-width: 950px), (max-height: 550px) {
   .collection-wrap { font-size: 14px; }
   .collection-title { font-size: 18px; }
-  .collection-table { font-size: 13px; }
+  .collection-table { font-size: 13px; line-height: 1.35; }
   .collection-table-wrap { padding: 0; }
   .collection-note { margin: 6px 0; }
   .collection-btn, .collection-tab { padding: 3px 8px; }
-  .collection-table th, .collection-table td { padding: 3px 5px; }
+  .collection-table th, .collection-table td { padding: 2px 5px; }
 }
 
 @media (max-width: 700px) {

@@ -10,6 +10,9 @@ from data.data_loader import load_shipgirls
 from game_engine.managers import ACTIVITY_REGISTRY
 from game_engine.managers.MapManager import MapManager
 from game_engine.models.activity_route import is_activity_location, plan_activity_route
+from game_engine.models.location_preferences import (
+    LOCATION_PREFERENCES, choose_node, choose_region, get_location_weight, stay_move_chance,
+)
 from game_engine.models.player import Player
 from game_engine.models.schedule import current_schedule, time_check
 from game_engine.models.shipgirl import ShipGirl
@@ -126,6 +129,27 @@ class NpcManager:
                 and sg.move_steps[-1]['node'] == node
             )
         )
+
+    def _free_visit_path(self, sg: ShipGirl, region: str) -> list[dict]:
+        """跨区闲逛可经入口继续前往常去地点，失效或受限时只到入口。"""
+        maps = self.world.map_manager
+        entry = maps.regions[region]["entry_node"]
+        location = sg.location
+        candidates = [entry]
+        if sg.id in LOCATION_PREFERENCES:
+            candidates.extend(
+                n for n in maps.maps[region] if n != entry
+                and get_location_weight(sg.id, region, n) > 1
+                and not self.locked_home_owner(sg, region, n, True)
+            )
+        if len(candidates) > 1:
+            target = choose_node(sg.id, region, candidates)
+            if target != entry:
+                path = maps.find_path(location["region"], location["node"], region, target)
+                if (path and (path[-1]["region"], path[-1]["node"]) == (region, target)
+                        and not any(self.locked_home_owner(sg, p["region"], p["node"], True) for p in path)):
+                    return path
+        return maps.find_path(location["region"], location["node"], region, entry)
 
     def set_secretary_ship_proc(self, sg_id: str, player: Player):
         """设置秘书舰处理"""
@@ -289,13 +313,18 @@ class NpcManager:
                 activity = activities.activities[sg.id]
                 # 决定舰娘的活动
                 if will_activity == "free" and activity.id == "free":
-                    # 现在和候选都是自由
-                    # 随机选取一个地点移动 elapsed_minutes当做移动的概率
+                    # 只有空闲时才考虑地点偏好，既有路线和日程不受影响。
+                    region, node = sg.location["region"], sg.location["node"]
+                    preferred = sg.id in LOCATION_PREFERENCES
                     move_ratio = min(50, elapsed_minutes)
+                    home_ratio = min(60, elapsed_minutes * 4)
+                    if preferred and not sg.move_steps:
+                        move_ratio = stay_move_chance(sg.id, region, node, move_ratio)
+                        home_ratio = stay_move_chance(sg.id, region, node, home_ratio)
                     if (
                         not sg.move_steps
-                        and sg.location["region"] in ("canteen", "library")
-                        and randint(1, 100) <= min(60, elapsed_minutes * 4)
+                        and region in ("canteen", "library")
+                        and randint(1, 100) <= home_ratio
                     ):
                         # 公共设施内闲置时可自行回宿舍，避免活动结束后长期聚集。
                         home = self.shipgirls_db[sg.id]["location"]
@@ -318,7 +347,7 @@ class NpcManager:
                             nodes = [node for node in nodes if not self.locked_home_owner(
                                 sg, sg.location['region'], node, True)]
                             if nodes:
-                                target_node = choice(nodes)  # 随机选择一个目标节点
+                                target_node = choose_node(sg.id, region, nodes) if preferred else choice(nodes)
                                 sg.move_steps = self.world.map_manager.find_path(
                                     sg.location["region"],
                                     sg.location["node"],
@@ -340,16 +369,10 @@ class NpcManager:
                                 sg, r, self.world.map_manager.regions[r]["entry_node"], True)
                         ]
                         if regions:
-                            target_region = choice(regions)
-                            target_node = self.world.map_manager.regions[target_region][
-                                "entry_node"
-                            ]
-                            sg.move_steps = self.world.map_manager.find_path(
-                                sg.location["region"],
-                                sg.location["node"],
-                                target_region,
-                                target_node,
-                            )
+                            target_region = choose_region(sg.id, regions, map_manager.maps) if preferred else None
+                            if target_region is None:
+                                target_region = choice(regions)
+                            sg.move_steps = self._free_visit_path(sg, target_region)
 
                     if not sg.move_steps:
                         # 双自由且不在移动 -> roll候选活动
@@ -381,10 +404,10 @@ class NpcManager:
                             sg.move_steps = path
                     else:
                         meal_floor = activities.pending_meal_floors.get(sg.id)
-                        # 跨区取餐也参与目标区域内的窗口分流，食堂用餐继续按负荷选座。
+                        # 取餐、同层选座及户外活动在同一区域内兼顾距离和拥挤程度。
                         destination_load = (
                             self._destination_load
-                            if will_activity == 'queue_for_food'
+                            if will_activity in ('queue_for_food', 'sky_watch', 'stargaze', 'nature_watch')
                             or (will_activity == 'eat' and meal_floor is not None)
                             else None
                         )

@@ -31,6 +31,7 @@ export async function openCollections(callbacks) {
     const close = () => {
         panel.style.display = 'none';
         panel.replaceChildren();
+        panel.scrollTop = 0;
         gameScreen.style.display = previous;
         callbacks.refresh();
     };
@@ -54,7 +55,7 @@ export async function openCollections(callbacks) {
         renderError();
         return;
     }
-    if (!data || !Array.isArray(data.fish) || !Array.isArray(data.plush)) {
+    if (!data || !Array.isArray(data.fish) || !Array.isArray(data.plush) || !Array.isArray(data.nature)) {
         renderError();
         return;
     }
@@ -64,43 +65,24 @@ export async function openCollections(callbacks) {
     const render = () => {
         panel.replaceChildren();
         const wrap = el('div', null, 'collection-wrap');
+        panel.scrollTop = 0;
 
-        const fishCount = data.fish.filter((f) => f.count > 0).length;
-        const plushCount = data.plush.filter((p) => p.count > 0).length;
+        const tabs = [
+            ['fish', '渔获图鉴'],
+            ['nature', '自然图鉴'],
+            ['plush', '毛绒收藏'],
+        ];
 
-        const header = el('div', null, 'collection-header');
-        header.appendChild(el('h2', '收藏图鉴', 'collection-title'));
-        const nav = el('div', null, 'collection-nav');
-
-        const fishTab = el('button', `渔获图鉴 ${fishCount}/${data.fish.length}`, 'collection-tab');
-        fishTab.type = 'button';
-        fishTab.setAttribute('aria-pressed', String(activeTab === 'fish'));
-        const plushTab = el('button', `毛绒收藏 ${plushCount}/${data.plush.length}`, 'collection-tab');
-        plushTab.type = 'button';
-        plushTab.setAttribute('aria-pressed', String(activeTab === 'plush'));
-        const backBtn = el('button', '返回', 'collection-btn');
-        backBtn.type = 'button';
-        if (activeTab === 'fish') fishTab.classList.add('collection-tab-active');
-        if (activeTab === 'plush') plushTab.classList.add('collection-tab-active');
-
-        fishTab.addEventListener('click', () => { activeTab = 'fish'; render(); });
-        plushTab.addEventListener('click', () => { activeTab = 'plush'; render(); });
-        backBtn.addEventListener('click', close);
-        nav.appendChild(fishTab);
-        nav.appendChild(plushTab);
-        nav.appendChild(backBtn);
-        header.appendChild(nav);
-        wrap.appendChild(header);
-
-        if (activeTab === 'fish') {
-            const note = el('p', '海滨垂钓区与码头栈桥免费提供普通竿。综合商店的轻量海竿能提高上钩概率。', 'collection-note');
-            wrap.appendChild(note);
+        const buildTable = (items, isNature) => {
             const tableWrap = el('div', null, 'collection-table-wrap');
             const table = document.createElement('table');
             table.classList.add('collection-table');
             const thead = document.createElement('thead');
             const headRow = document.createElement('tr');
-            for (const h of ['编号', '名称', '垂钓提示', '最长纪录', '数量', '首次地点', '首次时间']) {
+            const headers = isNature
+                ? ['编号', '名称', '观察提示', '分类', '次数', '首次地点', '首次时间']
+                : ['编号', '名称', '垂钓提示', '最长纪录', '数量', '首次地点', '首次时间'];
+            for (const h of headers) {
                 const th = document.createElement('th');
                 th.textContent = h;
                 headRow.appendChild(th);
@@ -108,17 +90,20 @@ export async function openCollections(callbacks) {
             thead.appendChild(headRow);
             table.appendChild(thead);
             const tbody = document.createElement('tbody');
-            data.fish.forEach((fish, index) => {
-                const known = fish.count > 0;
+            items.forEach((item, index) => {
+                const known = item.count > 0;
                 const row = document.createElement('tr');
+                const fourth = isNature
+                    ? item.category
+                    : (known && item.max_cm !== null ? `${item.max_cm} cm` : '—');
                 const cells = [
                     String(index + 1),
-                    known ? fish.name : '???',
-                    fish.hint || '—',
-                    known && fish.max_cm !== null ? `${fish.max_cm} cm` : '—',
-                    String(fish.count),
-                    known ? fish.first_spot_name : '—',
-                    known ? formatMinute(fish.first_minute) : '—',
+                    known ? item.name : '???',
+                    item.hint || '—',
+                    fourth,
+                    String(item.count),
+                    known ? item.first_spot_name : '—',
+                    known ? formatMinute(item.first_minute) : '—',
                 ];
                 cells.forEach((text) => {
                     const td = document.createElement('td');
@@ -130,7 +115,38 @@ export async function openCollections(callbacks) {
             });
             table.appendChild(tbody);
             tableWrap.appendChild(table);
-            wrap.appendChild(tableWrap);
+            return tableWrap;
+        };
+
+        const header = el('div', null, 'collection-header');
+        header.appendChild(el('h2', '收藏图鉴', 'collection-title'));
+        const nav = el('div', null, 'collection-nav');
+        const tabButtons = {};
+        for (const [id, title] of tabs) {
+            const count = data[id].filter(item => item.count > 0).length;
+            const tabBtn = el('button', `${title} ${count}/${data[id].length}`, 'collection-tab');
+            tabBtn.type = 'button';
+            tabBtn.setAttribute('aria-pressed', String(activeTab === id));
+            if (activeTab === id) tabBtn.classList.add('collection-tab-active');
+            tabBtn.addEventListener('click', () => { activeTab = id; render(); });
+            tabButtons[id] = tabBtn;
+            nav.appendChild(tabBtn);
+        }
+        const backBtn = el('button', '返回', 'collection-btn');
+        backBtn.type = 'button';
+        backBtn.addEventListener('click', close);
+        nav.appendChild(backBtn);
+        header.appendChild(nav);
+        wrap.appendChild(header);
+
+        if (activeTab === 'fish') {
+            const note = el('p', '海滨垂钓区与码头栈桥免费提供普通竿。综合商店的轻量海竿能提高上钩概率。', 'collection-note');
+            wrap.appendChild(note);
+            wrap.appendChild(buildTable(data.fish, false));
+        } else if (activeTab === 'nature') {
+            const note = el('p', '在港区公园和海滨休闲区观察鸟类、昆虫和花卉。每次观察中，同一物种只记录一次。', 'collection-note');
+            wrap.appendChild(note);
+            wrap.appendChild(buildTable(data.nature, true));
         } else {
             const note = el('p', '在娱乐中心的游戏厅抓取玩偶。送出玩偶后仍保留收藏记录。', 'collection-note');
             wrap.appendChild(note);
@@ -152,8 +168,7 @@ export async function openCollections(callbacks) {
         }
 
         panel.appendChild(wrap);
-        const focusBtn = activeTab === 'fish' ? fishTab : plushTab;
-        focusBtn.focus();
+        tabButtons[activeTab].focus();
     };
 
     render();

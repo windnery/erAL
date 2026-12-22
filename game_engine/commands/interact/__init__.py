@@ -14,6 +14,7 @@ from . import (
     end_date,
     finger_insert_i,
     fishing,
+    outing,
     hug,
     invite_date,
     invite_follow,

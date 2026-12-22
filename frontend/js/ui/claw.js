@@ -169,7 +169,7 @@ export async function openClaw(callbacks, targetId = null) {
     const energy = document.createElement('span');
     energy.className = 'claw-energy-amount';
     energy.textContent = `-${board.energy_cost}`;
-    find('info').append(`每局 ${board.cost} 资金 · 持有 ${board.money} · 耗时 ${board.minutes} 分钟 · ${targetId ? '双方各消耗' : ''}气力 `, energy);
+    find('info').append(`每局 ${board.cost} · 持有资金 ${board.money} · ${board.minutes} 分钟 · ${targetId ? '双方' : ''}气力 `, energy);
     const { columns: cols, rows, prizes } = board;
     const prizeGrid = Array.from({ length: rows }, () => Array(cols).fill(null));
     for (const prize of prizes) prizeGrid[prize.y][prize.x] = prize;

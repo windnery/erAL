@@ -7,14 +7,14 @@
       "fishing_spot": 2,
       "restaurant": 2
     },
-    "tags": []
+    "tags": ["can_nature_watch"]
   },
   "beach": {
     "name": "沙滩",
     "links": {
       "promenade": 2
     },
-    "tags": ["can_sit", "can_snack", "can_sea_watch"]
+    "tags": ["can_sit", "can_snack", "can_sea_watch", "can_sunbathe", "can_nature_watch"]
   },
   "viewpoint": {
     "name": "观景台",

@@ -40,6 +40,12 @@ CAN_SEA_WATCH_LOC = locations_with_tag("can_sea_watch")
 CAN_ARCADE_LOC = locations_with_tag("can_arcade")
 CAN_TABLETOP_LOC = locations_with_tag("can_tabletop")
 CAN_FISH_LOC = locations_with_tag("can_fish")
+CAN_SKY_WATCH_LOC = locations_with_tag("can_sky_watch")
+CAN_SUNBATHE_LOC = locations_with_tag("can_sunbathe")
+CAN_STARGAZE_LOC = locations_with_tag("can_stargaze")
+CAN_CINEMA_LOC = locations_with_tag("can_cinema")
+CAN_KARAOKE_LOC = locations_with_tag("can_karaoke")
+CAN_NATURE_WATCH_LOC = locations_with_tag("can_nature_watch")
 
 # CAN_SIT_LOC: dict[str, list[str]] = {
 #     'home': ['living_room', 'bedroom', 'kitchen'],

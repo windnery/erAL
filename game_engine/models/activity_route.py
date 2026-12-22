@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, Any, Callable
 
 from config import map_config
 from game_engine.models.activity import Activity
+from game_engine.models.location_preferences import get_location_weight
 from game_engine.models.shipgirl import ShipGirl
 
 if TYPE_CHECKING:
@@ -74,8 +75,9 @@ def plan_activity_route(
             for _, minutes, path in region_paths:
                 target = path[-1]
                 load = destination_load(target['region'], target['node'])
-                # 人数越少权重越高，同时适度偏好距离较近的用餐区。
-                weights.append(1 / ((1 + load) * (1 + minutes / 4)))
+                # 只在同区合规路径之间考虑偏好，保持门禁、取餐楼层与可达性约束。
+                preference = get_location_weight(sg.id, target['region'], target['node'])
+                weights.append(preference / ((1 + load) * (1 + minutes / 4)))
             return choices(region_paths, weights=weights)[0][2]
         # 候选仅一条时直接返回默认路径，不掷随机。
     return default_path[2]

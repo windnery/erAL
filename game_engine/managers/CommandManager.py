@@ -228,7 +228,9 @@ class CommandManager:
         return sys_com
 
     def _get_location_commands(self):
-        """Return commands that depend on the current location, not an NPC."""
+        """按地点提供指令，轮换的节目在选择前展示内容与耗时。"""
+        from game_engine.activities.outing import OUTINGS
+
         commands = []
         for key in REGISTER_CMD:
             if REGISTER_CAT.get(key) in ('系统', '菜单'):
@@ -243,9 +245,13 @@ class CommandManager:
             can = REGISTER_CAN.get(key)
             if can and not can(self.world):
                 continue
+            name = REGISTER_CMD_NAME[key]
+            if key in ('cinema', 'karaoke'):
+                program = OUTINGS[key](key, self.world.time_manager.get_total_minutes())
+                name += f'{program.detail()} · {program.duration}分钟'
             commands.append({
                 'key': key,
-                'name': REGISTER_CMD_NAME[key],
+                'name': name,
                 'needs_target': False,
                 'cat': REGISTER_CAT[key],
                 'frontend': REGISTER_FRONTEND.get(key, False),

@@ -1,0 +1,14 @@
+{
+  "sparrow": {"name": "麻雀", "category": "鸟类", "spots": ["garden", "lawn", "beach", "promenade"], "hours": [6, 20], "weight": 5},
+  "egret": {"name": "白鹭", "category": "鸟类", "spots": ["lakefront", "beach"], "hours": [6, 18], "weight": 2},
+  "gull": {"name": "海鸥", "category": "鸟类", "spots": ["beach", "promenade"], "hours": [6, 20], "weight": 3},
+  "swallow": {"name": "燕子", "category": "鸟类", "spots": ["garden", "lawn", "promenade"], "hours": [7, 19], "weight": 3},
+  "dragonfly": {"name": "蜻蜓", "category": "昆虫", "spots": ["lakefront", "lawn", "garden"], "hours": [10, 18], "weight": 3},
+  "swallowtail": {"name": "凤蝶", "category": "昆虫", "spots": ["garden", "lawn", "promenade"], "hours": [9, 17], "weight": 2},
+  "firefly": {"name": "萤火虫", "category": "昆虫", "spots": ["lakefront", "lawn"], "hours": [21, 1], "weight": 2},
+  "ladybug": {"name": "瓢虫", "category": "昆虫", "spots": ["garden", "lawn", "beach"], "hours": [8, 18], "weight": 3},
+  "lotus": {"name": "睡莲", "category": "花卉", "spots": ["lakefront"], "hours": [7, 18], "weight": 2},
+  "daisy": {"name": "雏菊", "category": "花卉", "spots": ["garden", "lawn"], "hours": [6, 20], "weight": 4},
+  "rose": {"name": "蔷薇", "category": "花卉", "spots": ["garden", "promenade"], "hours": [6, 20], "weight": 3},
+  "evening_primrose": {"name": "月见草", "category": "花卉", "spots": ["garden", "lawn", "promenade"], "hours": [19, 2], "weight": 2}
+}

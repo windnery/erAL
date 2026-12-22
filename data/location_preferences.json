@@ -1,0 +1,16 @@
+{
+  "atlanta": {"park": {"lakefront": 2.4}, "seaside": {"viewpoint": 1.6}},
+  "suffolk": {"park": {"lawn": 2.4}, "seaside": {"promenade": 1.8}},
+  "indianapolis": {"seaside": {"beach": 2.1}},
+  "rodney": {"seaside": {"beach": 2.4}},
+  "hornet": {"entertainment_center": {"cinema": 3.0}},
+  "san_diego": {"entertainment_center": {"karaoke": 2.8}},
+  "unicorn": {"entertainment_center": {"karaoke": 1.7}},
+  "ayanami": {"entertainment_center": {"arcade": 2.8}},
+  "long_island": {"entertainment_center": {"arcade": 2.6, "tabletop": 1.5}},
+  "hermes": {"entertainment_center": {"tabletop": 2.8}},
+  "Z23": {"library": {"reading_room": 2.4}},
+  "hood": {"shop_street": {"cafe": 2.0}, "seaside": {"viewpoint": 1.6}},
+  "cleveland": {"sports_area": {"basketball_court": 2.8}},
+  "javelin": {"sports_area": {"sports_field": 1.8}}
+}

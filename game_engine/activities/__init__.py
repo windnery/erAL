@@ -5,3 +5,5 @@ from . import leisure
 from . import entertainment
 from . import refreshment
 from . import fishing
+from . import outing
+from . import nature

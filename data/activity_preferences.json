@@ -16,7 +16,8 @@
   },
   "atlanta": {
     "read": 1.6,
-    "sea_watch": 1.25
+    "sea_watch": 1.25,
+    "stargaze": 2.3
   },
   "akashi": {
     "relax": 1.5,
@@ -72,6 +73,23 @@
   },
   "suffolk": {
     "relax": 2.0,
-    "snack": 1.4
+    "snack": 1.4,
+    "sky_watch": 1.85,
+    "nature_watch": 1.15
+  },
+  "indianapolis": {
+    "sunbathe": 1.3
+  },
+  "rodney": {
+    "sunbathe": 1.7
+  },
+  "hornet": {
+    "cinema": 1.7
+  },
+  "san_diego": {
+    "karaoke": 2.0
+  },
+  "unicorn": {
+    "karaoke": 1.3
   }
 }

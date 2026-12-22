@@ -3,6 +3,7 @@
 import copy
 
 from game_engine.models.fishing import FISH, SPOT_NAMES, fish_hint
+from game_engine.models.nature import NATURE, NATURE_SPOTS, nature_hint
 
 PLUSH = {'rabbit': '海盐兔', 'cat': '橘子猫', 'penguin': '苏打企鹅', 'bear': '蜜糖熊', 'seal': '雪团海豹', 'chick': '柠檬小鸡'}
 
@@ -13,11 +14,12 @@ def _is_int(value) -> bool:
 
 
 class Collection:
-    """玩家鱼类与毛绒收藏记录。"""
+    """玩家鱼类、自然观察与毛绒收藏记录。"""
 
     def __init__(self):
         self._fish: dict[str, dict] = {}
         self._plush: dict[str, dict] = {}
+        self._nature: dict[str, dict] = {}
 
     def record_fish(self, fish_id: str, size_cm: int, minute: int, spot: str) -> bool:
         """记录一次玩家垂钓收获，返回是否为首次发现。"""
@@ -40,6 +42,19 @@ class Collection:
         entry = self._plush.get(plush_id)
         if entry is None:
             self._plush[plush_id] = {'count': 1, 'first_minute': minute}
+            return True
+        entry['count'] += 1
+        return False
+
+    def record_nature(self, species_id: str, minute: int, spot: str) -> bool:
+        """记录一次自然观察，返回是否为首次发现。"""
+        info = NATURE.get(species_id) if isinstance(species_id, str) else None
+        if (not info or spot not in info.get('spots', []) or spot not in NATURE_SPOTS
+                or not _is_int(minute) or minute < 0):
+            return False
+        entry = self._nature.get(species_id)
+        if entry is None:
+            self._nature[species_id] = {'count': 1, 'first_minute': minute, 'first_spot': spot}
             return True
         entry['count'] += 1
         return False
@@ -68,16 +83,33 @@ class Collection:
                 'count': entry.get('count', 0),
                 'first_minute': entry.get('first_minute'),
             })
-        return {'fish': fish, 'plush': plush}
+        nature = []
+        for species_id, info in NATURE.items():
+            entry = self._nature.get(species_id) or {}
+            nature.append({
+                'id': species_id,
+                'name': info.get('name') if entry else '???',
+                'category': info.get('category'),
+                'hint': nature_hint(species_id),
+                'count': entry.get('count', 0),
+                'first_minute': entry.get('first_minute'),
+                'first_spot': entry.get('first_spot'),
+                'first_spot_name': NATURE_SPOTS.get(entry.get('first_spot')),
+            })
+        return {'fish': fish, 'plush': plush, 'nature': nature}
 
     def serialize(self) -> dict:
         """仅返回有收获的收藏记录（深拷贝）。"""
-        return {'fish': copy.deepcopy(self._fish), 'plush': copy.deepcopy(self._plush)}
+        result = {'fish': copy.deepcopy(self._fish), 'plush': copy.deepcopy(self._plush)}
+        if self._nature:
+            result['nature'] = copy.deepcopy(self._nature)
+        return result
 
     def deserialize(self, data) -> None:
         """从存档数据恢复收藏，先清空旧状态。"""
         self._fish = {}
         self._plush = {}
+        self._nature = {}
         if not isinstance(data, dict):
             return
         fish_data = data.get('fish')
@@ -102,3 +134,14 @@ class Collection:
                 if not _is_int(count) or count <= 0 or not _is_int(minute) or minute < 0:
                     continue
                 self._plush[plush_id] = {'count': count, 'first_minute': minute}
+        nature_data = data.get('nature')
+        if isinstance(nature_data, dict):
+            for species_id, entry in nature_data.items():
+                if not isinstance(entry, dict) or species_id not in NATURE:
+                    continue
+                count, minute = entry.get('count'), entry.get('first_minute')
+                spot = entry.get('first_spot')
+                if (not _is_int(count) or count <= 0 or not _is_int(minute) or minute < 0
+                        or spot not in NATURE.get(species_id, {}).get('spots', [])):
+                    continue
+                self._nature[species_id] = {'count': count, 'first_minute': minute, 'first_spot': spot}
