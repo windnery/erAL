@@ -20,7 +20,7 @@ def _place(world, region, node):
 @pytest.mark.parametrize('region,node,name,minutes,price,stamina,energy', [
     ('public_bath', 'bath_pool', '泡澡', 25, 20, 140, 210),
     ('sports_area', 'shower_room', '冲澡', 10, 0, 45, 75),
-    ('home', 'bedroom', '洗澡', 15, 0, 80, 120),
+    ('home', 'toilet', '洗澡', 15, 0, 80, 120),
 ])
 def test_bathe_at_each_facility(world, region, node, name, minutes, price, stamina, energy):
     _place(world, region, node)
@@ -29,7 +29,7 @@ def test_bathe_at_each_facility(world, region, node, name, minutes, price, stami
     player.set_stamina(500)
     player.set_energy(player.get_max_energy())
     entry = next(c for c in cm.get_act_com() if c['key'] == 'bathe')
-    assert name in entry['name'] and f'{minutes}分钟' in entry['name']
+    assert name in entry['name'] and '分钟' not in entry['name']
     if price:
         assert f'{price}资金' in entry['name']
     result = cm.do_cmd('bathe')
@@ -41,6 +41,25 @@ def test_bathe_at_each_facility(world, region, node, name, minutes, price, stami
     assert cm.get_cmd_cooldown_remaining('bathe') == BATH_COOLDOWN
     player.location = {'region': 'sports_area', 'node': 'shower_room'}
     assert not cm.do_cmd('bathe')
+
+
+def test_home_bath_requires_toilet_and_real_move(world):
+    _place(world, 'home', 'bedroom')
+    cm = world.command_manager
+    for node in ('bedroom', 'living_room', 'kitchen'):
+        world.player.location['node'] = node
+        assert not any(c['key'] == 'bathe' for c in cm.get_act_com())
+        assert not cm.do_cmd('bathe')
+    assert world.time_manager.get_total_minutes() == 720
+    view = world.map_manager.get_map_view('home')
+    assert view['tokens']['04'] == {'node': 'toilet', 'label': '厕所'}
+    assert any('[04]' in line for line in view['lines'])
+    world.player.location['node'] = 'living_room'
+    cm.do_cmd('move', 'toilet')
+    assert world.player.location['node'] == 'toilet'
+    assert world.time_manager.get_total_minutes() == 721
+    assert cm.do_cmd('bathe')
+    assert world.time_manager.get_total_minutes() == 736
 
 
 def test_invalid_bath_and_insufficient_money_do_not_consume_time(world):

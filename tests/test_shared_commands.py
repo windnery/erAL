@@ -101,7 +101,7 @@ def test_selected_active_movie_keeps_program_and_remaining_time(world):
     am.activate_activity(npc.id)
     world.advance_time_with_events(7)
     commands = [c for c in world.get_state(npc.id)['act_com'] if '看电影' in c['name']]
-    assert len(commands) == 1 and '53分钟' in commands[0]['name']
+    assert len(commands) == 1 and '分钟' not in commands[0]['name']
     assert world.command_manager.do_cmd(commands[0]['key'], npc.id)
     assert world.time_manager.get_total_minutes() == 780
     assert npc.get_energy() == 880 and world.player.get_energy() == 800 + 80 * 53 // 60
@@ -160,7 +160,7 @@ def test_karaoke_accounts_for_each_listener_once(world, monkeypatch, joined):
 
     monkeypatch.setattr(outing, '_settle_source', record)
     options = [c for c in world.get_state(singer.id if joined else None)['act_com'] if '唱歌' in c['name']]
-    assert len(options) == 1 and f'{minutes}分钟' in options[0]['name']
+    assert len(options) == 1 and '分钟' not in options[0]['name']
     result = world.command_manager.do_cmd(options[0]['key'], singer.id if joined else None)
     expected = [(world.player.id, minutes), (singer.id, minutes), (resident.id, minutes),
                 (leaving.id, 2), (arriving.id, minutes - 2), (passer.id, 2), (shift.id, 6)]

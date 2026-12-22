@@ -14,8 +14,8 @@ from game_engine.utils.text_color import c_resource_delta
 
 
 def facility(world):
-    """住所沿用已有卧室入口，公共地点根据地图标签判定。"""
-    if world.player.location == {'region': 'home', 'node': 'bedroom'}:
+    """指挥官在家中厕所洗澡，公共地点根据地图标签判定。"""
+    if world.player.location == {'region': 'home', 'node': 'toilet'}:
         return HomeBath
     for cls in (PublicBath, SportsShower):
         if is_activity_location(world.player, cls):
@@ -29,8 +29,8 @@ def can_bathe(world):
 
 def bath_label(world):
     cls = facility(world)
-    cost = f' · {cls.fee}资金' if cls.fee else ''
-    return f'{cls.activity_name}（{cls.duration_minutes}分钟{cost}）'
+    cost = f'（{cls.fee}资金）' if cls.fee else ''
+    return cls.activity_name + cost
 
 
 @register_cmd('bathe', '洗浴', '日常', can=can_bathe, needs_target=False)

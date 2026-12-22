@@ -295,7 +295,7 @@ class CommandManager:
         return sys_com
 
     def _get_location_commands(self):
-        """按地点提供指令，轮换的节目在选择前展示内容与耗时。"""
+        """按地点提供指令，轮换节目只预告内容。"""
         from game_engine.activities.outing import OUTINGS
 
         commands = []
@@ -318,7 +318,7 @@ class CommandManager:
                 name = bath_label(self.world)
             elif key in ('cinema', 'karaoke'):
                 program = OUTINGS[key](key, self.world.time_manager.get_total_minutes())
-                name += f'{program.detail()} · {program.duration}分钟'
+                name += program.detail()
             commands.append({
                 'key': key,
                 'name': name,
@@ -361,7 +361,7 @@ class CommandManager:
                 from game_engine.activities.outing import OUTINGS
                 program = (self.world.activity_manager.activities[npc.id] if joining
                            else OUTINGS[solo](solo, self.world.time_manager.get_total_minutes()))
-                name += f'{program.detail()} · {program.duration}分钟'
+                name += program.detail()
             commands.append({
                 'key': key,
                 'name': name,

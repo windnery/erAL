@@ -109,14 +109,14 @@ def test_cinema_rotation_and_karaoke_genre(world):
     """电影按游戏日轮播，唱歌曲风按 20 分钟切换。"""
     _prepare(world, 12, 0, 'entertainment_center', 'cinema')
     preview = next(cmd['name'] for cmd in world.command_manager.get_act_com() if cmd['key'] == 'cinema')
-    assert '《荒原来信》' in preview and '60分钟' in preview
+    assert '《荒原来信》' in preview and '分钟' not in preview
     assert '《荒原来信》' in ' '.join(world.command_manager.do_cmd('cinema'))
     world.time_manager.day += 1
     _prepare(world, 12, 0, 'entertainment_center', 'cinema')
     assert '《邻座的闹剧》' in ' '.join(world.command_manager.do_cmd('cinema'))
     _prepare(world, 12, 0, 'entertainment_center', 'karaoke')
     preview = next(cmd['name'] for cmd in world.command_manager.get_act_com() if cmd['key'] == 'karaoke')
-    assert '流行' in preview and '20分钟' in preview
+    assert '流行' in preview and '分钟' not in preview
     assert '流行' in ' '.join(world.command_manager.do_cmd('karaoke'))
     world.time_manager.minute = 20
     _reset_resources(world, world.npc_manager.shipgirls['Z23'])
