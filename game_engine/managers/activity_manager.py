@@ -1,3 +1,4 @@
+from collections.abc import Callable
 from contextlib import contextmanager
 from random import choices
 
@@ -41,6 +42,8 @@ class ActivityManager:
         self.newly_started: set[str] = set()
         # 同步指令中的参与者不再随机移动，仅在当轮推进中使用，无需存档。
         self.hosted_guests: set[str] = set()
+        # 离线模拟只观察真实的抽取，不额外调用随机数；正常游戏不收集记录。
+        self.roll_observer: Callable[[str, dict[str, float], str], None] | None = None
         self.time_manager = time_manager
         self.npc_manager = npc_manager
         self.chat_groups = ChatGroups(self)
@@ -364,6 +367,8 @@ class ActivityManager:
         """根据角色状态、餐次、时段和地点抽取自由活动。"""
         weights = self.activity_weights(sg_id)
         activity_id = choices(list(weights), weights=list(weights.values()))[0]
+        if self.roll_observer is not None:
+            self.roll_observer(sg_id, weights, activity_id)
         self.add_activity(sg_id, activity_id)
 
     def serialize(self) -> dict[str, dict]:

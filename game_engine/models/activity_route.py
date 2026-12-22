@@ -47,37 +47,43 @@ def plan_activity_route(
         for node in nodes
         if matches_floor(region, node)
     )
-    paths = []
-    for region, node in candidates:
-        if can_enter is not None and not can_enter(region, node):
-            continue
+    # Floyd 表已记录最短耗时。先按本区、耗时、地图配置顺序排列，
+    # 只有真正可能入选的地点才重建步进路径、逐步检查门禁。
+    ranked = []
+    for order, (region, node) in enumerate(candidates):
         try:
-            path = map_manager.find_path(src_region, src_node, region, node)
+            minutes = map_manager.get_travel_time(src_region, src_node, region, node)
         except KeyError:
             continue
-        if path and (path[-1]["region"], path[-1]["node"]) == (region, node):
-            if can_enter is not None and any(not can_enter(step['region'], step['node']) for step in path):
-                continue
-            paths.append((region != src_region, sum(step["time"] for step in path), path))
+        ranked.append((region != src_region, minutes, order, region, node))
+
+    target_region = None
+    paths = {}
+    for cross_region, minutes, order, region, node in sorted(ranked):
+        if target_region is not None and region != target_region:
+            continue
+        if can_enter is not None and not can_enter(region, node):
+            continue
+        path = map_manager.find_path(src_region, src_node, region, node)
+        if not path or (path[-1]['region'], path[-1]['node']) != (region, node):
+            continue
+        if can_enter is not None and any(not can_enter(s['region'], s['node']) for s in path[:-1]):
+            continue
+        if destination_load is None:
+            return path
+        target_region = region
+        paths[order] = (cross_region, minutes, path)
+
     if not paths:
         return None
-    # 默认路径：保持原有规则，优先同区域、其次按总耗时取最近候选。
-    default_path = min(paths, key=lambda candidate: candidate[:2])
-    if destination_load is not None:
-        # 仅在默认路径的目标区域内按负荷加权选择；跨区前往该区域的路径同样参与。
-        target_region = default_path[2][-1]['region']
-        region_paths = [
-            candidate for candidate in paths
-            if candidate[2][-1]['region'] == target_region
-        ]
-        if len(region_paths) > 1:
-            weights = []
-            for _, minutes, path in region_paths:
-                target = path[-1]
-                load = destination_load(target['region'], target['node'])
-                # 只在同区合规路径之间考虑偏好，保持门禁、取餐楼层与可达性约束。
-                preference = get_location_weight(sg.id, target['region'], target['node'])
-                weights.append(preference / ((1 + load) * (1 + minutes / 4)))
-            return choices(region_paths, weights=weights)[0][2]
-        # 候选仅一条时直接返回默认路径，不掷随机。
-    return default_path[2]
+    if len(paths) == 1:
+        return next(iter(paths.values()))[2]
+    # 加权抽取必须恢复地图配置顺序，同一份随机数仍对应同一地点。
+    region_paths = [paths[i] for i in sorted(paths)]
+    weights = []
+    for _, minutes, path in region_paths:
+        target = path[-1]
+        load = destination_load(target['region'], target['node'])
+        preference = get_location_weight(sg.id, target['region'], target['node'])
+        weights.append(preference / ((1 + load) * (1 + minutes / 4)))
+    return choices(region_paths, weights=weights)[0][2]

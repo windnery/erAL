@@ -113,6 +113,9 @@
 # 口上契约及覆盖检查（口上或指令变动时）
 & 'D:\Miniconda\envs\eral\python.exe' tools/check_dialogue_coverage.py
 
+# 百人调度复现，按需用 --npc 跟踪多名舰娘，--json 输出完整统计
+& 'D:\Miniconda\envs\eral\python.exe' tools/activity_report.py --seed 42 --days 7 --step 10 --npc 明石 --npc Z23 --roundtrip
+
 # 安卓调试 APK（JDK 17、Gradle 8.9、Android SDK 平台 35；可使用 build/android-tools 中的便携环境）
 & .\android\build.ps1
 ```
