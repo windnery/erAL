@@ -279,7 +279,11 @@ class TaskRunner:
             self.status()
         elif kind == 'agent_settled':
             # agent_end 可能继续重试或执行排队指令；只有 settled 表示本轮空闲。
-            phase = self.cancel_phase or ('aborted' if event.get('aborted') else 'failed' if self.stop_reason == 'error' else 'completed')
+            phase = self.cancel_phase or ('aborted' if event.get('aborted') else 'completed')
+            if phase == 'completed' and self.stop_reason in ('error', 'length'):
+                phase = 'failed'
+                if self.stop_reason == 'length':
+                    self.error = '模型输出达到长度上限，结果可能被截断。请检查已写入的文件并拆分任务。'
             self.settle(phase)
             if self.cancel_id is None:
                 self.cancel_deadline = None

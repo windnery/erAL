@@ -45,6 +45,11 @@ for line in sys.stdin.buffer:
         response(command, disposition="started")
         if message == "provider_error":
             settle("", reason="error")
+        elif message == "truncated":
+            settle("", reason="length")
+        elif message == "recovered":
+            emit(type="message_end", message={"role":"assistant", "stopReason":"length"})
+            settle("重试后完成")
         else:
             emit(type="tool_execution_start", toolCallId="read1", toolName="read", args={"path":"临时文件.txt"})
             emit(type="tool_execution_end", toolCallId="read1", toolName="read", isError=True)
@@ -149,6 +154,7 @@ def test_control_steer_resume_abort_and_stop(tmp_path, fake_command):
 
 @pytest.mark.parametrize(('message', 'expected', 'exit_code'), [
     ('early', 'completed', 0), ('handled', 'completed', 0),
+    ('truncated', 'failed', 1), ('recovered', 'completed', 0),
     ('provider_error', 'failed', 1), ('exit', 'failed', 1), ('wait', 'timed_out', 3),
 ])
 def test_settlement_and_timeout(tmp_path, fake_command, message, expected, exit_code):
@@ -156,6 +162,10 @@ def test_settlement_and_timeout(tmp_path, fake_command, message, expected, exit_
     assert pi_rpc.run_task(run_args('single', message, timeout=0.4 if message == 'wait' else 5), fake_command, root) == exit_code
     status = pi_rpc.read_json(root / 'single/status.json')
     assert status['phase'] == expected and not status['alive']
+    if message == 'truncated':
+        assert status['stop_reason'] == 'length' and '截断' in status['error']
+    if message == 'recovered':
+        assert status['stop_reason'] == 'stop' and not status['error']
     if message == 'wait':
         actions = [json.loads(line)['type'] for line in (root / 'single/commands.jsonl').read_text().splitlines()]
         assert actions == ['prompt', 'clear_queue', 'abort']
