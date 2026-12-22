@@ -358,7 +358,8 @@ class NpcManager:
                 # 同行中(且不在休息/睡觉)
                 if not self.locked_home_owner(sg, player.location['region'], player.location['node'], True):
                     self.set_loc(sg.id, player.location["region"], player.location["node"])
-                if sg.is_hungry() and sg.id not in activities.hosted_guests:
+                # 本段时间已用于桌游，结束后由指令结算发起离队，不能重复用于赶路。
+                if sg.is_hungry() and sg.id not in activities.hosted_guests and sg.id not in tabletop_processed:
                     activity_msgs.extend(self.follower_meals.advance(sg, elapsed_minutes))
                     if sg.meal_trip:
                         continue

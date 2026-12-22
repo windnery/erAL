@@ -4,7 +4,6 @@ from __future__ import annotations
 import random
 from typing import TYPE_CHECKING
 
-from config.cflag_config import NOT_MAPPING
 from game_engine.activities.entertainment import Tabletop, TABLETOP_MINUTES, TABLETOP_ENERGY_PER_MINUTE
 from game_engine.managers.MapManager import MapManager
 from game_engine.models.activity_route import is_activity_location
@@ -22,13 +21,16 @@ class TabletopGroups:
     def __init__(self, manager: ActivityManager):
         self.manager = manager
 
-    def _eligible(self, sg: ShipGirl) -> bool:
+    def _eligible(self, sg: ShipGirl, *, with_player: bool = False) -> bool:
+        # 同行者只能受指挥官邀请入座，不能被其他舰娘的自动组局拉走。
         return (
             sg.id not in self.manager.scheduled
             and sg.id not in self.manager.hosted_guests
             and not sg.move_steps
             and not sg.cflag.get('unconscious', False)
-            and not any(sg.cflag.get(flag, False) for flag in NOT_MAPPING['activity'])
+            and not sg.meal_trip
+            and not sg.is_sleeping() and not sg.is_working() and not sg.is_resting()
+            and (with_player or not sg.is_following())
             and sg.get_energy() > 0
             and is_activity_location(sg, Tabletop)
         )
@@ -46,7 +48,7 @@ class TabletopGroups:
             if (
                 sg is not None and self.manager.activities.get(sg_id) is group
                 and (sg.location['region'], sg.location['node']) == group.location
-                and self._eligible(sg)
+                and self._eligible(sg, with_player=self._player_at_table(group))
             ):
                 members.append(sg)
         return members
@@ -129,7 +131,7 @@ class TabletopGroups:
 
     def can_player_play(self, npc: ShipGirl) -> bool:
         player = self.manager.npc_manager.world.player
-        if npc is None or not MapManager.is_same_loc(player, npc) or not self._eligible(npc):
+        if npc is None or not MapManager.is_same_loc(player, npc) or not self._eligible(npc, with_player=True):
             return False
         start = self.manager.time_manager.get_total_minutes()
         activity = self.manager.activities[npc.id]

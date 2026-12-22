@@ -1,6 +1,8 @@
 """娱乐中心活动和桌游共享时间的回归验证。"""
 import json
 
+import pytest
+
 from game_engine.activities.entertainment import Arcade, Tabletop
 from game_engine.utils.text_color import c_resource_delta
 
@@ -217,6 +219,32 @@ def test_tabletop_save_restore_shared_instance_and_progress(world, monkeypatch):
     for sg_id in (first.id, second.id):
         assert world.npc_manager.shipgirls[sg_id].get_energy() == 970
         assert am.activities[sg_id].id == 'free'
+
+
+@pytest.mark.parametrize('kind', ['following', 'secretary', 'date'])
+def test_player_invites_companion_without_allowing_automatic_recruitment(world, monkeypatch, kind):
+    _fixed_seats(world, monkeypatch)
+    npc, other = _place(world, 'tabletop', ('Z23', 'javelin'))
+    if kind == 'secretary':
+        world.npc_manager.set_secretary_ship_proc(npc.id, world.player)
+    elif kind == 'date':
+        npc.cflag.update(dating=True, dating_day=1, dating_following=True)
+        world.player.cflag['dating'] = True
+    else:
+        npc.cflag['following'] = True
+    npc.hungry = 299
+    am = world.activity_manager
+    am.add_activity(other.id, 'tabletop')
+    assert not am.activate_activity(other.id)
+    assert am.activities[npc.id].id == 'free'
+    options = [c for c in world.get_state(npc.id)['act_com'] if c['key'] == 'tabletop']
+    assert len(options) == 1 and options[0]['name'] == '一起玩桌游'
+    result = world.command_manager.do_cmd('tabletop', npc.id)
+    assert any('桌游结束' in s for s in result)
+    assert world.player.get_energy() == npc.get_energy() == 970
+    assert world.time_manager.get_total_minutes() == 750
+    assert npc.meal_trip == 'meal' and npc.location == world.player.location
+    assert not am.tabletop_groups.can_player_play(npc)
 
 
 def test_tabletop_cannot_start_alone_or_count_spectators(world):
