@@ -4,6 +4,7 @@ from typing import ClassVar
 from config.mood_config import MOOD_GOOD, MOOD_BLISS
 from game_engine.managers import register_activity
 from game_engine.models.activity import Activity
+from game_engine.models.activity_progress import ActivityProgress
 from game_engine.models.shipgirl import ShipGirl
 from game_engine.data_pipeline.mood.mood_calc import apply_activity_completion_mood
 from game_engine.models.activity_preferences import get_base_weight
@@ -66,10 +67,10 @@ class DailyActivity(Activity):
         message = f"{sg.name} 结束了{self.activity_name}"
         return f"{message}（{suffix}）" if suffix else message
 
-    def tick(self, sg: ShipGirl, minutes: int) -> str:
+    def tick(self, sg: ShipGirl, minutes: int) -> ActivityProgress:
         """按实际推进时间结算，恢复显示原始量，消耗显示实际差值。"""
         if minutes <= 0 or not self.duration:
-            return ""
+            return self.progress_line(sg, {})
         minutes = min(minutes, self.duration)
         elapsed = self.total_duration - self.duration
         stamina_delta, energy_delta = self.resource_delta(sg, elapsed, minutes)
@@ -78,17 +79,24 @@ class DailyActivity(Activity):
                        min(before_stamina, max(100, before_stamina + stamina_delta)))
         sg.set_energy(before_energy + energy_delta)
         self.duration -= minutes
-        changes = []
+        changes = {}
         # 正恢复显示原始计算量（即使已满值也照常显示），负数消耗仍显示实际变化
         for name, delta, actual in (
             ("体力", stamina_delta, sg.get_stamina() - before_stamina),
             ("气力", energy_delta, sg.get_energy() - before_energy),
         ):
             if delta > 0:
-                changes.append(c_resource_delta(name, delta))
+                changes[name] = delta
             elif actual < 0:
-                changes.append(c_resource_delta(name, actual))
-        return f"{sg.name} 正在{self.activity_name} {' '.join(changes)}" if changes else ""
+                changes[name] = actual
+        return self.progress_line(sg, changes)
+
+    def progress_line(self, sg: ShipGirl, changes: dict[str, int]) -> ActivityProgress:
+        """以活动实例和参与者区分同一指令内的各段变化。"""
+        return ActivityProgress(self, sg.id, self.progress_label(sg), changes)
+
+    def progress_label(self, sg: ShipGirl) -> str:
+        return f"{sg.name} 正在{self.activity_name}"
 
     def resource_totals(self, chara) -> tuple[int, int]:
         """整个活动期间的目标体力、气力变化量。"""

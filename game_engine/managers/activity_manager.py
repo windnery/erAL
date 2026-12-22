@@ -137,6 +137,8 @@ class ActivityManager:
     def pending_valid(self, sg_id: str) -> bool:
         """校验候选活动在当前时刻是否仍然成立。"""
         will_id = self.will_activities.get(sg_id, "free")
+        if will_id == "free":
+            return True
         sg = self.npc_manager.get_npc_by_id(sg_id)
         hour = self.time_manager.hour
         if issubclass(ACTIVITY_REGISTRY[will_id], Bathing):
@@ -181,7 +183,7 @@ class ActivityManager:
         """同行可以一起参与玩家发起的活动，睡眠、工作和休息仍优先。"""
         if sg.id in self.hosted_guests or sg.meal_trip:
             return sg.is_sleeping() or sg.is_working() or sg.is_resting()
-        return any(sg.cflag.get(flag, False) for flag in NOT_MAPPING['activity'])
+        return any(map(sg.cflag.get, NOT_MAPPING['activity']))
 
     def activate_activity(self, sg_id: str, defer_tick: bool = False):
         """激活候选，移动抵达后开始的活动从下次推进扣时。"""
@@ -335,21 +337,15 @@ class ActivityManager:
         hour = self.time_manager.hour
         weights: dict[str, float] = {}
         now = self.time_manager.get_total_minutes()
+        # 餐饮商品共用再访冷却，同一次抽取只需判断一次。
+        cooling = sg.is_cmd_cooling_down("refreshment_visit", now)
         for activity_id, activity_cls in ACTIVITY_REGISTRY.items():
-            # 不满足开始条件的活动权重直接置零。
             if issubclass(activity_cls, Bathing):
                 weights[activity_id] = activity_cls.visit_weight(sg, hour, now)
-            elif not activity_cls.can_start(sg, hour):
+            elif (cooling and issubclass(activity_cls, RefreshmentActivity)) or not activity_cls.can_start(sg, hour):
                 weights[activity_id] = 0.0
             else:
-                weight = max(0, activity_cls.get_weight(sg, hour))
-                if (
-                    issubclass(activity_cls, RefreshmentActivity)
-                    and sg.is_cmd_cooling_down("refreshment_visit", now)
-                ):
-                    # 自主消费处于再访冷却时权重置零。
-                    weight = 0.0
-                weights[activity_id] = weight
+                weights[activity_id] = max(0, activity_cls.get_weight(sg, hour))
         # 明显饥饿时先解决正餐，避免新运动和洗浴与已有用餐动机竞争。
         if sg.hungry >= 240:
             for key in (*SPORT_IDS, 'home_bath', 'public_bath', 'sports_shower'):
@@ -415,7 +411,7 @@ class ActivityManager:
                     result[sg.id]["chat_location"] = list(activity.location)
             elif isinstance(activity, Tabletop):
                 members = [member.id for member in self.tabletop_groups.active_members(activity)]
-                if sg.id in members and 2 <= len(members) <= 4:
+                if sg.id in members and Tabletop.min_players <= len(members) <= Tabletop.max_players:
                     result[sg.id].update({
                         "total_duration": activity.total_duration,
                         "tabletop_members": members,

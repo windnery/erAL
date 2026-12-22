@@ -15,7 +15,7 @@ from game_engine.models.character import Character
 from game_engine.models.shipgirl import ShipGirl
 from game_engine.data_pipeline.mood.mood_calc import apply_activity_completion_mood
 from game_engine.models.activity_preferences import get_base_weight
-from game_engine.utils.text_color import c_resource_delta
+from game_engine.models.activity_progress import ActivityProgress
 
 # 锻炼固定花费：一次完整锻炼的时长与资源消耗
 WORKOUT_MINUTES = COMMAND_TIME_DATA['workout']
@@ -127,12 +127,14 @@ class Workout(DailyActivity):
             new_stamina, new_energy = self.settle_growth(sg)
             stamina += new_stamina
             energy += new_energy
-        gains = [c_resource_delta(name, amount) for name, amount in (
+        gains = {name: amount for name, amount in (
             ("最大体力", stamina), ("最大气力", energy)
-        ) if amount > 0]
-        if gains:
-            message = (message or f"{sg.name} 正在锻炼") + " " + " ".join(gains)
-        return message
+        ) if amount > 0}
+        if not gains:
+            return message
+        if isinstance(message, ActivityProgress):
+            return message.extend(gains)
+        return self.progress_line(sg, gains)
 
     def on_end(self, sg: ShipGirl) -> str:
         if self.interrupted:

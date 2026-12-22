@@ -101,6 +101,7 @@ class NpcManager:
     def observe_room(self, minutes: int):
         """按走到每个节点、切换日程的时刻修正在场时长，不改变整轮调度频率。"""
         room = dict(self.world.player.location)
+        finish = self.world.time_manager.get_total_minutes() + minutes
         attendance = {sg.id: minutes for sg in self.get_npcs_at(room['region'], room['node'])}
 
         def moved(sg: ShipGirl, destination: dict, remaining: int):
@@ -108,6 +109,8 @@ class NpcManager:
             was_here = sg.location == room
             here = destination['region'] == room['region'] and destination['node'] == room['node']
             if was_here != here:
+                # 进出场后的剩余时间还要包含本段之后尚未推进的时段。
+                remaining += finish - self.world.time_manager.get_total_minutes()
                 attendance[sg.id] = attendance.get(sg.id, 0) + (remaining if here else -remaining)
 
         previous = self._room_observer

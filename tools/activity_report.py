@@ -204,6 +204,7 @@ class Recorder:
                   for key in sorted(self.focus)}
         return {
             'seed': seed, 'days': days, 'step': step, 'minutes': self.minutes,
+            'max_interval': world.time_manager.NPC_STEP_MINUTES,
             'characters': len(world.npc_manager.shipgirls), 'checkpoints': self.checkpoints,
             'rolls': dict(self.rolls), 'observed_starts': dict(self.started),
             'state_minutes': dict(self.time), 'region_minutes': dict(self.regions),
@@ -230,6 +231,7 @@ def run_report(days=1, step=10, seed=42, npc=(), roundtrip=False, secretary=None
             world.npc_manager.set_secretary_ship_proc(lookup[secretary], world.player)
         recorder = Recorder(world, {lookup[k] for k in tracked})
         world.activity_manager.roll_observer = recorder.roll
+        world.time_manager.step_observer = recorder.sample
         build = ROOT / 'build'
         build.mkdir(exist_ok=True)
         with TemporaryDirectory(dir=build, prefix='activity-report-') as folder:
@@ -242,7 +244,6 @@ def run_report(days=1, step=10, seed=42, npc=(), roundtrip=False, secretary=None
                 checkpoint = roundtrip
                 while tm.hour < 22:
                     minutes = min(step, (22 - tm.hour) * 60 - tm.minute)
-                    recorder.sample(minutes)
                     world.advance_time_with_events(minutes)
                     if checkpoint and tm.hour >= 12:
                         recorder.roundtrip()
@@ -260,7 +261,7 @@ def _summary(values, label=str):
 
 def show(report):
     print(f"种子 {report['seed']}　{report['characters']} 名舰娘　{report['days']} 天　"
-          f"每 {report['step']} 分钟采样　读档复核 {report['checkpoints']} 次")
+          f"每条指令 {report['step']} 分钟　每段至多 {report['max_interval']} 分钟　读档复核 {report['checkpoints']} 次")
     print('时间按各采样片段起点估算。短活动可能漏采，组员可直接加入，抽到也可能未能到场。')
     print('状态　抽中次数　观测到的开始人次　采样人分钟')
     keys = report['state_minutes'].keys() | report['rolls'].keys()
@@ -293,7 +294,7 @@ def show(report):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--days', type=int, default=1, help='连续模拟的游戏日数')
-    parser.add_argument('--step', type=int, default=10, help='每次推进分钟数，影响实际抽取频率')
+    parser.add_argument('--step', type=int, default=10, help='模拟每条玩家指令的分钟数，按实际调度分段采样')
     parser.add_argument('--seed', type=int, default=42, help='随机种子')
     parser.add_argument('--npc', action='append', default=[], help='按名字或编号跟踪，可重复指定')
     parser.add_argument('--secretary', help='按名字或编号设定秘书舰并跟踪离队和归队')

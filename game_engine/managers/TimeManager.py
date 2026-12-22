@@ -1,11 +1,15 @@
 from game_engine.dialogue import get_scene
 from game_engine.managers.MapManager import MapManager
 from game_engine.managers.NpcManager import NpcManager
+from game_engine.models.activity_progress import summarize_progress
 from game_engine.models.player import Player
 from game_engine.utils.text_color import c_chara, c_dialogue, c_loc
 
 
 class TimeManager:
+    # 只拆分港区模拟，玩家指令、资源扣除与结算界面始终执行一次。
+    NPC_STEP_MINUTES = 5
+
     def __init__(self, player: Player, npc_manager: NpcManager, map_manager: MapManager):
         self.day = 1
         self.hour = 7
@@ -13,6 +17,8 @@ class TimeManager:
         self.player = player
         self.npc_manager = npc_manager
         self.map_manager = map_manager
+        # 离线活动报告按实际模拟分段采样，不改变游戏内的随机抽取和时间。
+        self.step_observer = None
 
     def get_total_minutes(self) -> int:
         """获取从第1天0点开始的绝对游戏总分钟数"""
@@ -76,6 +82,26 @@ class TimeManager:
             self.player.base['max_energy'] - self.player.base['energy']) * 600 // self.player.base['max_energy']
         return max(stamina_recovery_time, energy_recovery_time)
 
+    def advance_simulation(self, minutes: int) -> list[str]:
+        """让全港区按小段演进，长指令也能连续完成赶路、取餐和活动。"""
+        events = []
+        announced = set()
+        remaining = minutes
+        while True:
+            # 零分钟调度仍用于开局、移动抵达及日程切换。会话冻结期间沿用原有时钟处理。
+            step = remaining if self.npc_manager.world.is_training() else min(remaining, self.NPC_STEP_MINUTES)
+            if self.step_observer is not None and step > 0:
+                self.step_observer(step)
+            self.advance_time(step)
+            events.extend(self.npc_manager.update_positions(step, self.map_manager, self.player))
+            announced.update(self.npc_manager.follower_meals.announced)
+            events.extend(self.npc_manager.world.settle_npc_conditions(step))
+            remaining -= step
+            if remaining <= 0:
+                break
+        self.npc_manager.follower_meals.announced.update(announced)
+        return summarize_progress(events)
+
     def advance_time_with_events(self, minutes: int, player_move: bool = False) -> list[str]:
         """推进时间并返回玩家附近舰娘的变动消息
         返回: list[str] 事件消息列表"""
@@ -84,12 +110,7 @@ class TimeManager:
         # 推进前：谁在这
         before = {sg.id: sg.name for sg in self.npc_manager.get_npcs_at(r, n)}
 
-        # 推进时间
-        self.advance_time(minutes)
-
-        # 更新舰娘位置（当前时间由 NpcManager 内部读 time_manager，minutes 仅作推进量）
-        activity_events = self.npc_manager.update_positions(
-            minutes, self.map_manager, self.player)
+        activity_events = self.advance_simulation(minutes)
 
         # 推进后：谁在这
         after = {sg.id: sg.name for sg in self.npc_manager.get_npcs_at(r, n)}

@@ -77,6 +77,8 @@ class Arcade(DailyActivity):
 class Tabletop(DailyActivity):
     """桌游共享一轮时间，每位成员的参与进度由组管理器独立维护。"""
 
+    min_players = 2
+    max_players = 4
     activity_name = '玩桌游'
     loc_tags: ClassVar[list[str]] = ['CAN_TABLETOP_LOC']
     duration_minutes = TABLETOP_MINUTES
@@ -108,6 +110,6 @@ class Tabletop(DailyActivity):
     def apply_effect(self, sg: ShipGirl) -> None:
         apply_activity_completion_mood(sg)
 
-    @staticmethod
-    def describe(names: list[str]) -> str:
-        return f'{"、".join(names)}正在玩桌游' if len(names) >= 2 else ''
+    @classmethod
+    def describe(cls, names: list[str]) -> str:
+        return f'{"、".join(names)}正在玩桌游' if len(names) >= cls.min_players else ''

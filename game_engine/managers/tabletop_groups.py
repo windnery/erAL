@@ -9,7 +9,6 @@ from game_engine.activities.entertainment import Tabletop, TABLETOP_MINUTES, TAB
 from game_engine.managers.MapManager import MapManager
 from game_engine.models.activity_route import is_activity_location
 from game_engine.models.schedule import first_schedule_offset
-from game_engine.utils.text_color import c_resource_delta
 
 if TYPE_CHECKING:
     from game_engine.managers.activity_manager import ActivityManager
@@ -26,6 +25,7 @@ class TabletopGroups:
     def _eligible(self, sg: ShipGirl) -> bool:
         return (
             sg.id not in self.manager.scheduled
+            and sg.id not in self.manager.hosted_guests
             and not sg.move_steps
             and not sg.cflag.get('unconscious', False)
             and not any(sg.cflag.get(flag, False) for flag in NOT_MAPPING['activity'])
@@ -54,6 +54,13 @@ class TabletopGroups:
     @staticmethod
     def _location(sg) -> tuple[str, str]:
         return sg.location['region'], sg.location['node']
+
+    def _player_at_table(self, group: Tabletop) -> bool:
+        """玩家必须已明确参与且仍同室，路过桌游室不计入人数。"""
+        return group.player_joined and self._location(self.manager.npc_manager.world.player) == group.location
+
+    def _has_quorum(self, group: Tabletop) -> bool:
+        return len(self.active_members(group)) + int(self._player_at_table(group)) >= Tabletop.min_players
 
     def _add_member(self, group: Tabletop, sg: ShipGirl):
         group.participants.append(sg.id)
@@ -101,7 +108,7 @@ class TabletopGroups:
             members = self.active_members(group)
             if (
                 group.location == location and len(members) == len(group.participants)
-                and 2 <= len(members) + int(group.player_joined) < 4
+                and Tabletop.min_players <= len(members) + int(self._player_at_table(group)) < Tabletop.max_players
                 and self._can_pay(sg, group.duration)
             ):
                 self._add_member(group, sg)
@@ -110,7 +117,7 @@ class TabletopGroups:
         if not partners or not Tabletop.can_start(sg, self.manager.time_manager.hour):
             self.manager.reset_will_activity(sg_id)
             return []
-        chosen = [p for p in partners if self.manager.will_activities[p.id] == 'tabletop'][:3]
+        chosen = [p for p in partners if self.manager.will_activities[p.id] == 'tabletop'][:Tabletop.max_players - 1]
         if not chosen:
             chosen = partners[:1]
         group = Tabletop('tabletop', start)
@@ -122,7 +129,7 @@ class TabletopGroups:
 
     def can_player_play(self, npc: ShipGirl) -> bool:
         player = self.manager.npc_manager.world.player
-        if not MapManager.is_same_loc(player, npc) or not self._eligible(npc):
+        if npc is None or not MapManager.is_same_loc(player, npc) or not self._eligible(npc):
             return False
         start = self.manager.time_manager.get_total_minutes()
         activity = self.manager.activities[npc.id]
@@ -130,7 +137,8 @@ class TabletopGroups:
             members = self.active_members(activity)
             minutes = activity.duration
             return (
-                not activity.player_joined and minutes > 0 and 2 <= len(members) < 4
+                not activity.player_joined and minutes > 0
+                and Tabletop.min_players <= len(members) < Tabletop.max_players
                 and len(members) == len(activity.participants)
                 and self._can_pay(player, minutes)
                 and any(self._available_minutes(sg, start, minutes, minutes) >= minutes for sg in members)
@@ -174,12 +182,12 @@ class TabletopGroups:
         if not isinstance(group, Tabletop):
             return
         self._drop(group, sg_id)
-        if len(group.participants) + int(group.player_joined) < 2:
+        if not self._has_quorum(group):
             self._clear(group)
 
     def leave_player(self, group: Tabletop):
         group.player_joined = False
-        if not group.finished and len(group.participants) < 2:
+        if not group.finished and not self._has_quorum(group):
             self._clear(group)
 
     def describe(self, sg: ShipGirl) -> str:
@@ -190,7 +198,7 @@ class TabletopGroups:
         if sg not in members:
             return ''
         names = [member.name for member in members]
-        if group.player_joined:
+        if self._player_at_table(group):
             names.append(self.manager.npc_manager.world.player.name)
         return group.describe(names)
 
@@ -198,8 +206,6 @@ class TabletopGroups:
         """先于固定日程接管结算。某成员离场时只支付实际参与分钟。"""
         messages = []
         processed = set()
-        if minutes <= 0:
-            return messages, processed
         now = self.manager.time_manager.get_total_minutes()
         start = now - minutes
         for group in self._groups():
@@ -211,22 +217,30 @@ class TabletopGroups:
                     self._drop(group, sg_id)
 
             visible = self._location(player) == group.location
+            if not visible:
+                group.player_joined = False
+            # 换房或读档后即使没有流逝时间，也要及时解散人数不足的牌局。
+            if len(members) + int(group.player_joined) < Tabletop.min_players:
+                if visible and members:
+                    messages.append('人数不足，桌游提前结束了。')
+                self._clear(group)
+                continue
+            if minutes <= 0:
+                continue
             cap = min(group.duration, minutes)
             availability = {
                 sg.id: self._available_minutes(sg, start, cap, group.duration)
                 for sg in members
             }
             player_limit = 0
-            if group.player_joined and visible:
+            if group.player_joined:
                 energy_remaining = max(0, player.get_energy() - group.player_minutes * TABLETOP_ENERGY_PER_MINUTE)
                 player_limit = min(group.duration, energy_remaining // TABLETOP_ENERGY_PER_MINUTE)
-            elif group.player_joined:
-                group.player_joined = False
             limits = list(availability.values())
             if group.player_joined:
                 limits.append(player_limit)
             # 至少两人还能参与的时长决定本轮最多推进多少分钟。
-            step = min(cap, sorted(limits, reverse=True)[1]) if len(limits) >= 2 else 0
+            step = min(cap, sorted(limits, reverse=True)[Tabletop.min_players - 1])
             player_minutes = min(step, player_limit)
             group.player_minutes += player_minutes
             for sg in members:
@@ -239,7 +253,7 @@ class TabletopGroups:
                 if player_minutes:
                     group.shared_minutes[sg.id] = group.shared_minutes.get(sg.id, 0) + min(actual, player_minutes)
                 if visible:
-                    messages.append(f'{sg.name} 正在玩桌游 {c_resource_delta("气力", -cost)}')
+                    messages.append(group.progress_line(sg, {'气力': -cost}))
             group.duration -= step
 
             if group.duration == 0 and step > 0:
@@ -261,7 +275,7 @@ class TabletopGroups:
                     self._drop(group, sg.id)
             if group.player_joined and player_limit <= step:
                 group.player_joined = False
-            if len(group.participants) + int(group.player_joined) < 2:
+            if len(group.participants) + int(group.player_joined) < Tabletop.min_players:
                 if visible and step:
                     messages.append('人数不足，桌游提前结束了。')
                 self._clear(group)
@@ -280,7 +294,8 @@ class TabletopGroups:
             duration, total = entry.get('duration'), entry.get('total_duration')
             if (
                 not isinstance(members, list) or not all(isinstance(mid, str) for mid in members)
-                or not 2 <= len(set(members)) == len(members) <= 4 or sg_id not in members
+                or not Tabletop.min_players <= len(set(members)) == len(members) <= Tabletop.max_players
+                or sg_id not in members
                 or not isinstance(location, list) or len(location) != 2
                 or not all(isinstance(value, str) for value in location)
                 or type(duration) is not int or type(total) is not int

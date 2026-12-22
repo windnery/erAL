@@ -89,10 +89,7 @@ class MovementManager:
 
             # 推进单步时间并调度 NPC
             step_time = step.get("time", 1)
-            self.world.time_manager.advance_time(step_time)
-            step_msgs = self.world.npc_manager.update_positions(
-                step_time, self.world.map_manager, self.world.player
-            )
+            step_msgs = self.world.time_manager.advance_simulation(step_time)
             if step_msgs:
                 self.session.accumulated_msgs.extend(step_msgs)
 

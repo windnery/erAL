@@ -120,9 +120,16 @@ def test_npc_private_recovery_routes_only_to_own_home(world, action):
     npc = _place(world, 'royal_dorm', 'javelin_room')
     home = world.npc_manager.shipgirls_db[npc.id]['location']
     world.activity_manager.add_activity(npc.id, action)
-    world.advance_time_with_events(30)
+    # 按实际路程检查抵达。若直接过 30 分钟，15 分钟的洗澡可能已结束。
+    travel = world.map_manager.get_travel_time(
+        npc.location['region'], npc.location['node'], home['region'], home['node'])
+    world.advance_time_with_events(travel)
     assert npc.location == home
-    assert world.activity_manager.activities[npc.id].id == action
+    active = world.activity_manager.activities[npc.id]
+    assert active.id == action and active.duration == active.total_duration
+    world.advance_time_with_events(active.duration)
+    assert world.activity_manager.activities[npc.id].id == 'free'
+    assert npc.get_stamina() > 500 and npc.get_energy() > 500
 
 
 def test_sports_and_bath_yield_to_hunger(world):

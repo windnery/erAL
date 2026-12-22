@@ -114,13 +114,11 @@ class World:
         return participants
 
     def advance_time_with_events(self, minutes: int, player_move: bool = False) -> list[str]:
-        """推进时间并返回玩家附近舰娘的变动消息（委托给 TimeManager）
-        随后结算休息恢复与疲倦扣减"""
+        """舰娘随港区分段调度，玩家按整条指令处理一次疲倦和耗尽。"""
         events = self.time_manager.advance_time_with_events(minutes, player_move)
-        self._rest_recover(minutes)
-        drain_pages = self._tired_drain(minutes)
-        if drain_pages:
-            events.extend(drain_pages)
+        self._drain_tired(self.player, minutes)
+        if self.player.get_stamina() == 0:
+            events.extend(self.settle_day(exhaustion=True))
         return events
 
     def get_map_view(self, region_id: str | None = None) -> dict:
@@ -191,37 +189,27 @@ class World:
         elapsed = (now - self._wake_minute_of(chara)) % (24 * 60)
         chara.cflag['tired'] = elapsed >= self.TIRED_THRESHOLD_MINUTES
 
-    def _tired_drain(self, minutes: int):
-        """疲倦状态体力和气力处理；处理归零后果
-        返回: 事件文本列表"""
+    def _drain_tired(self, chara, minutes: int):
+        """疲倦时每分钟消耗一点体力和气力，睡眠或休养时豁免。"""
+        self._update_tired_flag(chara)
+        if not chara.cflag.get('tired') or chara.cflag.get('resting'):
+            return
+        drain = minutes
+        if chara.cflag.get('caffeine'):
+            # 指挥官保留原指令取整方式。舰娘按时间差计算，避免每个奇数分段都少扣半点。
+            end = minutes if chara is self.player else self.time_manager.get_total_minutes()
+            drain = end // 2 - (end - minutes) // 2
+        chara.set_stamina(chara.get_stamina() - drain)
+        chara.set_energy(chara.get_energy() - drain)
+
+    def settle_npc_conditions(self, minutes: int) -> list[str]:
+        """每段结束就让已经恢复的舰娘解除休养，体力耗尽的舰娘及时回家。"""
+        self._rest_recover(minutes)
         pages = []
-        for chara in [self.player, *self.npc_manager.get_all_npcs()]:
-            self._update_tired_flag(chara)
-        for chara in [self.player, *self.npc_manager.get_all_npcs()]:
-            if not chara.cflag.get('tired'):
-                continue
-            if chara.cflag.get('sleeping') or chara.cflag.get('resting'):
-                continue
-
-            drain = minutes
-            if chara.cflag.get('caffeine'):
-                # 咖啡因：疲倦扣减减半（每2分钟扣1点）
-                drain = drain // 2
-            chara.set_stamina(chara.get_stamina() - drain)
-            chara.set_energy(chara.get_energy() - drain)
-
-        # 玩家体力归零：昏倒日结
-        if self.player.get_stamina() == 0:
-            pages.extend(self.settle_day(exhaustion=True))
-            return pages
-
-        # 舰娘体力归零：回家休息（调教中被强制结束调教）
         for sg in self.npc_manager.get_all_npcs():
-            if sg.get_stamina() > 0:
-                continue
-            if sg.cflag.get('resting') or sg.cflag.get('sleeping'):
-                continue
-            pages.extend(self.npc_exhausted(sg))
+            self._drain_tired(sg, minutes)
+            if sg.get_stamina() == 0 and not sg.is_resting() and not sg.is_sleeping():
+                pages.extend(self.npc_exhausted(sg))
         return pages
 
     def npc_exhausted(self, sg):
@@ -353,8 +341,6 @@ class World:
             # 体力耗尽结算，推进到体力和气力恢复到最大值的时间
             narrative.append(f'{self.player.name}因为体力耗尽昏了过去……')
             exhaustion_minutes = self.time_manager.get_exhaustion_time()
-            self.time_manager.advance_time(exhaustion_minutes)
-
             self.change_stamina(self.player.base['max_stamina'])
             self.change_energy(self.player.base['max_energy'])
             self.change_vitality(self.player.base.get('max_vitality', 2000))
@@ -364,7 +350,7 @@ class World:
 
             stamina.append('强制休息了一段时间，恢复了全部体力与气力')
             # 体力耗尽也可能推进到深夜/次日，统一走调度，处理约会超时与舰娘回位
-            self.npc_manager.update_positions(exhaustion_minutes, self.map_manager, self.player)
+            self.time_manager.advance_simulation(exhaustion_minutes)
 
         # 重置当日已约会的状态
         for npc in self.npc_manager.get_all_npcs():

@@ -78,8 +78,7 @@ def current_schedule(
             )
 
     # ---------- 2. 固定日程活动（优先于工作） ----------
-    activities: list[dict[str, Any]] = sg.schedule.get("activities") or []
-    for act in activities:
+    for act in sg.schedule.get("activities") or ():
         act_time: dict[str, Any] = act["time"]
         act_start: list[int] = act_time["start"]
         act_end: list[int] = act_time["end"]
@@ -93,8 +92,8 @@ def current_schedule(
             )
 
     # ---------- 3. 工作（受 NOT_MAPPING["working"] 例外约束） ----------
-    if all(sg.cflag.get(key, False) is False for key in NOT_MAPPING["working"]):
-        works: list[dict[str, Any]] = sg.schedule.get("works") or []
+    works = sg.schedule.get("works")
+    if works and all(sg.cflag.get(key, False) is False for key in NOT_MAPPING["working"]):
         for work in works:
             work_time: dict[str, Any] = work["time"]
             work_start: list[int] = work_time["start"]
@@ -118,8 +117,18 @@ def first_schedule_offset(
 ) -> int | None:
     """查找实际推进区间内最早开始生效的固定日程，返回与起点的分钟差。"""
     start_minute = start % 1440
-    starts = []
     sleep = sg.schedule.get("sleep")
+    # 多数舰娘只有睡眠日程，直接计算距离下次入睡的分钟数，避免每个分段重建候选集合。
+    if not sg.schedule.get("activities") and not sg.schedule.get("works"):
+        if not sleep or sleep["start"] == sleep["end"] or minutes < 0:
+            return None
+        hour, minute = divmod(start_minute, 60)
+        if time_check(hour, minute, sleep["start"], sleep["end"]):
+            return 0
+        offset = (sleep["start"][0] * 60 + sleep["start"][1] - start_minute) % 1440
+        return offset if offset <= minutes else None
+
+    starts = []
     if sleep:
         starts.append(sleep["start"])
     for key in ("activities", "works"):

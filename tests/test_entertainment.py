@@ -2,6 +2,7 @@
 import json
 
 from game_engine.activities.entertainment import Arcade, Tabletop
+from game_engine.utils.text_color import c_resource_delta
 
 
 def _place(world, node, ids=('Z23', 'javelin', 'laffey', 'ayanami')):
@@ -72,7 +73,14 @@ def test_arcade_solo_and_join_remaining(world):
     assert am.activities[npc.id].id == 'free'
 
 
-def test_tabletop_npc_and_player_join_actual_minutes(world):
+def _fixed_seats(world, monkeypatch):
+    """固定成员的用例只安排指定的入座和离场，避免其他随机活动干扰消耗断言。"""
+    monkeypatch.setattr(world.activity_manager, 'roll_activity', lambda sg_id: None)
+    monkeypatch.setattr('game_engine.managers.NpcManager.randint', lambda a, b: b)
+
+
+def test_tabletop_npc_and_player_join_actual_minutes(world, monkeypatch):
+    _fixed_seats(world, monkeypatch)
     first, second, late = _place(world, 'tabletop', ('Z23', 'javelin', 'laffey'))
     am, cm, player = world.activity_manager, world.command_manager, world.player
     group = _make_group(world, (first, second))
@@ -101,16 +109,38 @@ def test_tabletop_npc_and_player_join_actual_minutes(world):
     assert all(am.activities[sg.id] is not group for sg in (first, second, late))
 
 
+def test_tabletop_mid_command_arrival_only_pays_for_remaining_minutes(world, monkeypatch):
+    """一条 30 分钟的指令中，迟到的舰娘在首段结束时入座。"""
+    _fixed_seats(world, monkeypatch)
+    first, second, late = _place(world, 'tabletop', ('Z23', 'javelin', 'laffey'))
+    group = _make_group(world, (first, second))
+    world.npc_manager.set_loc(late.id, 'entertainment_center', 'lobby')
+    world.activity_manager.add_activity(late.id, 'tabletop')
+    lines = world.command_manager.do_cmd('tabletop', first.id)
+    remaining = 30 - world.time_manager.NPC_STEP_MINUTES
+    assert group.finished and group.player_minutes == 30
+    assert group.member_minutes == group.shared_minutes == {
+        first.id: 30, second.id: 30, late.id: remaining,
+    }
+    assert late.get_energy() == 1000 - remaining
+    assert first.get_energy() == second.get_energy() == world.player.get_energy() == 970
+    for member, cost in ((first, 30), (second, 30), (late, remaining)):
+        showing = [s for s in lines if s.startswith(f'{member.name} 正在玩桌游')]
+        assert len(showing) == 1 and c_resource_delta('气力', -cost) in showing[0]
+
+
 def test_tabletop_member_leaves_at_fixed_schedule(world, monkeypatch):
+    _fixed_seats(world, monkeypatch)
     first, second, leaving = _place(world, 'tabletop', ('Z23', 'javelin', 'laffey'))
     group = _make_group(world, (first, second, leaving))
     leaving.schedule['activities'] = [{
         'desc': '固定日程', 'location': dict(leaving.location),
         'time': {'start': [12, 10], 'end': [13, 0]},
     }]
-    from game_engine.models.shipgirl import ShipGirl
-    from game_engine.data_pipeline.mood import mood_calc
     from importlib import import_module
+
+    from game_engine.data_pipeline.mood import mood_calc
+    from game_engine.models.shipgirl import ShipGirl
     command = import_module('game_engine.commands.interact.tabletop')
     source_calls = []
     original_source_proc = command.source_proc
@@ -153,7 +183,8 @@ def test_tabletop_candidate_travels_to_room_before_activation(world, monkeypatch
     assert group.member_minutes == {first.id: 0, second.id: 0}
 
 
-def test_tabletop_interruption_retains_only_actual_minutes(world):
+def test_tabletop_interruption_retains_only_actual_minutes(world, monkeypatch):
+    _fixed_seats(world, monkeypatch)
     first, second = _place(world, 'tabletop', ('Z23', 'javelin'))
     group = _make_group(world, (first, second))
     second.schedule['activities'] = [{
@@ -168,7 +199,8 @@ def test_tabletop_interruption_retains_only_actual_minutes(world):
     assert world.activity_manager.activities[first.id].id == 'free'
 
 
-def test_tabletop_save_restore_shared_instance_and_progress(world):
+def test_tabletop_save_restore_shared_instance_and_progress(world, monkeypatch):
+    _fixed_seats(world, monkeypatch)
     first, second = _place(world, 'tabletop', ('Z23', 'javelin'))
     group = _make_group(world, (first, second))
     world.advance_time_with_events(7)
@@ -177,6 +209,7 @@ def test_tabletop_save_restore_shared_instance_and_progress(world):
     am = world.activity_manager
     restored = am.activities[first.id]
     assert isinstance(restored, Tabletop) and restored is am.activities[second.id]
+    assert restored is not group and restored.member_minutes == group.member_minutes
     assert restored.duration == 23
     assert restored.member_minutes == {first.id: 7, second.id: 7}
     world.advance_time_with_events(23)
@@ -186,10 +219,61 @@ def test_tabletop_save_restore_shared_instance_and_progress(world):
         assert am.activities[sg_id].id == 'free'
 
 
+def test_tabletop_cannot_start_alone_or_count_spectators(world):
+    first, other = _place(world, 'tabletop', ('Z23', 'javelin'))
+    am, cm = world.activity_manager, world.command_manager
+    world.npc_manager.set_loc(other.id, 'entertainment_center', 'lobby')
+    before = world.time_manager.get_total_minutes()
+    # 旁观者不是玩家，单个舰娘可以来找人，不能自己开局。
+    am.add_activity(first.id, 'tabletop')
+    assert not am.activate_activity(first.id)
+    assert am.activities[first.id].id == am.will_activities[first.id] == 'free'
+    assert 'tabletop' not in {cmd['key'] for cmd in cm.get_act_com()}
+    assert not cm.do_cmd('tabletop') and not cm.do_cmd('tabletop', other.id)
+    assert not am.tabletop_groups.can_player_play(None)
+    assert world.time_manager.get_total_minutes() == before
+    assert first.get_energy() == other.get_energy() == world.player.get_energy() == 1000
+    world.npc_manager.set_loc(other.id, 'entertainment_center', 'tabletop')
+    with am.host(other.id):
+        am.add_activity(first.id, 'tabletop')
+        assert not am.activate_activity(first.id)
+        assert am.activities[first.id].id == am.activities[other.id].id == 'free'
+    assert am.tabletop_groups.can_player_play(first)
+    assert cm.do_cmd('tabletop', first.id)
+    assert world.time_manager.get_total_minutes() == before + 30
+    assert first.get_energy() == world.player.get_energy() == 970
+
+
+def test_tabletop_clear_when_only_one_in_room_without_advancing_time(world, monkeypatch):
+    _fixed_seats(world, monkeypatch)
+    first, second = _place(world, 'tabletop', ('Z23', 'javelin'))
+    group = _make_group(world, (first, second))
+    world.advance_time_with_events(5)
+    world.npc_manager.set_loc(second.id, 'entertainment_center', 'lobby')
+    lines = world.advance_time_with_events(0)
+    assert any('人数不足' in s for s in lines)
+    assert all(world.activity_manager.activities[sg.id].id == 'free' for sg in (first, second))
+    assert group.member_minutes == {first.id: 5, second.id: 5}
+    assert first.get_energy() == second.get_energy() == 995
+    assert not group.finished and not group.winner_id and not group.participants
+
+
+def test_tabletop_rejects_single_player_snapshot(world):
+    first, second = _place(world, 'tabletop', ('Z23', 'javelin'))
+    _make_group(world, (first, second))
+    saved = json.loads(json.dumps(world.save_manager.serialize_world()))
+    saved['data']['activities'][first.id].update(
+        tabletop_members=[first.id], tabletop_minutes={first.id: 0})
+    assert world.save_manager.deserialize_world(saved) is None
+    am = world.activity_manager
+    assert am.activities[first.id].id == am.activities[second.id].id == 'free'
+
+
 def test_tabletop_capacity_and_player_start(world):
     first, second, third, fourth = _place(world, 'tabletop')
     am, cm = world.activity_manager, world.command_manager
     group = _make_group(world, (first, second, third, fourth))
+    assert len(group.participants) == Tabletop.max_players
     assert not am.tabletop_groups.can_player_play(first)
     assert not cm.do_cmd('tabletop', first.id)
     for sg in (first, second, third, fourth):

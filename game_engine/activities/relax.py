@@ -42,11 +42,10 @@ class Relax(DailyActivity):
             self.progress_delta(chara.get_max_energy() * 5 * factor, elapsed, minutes, 10000),
         )
 
-    def tick(self, sg: ShipGirl, minutes: int):
-        message = super().tick(sg, minutes)
-        if sg.id == "laffey" and message:
-            return message.replace(f"{sg.name} 正在放松", f"{sg.name} 懒洋洋地躺在一边")
-        return message
+    def progress_label(self, sg: ShipGirl) -> str:
+        if sg.id == "laffey":
+            return f"{sg.name} 懒洋洋地躺在一边"
+        return super().progress_label(sg)
 
     @classmethod
     def get_weight(cls, sg: ShipGirl, hour: int | None = None):

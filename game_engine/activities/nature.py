@@ -65,7 +65,7 @@ class NatureWatch(Outing):
         if not new_sightings:
             return message
         names = "、".join(NATURE[sid]["name"] for _, sid in new_sightings)
-        return f"{message} {sg.name}发现了{names}".strip()
+        return message.extend({}, f"{sg.name}发现了{names}")
 
 
 def record_sightings(

@@ -81,7 +81,7 @@ class Fishing(DailyActivity):
             f"{sg.name}钓到了{FISH[fish_id]['name']}（{size}cm）"
             for _, fish_id, size in new_catches
         )
-        return f"{message} {catch_text}" if message else catch_text
+        return message.extend({}, catch_text)
 
     def apply_effect(self, sg: ShipGirl) -> None:
         apply_activity_completion_mood(sg)
