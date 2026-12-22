@@ -78,7 +78,7 @@ class Tabletop(DailyActivity):
     """桌游共享一轮时间，每位成员的参与进度由组管理器独立维护。"""
 
     min_players = 2
-    max_players = 4
+    max_players = 8
     activity_name = '玩桌游'
     loc_tags: ClassVar[list[str]] = ['CAN_TABLETOP_LOC']
     duration_minutes = TABLETOP_MINUTES

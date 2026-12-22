@@ -297,14 +297,37 @@ def test_tabletop_rejects_single_player_snapshot(world):
     assert am.activities[first.id].id == am.activities[second.id].id == 'free'
 
 
+TABLE_IDS = ('Z23', 'javelin', 'laffey', 'ayanami', 'enterprise', 'hood', 'cleveland', 'atlanta')
+
+
+@pytest.mark.parametrize('count', [4, 7])
+def test_player_joins_large_table(world, monkeypatch, count):
+    _fixed_seats(world, monkeypatch)
+    members = _place(world, 'tabletop', TABLE_IDS[:count])
+    group = _make_group(world, members)
+    world.advance_time_with_events(7)
+    for sg in members:
+        assert 'tabletop' in {c['key'] for c in world.get_state(sg.id)['act_com']}
+    assert world.command_manager.do_cmd('tabletop', members[0].id)
+    assert group.finished and group.player_minutes == 23
+    assert group.shared_minutes == {sg.id: 23 for sg in members}
+    assert world.player.get_energy() == 977
+
+
 def test_tabletop_capacity_and_player_start(world):
-    first, second, third, fourth = _place(world, 'tabletop')
+    members = _place(world, 'tabletop', TABLE_IDS)
+    _make_group(world, members)
+    saved = json.loads(json.dumps(world.save_manager.serialize_world()))
+    assert world.save_manager.deserialize_world(saved) is None
+    members = [world.npc_manager.shipgirls[sid] for sid in TABLE_IDS]
+    first = members[0]
     am, cm = world.activity_manager, world.command_manager
-    group = _make_group(world, (first, second, third, fourth))
-    assert len(group.participants) == Tabletop.max_players
+    group = am.activities[first.id]
+    assert len(group.participants) == Tabletop.max_players == 8
+    assert all(am.activities[sg.id] is group for sg in members)
     assert not am.tabletop_groups.can_player_play(first)
     assert not cm.do_cmd('tabletop', first.id)
-    for sg in (first, second, third, fourth):
+    for sg in members:
         am.reset_activity(sg.id)
     assert am.tabletop_groups.can_player_play(first)
     assert cm.do_cmd('tabletop', first.id)
