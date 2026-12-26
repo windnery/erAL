@@ -21,6 +21,7 @@ from game_engine.managers.CodexManager import CodexManager
 from game_engine.managers.ResearchManager import ResearchManager
 from game_engine.managers.WardrobeManager import WardrobeManager
 from game_engine.managers.BattleManager import BattleManager
+from game_engine.managers.SeaManager import SeaManager
 from game_engine.managers.SaveManager import SaveManager
 from game_engine.managers.SkinManager import SkinManager
 from game_engine.managers.TimeManager import TimeManager
@@ -65,6 +66,8 @@ class World:
         self.research_manager = ResearchManager(self)
         self.wardrobe_manager = WardrobeManager(self)
         self.battle_manager = BattleManager(self)
+        self.sea_manager = SeaManager(self)
+        self.time_manager.on_day_change = self.sea_manager.on_day_change
 
     def get_collections(self):
         """返回收藏状态"""
@@ -100,6 +103,7 @@ class World:
             'ex_com': self.command_manager.get_ex_com(),
             'menu_com': self.command_manager.get_menu_com(),
             'menu_active': self.menu_active,
+            'sea_underway': self.sea_manager.underway,
             'time': self.time_manager.get_state(),
             'nearby_npcs': nearby,
             'cflag_defs': ATTR_DEFS.get('cflag', {}),
@@ -230,16 +234,32 @@ class World:
         elapsed = (now - self._wake_minute_of(chara)) % (24 * 60)
         chara.cflag['tired'] = elapsed >= self.TIRED_THRESHOLD_MINUTES
 
+    def player_fatigue_cost(self, start: int, minutes: int) -> int:
+        """只计算行动与每个疲倦时段重叠的分钟。凌晨跨过起床点也应结算前一晚。"""
+        if self.player.cflag.get('sleeping') or self.player.cflag.get('resting'):
+            return 0
+        wake = self._wake_minute_of(self.player)
+
+        def elapsed(at):
+            days, since_wake = divmod(at - wake, 1440)
+            return days * (1440 - self.TIRED_THRESHOLD_MINUTES) + max(0, since_wake - self.TIRED_THRESHOLD_MINUTES)
+
+        divisor = 2 if self.player.cflag.get('caffeine') else 1
+        return elapsed(start + minutes) // divisor - elapsed(start) // divisor
+
     def _drain_tired(self, chara, minutes: int):
         """疲倦时每分钟消耗一点体力和气力，睡眠或休养时豁免。"""
         self._update_tired_flag(chara)
-        if not chara.cflag.get('tired') or chara.cflag.get('resting'):
+        if chara is self.player:
+            drain = self.player_fatigue_cost(self.time_manager.get_total_minutes() - minutes, minutes)
+        elif not chara.cflag.get('tired') or chara.cflag.get('resting'):
             return
-        drain = minutes
-        if chara.cflag.get('caffeine'):
-            # 指挥官保留原指令取整方式。舰娘按时间差计算，避免每个奇数分段都少扣半点。
-            end = minutes if chara is self.player else self.time_manager.get_total_minutes()
+        elif chara.cflag.get('caffeine'):
+            # 舰娘按时间差计算，避免每个奇数分段都少扣半点。
+            end = self.time_manager.get_total_minutes()
             drain = end // 2 - (end - minutes) // 2
+        else:
+            drain = minutes
         chara.set_stamina(chara.get_stamina() - drain)
         chara.set_energy(chara.get_energy() - drain)
 

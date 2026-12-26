@@ -5,7 +5,7 @@ from game_engine.items import effect
 from game_engine.models.cooking import DISHES, QUALITY_NAMES
 from game_engine.models.player import Player
 from game_engine.models.presentation import MessageResult
-from game_engine.models.shop_stock import ShopStock, add_faction_bundles
+from game_engine.models.shop_stock import ShopStock, add_faction_bundles, apply_shop_offers
 
 if TYPE_CHECKING:
     from game_engine.managers.NpcManager import NpcManager
@@ -105,29 +105,57 @@ class ItemManager:
 
         return True, MessageResult([('narrative', mes_lst), ('item', effect_messages)], separate=False)
 
-    def buy_items(self, item_id: str, num: int=1, offer_day: int | None = None):
+    def buy_items(self, item_id: str, num: int=1, offer_day: int | str | None = None):
         """按成交时的店铺、日期、售价及库存复核，不足时不扣款。"""
-        if not isinstance(item_id, str) or type(num) is not int or num <= 0:
+        if not isinstance(item_id, str):
             return False, '商品或购买数量无效'
-        info = self.get_shop_items().get(item_id)
-        if not info:
-            return False, '商品或购买数量无效'
-        if offer_day is not None and (type(offer_day) is not int or offer_day != info.get('offer_day')):
+        available = self.get_shop_items()
+        info = available.get(item_id, {})
+        if offer_day is not None and (type(offer_day) not in (int, str) or offer_day != info.get('offer_day')):
             return False, '货架已更新，请重新确认价格'
-        if info.get('unavailable'):
-            return False, info['unavailable']
-        if 'stock' in info and num > info['stock']:
-            return False, f"库存不足，今日还剩{info['stock']}份"
-        total_price = info['price'] * num
-        if self.player.get_money() >= total_price:
-            self.player.set_money(self.player.get_money() - total_price)
+        return self._checkout({item_id: num}, available)
+
+    def get_shop_quote(self):
+        """同一货架的多个窗口共享一次成交机会，单纯查看不会作废其他窗口的报价。"""
+        location = self.player.location
+        version = f"{self.shop_stock.quote_id}/{location['region']}/{location['node']}"
+        return {'items': self.get_shop_items(), 'version': version}
+
+    def buy_cart(self, counts: dict[str, int], offer_until: int | None, version: str | None = None):
+        """按当前货架整车核价，过期时不成交，避免分次请求跨过换价时刻。"""
+        if not isinstance(counts, dict) or not counts:
+            return False, '商品或购买数量无效'
+        quote = self.get_shop_quote()
+        available = quote['items']
+        current = next(iter(available.values()), {}).get('offer_until')
+        if (version != quote['version'] or (offer_until is not None and type(offer_until) is not int)
+                or offer_until != current):
+            return False, '货架已更新，请重新确认价格'
+        return self._checkout(counts, available)
+
+    def _checkout(self, counts, available):
+        total_price = 0
+        for item_id, num in counts.items():
+            info = available.get(item_id)
+            if not info or type(num) is not int or num <= 0:
+                return False, '商品或购买数量无效'
+            if info.get('unavailable'):
+                return False, info['unavailable']
+            if 'stock' in info and num > info['stock']:
+                return False, f"库存不足，今日还剩{info['stock']}份"
+            total_price += info['price'] * num
+        if self.player.get_money() < total_price:
+            return False, f'资金不足：需要 {total_price}，当前 {self.player.money}'
+
+        self.player.set_money(self.player.get_money() - total_price)
+        for item_id, num in counts.items():
+            info = available[item_id]
             if 'stock' in info:
-                self.shop_stock.record(item_id, num, info['offer_day'])
+                self.shop_stock.record(item_id, num, self.npc_manager.world.time_manager.day)
             for product, count in info.get('bundle', {item_id: 1}).items():
                 self.gain_items(product, count * num)
-            return True, '购买成功！'
-        return False, f'资金不足：需要 {total_price}，当前 {self.player.money}'
-
+        self.shop_stock.renew_quote()
+        return True, '购买成功！'
 
     def has_item(self, item_id: str):
         """检查是否拥有指定道具"""
@@ -159,10 +187,11 @@ class ItemManager:
             elif info.get('gift'):
                 continue
             # 不依赖 HTTP 接口序列化后字典键的顺序，普通和精选材料始终相邻。
-            offer = self.shop_stock.offer(item_id, info, self.npc_manager.world) if info.get('home_supply') else {}
+            offer = self.shop_stock.offer(item_id, self.npc_manager.world) if info.get('home_supply') else {}
             available[item_id] = {**info, **offer, 'owned': self.items.get(item_id, 0), 'order': len(available)}
         if supermarket_open:
             add_faction_bundles(available, self.npc_manager.world.port_manager)
+            apply_shop_offers(available, self.npc_manager.world.time_manager)
         return available
 
     def get_item_name_by_id(self, item_id: str):

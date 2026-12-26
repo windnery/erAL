@@ -13,13 +13,32 @@ from world import World
 
 # 只向界面开放有完整前置条件校验的操作，招募、解锁记录和读档内部方法不可绕过结算。
 _PUBLIC_OPERATIONS = {
+    'world': {'get_state', 'get_map_view', 'get_character_summary', 'get_collections',
+              'set_collection_goal', 'is_training'},
+    'time_manager': {'get_state', 'get_calendar', 'set_calendar_note'},
     'port_manager': {'get_setup', 'get_state', 'construct', 'claim', 'claim_supply', 'build'},
     'codex_manager': {'get_state', 'unlock_slot'},
     'research_manager': {'snapshot', 'execute'},
     # 获得、扣除材料由结算代码负责，保留原商店、背包及只读查询接口。
-    'item_manager': {'get_shop_items', 'buy_items', 'get_state', 'use_items', 'has_item', 'get_item_name_by_id'},
+    'item_manager': {'get_shop_items', 'get_shop_quote', 'buy_items', 'buy_cart', 'get_state',
+                     'use_items', 'has_item', 'get_item_name_by_id'},
     'wardrobe_manager': {'snapshot', 'buy', 'change'},
     'battle_manager': {'snapshot', 'execute', 'commander'},
+    'sea_manager': {'snapshot', 'execute', 'save_paused'},
+    'save_manager': {'get_save_list', 'save_game', 'load_game'},
+}
+
+# 海战暂停时保留存读档、重连和只读状态查询；例如读取聊天记录会标为已读，不能按前缀放行。
+_DURING_SORTIE = {
+    'world': {'get_state', 'get_character_summary', 'is_training'},
+    'setting_manager': {'get_system_settings'},
+    'time_manager': {'get_state', 'get_calendar'},
+    'port_manager': {'get_state'},
+    'item_manager': {'get_state', 'has_item', 'get_item_name_by_id'},
+    'research_manager': {'snapshot'},
+    'battle_manager': {'snapshot', 'commander'},
+    'sea_manager': _PUBLIC_OPERATIONS['sea_manager'],
+    'save_manager': _PUBLIC_OPERATIONS['save_manager'],
 }
 
 
@@ -50,6 +69,7 @@ class Api:
             'research_manager': world.research_manager,
             'wardrobe_manager': world.wardrobe_manager,
             'battle_manager': world.battle_manager,
+            'sea_manager': world.sea_manager,
         }
 
     def call(self, manager_name: str, func_name: str, *args, **kwargs):
@@ -74,6 +94,11 @@ class Api:
                 raise ValueError(f'{manager_name!r} not found')
             if manager_name in _PUBLIC_OPERATIONS and func_name not in _PUBLIC_OPERATIONS[manager_name]:
                 raise ValueError(f'{func_name!r} not available on {manager_name!r}')
+
+            # 出击期间仍可查询和存读档。阻止另一窗口更换装备、重复调度、开演习等并发写入。
+            sea = self.managers.get('sea_manager')
+            if sea and sea.underway and func_name not in _DURING_SORTIE.get(manager_name, ()):
+                return {'ok': False, 'message': '舰队正在出击，请先返回海图完成战斗或撤退。'}
 
             func = getattr(manager, func_name, None)
             if func is None or not callable(func):

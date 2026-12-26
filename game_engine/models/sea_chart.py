@@ -1,0 +1,130 @@
+"""海图进度、岛屿储油和按港区日历结算的航线贸易。"""
+
+from copy import deepcopy
+
+from config.sea_config import CHAPTER_DROPS, DANGER_STEPS, MATERIALS, OIL_FIELDS, TANK_HOURS
+from game_engine.models.port_calendar import MONTH_DAYS, port_date
+from game_engine.sea_battle import STAGES
+from game_engine.sea_contracts import trade_income
+
+
+ORDER = tuple(STAGES)
+PREVIOUS = dict(zip(ORDER, (None, *ORDER[:-1])))
+
+
+def next_month(day):
+    date = port_date(day)
+    return day + MONTH_DAYS[date.month - 1] - date.date + 1
+
+
+def drops(key):
+    return {item: n for item, n in zip(MATERIALS, CHAPTER_DROPS[STAGES[key]['chapter']]) if n}
+
+
+def _valid(value, high):
+    return type(value) is int and 0 <= value <= high
+
+
+class SeaChart:
+    def __init__(self, data, now):
+        data = data if isinstance(data, dict) else {}
+        day = now // 1440 + 1
+        self.danger = {}
+        self.islands = {}
+        self.escort_day = day if type(data.get('escort_day')) is int and data['escort_day'] == day else 0
+        self.rescue_day = day if type(data.get('rescue_day')) is int and data['rescue_day'] == day else 0
+        self.last_trade = None
+        trade = data.get('last_trade')
+        if (isinstance(trade, dict) and _valid(trade.get('day'), day) and trade['day']
+                and port_date(trade['day']).date == 1 and _valid(trade.get('money'), 10**9)):
+            self.last_trade = {'day': trade['day'], 'money': trade['money']}
+
+        # 进度只能是连续的已通关区域加上至多一处已探索区域，旧档从第一关开始。
+        danger = data.get('danger')
+        islands = data.get('islands')
+        if isinstance(danger, dict):
+            for key in ORDER:
+                value = danger.get(key)
+                if type(value) is not int or value not in DANGER_STEPS:
+                    break
+                self.danger[key] = value
+                if not self.cleared(key):
+                    break
+                if value or key not in OIL_FIELDS or not isinstance(islands, dict):
+                    continue
+                well = islands.get(key)
+                if not isinstance(well, dict):
+                    continue
+                self.islands[key] = {}
+                if _valid(well.get('since'), now):
+                    carry = well.get('carry')
+                    self.islands[key] = {'since': well['since'], 'carry': carry if _valid(carry, 59) else 0}
+
+    def save(self):
+        return deepcopy({'danger': self.danger, 'islands': self.islands, 'escort_day': self.escort_day,
+                         'rescue_day': self.rescue_day, 'last_trade': self.last_trade})
+
+    def cleared(self, key):
+        return self.danger.get(key, DANGER_STEPS[0]) < DANGER_STEPS[0]
+
+    def accessible(self, key):
+        return PREVIOUS[key] is None or self.cleared(PREVIOUS[key])
+
+    def victory(self, key):
+        index = DANGER_STEPS.index(self.danger[key])
+        self.danger[key] = DANGER_STEPS[min(index + 1, len(DANGER_STEPS) - 1)]
+
+    def income(self, key):
+        return trade_income(STAGES[key]['chapter'], self.danger.get(key), DANGER_STEPS[0],
+                            opened=self.cleared(key))
+
+    def trade_payments(self, previous_day, day):
+        """只在日期真正跨月时调用。按跨过的月初入账，读档与查看海图不补发。"""
+        due = next_month(previous_day)
+        while due <= day:
+            if not self.last_trade or self.last_trade['day'] < due:
+                amount = sum(self.income(key) for key in self.danger)
+                if amount:
+                    self.last_trade = {'day': due, 'money': amount}
+                    yield due, amount
+            due = next_month(due)
+
+    def _tank(self, key, now):
+        """以六十分之一桶为单位保留余数。满罐停止产油，收油后不追补停产期。"""
+        rate = OIL_FIELDS[key][1]
+        well = self.islands[key]
+        units = max(0, now - well['since']) * rate + well['carry']
+        return divmod(min(rate * TANK_HOURS * 60, units), 60)
+
+    def island(self, key, now):
+        if key not in OIL_FIELDS or key not in self.danger:
+            return None
+        name, rate, cost = OIL_FIELDS[key]
+        status = 'unclaimed'
+        stored = 0
+        if key in self.islands:
+            status = 'occupied'
+            if 'since' in self.islands[key]:
+                status = 'built'
+                stored, _ = self._tank(key, now)
+        return {'name': name, 'status': status, 'rate': rate, 'cost': cost,
+                'capacity': rate * TANK_HOURS, 'stored': stored}
+
+    def collect(self, now):
+        amount = 0
+        for key, well in self.islands.items():
+            if 'since' in well:
+                stored, carry = self._tank(key, now)
+                if stored:
+                    amount += stored
+                    well.update(since=now, carry=carry)
+        return amount
+
+    def zone(self, key, now):
+        stage = STAGES[key]
+        known = key in self.danger
+        visible = stage if known else {k: stage[k] for k in ('id', 'chapter', 'chapter_name')}
+        return {**visible, 'name': stage['name'] if known else '未知海域',
+                'known': known, 'open': self.accessible(key), 'previous': PREVIOUS[key],
+                'cleared': self.cleared(key), 'danger': self.danger.get(key),
+                'income': self.income(key), 'island': self.island(key, now)}

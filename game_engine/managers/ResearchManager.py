@@ -6,6 +6,7 @@ from copy import deepcopy
 from functools import lru_cache
 
 from config.attr_defs import ATTR_DEFS
+from config.sea_config import CHAPTER_DROPS, MATERIALS
 from data.data_loader import DATA_DIR, load_shipgirls
 from game_engine.gear_boxes import BOXES, BOX_SOURCES, open_boxes
 from game_engine.research_ships import research_projects
@@ -76,6 +77,8 @@ class ResearchManager:
         self.world = world
         self.projects = {p['id']: p for p in research_projects()}
         self.products = deepcopy(WORKSHOP['supplies'])
+        for i, key in enumerate(MATERIALS):
+            self.products[key]['sea_chapter'] = min(ch for ch, drops in CHAPTER_DROPS.items() if drops[i])
         self.products.update(BOXES)
         self.gear = ShipGear(self)
         for key, info in GEAR['items'].items():
@@ -83,7 +86,9 @@ class ResearchManager:
                                   'researchable': key in WORKSHOP['recipes']}
         for item, info in self.products.items():
             desc = '在科研区用于研发或改造。'
-            if item in GEAR['items']:
+            if 'sea_chapter' in info:
+                desc += f"海域开拓第 {info['sea_chapter']} 章起，出击或扫荡胜利可获得。"
+            elif item in GEAR['items']:
                 desc = info['category'] + '，在角色信息的「舰装」页安装。'
             elif item in BOXES:
                 desc = f"在科研区开启，随机获得一件{info['box_faction']}或通用舰装。"

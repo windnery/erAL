@@ -1,4 +1,4 @@
-"""管理逐舰栏位与背包间的实物转移。基础数值仅供查看，不参与战斗。"""
+"""管理逐舰栏位、背包间的实物转移和角色资料、战斗共用的舰装加成。"""
 
 import json
 from collections import Counter, defaultdict
@@ -61,11 +61,26 @@ class ShipGear:
                     result[key].append(f'{self._ships[ship_id].name} · {i + 1} 号位')
         return result
 
+    def _panel_and_bonus(self, ship_id):
+        # 栏位在读档、改造和换装时已经核准。重复安装的实物按实际件数相加。
+        bonus = Counter()
+        for key in self.loadouts.get(ship_id, ()):
+            if key:
+                bonus.update(self.research.products[key]['stats'])
+        return combat_panel(self._ships[ship_id], bonus), bonus
+
+    def battle_panel(self, ship_id):
+        """只读取已装备的实物，省去为每个栏位枚举全部候选、库存和持有者。"""
+        if not self._profile(ship_id):
+            return []
+        return self._panel_and_bonus(ship_id)[0]
+
     def snapshot(self, ship_id):
         profile = self._profile(ship_id)
         if not profile:
             return None
-        slots, stock, bonus = [], {}, Counter()
+        slots, stock = [], {}
+        attributes, bonus = self._panel_and_bonus(ship_id)
         holders = self.holders()
         worn = self.loadouts.get(ship_id, [None] * len(profile['slots']))
         for i, types in enumerate(profile['slots']):
@@ -73,14 +88,12 @@ class ShipGear:
             for key in choices:
                 stock[key] = {**self.research.products[key], 'owned': self.bag.items.get(key, 0),
                               'equipped': holders[key]}
-            if worn[i]:
-                bonus.update(stock[worn[i]]['stats'])
             slots.append({'types': [GEAR['types'][str(t)] for t in types],
                           'item': worn[i], 'choices': choices})
         ship = self._ships[ship_id]
         return {'id': ship_id, 'name': ship.name, 'type': profile['type'],
                 'level': ship.combat_level, 'rarity': ship.effective_rarity or ship.rarity,
-                'armor': ship.armor_type, 'attributes': combat_panel(ship, bonus),
+                'armor': ship.armor_type, 'attributes': attributes,
                 'retrofitted': self.research.is_retrofitted(ship_id), 'slots': slots, 'items': stock,
                 'bonus': dict(bonus), 'total': len(GEAR['items'])}
 

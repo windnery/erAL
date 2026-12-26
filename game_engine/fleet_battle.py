@@ -1,4 +1,4 @@
-"""演习内按秒同步推进装填和齐射。战斗单位全部来自开战时的独立副本。"""
+"""演习和海域按秒同步推进装填和齐射。战斗单位全部来自开战时的独立副本。"""
 
 from copy import deepcopy
 
@@ -23,11 +23,13 @@ def targets(team):
 
 
 class FleetBattle:
-    def __init__(self, allies, enemies, rank, learned):
+    def __init__(self, allies, enemies, rank, learned, *, label='演习', limit=TIME_LIMIT):
         self.allies = allies
         self.enemies = enemies
         self.rank = rank
         self.learned = set(learned)
+        self.label = label
+        self.limit = limit
         self.elapsed = 0
         self.last_cast = -1
         self.cooldown = {}
@@ -38,7 +40,7 @@ class FleetBattle:
         self.recovery = 0
         for ship in allies:
             ship['hp'] = ship['max_hp'] = round(ship['hp'] * self.factor('armor'))
-        self.record('演习开始。优先攻击前排，可指定集火目标。')
+        self.record(f'{self.label}开始。优先攻击前排，可指定集火目标。')
 
     def factor(self, key):
         active = key in self.learned and (
@@ -50,13 +52,17 @@ class FleetBattle:
         self.log = self.log[-80:]
 
     def aim(self, key):
+        if self.result:
+            return '本场战斗已结束。'
         if key is not None and key not in [s['id'] for s in targets(self.enemies)]:
             return '请先击破前排，并选择仍在作战的目标。'
         self.focus = key
         return ''
 
     def blocked(self, key):
-        if key not in self.learned or 'cooldown' not in SKILLS[key]:
+        if self.result:
+            return '本场战斗已结束。'
+        if not isinstance(key, str) or key not in self.learned or 'cooldown' not in SKILLS.get(key, {}):
             return '尚未习得此主动技能。'
         if self.cooldown.get(key, 0) > self.elapsed:
             return '冷却中'
@@ -98,9 +104,9 @@ class FleetBattle:
         self.record(message)
         return ''
 
-    def damage(self, actor, target, friendly):
+    def damage(self, actor, target, friendly, *, level_factor=1):
         kind = actor['kind']
-        amount = actor['power'] * ARMOR_FACTOR[kind].get(target['armor'], 1)
+        amount = actor['power'] * level_factor * ARMOR_FACTOR[kind].get(target['armor'], 1)
         # 命中与机动修正有效伤害，避免低等级演习反复落空。防空只抵减航空。
         amount *= max(.78, min(1.12, 1 + (actor['accuracy'] - target['agility']) / 600))
         if kind == '航空':
@@ -151,9 +157,9 @@ class FleetBattle:
         left, right = bool(targets(self.allies)), bool(targets(self.enemies))
         if not left or not right:
             self.result = '平局' if left == right else ('胜利' if left else '战败')
-        elif self.elapsed >= TIME_LIMIT:
+        elif self.elapsed >= self.limit:
             self.result = '平局'
-            self.record('演习时间已到。')
+            self.record(f'{self.label}时间已到。')
 
     def snapshot(self):
         active = {}
@@ -164,5 +170,5 @@ class FleetBattle:
                                'reason': self.blocked(key)}
         return {'allies': deepcopy(self.allies), 'enemies': deepcopy(self.enemies),
                 'targets': [s['id'] for s in targets(self.enemies)], 'focus': self.focus,
-                'elapsed': self.elapsed, 'limit': TIME_LIMIT, 'result': self.result,
+                'elapsed': self.elapsed, 'limit': self.limit, 'result': self.result,
                 'log': list(self.log), 'active': active, 'recovery': self.recovery}

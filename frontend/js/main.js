@@ -10,7 +10,7 @@ import { openInventory } from './ui/inventory.js';
 import { showPlayerInfo } from './ui/player_info.js';
 import { openJuus } from './ui/juus.js';
 import { openMap } from './ui/map_panel.js';
-import { facilityActions } from './ui/map_facilities.js';
+import { facilityActions, openSea } from './ui/map_facilities.js';
 import { normalizePresentation, createPresentationBlock, appendPresentationText } from './ui/presentation.js';
 import { showNewGameSetup } from './ui/new_game_setup.js';
 import { openPort } from './ui/port_operations.js';
@@ -282,8 +282,8 @@ async function refresh() {
     renderStatusBar(state.location, state.time, state.player, state.cflag_defs);
     document.getElementById('port_nav').hidden = currentTrainMode || Boolean(state.pending_choice);
 
-    // 若有挂起的事件选择，直接展示选项幕
-    if (state.pending_choice) {
+    // 出海期间约会等事件可能到期。先续完已付费海战，返港后再交给玩家选择。
+    if (state.pending_choice && !state.sea_underway) {
         showEventChoice(state.pending_choice, callbacks);
         return;
     }
@@ -329,6 +329,7 @@ async function refresh() {
         }
         renderCharaPanel(currentNearby, selectedNpcId, currentPalamDefs, currentPalamLvMap, currentCflagDefs);
     }
+    if (state.sea_underway) await openSea(refresh);
 }
 
 function showStatusBar() {
@@ -452,4 +453,5 @@ document.getElementById('continue_game_btn').addEventListener('click', load_game
 document.getElementById('open_port').onclick = () => openPort('buildings', refresh);
 document.getElementById('open_shipyard').onclick = () => openPort('shipyard', refresh);
 document.getElementById('open_research').onclick = () => openResearch(refresh);
+document.getElementById('open_sea').onclick = () => openSea(refresh);
 document.getElementById('open_codex').onclick = () => openPortCodex();

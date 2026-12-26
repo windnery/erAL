@@ -294,14 +294,15 @@ export async function openResearch(refresh, faction = null, gearKey = null, init
 
     function needs(inputs) {
         let enough = true;
-        let stockOnly = '';
+        const missing = new Set();
         for (const [key, total] of Object.entries(inputs)) {
             const m = state.items[key];
             const row = line(m.name, m.owned + ' / ' + total, m.owned >= total);
             if (m.owned >= total) continue;
             enough = false;
             if (!m.category) {
-                if (!m.ship) stockOnly = key === 'gold_bulin' ? m.name : '研发原料';
+                if (m.sea_chapter) missing.add('在「海域开拓」第 ' + m.sea_chapter + ' 章及以后出击或扫荡，胜利可获得所缺原料。');
+                else if (key === 'gold_bulin') missing.add(m.name + '只能使用背包存量，暂未开放补充途径。');
                 row.append(node('small', 'lab-warn', '还缺 ' + (total - m.owned)));
                 continue;
             }
@@ -312,7 +313,7 @@ export async function openResearch(refresh, faction = null, gearKey = null, init
             if (m.boxes?.length) row.append(action('找科技箱', () => findBoxes(key), 'port-link'));
             if (!state.recipes[key] && !m.boxes?.length) row.append(node('small', 'lab-warn', '暂无获取途径'));
         }
-        if (stockOnly) note(stockOnly + '只能使用背包存量，暂未开放补充途径。');
+        for (const text of missing) note(text);
         return enough;
     }
 

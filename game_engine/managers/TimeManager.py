@@ -28,6 +28,7 @@ class TimeManager:
         self.map_manager = map_manager
         # 离线活动报告按实际模拟分段采样，不改变游戏内的随机抽取和时间。
         self.step_observer = None
+        self.on_day_change = None
 
     def get_total_minutes(self) -> int:
         """获取从第1天0点开始的绝对游戏总分钟数"""
@@ -40,10 +41,13 @@ class TimeManager:
         while self.minute >= 60:
             self.minute -= 60
             self.hour += 1
+        previous_day = self.day
         while self.hour >= 24:
             # 处理跨天
             self.hour -= 24
             self.day += 1
+        if self.day != previous_day and self.on_day_change:
+            self.on_day_change(previous_day, self.day)
 
     def get_period(self):
         # 获取当前时间段

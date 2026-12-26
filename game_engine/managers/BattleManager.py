@@ -149,7 +149,7 @@ class BattleManager:
                 if ship['id'].startswith('drill_'):
                     attributes = panel_rows(source, 1, False, {})
                 else:
-                    attributes = self.world.research_manager.snapshot(ship['id'])['attributes']
+                    attributes = self.world.research_manager.gear.battle_panel(ship['id'])
                 index = len(allies)
                 allies.append(unit(ship, attributes, index))
                 foe = {'id': f'enemy_{index}', 'name': f'敌{kind} {index + 1}', 'type': kind,

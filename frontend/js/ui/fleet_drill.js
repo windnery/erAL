@@ -1,7 +1,8 @@
-// 港区演习独立运行。客户端只控制推进节奏，不计算伤害或判定胜负。
+// 港区演习和海域出击共用交战区。客户端只控制推进节奏，不计算伤害或判定胜负。
 import { call } from '../api.js';
 import { action, node } from './port_controls.js';
 import { setGameImage } from './game_media.js';
+import { savePausedBattle } from './sea_save.js';
 
 const button = (text, fn, primary = false) => action(text, fn, primary ? 'port-btn port-primary' : 'port-btn');
 const metric = (label, value) => {
@@ -27,10 +28,60 @@ function portrait(ship, lazy = false) {
     return el;
 }
 
-async function openDrill() {
-    if (document.querySelector('.fleet-drill')) return;
+function createSeaReport() {
+    const summary = node('section', 'fd-rewards');
+    const details = node('details', 'fd-waves');
+    const toggle = node('summary');
+    const scroll = node('div', 'fd-wave-scroll');
+    const table = node('table');
+    const heading = node('tr');
+    for (const label of ['波次与敌舰', '结果', '用时', '造成伤害', '承受伤害', '实际恢复', '我方存活']) {
+        heading.append(node('th', '', label));
+    }
+    const head = node('thead'), rows = node('tbody');
+    head.append(heading);
+    table.append(head, rows);
+    scroll.append(table);
+    details.append(toggle, scroll);
+    summary.hidden = details.hidden = true;
+    function update(battle, reward) {
+        if (reward) {
+            summary.hidden = false;
+            summary.replaceChildren(node('strong', '', reward.title), ...reward.lines.map(line => node('div', '', line)));
+        }
+        // 战报独立于滚动日志。只在一波结束时增加一行，阅读中保留展开状态和滚动位置。
+        for (const report of battle.reports.slice(rows.childElementCount)) {
+            const row = node('tr');
+            row.append(node('th', '', report.wave + '　' + report.name),
+                node('td', report.result === '战败' ? 'fd-loss' : '', report.result),
+                node('td', '', report.seconds + ' 秒'), node('td', '', report.damage),
+                node('td', '', report.damage_taken), node('td', '', report.recovery),
+                node('td', '', report.remaining + ' / ' + battle.allies.length));
+            rows.append(row);
+            toggle.textContent = '分波战报　' + report.wave + ' / ' + battle.waves;
+            details.hidden = false;
+        }
+        if (battle.result) {
+            // 结算时先看战利品、分波结果，再向下查阅最后一波的站位与详细日志。
+            summary.after(details);
+            details.open = true;
+        }
+    }
+    return {summary, details, update};
+}
+
+// 海图负责开战和结算后刷新。子窗口只接管已开始的战斗，退出时交还最新海图快照。
+export function openSeaBattle(state, {auto = false, notice = ''} = {}) {
+    return state?.battle ? openFleetDialog(state, auto, notice) : Promise.resolve(state ?? null);
+}
+
+async function openFleetDialog(initialState = null, startAuto = false, notice = '') {
+    if (document.querySelector('.fleet-drill')) return null;
+    const sea = Boolean(initialState);
+    const manager = sea ? 'sea_manager' : 'battle_manager';
+    const title = sea ? '海域出击' : '舰队演习';
     const dialog = node('dialog', 'fleet-drill');
-    dialog.setAttribute('aria-label', '舰队演习');
+    dialog.setAttribute('aria-label', title);
     const top = node('header', 'fd-top');
     const body = node('div', 'fd-body', '正在读取编队……');
     const note = node('div', 'fd-note');
@@ -42,15 +93,23 @@ async function openDrill() {
     let state, ids = [], drill, roster, section = 'fleet', keyword = '', filter = '全部';
     let timer, auto = false, speed = 2, busy = false, confirmLeave = false;
     let arena;
+    const finished = new Promise(resolve => {
+        dialog.onclose = () => {
+            dialog.onclose = null;
+            stop();
+            dialog.remove();
+            resolve(state ?? null);
+        };
+    });
 
     function stop() {
         clearTimeout(timer);
         auto = false;
     }
     function close() {
-        stop();
         dialog.close();
-        dialog.remove();
+        // 隐藏中的 WebView2 可能等到下一帧才派发 close，主动关闭时立即交还海图。
+        dialog.onclose?.();
     }
     function schedule() {
         clearTimeout(timer);
@@ -65,6 +124,19 @@ async function openDrill() {
         stop();
         confirmLeave = true;
         render();
+    }
+    async function saveBattle() {
+        if (busy || !sea || auto || confirmLeave || !dialog.open || !state.battle || state.battle.result) return;
+        busy = true;
+        let result;
+        try {
+            result = await savePausedBattle(state);
+        } finally {
+            busy = false;
+        }
+        if (!result) return;
+        if (!result.ok) await load();
+        if (dialog.open) note.textContent = result.message;
     }
     dialog.oncancel = e => {
         e.preventDefault();
@@ -83,7 +155,7 @@ async function openDrill() {
 
     function readState(data, keepDraft = false) {
         state = data;
-        if (!state.battle) {
+        if (!sea && !state.battle) {
             roster = new Map(state.roster.map(s => [s.id, s]));
             if (!keepDraft) {
                 ids = [...state.formation];
@@ -97,10 +169,16 @@ async function openDrill() {
         busy = true;
         note.textContent = '';
         try {
-            const reply = await call('battle_manager', 'execute', operation, { ...args, revision: state.revision });
+            const reply = await call(manager, 'execute', operation, { ...args, revision: state.revision });
             readState(reply.state, ['learn', 'reset'].includes(operation));
+            if (sea && !state.battle) return close();
             if (!reply.ok) {
                 stop();
+                // 读档或另一窗口出击后，新旧战斗可能恰好是同一波，不能沿用旧阵容和撤退确认。
+                if (sea) {
+                    arena = null;
+                    confirmLeave = false;
+                }
                 note.textContent = reply.message;
             } else if (operation === 'start') {
                 auto = mode === '自动';
@@ -113,12 +191,16 @@ async function openDrill() {
             } else if (operation === 'formation') note.textContent = '编队已记录，将随游戏存档保存。';
             else if (operation === 'learn') note.textContent = '已学会「' + state.skills[args.key].name + '」。';
             else if (operation === 'reset') note.textContent = '已退回战术点，保留两项初始指令。';
-            if (state.battle?.result) stop();
+            if (state.battle?.result) {
+                stop();
+                body.scrollTop = 0;
+            }
             render();
         } catch (err) {
             stop();
-            note.textContent = '演习同步失败，请重新读取。' + err.message;
-            foot.replaceChildren(button('重新读取', load), button('关闭窗口', close));
+            note.textContent = title + '同步失败，请重新读取。' + err.message;
+            foot.replaceChildren(button('重新读取', load));
+            if (!sea) foot.append(button('关闭窗口', close));
         } finally {
             busy = false;
             schedule();
@@ -128,21 +210,27 @@ async function openDrill() {
         if (busy) return;
         busy = true;
         try {
-            readState(await call('battle_manager', 'snapshot'));
+            readState(await call(manager, 'snapshot'));
+            if (sea && !state.battle) return close();
             note.textContent = '';
+            arena = null;
+            confirmLeave = false;
             render();
         } catch (err) {
-            body.textContent = '暂时无法读取演习。' + err.message;
-            foot.replaceChildren(button('重试', load), button('返回港区', close));
+            body.textContent = '暂时无法读取' + title + '。' + err.message;
+            foot.replaceChildren(button('重试', load));
+            if (!sea) foot.append(button('返回港区', close));
         } finally { busy = false; }
     }
 
     function render() {
         const active = state.battle;
         const xp = state.rank >= state.max_rank ? '满级' : state.xp + ' / ' + state.step;
-        top.replaceChildren(node('strong', 'fd-title', '舰队演习'),
+        const heading = sea ? active.stage_id + '　' + state.stage.name : title;
+        top.replaceChildren(node('strong', 'fd-title', heading),
             node('span', 'fd-commander', state.name + '　指挥 Lv.' + state.rank),
             metric('经验', xp), metric('全队伤害', '+' + state.bonus + '%'), metric('战术点', state.points));
+        if (sea) top.append(metric('剩余石油', state.oil));
         if (active) return renderBattle(active);
         arena = null;
         const nav = node('div', 'fd-tabs');
@@ -293,19 +381,23 @@ async function openDrill() {
         const log = node('div', 'fd-log');
         log.setAttribute('aria-label', '交战记录，最新在前');
         const totals = node('div', 'fd-line');
+        const report = sea ? createSeaReport() : null;
         const cells = new Map(), orders = new Map();
         function mount(team, host, hostile) {
             // 敌方后排在最上方，两队前排隔着中线相对。
             for (const row of hostile ? ['后排', '前排'] : ['前排', '后排']) {
+                const members = team.filter(s => s.row === row);
+                if (sea && !members.length) continue;
                 const group = node('div', 'fd-group');
                 const label = (hostile ? '敌' : '我') + row[0];
                 group.append(node('div', 'fd-row-title', label));
                 group.setAttribute('role', 'group');
                 group.setAttribute('aria-label', label);
                 const slots = node('div', 'fd-slots');
-                for (const ship of team.filter(s => s.row === row)) {
+                for (const ship of members) {
                     const cell = hostile ? action('', () => send('aim', {key: state.battle.focus === ship.id ? null : ship.id}), 'fd-unit')
                         : node('div', 'fd-unit');
+                    if (ship.is_boss) cell.classList.add('fd-boss');
                     const name = node('strong', '', ship.name);
                     const meta = node('small', '', (hostile ? '' : ship.type + ' ') + 'Lv.' + ship.level + ' · ' + ship.kind);
                     const hp = node('span', 'fd-hp'), hpBar = node('meter'), reload = node('progress');
@@ -331,6 +423,7 @@ async function openDrill() {
                 host.append(group);
             }
         }
+        let wave = state.battle.wave;
         mount(state.battle.enemies, foes, true);
         mount(state.battle.allies, allies, false);
         for (const key of state.learned.filter(k => state.battle.active[k])) {
@@ -352,15 +445,37 @@ async function openDrill() {
         const step = button('推进 1 秒', () => send('tick'));
         const rate = button('', () => { speed = speed === 4 ? 1 : speed * 2; render(); schedule(); });
         const withdraw = button('撤退', quit);
+        const controls = [withdraw, rate, step, pause];
+        const save = sea && button('战中存档', saveBattle);
+        if (sea) {
+            save.setAttribute('aria-haspopup', 'dialog');
+            const quick = button('直接战至结束', () => send('simulate'));
+            quick.title = '保持当前集火和指令效果，连续推进至结算，不自动施放新技能。';
+            controls.splice(1, 0, save, quick);
+        }
         const help = node('p', 'fd-tip', '点选敌舰集火，再点取消。先击破前排。蓝条为装填，每秒可下达一次指令，自动交战时也可下令。');
+        if (sea) help.append(node('span', '', '暂停后可战中存档。'));
+        if (sea && state.stage.level_hint) help.append(node('span', '', '　' + state.stage.level_hint));
         const divide = node('div', 'fd-midline');
-        root.append(status, foes, divide, allies, commands, help, totals, log);
-        foot.replaceChildren(withdraw, rate, step, pause);
+        root.append(status);
+        if (report) root.append(report.summary);
+        root.append(foes, divide, allies, commands, help, totals);
+        if (report) root.append(report.details);
+        root.append(log);
+        foot.replaceChildren(...controls);
         function update(b) {
             root.inert = confirmLeave;
+            if (b.wave !== wave) {
+                // 换波时只替换敌舰，保留我方头像、技能按钮及键盘焦点。
+                for (const [key, view] of cells) if (view.hostile) cells.delete(key);
+                foes.replaceChildren();
+                mount(b.enemies, foes, true);
+                wave = b.wave;
+            }
             status.replaceChildren(node('strong', 'fd-title', b.result || (auto ? '自动交战' : '已暂停')),
-                node('span', '', state.drills[state.drill].name),
-                metric('演习时间', b.elapsed + ' / ' + b.limit + ' 秒'),
+                sea ? node('span', b.is_boss ? 'fd-flagship' : '', '第 ' + b.wave + ' / ' + b.waves + ' 波　' + b.wave_name) :
+                    node('span', '', state.drills[state.drill].name),
+                metric(sea ? '作战时间' : '演习时间', b.elapsed + ' / ' + b.limit + ' 秒'),
                 b.result ? metric('我方存活', b.allies.filter(s => s.hp).length + ' / ' + b.allies.length) :
                     metric('集火', b.enemies.find(s => s.id === b.focus)?.name || '自动选敌'));
             for (const ship of [...b.allies, ...b.enemies]) {
@@ -386,25 +501,39 @@ async function openDrill() {
                     (skill.value > 0 ? '+' : '') + skill.value + '%' + (skill.duration ? ' · ' + skill.duration + ' 秒' : ' · 即时');
             }
             const sum = team => team.reduce((total, s) => total + s.damage, 0);
-            totals.replaceChildren(metric('造成伤害', sum(b.allies)), metric('承受伤害', sum(b.enemies)), metric('实际恢复', b.recovery));
+            totals.replaceChildren(metric('造成伤害', sum(b.allies)), metric('承受伤害', b.damage_taken ?? sum(b.enemies)), metric('实际恢复', b.recovery));
+            report?.update(b, state.summary);
             log.replaceChildren(...[...b.log].reverse().map(text => node('div', '', text)));
             pause.textContent = auto ? '暂停' : '自动交战';
             step.disabled = auto;
+            if (sea) {
+                save.hidden = auto;
+                foot.classList.toggle('fd-paused', !auto && !b.result && !confirmLeave);
+            }
             rate.textContent = '速度 ×' + speed;
             if (b.result) {
                 commands.hidden = help.hidden = true;
-                foot.replaceChildren(button('返回港区', quit), button('返回编队', () => send('leave'), true));
+                if (sea) foot.replaceChildren(button('返回海图', () => send('leave'), true));
+                else foot.replaceChildren(button('返回港区', quit), button('返回编队', () => send('leave'), true));
             } else if (confirmLeave) {
-                foot.replaceChildren(node('span', '', '撤退不获得指挥经验。'),
+                foot.replaceChildren(node('span', '', sea ? '撤退不退还石油和时间，无掉落，海域危险度不变。' : '撤退不获得指挥经验。'),
                     button('确认撤退', () => send('leave')),
-                    button('继续演习', () => { confirmLeave = false; render(); }, true));
+                    button(sea ? '继续作战' : '继续演习', () => { confirmLeave = false; render(); }, true));
             } else if (!foot.contains(pause)) {
-                foot.replaceChildren(withdraw, rate, step, pause);
+                foot.replaceChildren(...controls);
             }
         }
         return {root, update};
     }
-    await load();
+    if (sea) {
+        readState(initialState);
+        // 旧海图的请求被拒绝时，先展示当前战斗，等玩家重新决定是否自动推进。
+        note.textContent = notice;
+        auto = startAuto && !notice && !state.battle.result;
+        render();
+        schedule();
+    } else await load();
+    return finished;
 }
 
-document.getElementById('open_drill').addEventListener('click', openDrill);
+document.getElementById('open_drill').addEventListener('click', () => openFleetDialog());

@@ -56,6 +56,40 @@
     white-space: nowrap;
 }
 
+.daily-shop-offer-title,
+.daily-shop-offers {
+    grid-column: 1 / -1;
+    width: 100%;
+    gap: 4px 20px;
+}
+
+.daily-shop-offer-title {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    color: var(--ui-accent);
+    line-height: 1.6;
+}
+
+.daily-shop-offer-title span {
+    color: var(--color-text-dim);
+    font-size: 14px;
+}
+
+.daily-shop-offers {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    max-width: 1020px;
+    align-items: start;
+}
+
+.daily-shop-saving {
+    display: block;
+    color: var(--color-gold);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
 .daily-shop-factions {
     grid-column: 1 / -1;
     width: 100%;
@@ -153,6 +187,28 @@
     font-size: 14px;
 }
 
+.daily-shop-total:empty {
+    display: none;
+}
+
+.daily-shop-actionrow,
+.daily-shop-countrow {
+    max-width: 100%;
+    flex-wrap: wrap;
+    row-gap: 2px;
+}
+
+.daily-shop-action {
+    min-width: 36px;
+    min-height: 36px;
+    touch-action: manipulation;
+}
+
+.daily-shop-item {
+    min-height: 36px;
+    scroll-margin-bottom: 122px;
+}
+
 .shop-toast {
     display: none;
     position: fixed;
@@ -189,5 +245,31 @@
     #inventory_screen .inv-list {
         grid-template-columns: repeat(auto-fill, minmax(min(100%, 162px), 1fr));
         gap: 6px 8px;
+    }
+
+    .daily-shop-offers {
+        gap: 6px 8px;
+    }
+
+    .daily-shop-actionrow,
+    .daily-shop-countrow {
+        column-gap: clamp(4px, 2vw, 16px);
+    }
+}
+
+@media (max-width: 660px) {
+    .daily-shop-offers {
+        grid-template-columns: 1fr;
+    }
+
+    .daily-shop-offers .daily-shop-item {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+    .daily-shop-saving {
+        margin-left: auto;
+        padding-left: 6px;
     }
 }

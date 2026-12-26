@@ -37,6 +37,22 @@
 .fd-note:not(:empty) { color: var(--color-hover); padding-block: 5px; }
 .fd-foot { justify-content: flex-end; border: none; border-top: 1px solid var(--fd-border); }
 .fd-foot > :first-child { margin-right: auto; }
+.fd-foot .port-btn[hidden] { display: none; }
+.port-panel.fd-save { width: 700px; padding-block: 12px; overflow: hidden; }
+.fd-save[open] { display: flex; flex-direction: column; }
+.fd-save-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.fd-save-slots {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: max-content; gap: 7px;
+    overflow-y: auto; overscroll-behavior: contain;
+}
+.fd-save-slot {
+    display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1px 12px;
+    text-align: left; min-height: 46px; cursor: default;
+}
+.fd-save-slot strong { grid-row: 1 / span 2; color: var(--ui-accent); }
+.fd-save-slot span:last-child { grid-row: 1 / span 2; }
+.fd-save-slot:disabled { opacity: .6; }
+.fd-save-slot:focus-visible { outline: 1px solid var(--color-hover); outline-offset: -2px; }
 .fleet-drill h3 { margin: 16px 0 4px; }
 .fleet-drill p { margin: 8px 0; }
 .fleet-drill small { display: block; font-size: .86em; font-weight: normal; }
@@ -132,6 +148,27 @@
     border-top: 1px solid var(--fd-border); background: #111316; color: var(--color-text-sub); font-size: .92em;
 }
 .fd-log > :first-child { color: var(--color-text-main); }
+.fd-flagship, .fd-boss strong { color: #ffc080; }
+.fd-boss { border-color: #b97f45; }
+.fd-boss strong::before { content: '旗舰 · '; }
+.fd-rewards {
+    padding: 6px 12px;
+    margin-bottom: 10px;
+    border-left: 2px solid var(--ui-accent);
+    background: var(--ui-surface);
+    overflow-wrap: anywhere;
+}
+.fd-rewards strong { color: var(--ui-accent); }
+.fd-waves { margin-block: 8px; border-block: 1px solid var(--fd-border); }
+.fd-waves summary { padding-block: 6px; color: var(--ui-accent); cursor: default; }
+.fd-waves summary:hover { color: var(--color-hover); }
+.fd-wave-scroll { overflow-x: auto; }
+.fd-waves table { width: 100%; border-collapse: collapse; white-space: nowrap; font-size: .92em; }
+.fd-waves :is(th, td) { text-align: right; font-weight: normal; padding: 4px 7px; }
+.fd-waves th:first-child { text-align: left; }
+.fd-waves thead { color: var(--color-text-sub); }
+.fd-waves tbody tr { border-top: 1px dashed var(--fd-border); }
+.fd-waves .fd-loss { color: #ff9992; }
 @media (max-width: 930px), (max-height: 620px) {
     .fleet-drill { font-size: 13px; }
     .fd-top, .fd-body, .fd-foot { padding-block: 6px; }
@@ -143,6 +180,9 @@
     .fd-list { max-height: 45vh; }
 }
 @media (max-width: 650px) {
+    .fd-save-slots { grid-template-columns: minmax(0, 1fr); }
+    .fd-foot.fd-paused { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .fd-foot.fd-paused > :first-child { margin-right: 0; }
     .fd-school { grid-template-columns: minmax(0, 1fr); }
     .fd-group { grid-template-columns: 2.3em minmax(0, 1fr); }
     .fd-identity { flex-direction: column; gap: 0; align-items: stretch; }
@@ -157,8 +197,34 @@
     .fd-orders button { flex: 1 1 130px; }
     .fd-foot { gap: 4px; }
     .fd-foot .port-btn { padding-inline: 5px; }
+    /* 小屏将每波排成两行，无需横向拖动才能查看存活人数。 */
+    .fd-waves :is(table, tbody) { display: block; }
+    .fd-waves thead { position: absolute; clip-path: inset(50%); width: 1px; overflow: hidden; }
+    .fd-waves tbody tr {
+        display: grid;
+        grid-template-columns: 1fr auto auto 1fr;
+        gap: 1px 6px;
+        align-items: baseline;
+        padding-block: 4px;
+    }
+    .fd-waves :is(th, td) { padding: 0; }
+    .fd-waves tbody th { white-space: normal; }
+    .fd-waves td:nth-child(4) { grid-row: 2; text-align: left; }
+    .fd-waves td:nth-child(5) { grid-area: 2 / 2 / 3 / 4; }
+    .fd-waves td:nth-child(6) { grid-area: 2 / 4; }
+    .fd-waves td:nth-child(7) { grid-area: 1 / 4; }
+    .fd-waves td::before { color: var(--color-text-sub); }
+    .fd-waves td:nth-child(4)::before { content: '伤害 '; }
+    .fd-waves td:nth-child(5)::before { content: '承伤 '; }
+    .fd-waves td:nth-child(6)::before { content: '恢复 '; }
+    .fd-waves td:nth-child(7)::before { content: '存活 '; }
+    .fd-boss strong::before { content: '旗·'; }
 }
 @media (max-height: 500px) and (min-width: 651px) {
+    .port-panel.fd-save { padding-block: 7px; font-size: 14px; }
+    .fd-save .port-message { margin: 3px 0 7px; }
+    .fd-save-slots { gap: 4px; }
+    .fd-save .port-btn { padding-block: 2px; min-height: 38px; }
     .fd-arena .fd-fleet { gap: 3px; }
     .fd-status { margin-bottom: 3px; }
     .fd-midline { margin-block: 3px; height: 4px; }
