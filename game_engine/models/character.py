@@ -155,7 +155,7 @@ class Character:
         """获取天赋列表"""
         talents = []
         for k, v in self.talent.items():
-            if k not in ATTR_DEFS['talent']:
+            if k not in ATTR_DEFS['talent'] or not self.has_talent(k):
                 continue
             if ATTR_DEFS['talent'][k]['has_value']:
                 # 多分类素质
@@ -171,7 +171,11 @@ class Character:
 
     def has_talent(self, talent_id: str) -> bool:
         """检查是否拥有某天赋"""
-        return talent_id in self.talent
+        if talent_id not in self.talent:
+            return False
+        # 带分级的素质可有合法的 0 档，开关类素质在旧档中可能以 '0' 表示已消除。
+        definition = ATTR_DEFS['talent'].get(talent_id)
+        return not definition or definition['has_value'] or self.talent[talent_id] not in (0, '0')
 
     def get_talent_value(self, talent_id: str) -> int:
         """获取某天赋的等级"""

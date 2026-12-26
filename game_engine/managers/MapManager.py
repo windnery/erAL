@@ -3,8 +3,18 @@ from typing import Any
 from config.map_config import MAP_DB
 from data.data_loader import load_map_meta, load_regions
 from data.time.time_data import LEAVE_TIME_DATA
+from game_engine.models.port_calendar import daily_weather
 
 _INF = int(1e9)
+
+# 只对跨区道路和两端均在室外的路段计时，进店、楼梯和室内走廊仍按原耗时。
+OPEN_NODES = {
+    'park': {'garden', 'lawn', 'pavilion', 'lakefront'},
+    'seaside': {'promenade', 'beach', 'viewpoint', 'fishing_spot'},
+    'harbor': {'plaza', 'pier', 'berths'},
+    'shop_street': {'street', 'plaza'},
+    'sports_area': {'entrance', 'sports_field', 'basketball_court', 'tennis_court', 'rest_area'},
+}
 
 
 class MapManager:
@@ -20,6 +30,7 @@ class MapManager:
     """
 
     def __init__(self):
+        self.clock = None
         # 地图库
         self.maps: dict[str, dict[str, dict[str, Any]]] = MAP_DB
 
@@ -151,16 +162,25 @@ class MapManager:
 
     # ==================== 图模型：寻路（查 Floyd 表） ====================
 
-    def get_travel_time(self, src_reg: str, src_node: str, dst_reg: str, dst_node: str) -> int:
-        """获取两点间最短通行总耗时（分钟）"""
+    def get_travel_time(self, src_reg: str, src_node: str, dst_reg: str, dst_node: str,
+                        *, umbrella: bool = False) -> int:
+        """保留既有寻路路线，按每段出发时刻计算实际通行分钟。"""
         if (src_reg, src_node) == (dst_reg, dst_node):
             return 0
         u = self._node_index[(src_reg, src_node)]
         v = self._node_index[(dst_reg, dst_node)]
-        return self._dist[u][v]
+        if self.clock is None or self._dry_trip(self._dist[u][v]):
+            return self._dist[u][v]
+        return sum(s['time'] for s in self.find_path(src_reg, src_node, dst_reg, dst_node, umbrella=umbrella))
+
+    def _dry_trip(self, minutes: int) -> bool:
+        """同一晴朗时段内直接查表，避免百人选址时重复展开路径。"""
+        return (self.clock.weather in ('晴', '多云')
+                and self.clock.get_total_minutes() % 360 + minutes <= 360)
 
     def find_path(
-        self, src_reg: str, src_node: str, dst_reg: str, dst_node: str
+        self, src_reg: str, src_node: str, dst_reg: str, dst_node: str,
+        *, umbrella: bool = False, start_minute: int | None = None
     ) -> list[dict[str, Any]]:
         """跨图寻路（查全局 Floyd 表）：直接返回带耗时的单步队列 [{'region': r, 'node': n, 'time': t}, ...]
 
@@ -185,6 +205,8 @@ class MapManager:
 
         # 将节点路径转换为带耗时的单步列表
         steps: list[dict[str, Any]] = []
+        if start_minute is None and self.clock is not None:
+            start_minute = self.clock.get_total_minutes()
         for i in range(len(node_path) - 1):
             r1, n1 = node_path[i]
             r2, n2 = node_path[i + 1]
@@ -192,6 +214,15 @@ class MapManager:
                 cost = self.maps[r1].get(n1, {}).get("links", {}).get(n2, 1)
             else:
                 cost = LEAVE_TIME_DATA.get(r1, {}).get(r2, 1)
+            if start_minute is not None:
+                if r1 != r2 or {n1, n2}.issubset(OPEN_NODES.get(r1, ())):
+                    day, minute = divmod(start_minute, 1440)
+                    weather = daily_weather(day + 1)[minute // 360]
+                    percent = {'雨': 25, '雷雨': 50, '雪': 40}.get(weather, 0)
+                    if umbrella and weather in ('雨', '雷雨'):
+                        percent = 0 if weather == '雨' else 25
+                    cost += (cost * percent + 99) // 100
+                start_minute += cost
             steps.append({
                 "region": r2,
                 "node": n2,

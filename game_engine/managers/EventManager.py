@@ -1,9 +1,12 @@
 from __future__ import annotations
+import random
 from typing import TYPE_CHECKING
 
+from game_engine.dialogue._resolver import match_when
 from game_engine.events._base import EVENT_REGISTRY, BaseEvent, PendingChoice, ChoiceOption
 from game_engine.events._enums import EventTrigger
 from game_engine.models.port_calendar import port_date
+from game_engine.models.social_scene import present
 
 if TYPE_CHECKING:
     from world import World
@@ -17,6 +20,7 @@ class EventManager:
     def __init__(self, world: World):
         self.world = world
         self.history: set[str] = set()
+        self.last_days: dict[str, int] = {}
         self.pending_choice: PendingChoice | None = None
 
     def _make_key(self, event_id: str, target_id: str | None = None) -> str:
@@ -31,6 +35,43 @@ class EventManager:
         """记录事件已触发"""
         key = self._make_key(event_id, target_id)
         self.history.add(key)
+        self.last_days[key] = self.world.time_manager.day
+
+    def happened_today(self, event_id: str, target_id: str | None = None) -> bool:
+        return self.last_days.get(self._make_key(event_id, target_id)) == self.world.time_manager.day
+
+    def matches(self, event: BaseEvent, target: ShipGirl | None = None, outcome: str | None = None) -> bool:
+        """只核对声明式条件。菜单可重复查询，真实执行时仍要复核并判定概率。"""
+        target_id = target.id if target else None
+        if event.target_chara_id is not None and event.target_chara_id != target_id:
+            return False
+        if event.target_when and (not target or not match_when(target, event.target_when, outcome)):
+            return False
+        if event.once and self.has_triggered(event.event_id, target_id):
+            return False
+        if event.daily and self.happened_today(event.event_id, target_id):
+            return False
+        if any(not self.happened_today(key, target_id) for key in event.requires_today):
+            return False
+        clock = self.world.time_manager
+        if event.calendar_dates:
+            date = port_date(clock.day)
+            if (date.month, date.date) not in event.calendar_dates:
+                return False
+        if event.locations:
+            loc = self.world.player.location
+            if (loc['region'], loc['node']) not in event.locations:
+                return False
+        if event.time_window:
+            start, end = event.time_window
+            minute = clock.hour * 60 + clock.minute
+            if not (start <= minute < end if start <= end else minute >= start or minute < end):
+                return False
+        if event.present_ids or event.min_present:
+            people = {person.id for person in present(self.world)}
+            if len(people) < event.min_present or not people.issuperset(event.present_ids):
+                return False
+        return True
 
     def set_pending_choice(
         self,
@@ -51,7 +92,7 @@ class EventManager:
 
     def choose_option(self, option_key: str) -> list[str]:
         """处理玩家做出的选择并执行对应事件的 on_choice 分支"""
-        if not self.pending_choice:
+        if not self.pending_choice or not any(o.key == option_key for o in self.pending_choice.options):
             return []
 
         choice = self.pending_choice
@@ -94,23 +135,8 @@ class EventManager:
 
         target_id = target.id if target else None
 
-        # 过滤并排序
-        candidates: list[BaseEvent] = []
-        for cls in event_classes:
-            instance = cls()
-            if instance.calendar_dates:
-                date = port_date(self.world.time_manager.day)
-                if (date.month, date.date) not in instance.calendar_dates:
-                    continue
-            # 角色特化过滤
-            if instance.target_chara_id is not None and instance.target_chara_id != target_id:
-                continue
-            # 单次事件过滤
-            if instance.once and self.has_triggered(instance.event_id, target_id):
-                continue
-            candidates.append(instance)
-
-        # 排序：priority 降序；同优先级时 target_chara_id 存在者优先
+        # 依次检查前置条件，使不排他的上一步可以在同一触发点解锁下一步。
+        candidates = [cls() for cls in event_classes]
         candidates.sort(
             key=lambda e: (e.priority, 1 if e.target_chara_id else 0),
             reverse=True
@@ -118,12 +144,14 @@ class EventManager:
 
         triggered_events: list[BaseEvent] = []
         for event in candidates:
+            if not self.matches(event, target, kwargs.get('outcome')):
+                continue
             try:
                 can = event.can_trigger(self.world, ctx, target=target, **kwargs)
             except Exception:
                 can = False
 
-            if can:
+            if can and (event.probability >= 1 or (event.probability > 0 and random.random() < event.probability)):
                 try:
                     success = event.execute(self.world, ctx, target=target, **kwargs)
                 except Exception:
@@ -154,16 +182,23 @@ class EventManager:
 
         return {
             'history': sorted(list(self.history)),
+            'last_days': dict(self.last_days),
             'pending_choice': pending_data,
         }
 
     def load_state(self, state: dict | None):
         """从存档数据还原事件历史与挂起选择"""
-        if not state:
+        self.last_days.clear()
+        if not isinstance(state, dict):
             self.history = set()
             self.pending_choice = None
             return
-        self.history = set(state.get('history', []))
+        history = state.get('history', [])
+        self.history = {key for key in history if isinstance(key, str)} if isinstance(history, list) else set()
+        dates = state.get('last_days')
+        if isinstance(dates, dict):
+            self.last_days.update({key: day for key, day in dates.items()
+                                   if key in self.history and type(day) is int and 0 < day <= self.world.time_manager.day})
         pending_data = state.get('pending_choice')
         if pending_data:
             self.pending_choice = PendingChoice(

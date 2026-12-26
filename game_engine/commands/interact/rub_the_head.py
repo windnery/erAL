@@ -10,6 +10,7 @@ from game_engine.data_pipeline.common_src_modify import command_source
 from game_engine.data_pipeline.exp_calc import exp_calc
 from game_engine.managers.NpcManager import NpcManager
 from game_engine.models.shipgirl import ShipGirl
+from game_engine.models.social_scene import may_interact
 from game_engine.utils.text_color import c_notice
 
 if TYPE_CHECKING:
@@ -18,10 +19,8 @@ if TYPE_CHECKING:
 
 def can(world: World, npc: ShipGirl):
     """执行判定"""
-    # 气力0
-    if world.player.is_energy_empty():
+    if world.player.is_energy_empty() or not may_interact(world, npc):
         return False
-    # TODO: 睡眠中允许 但是后续加额外的惊醒判定
     # 陷落阶段在喜欢以上 必定可用
     if npc.get_talent_value('relationship') >= 2:
         return True

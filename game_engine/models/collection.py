@@ -2,6 +2,8 @@
 
 import copy
 
+from game_engine.models.challenges import CHALLENGES
+from game_engine.models.repertoire import PIECES, Repertoire
 from game_engine.models.fishing import FISH, SPOT_NAMES, fish_hint
 from game_engine.models.nature import NATURE, NATURE_SPOTS, nature_hint
 
@@ -20,6 +22,37 @@ class Collection:
         self._fish: dict[str, dict] = {}
         self._plush: dict[str, dict] = {}
         self._nature: dict[str, dict] = {}
+        self._records: dict[str, dict] = {}
+        self.repertoire = Repertoire()
+        self._goal: dict[str, str] | None = None
+
+    def set_goal(self, kind: str, item_id: str) -> bool:
+        """自选一个收藏目标。只保存类型及真实编号，不提前揭示未发现的名字。"""
+        if kind == '' and item_id == '':
+            self._goal = None
+            return True
+        catalogs = {'fish': FISH, 'nature': NATURE, 'plush': PLUSH, 'records': CHALLENGES, 'pieces': PIECES}
+        if not isinstance(kind, str) or not isinstance(item_id, str) or item_id not in catalogs.get(kind, {}):
+            return False
+        self._goal = {'kind': kind, 'id': item_id}
+        return True
+
+    def best_score(self, key: str) -> int | None:
+        return self._records.get(key, {}).get('best')
+
+    def record_challenge(self, key: str, score: int, won: bool, minute: int) -> bool:
+        """只登记自然完成的挑战；同分时保留首次创下纪录的时间。"""
+        if (not isinstance(key, str) or key not in CHALLENGES or not _is_int(score)
+                or not 0 <= score <= CHALLENGES[key].max_score or not _is_int(minute)
+                or minute < 0 or type(won) is not bool):
+            return False
+        entry = self._records.setdefault(key, {'count': 0, 'wins': 0, 'first_minute': minute})
+        entry['count'] += 1
+        entry['wins'] += int(won)
+        if score <= entry.get('best', -1):
+            return False
+        entry.update(best=score, best_minute=minute)
+        return True
 
     def record_fish(self, fish_id: str, size_cm: int, minute: int, spot: str) -> bool:
         """记录一次玩家垂钓收获，返回是否为首次发现。"""
@@ -68,6 +101,7 @@ class Collection:
                 'id': fish_id,
                 'name': info['name'] if entry else '???',
                 'hint': fish_hint(fish_id),
+                'places': [SPOT_NAMES[spot] for spot in info['spots']],
                 'count': entry.get('count', 0),
                 'first_minute': entry.get('first_minute'),
                 'first_spot': entry.get('first_spot'),
@@ -80,6 +114,7 @@ class Collection:
             plush.append({
                 'id': plush_id,
                 'name': plush_name if entry.get('count') else '???',
+                'places': ['游戏厅'],
                 'count': entry.get('count', 0),
                 'first_minute': entry.get('first_minute'),
             })
@@ -91,18 +126,32 @@ class Collection:
                 'name': info.get('name') if entry else '???',
                 'category': info.get('category'),
                 'hint': nature_hint(species_id, season),
+                'places': [NATURE_SPOTS[spot] for spot in info['spots']],
                 'count': entry.get('count', 0),
                 'first_minute': entry.get('first_minute'),
                 'first_spot': entry.get('first_spot'),
                 'first_spot_name': NATURE_SPOTS.get(entry.get('first_spot')),
             })
-        return {'fish': fish, 'plush': plush, 'nature': nature}
+        records = [
+            {'id': key, 'name': spec.name, 'places': list(spec.places.values()),
+             'count': 0, 'wins': 0, 'max_score': spec.max_score, **self._records.get(key, {})}
+            for key, spec in CHALLENGES.items()
+        ]
+        return {'fish': fish, 'plush': plush, 'nature': nature, 'records': records,
+                'pieces': self.repertoire.get_state(),
+                'goal': self._goal.copy() if self._goal else None}
 
     def serialize(self) -> dict:
         """仅返回有收获的收藏记录（深拷贝）。"""
         result = {'fish': copy.deepcopy(self._fish), 'plush': copy.deepcopy(self._plush)}
         if self._nature:
             result['nature'] = copy.deepcopy(self._nature)
+        if self._records:
+            result['records'] = copy.deepcopy(self._records)
+        if self.repertoire.minutes:
+            result['pieces'] = self.repertoire.minutes.copy()
+        if self._goal:
+            result['goal'] = self._goal.copy()
         return result
 
     def deserialize(self, data) -> None:
@@ -110,8 +159,25 @@ class Collection:
         self._fish = {}
         self._plush = {}
         self._nature = {}
+        self._records = {}
+        self.repertoire.restore(data.get('pieces') if isinstance(data, dict) else None)
+        self._goal = None
         if not isinstance(data, dict):
             return
+        goal = data.get('goal')
+        if isinstance(goal, dict):
+            self.set_goal(goal.get('kind'), goal.get('id'))
+        records = data.get('records')
+        if isinstance(records, dict):
+            for key, entry in records.items():
+                if key not in CHALLENGES or not isinstance(entry, dict):
+                    continue
+                fields = ('count', 'wins', 'best', 'first_minute', 'best_minute')
+                if (all(_is_int(entry.get(f)) for f in fields)
+                        and entry['count'] > 0 and 0 <= entry['wins'] <= entry['count']
+                        and 0 <= entry['best'] <= CHALLENGES[key].max_score
+                        and 0 <= entry['first_minute'] <= entry['best_minute']):
+                    self._records[key] = {f: entry[f] for f in fields}
         fish_data = data.get('fish')
         if isinstance(fish_data, dict):
             for fish_id, entry in fish_data.items():

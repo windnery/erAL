@@ -128,6 +128,10 @@ def test_treat_two_portions_individual_effects_and_shared_cooldown(world, monkey
     _place(world, 'dessert_shop', npc)
     assert not cm.get_cmd_options('treat_refreshment', npc.id)
     other = nm.shipgirls['javelin']
+    # 先前喝咖啡的十几分钟里另一位可能已自主小憩。这里比较两名空闲对象的独立冷却。
+    world.activity_manager.reset_activity(other.id)
+    world.activity_manager.reset_will_activity(other.id)
+    other.move_steps = []
     nm.set_loc(other.id, 'shop_street', 'dessert_shop')
     assert cm.get_cmd_options('treat_refreshment', other.id)
     snapshot = json.loads(json.dumps(world.save_manager.serialize_world()))

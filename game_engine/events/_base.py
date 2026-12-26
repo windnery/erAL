@@ -45,7 +45,15 @@ class BaseEvent:
     exclusive: bool = True                     # 是否排他（触发后是否中断同一触发点的后续低优先级事件）
     once: bool = False                         # 是否为单次事件（触发一次后不再重复触发）
     target_chara_id: str | None = None         # 专属舰娘 ID（None 为通用事件，指定字符串时仅对该舰娘生效）
+    target_when: dict | None = None             # 复用口上已有的角色条件，不读取或生成对白
     calendar_dates: tuple[tuple[int, int], ...] = ()  # 可触发的港区月日；空表示不限日期
+    locations: tuple[tuple[str, str], ...] = ()     # 可触发的区域与节点组合
+    time_window: tuple[int, int] | None = None      # 从零点起算的分钟数，左闭右开，可跨午夜
+    min_present: int = 0                          # 同室清醒且没有独处的舰娘人数
+    present_ids: tuple[str, ...] = ()             # 必须同时在场的角色
+    daily: bool = False                           # 每个目标每天至多一次
+    requires_today: tuple[str, ...] = ()          # 同一目标在当天完成的前置事件
+    probability: float = 1.0                      # 实际触发时抽取，查询可用性不消耗随机数
 
     def can_trigger(
         self,

@@ -6,6 +6,8 @@ from config.map_config import CAN_SIT_LOC
 from game_engine.commands._commands import register_cmd
 from game_engine.commands._common import new_source, global_can, favor_trust_proc, source_proc
 from game_engine.commands._context import CommandContext
+from game_engine.commands.interact.participation import available_companion
+from game_engine.models.home_life import place
 from data.time.time_data import COMMAND_TIME_DATA
 from game_engine.data_pipeline.common_src_modify import command_source
 from game_engine.data_pipeline.exp_calc import exp_calc
@@ -58,7 +60,14 @@ def request_a_lap_pillow(world: World, option: str):
     say_chara_line(npc, ctx, 'request_a_lap_pillow')
 
     # 推进时间
-    ctx.advance_time(COMMAND_TIME_DATA['request_a_lap_pillow'])
+    minutes = COMMAND_TIME_DATA['request_a_lap_pillow']
+    if available_companion(world, npc, minutes):
+        with world.activity_manager.host(npc.id):
+            ctx.advance_time(minutes)
+        npc.set_cmd_cooldown('lap_follow:' + place(world.player.location),
+                             world.time_manager.get_total_minutes() + 15)
+    else:
+        ctx.advance_time(minutes)
 
     # ABL: 亲密
     if npc.abl['intimacy_abl'] <= 1:

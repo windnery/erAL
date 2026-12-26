@@ -6,7 +6,7 @@ from game_engine.models.character import Character
 def talent2src(chara: Character, source: dict[str, int | float]):
     """天赋对source的修正"""
     for k, v in chara.talent.items():
-        if k in TALENT2SRC_SET:
+        if k in TALENT2SRC_SET and chara.has_talent(k):
             func_name = f'_{k}2src'
             func = globals().get(func_name)
             if func:

@@ -161,6 +161,8 @@ def test_sunbathe_full_resources_shows_original_amount(world):
 def test_sky_watch_routes_spread_between_valid_locations(world, monkeypatch):
     """草坪拥挤时，凉亭和湖畔也参与同区分流。"""
     npc = _prepare(world, 12, 0, 'park', 'garden')
+    # 只观察下方给 Z23 指定的观景路线。其他人随机发起的观景会覆盖同一个采样字典。
+    monkeypatch.setattr(world.activity_manager, 'roll_activity', lambda sid: None)
     for other in ('javelin', 'laffey', 'ayanami'):
         world.npc_manager.set_loc(other, 'park', 'lawn')
     weights_by_node = {}

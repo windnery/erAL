@@ -16,6 +16,8 @@ class ShipGirl(Character):
     talk_fatigue: int = 0  # 会话疲劳值
     is_talk_fatigue: bool = False  # 是否会话疲劳
     home_access_granted: bool = False  # 住所已永久向玩家解锁
+    good_mood_days: int = 0  # 日终好心情累计，不要求连续
+    mood_counted_day: int = 0
     meal_trip: str | None = None  # 临时离队用餐，保留原同行约定以便步行归队
     schedule: dict[str, Any] = field(default_factory=dict)  # 作息时间表
     color: str = '#ffffff'

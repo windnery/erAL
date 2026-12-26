@@ -49,6 +49,7 @@
     "swim": 2.0
   },
   "cleveland": {
+    "garden": 3.0,
     "workout": 2.2,
     "basketball": 2.8
   },
@@ -75,7 +76,11 @@
     "read": 2.2,
     "workout": 1.6
   },
+  "kent": {
+    "clean_room": 2.2
+  },
   "suffolk": {
+    "clean_room": 2.0,
     "relax": 2.0,
     "snack": 1.4,
     "sky_watch": 1.85,
@@ -114,9 +119,11 @@
     "workout": 2.2
   },
   "enterprise": {
+    "animal_care": 1.4,
     "workout": 1.7
   },
   "yorktown": {
+    "animal_care": 1.8,
     "sea_watch": 1.85
   },
   "akagi": {
@@ -127,5 +134,11 @@
   },
   "achilles": {
     "canteen_chat": 1.75
+  },
+  "lexington": {
+    "karaoke": 2.05
+  },
+  "langley": {
+    "read": 1.8
   }
 }

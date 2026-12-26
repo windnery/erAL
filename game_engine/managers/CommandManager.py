@@ -13,7 +13,11 @@ from game_engine.commands._commands import (
 )
 from game_engine.logging_config import set_runtime_context
 from game_engine.models.presentation import MessageResult
+from game_engine.models.social_scene import interaction_scene, may_interact
 from game_engine.commands.interact.participation import PAIRED, SOLO_KEY, can_invite, invited_activity
+
+# 以下操作本身不需要对方醒来或中断独处。
+PASSIVE_ACTIONS = frozenset({'show_chara_info', 'cancel_follow'})
 
 if TYPE_CHECKING:
     from world import World
@@ -25,6 +29,12 @@ class CommandManager:
     def __init__(self, world: World):
         self.world = world
         self.claw_round = None
+        self.challenge_round = None
+
+    def open_challenge(self, command: str, target_id=None):
+        """获取短时挑战的规则与操作界面，尚未开局时不消耗资源。"""
+        from game_engine.commands.interact.challenges import open_challenge
+        return open_challenge(self.world, command, target_id)
 
     def get_claw_board(self, target_id=None):
         """获取抓娃娃临时棋盘。"""
@@ -65,7 +75,7 @@ class CommandManager:
                 commands.append(cmd)
             elif PAIRED[key] in targeted:
                 commands.append(targeted.pop(PAIRED[key]))
-            elif key == 'karaoke':
+            elif key in ('karaoke', 'instrument'):
                 # 听众不必空闲，即使对方不能合唱也可以唱给全室听。
                 commands.append(cmd)
         # 剩余时间足够而整轮资源不足、或已过开放时段时，仍可中途加入。
@@ -82,7 +92,22 @@ class CommandManager:
                 for k in REGISTER_CMD if REGISTER_CAT.get(k) == '菜单']
 
     def get_cmd_options(self, command: str, target_id: str | None = None):
+        if REGISTER_NEEDS_TARGET.get(command) and isinstance(target_id, str) and command not in PASSIVE_ACTIONS:
+            npc = self.world.npc_manager.shipgirls.get(target_id)
+            if npc is None or not may_interact(self.world, npc):
+                return []
+        from game_engine.commands.interact.home_life import HOME_MENUS, home_options
+        from game_engine.commands.interact.shopping import SHOP_MENUS, shopping_options
+        if command in SHOP_MENUS:
+            return shopping_options(self.world, command, target_id)
+        if command in HOME_MENUS:
+            return home_options(self.world, command, target_id)
         # 根据指令名 返回这个指令所需的选项列表
+        if command == 'errands':
+            return self.world.errands.options(self.world)
+        if command in ('stroll', 'stroll_together'):
+            from game_engine.commands.interact.stroll import stroll_options
+            return stroll_options(self.world, command, target_id)
         if command in ('cook', 'cook_together', 'brew_tea', 'brew_tea_together'):
             from game_engine.commands.interact.kitchen import kitchen_options
             return kitchen_options(self.world, command, target_id)
@@ -119,11 +144,27 @@ class CommandManager:
             region = player.location['region']
             options = self.world.map_manager.get_available_nodes(region, player.location['node'])
             for option in options:
+                if option['key'] == 'return':
+                    continue
+                option['time'] = self.world.map_manager.get_travel_time(
+                    region, player.location['node'], region, option['key'],
+                    umbrella=self.world.item_manager.has_item('umbrella'))
                 if self.world.npc_manager.locked_home_owner(player, region, option['key']):
                     option['name'] += '（已锁门）'
             return options
         elif command == 'leave':
-            return self.world.map_manager.get_available_regions(self.world.player.location['region'])
+            maps, loc = self.world.map_manager, self.world.player.location
+            options = maps.get_available_regions(loc['region'])
+            for option in options:
+                if option['key'] == 'return':
+                    continue
+                dest = option['key']
+                option['time'] = maps.get_travel_time(
+                    loc['region'], loc['node'], dest, maps.regions[dest]['entry_node'],
+                    umbrella=self.world.item_manager.has_item('umbrella'))
+                option['origin'] = loc['region']
+                option['origin_name'] = maps.get_region_name(loc['region'])
+            return options
         elif command == 'set_wake_up_time':
             # 预设起床时间档位
             return [{'key': '6', 'name': '6:00', 'value': {'hour': 6, 'minute': 0}},
@@ -173,11 +214,23 @@ class CommandManager:
     def do_cmd(self, command: str, option: str | dict | None = None):
         """共同指令完成并解除托管后，再让刚达到阈值的同行者安排用餐。"""
         before = self.world.time_manager.get_total_minutes()
-        result = self._execute(command, option)
+        loc = self.world.player.location
+        start_location = loc['region'], loc['node']
+        if command in PAIRED and isinstance(option, str):
+            command = PAIRED[command]
+        journal = self.world.time_manager.journal
+        entry = journal.before_command(self.world, command, option)
+        sid = option.get('target_id') if isinstance(option, dict) else option
+        target = (self.world.npc_manager.shipgirls.get(sid) if isinstance(sid, str)
+                  and REGISTER_NEEDS_TARGET.get(command) and not REGISTER_MODE.get(command) else None)
+        with interaction_scene(self.world, target):
+            result = self._execute(command, option)
+        if result:
+            journal.after_command(self.world, command, entry)
         if (not isinstance(result, MessageResult) or self.world.time_manager.get_total_minutes() <= before
                 or command in ('load', 'sleep') or self.world.is_training()):
             return result
-        messages = []
+        messages = self.world.errands.settle(self.world, command, option, before, start_location)
         nm = self.world.npc_manager
         for npc in nm.get_all_npcs():
             if npc.is_hungry() and npc.is_following():
@@ -197,9 +250,6 @@ class CommandManager:
         return MessageResult(sections)
 
     def _execute(self, command: str, option: str | dict | None = None):
-        # 原指令携带对象时，与前端返回的共同指令键走同一条执行路径。
-        if command in PAIRED and isinstance(option, str):
-            command = PAIRED[command]
         # 仅保留最近一次尝试执行的指令，便于异常时诊断。
         set_runtime_context(
             action='command',
@@ -238,14 +288,19 @@ class CommandManager:
                 return ''
             # 带商品或小游戏操作的选项从字典中提取目标，统一校验资格。
             target_id = option
-            if command in ('treat_refreshment', 'give_gift', 'claw_together', 'cook_together',
-                           'brew_tea_together', 'eat_together', 'tabletop') and isinstance(option, dict):
+            if command in ('window_shop_together', 'feed_snack', 'care_guest',
+                           'clean_room_together', 'garden_together', 'animal_care_together',
+                           'reading_together', 'stroll_together', 'treat_refreshment', 'give_gift', 'claw_together', 'cook_together',
+                           'brew_tea_together', 'eat_together', 'tabletop', 'ring_toss_together',
+                           'stone_stack_together') and isinstance(option, dict):
                 target_id = option.get('target_id')
             if not isinstance(target_id, str) or not target_id:
                 return ''
             try:
                 npc = self.world.npc_manager.get_npc_by_id(target_id)
                 target_chara = npc
+                if command not in PASSIVE_ACTIONS and not may_interact(self.world, npc):
+                    return ''
             except KeyError:
                 return ''
 
@@ -290,6 +345,7 @@ class CommandManager:
                     'frontend': REGISTER_FRONTEND.get(k, False)}
                    for k in REGISTER_CMD if REGISTER_CAT.get(k) == '系统']
         unread = self.world.juus_manager.private_chats.unread_count()
+        unread += sum(self.world.juus_manager.social.unread().values())
         if unread:
             for cmd in sys_com:
                 if cmd['key'] == 'juus':
@@ -319,7 +375,10 @@ class CommandManager:
             if key == 'bathe':
                 from game_engine.commands.interact.bathing import bath_label
                 name = bath_label(self.world)
-            elif key in ('cinema', 'karaoke'):
+            elif key == 'join_gathering':
+                from game_engine.activities.gathering import MEETINGS
+                name = '参加' + MEETINGS[self.world.player.location['region']][1]
+            elif key in ('cinema', 'karaoke', 'instrument'):
                 program = OUTINGS[key](key, self.world.time_manager.get_total_minutes())
                 name += program.detail()
             commands.append({
@@ -343,8 +402,11 @@ class CommandManager:
         if npc is None:
             return []
 
+        available = may_interact(self.world, npc)
         commands = []
         for key in REGISTER_CMD:
+            if not available and key not in PASSIVE_ACTIONS:
+                continue
             if REGISTER_CAT.get(key) == '系统':
                 continue
             if REGISTER_MODE.get(key):
@@ -360,7 +422,7 @@ class CommandManager:
             if not joining and not (solo and can_invite(self.world, npc, solo)):
                 continue
             name = REGISTER_CMD_NAME[solo or key]
-            if solo in ('cinema', 'karaoke'):
+            if solo in ('cinema', 'karaoke', 'instrument'):
                 from game_engine.activities.outing import OUTINGS
                 program = (self.world.activity_manager.activities[npc.id] if joining
                            else OUTINGS[solo](solo, self.world.time_manager.get_total_minutes()))

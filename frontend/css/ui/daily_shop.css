@@ -49,6 +49,13 @@
     color: var(--color-hover);
 }
 
+.daily-shop-stock {
+    display: inline-block;
+    margin-left: 0.45em;
+    font-size: 0.875em;
+    white-space: nowrap;
+}
+
 .daily-shop-item.selected,
 .daily-shop-item.has-count,
 .inv-item.selected {

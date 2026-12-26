@@ -272,6 +272,9 @@ class TabletopGroups:
             step = min(cap, sorted(limits, reverse=True)[Tabletop.min_players - 1])
             player_minutes = min(step, player_limit)
             group.record_shared_time(player.id, player_minutes, availability)
+            self.manager.npc_manager.social.record('tabletop', {
+                sid: min(step, available) for sid, available in availability.items()
+            })
             for sg in members:
                 actual = min(step, availability[sg.id])
                 if not actual:

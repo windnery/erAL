@@ -4,7 +4,7 @@
 //   - 点击道具 -> 选中（字体变黄），下方描述块显示持有数与 desc
 //   - 选中状态点击数量设置 [-10][-5][-1][设为0][+1][+5][+10] 调整购买数量
 //   - 购买数量>0 的道具即使未选中也常驻黄色；列表中的 x 为购物车数量，与持有数分开显示
-//   - 点「购买」 -> 依次调 buy_items(item_id, num)，可一次买多种；成功清零该项并更新持有数，失败保留并停止后续购买，成功留在商店（道具无限量，不消失）+ 同步金钱
+//   - 点「购买」 -> 逐项购买并刷新库存和资金，失败保留购物车并停止后续购买。
 //   - 点「返回」 -> 关闭商店，refresh 游戏界面
 //   - 购买期间锁定数量调整与退出；切换、调整、购买及失败重绘后保留列表滚动位置，新进入商店置顶
 
@@ -58,9 +58,9 @@ async function syncPlayerMoney() {
 }
 
 // 拉取商店数据
-async function loadShopItems() {
+async function loadShopItems(keepScroll = false) {
     const el = document.getElementById('daily_shop_screen');
-    el.innerHTML = '';
+    const scroll = keepScroll ? el.scrollTop : 0;
 
     try {
         const data = await call('item_manager', 'get_shop_items');
@@ -68,13 +68,32 @@ async function loadShopItems() {
         shopItems = Object.entries(data || {})
             .sort(([, a], [, b]) => (a.order ?? 0) - (b.order ?? 0))
             .map(([item_id, info]) => ({ item_id, ...info, owned: info.owned ?? 0 }));
+        for (const item of shopItems) {
+            buyCounts[item.item_id] = cappedCount(item, buyCounts[item.item_id] || 0);
+        }
     } catch (e) {
         console.error('获取道具列表失败:', e);
         shopItems = [];
     }
 
     renderAll();
-    el.scrollTop = 0;
+    el.scrollTop = scroll;
+}
+
+export function cappedCount(item, count) {
+    return item.unavailable ? 0 : Math.max(0, Math.min(count, item.stock ?? Infinity));
+}
+
+export function shopLabel(item, count) {
+    const offer = item.regular_price ? '特卖 ' : '';
+    return `${offer}${item.name}(¥${item.price}) x${count}`;
+}
+
+export function stockLabel(item) {
+    if (item.stock == null) return '';
+    if (!item.stock) return '售罄';
+    if (item.unavailable) return '未开放';
+    return '余' + item.stock;
 }
 
 // 渲染道具列表（纯文字，指令风格，竖排）
@@ -89,7 +108,14 @@ function renderItemList(el) {
         span.className = 'daily-shop-item'
             + (item.item_id === selectedItemId ? ' selected' : '')
             + (count > 0 ? ' has-count' : '');
-        span.textContent = `${item.name}(¥${item.price}) x${count}`;
+        span.textContent = shopLabel(item, count);
+        if (item.stock != null) {
+            const status = document.createElement('span');
+            status.className = 'daily-shop-stock';
+            status.textContent = stockLabel(item);
+            span.appendChild(status);
+            if (item.unavailable) span.title = item.unavailable;
+        }
         span.onclick = function () {
             if (isBuying) return;
             if (selectedItemId === item.item_id) {
@@ -130,7 +156,10 @@ function renderDescBlock(el) {
     desc.className = 'daily-shop-desc';
     const selected = shopItems.find(i => i.item_id === selectedItemId);
     if (selected) {
-        desc.textContent = `持有 ${selected.owned}　${selected.desc}`;
+        const owned = selected.bundle ? '' : `持有 ${selected.owned}　`;
+        const sale = selected.regular_price ? `原价 ¥${selected.regular_price}　` : '';
+        const stock = selected.unavailable ? selected.unavailable + '　' : selected.stock == null ? '' : '每日补货　';
+        desc.textContent = owned + sale + stock + selected.desc;
     }
     el.appendChild(desc);
 }
@@ -148,7 +177,7 @@ function renderBottomBar(el) {
     const countRow = document.createElement('div');
     countRow.className = 'daily-shop-countrow';
 
-    const hasSelected = shopItems.some(i => i.item_id === selectedItemId);
+    const selected = shopItems.find(i => i.item_id === selectedItemId);
     const steps = [-10, -5, -1, 0, 1, 5, 10];
     for (const step of steps) {
         const btn = document.createElement('span');
@@ -157,8 +186,10 @@ function renderBottomBar(el) {
         } else {
             btn.textContent = (step > 0 ? '+' : '') + step;
         }
-        btn.className = 'daily-shop-action' + (hasSelected ? '' : ' disabled');
-        if (hasSelected) {
+        const enabled = selected && !selected.unavailable &&
+            (step <= 0 || (buyCounts[selectedItemId] || 0) < (selected.stock ?? Infinity));
+        btn.className = 'daily-shop-action' + (enabled ? '' : ' disabled');
+        if (enabled) {
             btn.onclick = function () {
                 adjustCount(step);
             };
@@ -213,21 +244,20 @@ async function handleBuy() {
         for (const item of shopItems) {
             const count = buyCounts[item.item_id] || 0;
             if (!count) continue;
-            const result = await call('item_manager', 'buy_items', item.item_id, count);
+            const result = await call('item_manager', 'buy_items', item.item_id, count, item.offer_day ?? null);
             if (!result?.[0]) {
                 showToast(result?.[1] || '购买失败');
                 break;
             }
             buyCounts[item.item_id] = 0;
-            item.owned += count;
         }
     } catch (error) {
         console.error('购买失败', error);
         showToast('购买失败');
     } finally {
         await syncPlayerMoney();
+        await loadShopItems(true);
         isBuying = false;
-        renderAll();
     }
 }
 
@@ -236,7 +266,9 @@ function adjustCount(step) {
     if (isBuying || selectedItemId === null) return;
     const current = buyCounts[selectedItemId] || 0;
     const next = step === 0 ? 0 : current + step;
-    buyCounts[selectedItemId] = Math.max(0, next);
+    const selected = shopItems.find(item => item.item_id === selectedItemId);
+    if (!selected) return;
+    buyCounts[selectedItemId] = cappedCount(selected, next);
     renderAll();
 }
 

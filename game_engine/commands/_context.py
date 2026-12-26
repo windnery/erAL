@@ -34,10 +34,10 @@ class CommandContext:
 
     def advance_time(self, minutes: int):
         """推进时间，自动记录 NPC 变动事件与度过时间消息"""
-        self._npc_events = self.world.advance_time_with_events(minutes)
+        self._npc_events.extend(self.world.advance_time_with_events(minutes))
         self.elapsed_minutes += minutes
         if minutes > 0:
-            self.blocks['time'] = [f'度过了{minutes}分钟']
+            self.blocks['time'] = [f'度过了{self.elapsed_minutes}分钟']
 
     def consume(self, stamina: int = 0, energy: int = 0, chara: Character | None = None):
         """消耗体力和气力（传正数表示消耗量）"""

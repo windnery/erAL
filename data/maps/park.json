@@ -5,7 +5,7 @@
       "lawn": 2,
       "pavilion": 2
     },
-    "tags": ["can_sit", "can_snack", "can_nature_watch"]
+    "tags": ["can_sit", "can_snack", "can_nature_watch", "can_garden"]
   },
   "lawn": {
     "name": "草坪",
@@ -13,7 +13,7 @@
       "garden": 2,
       "lakefront": 3
     },
-    "tags": ["can_sit", "can_snack", "can_canteen_chat", "can_sky_watch", "can_sunbathe", "can_stargaze", "can_nature_watch", "can_picnic"]
+    "tags": ["can_sit", "can_snack", "can_canteen_chat", "can_sky_watch", "can_sunbathe", "can_stargaze", "can_nature_watch", "can_picnic", "can_snowman", "can_tend_birds"]
   },
   "pavilion": {
     "name": "凉亭",

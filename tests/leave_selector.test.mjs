@@ -67,7 +67,7 @@ function setup(t, origin) {
     el.root = true;
     const game = new Element();
     const options = Object.entries(regions).filter(([key]) => key !== origin)
-        .map(([key, info]) => ({ key, name: info.name, time: 5 }));
+        .map(([key, info]) => ({ key, name: info.name, time: 5, origin, origin_name: regions[origin].name }));
     const calls = [];
     const callbacks = {
         getCmdOptions: async key => {
@@ -91,6 +91,22 @@ function setup(t, origin) {
     t.after(() => { delete globalThis.window; delete globalThis.document; });
     return { el, callbacks, game, calls, api };
 }
+
+test('总览列出当前位置和全部目的地，确认之前不会出发', async t => {
+    const { el, callbacks, calls } = setup(t, 'office');
+    await openLeaveSelector(callbacks);
+    const [go, , trip, overview] = el.querySelector('.leave-actions').children;
+    await overview.click();
+    const places = el.querySelectorAll('.port-place');
+    assert.equal(places.length, Object.keys(regions).length);
+    assert.equal(places.filter(place => place.disabled)[0].dataset.region, 'office');
+    assert.equal(go.disabled, true);
+    await places.find(place => place.dataset.region === 'park').click();
+    assert.equal(trip.textContent, regions.park.name + ' · 12分钟');
+    assert.deepEqual(calls, []);
+    await go.click();
+    assert.deepEqual(calls, [['leave', 'park']]);
+});
 
 test('跨区预览全部目的地，切页只读，取消不移动', async t => {
     const { el, callbacks, game, calls } = setup(t, 'office');

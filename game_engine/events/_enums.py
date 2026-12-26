@@ -11,3 +11,5 @@ class EventTrigger(str, Enum):
     MOVE_ENTER = "move_enter"       # 进入地图节点时
     TRAIN_END = "train_end"         # 调教结束时
     MILESTONE = "milestone"         # 好感/属性/素质里程碑
+    FESTIVAL = "festival"           # 主动参加当天的节日活动
+    PHOTO = "photo"                 # 主动纪念当前关系阶段

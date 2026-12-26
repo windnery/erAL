@@ -7,8 +7,10 @@ from config.cflag_config import NOT_MAPPING
 from game_engine.activities.daily import CanteenChat, DailyActivity, FoodActivity
 from game_engine.activities.bathing import Bathing, SPORT_IDS, mark_after_sport
 from game_engine.activities.free import Free
+from game_engine.activities.gathering import Gathering, GatheringManager
 from game_engine.activities.entertainment import Tabletop
 from game_engine.activities.fishing import FISHING_MINUTES, Fishing
+from game_engine.activities.home_life import HomeTask, BirdCare
 from game_engine.activities.leisure import Workout
 from game_engine.activities.outing_conditions import adjust_outing_weights, outing_restriction
 from game_engine.activities.refreshment import RefreshmentActivity
@@ -21,6 +23,7 @@ from game_engine.managers.NpcManager import NpcManager
 from game_engine.managers.TimeManager import TimeManager
 from game_engine.models.activity import Activity
 from game_engine.models.player import Player
+from game_engine.models.npc_social import apply_personality
 from game_engine.models.schedule import ScheduleEntry, current_schedule, first_schedule_offset
 from game_engine.models.shipgirl import ShipGirl
 
@@ -50,6 +53,7 @@ class ActivityManager:
         self.time_manager = time_manager
         self.npc_manager = npc_manager
         self.chat_groups = ChatGroups(self)
+        self.gatherings = GatheringManager(self)
         self.tabletop_groups = TabletopGroups(self)
         self.ex_init()
 
@@ -66,6 +70,8 @@ class ActivityManager:
         self.last_activities.clear()
         self.newly_started.clear()
         self.hosted_guests.clear()
+        self.gatherings.segments.clear()
+        self.gatherings.visiting = None
         for sg in self.npc_manager.get_all_npcs():
             sg.meal_trip = None
             self.reset_activity(sg.id)
@@ -146,6 +152,8 @@ class ActivityManager:
             return False
         if issubclass(ACTIVITY_REGISTRY[will_id], Bathing):
             return not sg.is_cmd_cooling_down('bathe', self.time_manager.get_total_minutes())
+        if issubclass(ACTIVITY_REGISTRY[will_id], HomeTask):
+            return ACTIVITY_REGISTRY[will_id].ready(self.npc_manager.world, sg)
         if will_id.startswith("refreshment_"):
             # 自主消费候选在冷却期内视为无效，避免重复抽取；
             # 移动途中饥饿或状态变化时还需重新校验活动自身的开始条件。
@@ -163,6 +171,8 @@ class ActivityManager:
             return sg.hungry >= 60
         if will_id == "canteen_chat":
             return self.can_chat(sg)
+        if will_id == 'gathering':
+            return self.gatherings.may_attend(sg)
         if will_id == "read":
             # 保留原有图书室时段限制，并叠加活动自身的开始条件。
             return 7 <= hour < 22 and ACTIVITY_REGISTRY[will_id].can_start(sg, hour)
@@ -204,12 +214,19 @@ class ActivityManager:
                     self.last_activities[member_id] = "canteen_chat"
             return messages
         sg = self.npc_manager.get_npc_by_id(sg_id)
-        if outing_restriction(activity_id, sg, self.time_manager):
+        if (outing_restriction(activity_id, sg, self.time_manager)
+                or (issubclass(ACTIVITY_REGISTRY[activity_id], HomeTask)
+                    and (not ACTIVITY_REGISTRY[activity_id].at_site(sg) or not self.pending_valid(sg_id)))
+                or (activity_id == 'gathering' and not self.gatherings.may_attend(sg, arriving=True))):
             self.reset_will_activity(sg_id)
             return []
         activity = ACTIVITY_REGISTRY[activity_id](
             activity_id, self.time_manager.get_total_minutes()
         )
+        if isinstance(activity, BirdCare):
+            activity.action = activity.next_action(self.npc_manager.world)
+        if activity_id == 'nap':
+            activity.rest_percent = self.npc_manager.world.home_life.rest_percent(sg.location, activity.start_time)
         message = activity.on_start(sg)
         self.activities[sg_id] = activity
         if isinstance(activity, RefreshmentActivity):
@@ -267,11 +284,21 @@ class ActivityManager:
         activity = self.activities[sg.id]
         messages = []
         same_loc = MapManager.is_same_loc(player, sg)
+        before = activity.duration
         message = activity.tick(sg, minutes)
+        if before and activity.duration is not None and not getattr(activity, 'interrupted', False):
+            actual = min(minutes, before - activity.duration)
+            if actual > 0:
+                if isinstance(activity, Gathering):
+                    self.gatherings.segments.setdefault(sg.location['region'], {})[sg.id] = actual
+                else:
+                    self.npc_manager.social.record(activity.id, {sg.id: actual})
         if message and same_loc:
             messages.append(message)
         if activity.duration != 0:
             return messages
+        if isinstance(activity, HomeTask):
+            activity.complete(self.npc_manager.world, sg)
         message = activity.on_end(sg)
         if message and same_loc:
             messages.append(message)
@@ -317,6 +344,7 @@ class ActivityManager:
         """推进活动生命周期，仅向玩家显示同地点的文字。"""
         messages: list[str] = []
         if not tabletop_advanced:
+            self.chat_groups.record_time(minutes)
             tabletop_messages, _ = self.tabletop_groups.advance(player, minutes)
             messages.extend(tabletop_messages)
         for sg_id, activity in self.activities.items():
@@ -334,6 +362,7 @@ class ActivityManager:
                 self.newly_started.discard(sg_id)
                 continue
             messages.extend(self._tick_single(player, sg, minutes))
+        self.gatherings.finish_step()
         messages.extend(self.chat_groups.tick(player, minutes))
         return messages
 
@@ -352,6 +381,9 @@ class ActivityManager:
                 weights[activity_id] = 0.0
             else:
                 weights[activity_id] = max(0, activity_cls.get_weight(sg, hour))
+                if (weights[activity_id] and issubclass(activity_cls, HomeTask)
+                        and not activity_cls.ready(self.npc_manager.world, sg)):
+                    weights[activity_id] = 0
         # 明显饥饿时先解决正餐，避免新运动和洗浴与已有用餐动机竞争。
         if sg.hungry >= 240:
             for key in (*SPORT_IDS, 'home_bath', 'public_bath', 'sports_shower'):
@@ -372,6 +404,9 @@ class ActivityManager:
             weights["read"] *= 0.25
         if not self.can_chat(sg):
             weights["canteen_chat"] = 0
+        if weights['gathering'] and not self.gatherings.may_attend(sg):
+            weights['gathering'] = 0
+        apply_personality(sg, weights)
         last = self.last_activities.get(sg_id)
         # 旧版防重复机制：连续相同活动权重下降80%，但不阻断饥饿相关的取餐。
         if (
@@ -427,6 +462,10 @@ class ActivityManager:
                     })
             elif isinstance(activity, DailyActivity):
                 result[sg.id]["total_duration"] = activity.total_duration
+                if isinstance(activity, BirdCare):
+                    result[sg.id]['bird_action'] = activity.action
+                if activity.id == 'nap':
+                    result[sg.id]['rest_percent'] = activity.rest_percent
                 if isinstance(activity, Workout):
                     result[sg.id]["workout_growth"] = activity.growth_state()
                 if isinstance(activity, FoodActivity):
@@ -466,6 +505,12 @@ class ActivityManager:
 
             activity_id = entry.get("activity_id")
             duration = entry.get("duration")
+            if activity_id == 'gathering' and not self.gatherings.valid_snapshot(sg, entry, now):
+                activity_id = 'free'
+            if (isinstance(activity_id, str) and activity_id in ACTIVITY_REGISTRY
+                    and issubclass(ACTIVITY_REGISTRY[activity_id], HomeTask)
+                    and not ACTIVITY_REGISTRY[activity_id].valid_snapshot(sg, entry)):
+                activity_id = 'free'
             if (
                 isinstance(activity_id, str) and activity_id not in ("free", "canteen_chat", "tabletop")
                 and activity_id in ACTIVITY_REGISTRY
@@ -480,6 +525,10 @@ class ActivityManager:
                     total = entry.get("total_duration")
                     # 旧存档尚未结算进行中效果，剩余时长内发放完整效果。
                     activity.total_duration = total if type(total) is int and total >= duration else duration
+                    if isinstance(activity, BirdCare):
+                        activity.action = entry['bird_action']
+                    if activity.id == 'nap' and entry.get('rest_percent') in (90, 100, 110):
+                        activity.rest_percent = int(entry['rest_percent'])
                     if isinstance(activity, Workout):
                         activity.restore_growth_state(entry.get("workout_growth"))
                     if isinstance(activity, FoodActivity):

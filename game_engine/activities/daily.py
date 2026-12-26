@@ -228,6 +228,7 @@ class HomeEat(Eat):
 @register_activity("nap")
 class Nap(DailyActivity):
     """小憩活动类"""
+    rest_percent = 100
     loc_tags: ClassVar[list[str]] = ["HAVE_BED_LOC", "PUBLIC_NAP_LOC"]  # 有床或公共小憩地点的地点标签
     duration_minutes = (20, 45)  # 小憩持续时间(分钟)，区间随机
     activity_name = "小憩"  # 活动名称(用于文案)
@@ -243,7 +244,8 @@ class Nap(DailyActivity):
     def resource_totals(self, chara) -> tuple[int, int]:
         """按整轮档位计算体力、气力恢复量。"""
         tier = npc_nap_tier(chara.location['region'], chara.location['node'])
-        return npc_nap_totals(chara.get_max_stamina(), chara.get_max_energy(), tier)
+        stamina, energy = npc_nap_totals(chara.get_max_stamina(), chara.get_max_energy(), tier)
+        return stamina * self.rest_percent // 100, energy * self.rest_percent // 100
 
     @classmethod
     def get_weight(cls, sg: ShipGirl, hour: int | None = None) -> float:

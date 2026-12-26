@@ -10,3 +10,5 @@ from . import fishing
 from . import outing
 from . import nature
 from . import bathing
+from . import home_life
+from . import gathering

@@ -1,5 +1,6 @@
 import { openSecretarySelector } from './secretary_selector.js';
 import { openClaw } from './claw.js';
+import { isChallenge, openChallenge } from './challenges.js';
 import { openLeaveSelector } from './map_panel.js';
 import { openCollections } from './collections.js';
 import { hasKitchenMenu, openKitchenMenu } from './kitchen.js';
@@ -57,6 +58,7 @@ function makeCmdSpan(cmd, callbacks, type) {
         if (type === 'act' && selected !== callbacks.getSelectedNpc()) return;
         // 纯前端指令优先（不分 needs_target）
         if (cmd.frontend) {
+            if (isChallenge(cmd.key)) return openChallenge(cmd, callbacks);
             if (cmd.key === 'collections') {
                 return openCollections(callbacks);
             }
@@ -98,6 +100,15 @@ function makeCmdSpan(cmd, callbacks, type) {
             } finally {
                 span.removeAttribute('aria-busy');
             }
+        }
+        if (['stroll', 'stroll_together'].includes(cmd.key)) {
+            const options = await callbacks.getCmdOptions(cmd.key, cmd.needs_target ? selected : null);
+            if (!options?.length || selected !== callbacks.getSelectedNpc()) return callbacks.refresh();
+            callbacks.showFullscreenOptions(options, async option => {
+                if (option.key === 'return') return callbacks.refresh();
+                show_text_result(await callbacks.doCmd(cmd.key, option.value), callbacks);
+            }, '选择散步路线');
+            return;
         }
         // 餐饮和赠礼指令：拉取商品或礼物后走全屏选项幕
         if (['buy_refreshment', 'treat_refreshment', 'give_gift'].includes(cmd.key)) {

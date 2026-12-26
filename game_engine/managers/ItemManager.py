@@ -5,6 +5,7 @@ from game_engine.items import effect
 from game_engine.models.cooking import DISHES, QUALITY_NAMES
 from game_engine.models.player import Player
 from game_engine.models.presentation import MessageResult
+from game_engine.models.shop_stock import ShopStock
 
 if TYPE_CHECKING:
     from game_engine.managers.NpcManager import NpcManager
@@ -29,6 +30,7 @@ class ItemManager:
             }
         # 玩家的道具
         self.items: dict[str, int] = {}
+        self.shop_stock = ShopStock()
 
     def get_state(self):
         """返回道具管理器状态（仅包含持有数量 > 0 的道具）"""
@@ -71,6 +73,8 @@ class ItemManager:
         if type(num) is not int or num <= 0:
             return False, ['无效道具或数量']
         info = self.items_db[item_id]
+        if info.get('home_supply'):
+            return False, ['折叠伞在出行时自动生效' if item_id == 'umbrella' else '请通过对应的生活指令使用材料']
         if info.get('kitchen_supply'):
             return False, ['请通过做饭或泡茶使用食材']
         if info.get('prepared_meal'):
@@ -93,18 +97,31 @@ class ItemManager:
         effect_messages: list[str] = []
         effect_func = getattr(effect, item_id, None)
         if effect_func:
-            effect_messages += effect_func(target)
+            for _ in range(num if info.get('is_consumable') else 1):
+                effect_messages.extend(effect_func(target))
 
         return True, MessageResult([('narrative', mes_lst), ('item', effect_messages)], separate=False)
 
-    def buy_items(self, item_id: str, num: int=1):
-        """购买道具"""
-        if not isinstance(item_id, str) or type(num) is not int or num <= 0 or item_id not in self.get_shop_items():
+    def buy_items(self, item_id: str, num: int=1, offer_day: int | None = None):
+        """按成交时的店铺、日期、售价及库存复核，不足时不扣款。"""
+        if not isinstance(item_id, str) or type(num) is not int or num <= 0:
             return False, '商品或购买数量无效'
-        total_price = self.items_db[item_id]['price'] * num
+        info = self.get_shop_items().get(item_id)
+        if not info:
+            return False, '商品或购买数量无效'
+        if offer_day is not None and (type(offer_day) is not int or offer_day != info.get('offer_day')):
+            return False, '货架已更新，请重新确认价格'
+        if info.get('unavailable'):
+            return False, info['unavailable']
+        if 'stock' in info and num > info['stock']:
+            return False, f"库存不足，今日还剩{info['stock']}份"
+        total_price = info['price'] * num
         if self.player.get_money() >= total_price:
             self.player.set_money(self.player.get_money() - total_price)
-            self.gain_items(item_id, num)
+            if 'stock' in info:
+                self.shop_stock.record(item_id, num, info['offer_day'])
+            for product, count in info.get('bundle', {item_id: 1}).items():
+                self.gain_items(product, count * num)
             return True, '购买成功！'
         return False, f'资金不足：需要 {total_price}，当前 {self.player.money}'
 
@@ -121,7 +138,7 @@ class ItemManager:
         kitchen_open = shop == 'shop' and seller and seller.location == location and seller.is_working()
         available = {}
         for item_id, info in self.items_db.items():
-            if info.get('prepared_meal') or (info.get('kitchen_supply') and not kitchen_open):
+            if info.get('prepared_meal') or ((info.get('kitchen_supply') or info.get('home_supply')) and not kitchen_open):
                 continue
             if shop in ('gift_shop', 'flower_shop'):
                 if info.get('shop') != shop:
@@ -129,7 +146,8 @@ class ItemManager:
             elif info.get('gift'):
                 continue
             # 不依赖 HTTP 接口序列化后字典键的顺序，普通和精选材料始终相邻。
-            available[item_id] = {**info, 'owned': self.items.get(item_id, 0), 'order': len(available)}
+            offer = self.shop_stock.offer(item_id, info, self.npc_manager.world) if info.get('home_supply') else {}
+            available[item_id] = {**info, **offer, 'owned': self.items.get(item_id, 0), 'order': len(available)}
         return available
 
     def get_item_name_by_id(self, item_id: str):

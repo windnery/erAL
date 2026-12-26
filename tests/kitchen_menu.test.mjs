@@ -4,7 +4,7 @@
  */
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { openKitchenMenu } from '../frontend/js/ui/kitchen.js';
+import { hasKitchenMenu, openKitchenMenu } from '../frontend/js/ui/kitchen.js';
 
 // 创建带记录的回调；options 为固定返回值。
 function makeCallbacks({ selectedTarget = null, selectedNpc = null, options = [], switchTarget = false } = {}) {
@@ -35,6 +35,28 @@ async function click(record, predicate) {
     assert.ok(choice, '未找到可点击选项');
     await record.last.onSelect(choice);
 }
+
+test('生活菜单能保留选中对象执行独自手作，园艺只提交有效选项', async () => {
+    const options = [
+        { key: 'shelf', value: { action: 'shelf' }, disabled: true },
+        { key: 'water', value: { action: 'water' } },
+        { key: 'return' },
+    ];
+    for (const key of ['handcraft', 'clean_room', 'care_guest', 'garden_together', 'reading', 'animal_care']) {
+        assert.ok(hasKitchenMenu(key));
+    }
+    const solo = makeCallbacks({ selectedNpc: 'Z23', options });
+    await openKitchenMenu({ key: 'handcraft', needs_target: false }, solo.callbacks);
+    await click(solo.record, row => row.key === 'shelf');
+    assert.deepEqual(solo.record.doCmd, []);
+    await click(solo.record, row => row.key === 'return');
+    assert.equal(solo.record.refresh, 1);
+    const both = makeCallbacks({ selectedNpc: 'Z23', selectedTarget: { id: 'Z23' }, options });
+    await openKitchenMenu({ key: 'garden_together', needs_target: true, npc_id: 'Z23' }, both.callbacks);
+    await click(both.record, row => row.key === 'water');
+    assert.deepEqual(both.record.getOptions, [['garden_together', 'Z23']]);
+    assert.deepEqual(both.record.doCmd, [['garden_together', { action: 'water' }]]);
+});
 
 test('无菜单时吃饭按原有方式执行，做饭不执行', async () => {
     const solo = makeCallbacks();

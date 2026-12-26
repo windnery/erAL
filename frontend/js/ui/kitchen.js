@@ -1,10 +1,16 @@
 import { showGuestPicker } from './guest_picker.js';
 
-// 料理和泡茶共用全屏文字菜单。人数配置只影响自制餐点，普通用餐保持原有行为。
+// 料理、泡茶和生活指令共用全屏文字菜单。人数配置只影响自制餐点。
 const labels = {
     cook: '选择菜谱', cook_together: '选择菜谱',
     brew_tea: '选择茶饮', brew_tea_together: '选择茶饮',
     eat: '选择餐点', eat_together: '选择餐点',
+    clean_room: '房间整洁度', clean_room_together: '房间整洁度',
+    garden: '园艺', garden_together: '园艺',
+    reading: '选书阅读', reading_together: '选书阅读',
+    animal_care: '公园动物角', animal_care_together: '公园动物角',
+    care_guest: '照料', handcraft: '手作与布置',
+    window_shop: '逛街', window_shop_together: '逛街', feed_snack: '选择点心',
 };
 
 export function hasKitchenMenu(key) {
@@ -12,10 +18,11 @@ export function hasKitchenMenu(key) {
 }
 
 export async function openKitchenMenu(cmd, callbacks) {
+    const selected = callbacks.getSelectedNpc() ?? null;
     const target = cmd.needs_target ? callbacks.getSelectedTarget() : null;
     if (cmd.needs_target && target?.id !== cmd.npc_id) return callbacks.refresh();
     const options = await callbacks.getCmdOptions(cmd.key, target?.id ?? null);
-    const current = () => (callbacks.getSelectedNpc() ?? null) === (target?.id ?? null);
+    const current = () => (callbacks.getSelectedNpc() ?? null) === selected;
     let submitted = false;
     async function submit(value) {
         if (submitted) return;
@@ -36,7 +43,12 @@ export async function openKitchenMenu(cmd, callbacks) {
         if (cmd.key === 'eat' || cmd.key === 'eat_together') return submit(target?.id ?? null);
         return callbacks.refresh();
     }
-    let title = labels[cmd.key] + (target ? '　与' + target.name + '一起' : '');
+    let title = labels[cmd.key];
+    if (target) {
+        if (cmd.key === 'care_guest') title += target.name;
+        else if (cmd.key === 'feed_snack') title = '给' + target.name + '选择点心';
+        else title += '　与' + target.name + '一起';
+    }
     if (cmd.key.startsWith('cook') || cmd.key.startsWith('brew_tea')) {
         const lack = options.some(row => row.missing);
         if (lack) title += '　可在不知火商店采购';

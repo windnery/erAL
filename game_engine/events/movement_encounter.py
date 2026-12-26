@@ -42,9 +42,7 @@ class MovementEncounterEvent(BaseEvent):
         npcs = [
             sg
             for sg in world.npc_manager.get_npcs_at(cur_region, cur_node)
-            if not sg.is_following()
-            and not sg.is_sleeping()
-            and not sg.cflag.get("unconscious", False)
+            if world.movement_manager._is_available_for_encounter(sg)
         ]
         return bool(npcs)
 
@@ -60,9 +58,7 @@ class MovementEncounterEvent(BaseEvent):
         npcs = [
             sg
             for sg in world.npc_manager.get_npcs_at(cur_region, cur_node)
-            if not sg.is_following()
-            and not sg.is_sleeping()
-            and not sg.cflag.get("unconscious", False)
+            if world.movement_manager._is_available_for_encounter(sg)
         ]
         if not npcs:
             return False

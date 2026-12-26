@@ -178,6 +178,8 @@ class Recorder:
         if error:
             raise ValueError(error)
         before = json.loads(encoded)
+        if self.world.npc_manager.social.serialize() != before['data']['npc_social']:
+            self.problems.append(f'{_clock(self.world)} 读档后共同活动或交往分钟发生变化')
         restored = json.loads(json.dumps(self.world.activity_manager.serialize()))
         for key, entry in before['data']['activities'].items():
             npc = self.world.npc_manager.shipgirls[key]
@@ -197,9 +199,14 @@ class Recorder:
 
     def report(self, days, seed, step):
         world = self.world
+        social = world.npc_manager.social
+        actual = Counter()
+        for times in social.activity_minutes.values():
+            actual.update(times)
         rooms = {f'{world.map_manager.get_region_name(r)} · {world.map_manager.get_node_name(r, n)}': count
                  for (r, n), count in self.crowd.most_common(8)}
         actors = {key: {'name': world.npc_manager.shipgirls[key].name,
+                        'activity_minutes': dict(social.activity_minutes.get(key, {})),
                         'minutes': {s: v for (k, s), v in self.focus_time.items() if k == key}}
                   for key in sorted(self.focus)}
         return {
@@ -208,6 +215,7 @@ class Recorder:
             'characters': len(world.npc_manager.shipgirls), 'checkpoints': self.checkpoints,
             'rolls': dict(self.rolls), 'observed_starts': dict(self.started),
             'state_minutes': dict(self.time), 'region_minutes': dict(self.regions),
+            'activity_minutes': dict(actual), 'shared_minutes': social.serialize()['pairs'],
             'room_peaks': rooms, 'hunger_over_480': dict(self.late.most_common()),
             'hungry_states': dict(self.late_states), 'focus': actors, 'events': self.events,
             'work_meal_minutes': dict(self.duty_meals),
@@ -269,6 +277,8 @@ def show(report):
         print(_label(key), report['rolls'].get(key, 0), report['observed_starts'].get(key, 0),
               report['state_minutes'].get(key, 0), sep='　')
     print('房间峰值人数', _summary(report['room_peaks']))
+    print('实际活动人分钟（按结算）', _summary(report['activity_minutes'], _label))
+    print('实际共同活动的角色组合', len(report['shared_minutes']))
     print('在岗用餐采样分钟', _summary(report['work_meal_minutes'], lambda key: NpcManager.shipgirls_db[key]['name']))
     print('饥饿超过 480 的人分钟', sum(report['hunger_over_480'].values()), _summary(report['hungry_states'], _label))
     top = dict(list(report['hunger_over_480'].items())[:8])

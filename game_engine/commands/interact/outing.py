@@ -4,7 +4,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from game_engine.activities.nature import NatureWatch, record_sightings
-from game_engine.activities.outing import OUTINGS, Karaoke, Outing
+from game_engine.activities.outing import OUTINGS, Instrument, Karaoke, Outing
 from game_engine.activities.outing_conditions import outing_restriction
 from game_engine.commands._common import favor_trust_proc, new_source, source_proc
 from game_engine.data_pipeline.common_src_modify import command_source
@@ -65,7 +65,7 @@ def _participate(world: World, activity: Outing, npc: ShipGirl | None = None):
         who += "独自"
     ctx.say(f"{who}{activity.activity_name}{activity.detail()}。")
     _apply_resources(ctx, *activity.resource_delta(world.player, 0, minutes))
-    if isinstance(activity, Karaoke):
+    if isinstance(activity, (Karaoke, Instrument)):
         with world.npc_manager.observe_room(minutes) as audience:
             ctx.advance_time(minutes)
     else:
@@ -76,7 +76,9 @@ def _participate(world: World, activity: Outing, npc: ShipGirl | None = None):
         _, message = practice(world.player, activity.practice_skill, minutes)
         ctx.say_exp(message)
     _settle_source(ctx, world.player, activity, minutes)
-    if isinstance(activity, Karaoke):
+    if isinstance(activity, Instrument):
+        ctx.say_block('exp', world.collection.repertoire.play(activity.piece(), minutes))
+    if isinstance(activity, (Karaoke, Instrument)):
         # 合唱对象也在同一份名单中，旁听不影响原活动、资源消耗或日程。
         for sg_id, heard in audience.items():
             if heard > 0:
@@ -122,6 +124,27 @@ def register_outing(key: str, cls: type[Outing]) -> None:
         if npc is None or not can_together(world, npc):
             return []
         return _participate(world, world.activity_manager.activities[npc.id], npc)
+
+
+def can_listen(world, npc):
+    return (not world.is_training() and is_activity_location(world.player, Instrument)
+            and _joinable(world, npc, 'instrument') and world.player.get_stamina() > 100)
+
+
+@register_cmd('listen_instrument', '旁听演奏', '日常', can=can_listen)
+def listen_instrument(world, option):
+    npc = world.npc_manager.shipgirls.get(option)
+    if not npc or not can_listen(world, npc):
+        return []
+    ctx = CommandContext(world)
+    activity = world.activity_manager.activities[npc.id]
+    minutes = activity.duration
+    ctx.say(f'旁听{npc.name}的演奏{activity.detail()}，还剩{minutes}分钟。')
+    ctx.advance_time(minutes)
+    source = new_source({'happiness_source': 2 * minutes})
+    ctx.say_source(source, world.player.name)
+    source_proc(source, world.player, world.player, ctx)
+    return ctx.result()
 
 
 for _key, _cls in OUTINGS.items():

@@ -91,6 +91,8 @@ def tabletop(world: World, option: str | dict):
         who = '、'.join([npc.name, *guests])
         ctx.say(f'{player.name}和{who}开始玩桌游。')
     say_chara_line(npc, ctx, 'tabletop')
+    started = world.time_manager.get_total_minutes()
+    venue = world.map_manager.get_current_loc(player)
     try:
         ctx.advance_time(group.duration)
     finally:
@@ -100,6 +102,10 @@ def tabletop(world: World, option: str | dict):
         ctx.say('桌游提前结束。')
     if not group.player_minutes:
         return ctx.result()
+    people = '、'.join(f'{world.npc_manager.shipgirls[sid].name} {minutes}分'
+                      for sid, minutes in group.shared_minutes.items() if minutes > 0)
+    world.time_manager.journal.record(started, 'action:tabletop', venue,
+                                      f'桌游 {group.player_minutes} 分钟 · {people}')
 
     # 玩家只支付实际参与的时间，组管理器已分别结算每位舰娘的消耗与完成心情。
     ctx.consume(energy=group.player_minutes * TABLETOP_ENERGY_PER_MINUTE)

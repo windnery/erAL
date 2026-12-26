@@ -23,5 +23,8 @@
   "yorktown": {"seaside": {"viewpoint": 2.3}},
   "akagi": {"public_bath": {"bath_pool": 2.35}},
   "eldridge": {"public_bath": {"bath_pool": 1.9}},
-  "achilles": {"park": {"pavilion": 1.85}}
+  "achilles": {"park": {"pavilion": 1.85}},
+  "lexington": {"entertainment_center": {"karaoke": 2.3}},
+  "langley": {"library": {"reading_room": 1.8}},
+  "bogue": {"sports_area": {"sports_field": 2.3}}
 }

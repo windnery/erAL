@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING
 
 from game_engine.commands._common import global_can, favor_trust_proc, source_proc
 from game_engine.data_pipeline.common_src_modify import talk_source
+from game_engine.models.social_scene import may_interact
 from ...data_pipeline.exp_calc import exp_calc
 from ...models.shipgirl import ShipGirl
 
@@ -22,6 +23,8 @@ def can(world: World, npc: ShipGirl):
     """执行判定"""
     # 通用判定
     if not global_can(world.player, npc):
+        return False
+    if not may_interact(world, npc):
         return False
     # 会话疲劳判定 如果不是喜欢以上或恋人且已疲劳
     if npc.is_talk_fatigue and npc.get_talent_value('relationship') < 2 and not npc.has_talent('lover'):

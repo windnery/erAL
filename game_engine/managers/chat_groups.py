@@ -7,6 +7,7 @@ from game_engine.activities.daily import CanteenChat
 from game_engine.managers.MapManager import MapManager
 from game_engine.models.activity_route import is_activity_location
 from game_engine.models.player import Player
+from game_engine.models.schedule import first_schedule_offset
 from game_engine.models.shipgirl import ShipGirl
 
 if TYPE_CHECKING:
@@ -104,9 +105,10 @@ class ChatGroups:
             initial_partners = [
                 other for other in partners if self.manager.will_activities[other.id] == "canteen_chat"
             ]
-            # 没有同类候选时退而求其次，只取第一个空闲伙伴
+            # 没有同类候选时找一名空闲伙伴，优先选择熟人。
             if not initial_partners and partners:
-                initial_partners = [partners[0]]
+                social = self.manager.npc_manager.social
+                initial_partners = [max(partners, key=lambda other: social.partner_order(sg, other))]
             if not initial_partners:
                 self.manager.reset_will_activity(sg_id)
                 return []
@@ -148,6 +150,23 @@ class ChatGroups:
         if len(members) < 2 or not any(member.id == sg.id for member in members):
             return ""
         return group.describe([member.name for member in members])
+
+    def record_time(self, minutes: int):
+        """日程接管之前先计算聊天重叠时间，离场后不足两人就停止累计。"""
+        if minutes <= 0:
+            return
+        nm = self.manager.npc_manager
+        start = self.manager.time_manager.get_total_minutes() - minutes
+        groups = {a for a in self.manager.activities.values() if isinstance(a, CanteenChat)}
+        for group in groups:
+            limit = min(minutes, group.duration)
+            available = {}
+            for sg in self.active_members(group):
+                offset = first_schedule_offset(sg, nm.shipgirls_db[sg.id]['location'], start, limit)
+                available[sg.id] = limit if offset is None else offset
+            if len(available) >= 2:
+                end = sorted(available.values())[-2]
+                nm.social.record('canteen_chat', {sid: min(t, end) for sid, t in available.items()})
 
     def tick(self, player: Player, minutes: int) -> list[str]:
         """每组只推进一次剩余时间，结束时分别结算有效成员。"""

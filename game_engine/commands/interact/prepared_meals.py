@@ -92,6 +92,7 @@ def serve_dish(world, option, target):
         ctx.advance_time(minutes)
     # 开餐前已核实所有人的全程日程，席位固定，只统计实际领取餐食的参与者。
     extra_guest_minutes = max(0, len(people) - 2) * minutes
+    world.npc_manager.social.record('eat', {guest.id: minutes for guest in guests})
     for chara in people:
         chara.hungry = 0
         if chara is not world.player:

@@ -11,6 +11,7 @@ from game_engine.commands._common import global_can
 from game_engine.managers import ACTIVITY_REGISTRY
 from game_engine.managers.MapManager import MapManager
 from game_engine.models.schedule import first_schedule_offset
+from game_engine.models.social_scene import PRIVATE_ACTIVITIES
 
 if TYPE_CHECKING:
     from game_engine.models.shipgirl import ShipGirl
@@ -20,9 +21,51 @@ if TYPE_CHECKING:
 # 保留原有共同指令的执行、口上及冷却键，只合并玩家看见的入口。
 INVITABLE = frozenset((*OUTINGS, 'nature_watch', 'workout', 'sea_watch', 'arcade', 'fishing', 'eat'))
 PAIRED = {key: key + '_together' for key in INVITABLE}
-PAIRED.update(work='work_together', claw_machine='claw_together',
+PAIRED.update(work='work_together', claw_machine='claw_together', stroll='stroll_together',
+              ring_toss='ring_toss_together', stone_stack='stone_stack_together',
+              clean_room='clean_room_together', garden='garden_together',
+              window_shop='window_shop_together',
+              animal_care='animal_care_together', reading='reading_together',
               cook='cook_together', brew_tea='brew_tea_together')
 SOLO_KEY = {joint: solo for solo, joint in PAIRED.items()}
+
+
+def participation_hint(world, npc) -> str:
+    """角色面板使用真实指令条件，展示当前是否可参加及参与效果。"""
+    manager = world.activity_manager
+    activity = manager.activities.get(npc.id)
+    if npc.is_sleeping():
+        return '正在睡觉，暂不打扰。'
+    if npc.cflag.get('unconscious'):
+        return '失去意识，暂时无法互动。'
+    if npc.id in manager.scheduled or npc.is_working():
+        return '当前有固定日程，不能加入。'
+    if activity is None or activity.id == 'free':
+        if npc.move_steps:
+            return f"正在赶路，还需{sum(step['time'] for step in npc.move_steps)}分钟。"
+        return '当前没有进行中的自由活动。'
+    name = getattr(activity, 'activity_name', '') or '活动'
+    label = f'{name}还剩{activity.duration}分钟。'
+    if activity.id in PRIVATE_ACTIVITIES:
+        return label + '正在独处，暂不聊天或加入。'
+    if activity.id.startswith('refreshment_'):
+        return label + '自主消费期间不能加入。'
+    if activity.id == 'gathering':
+        return label + ('可直接参加，每分钟恢复2点气力。' if manager.gatherings.player_round()
+                        else '需要至少一名参与者能留到本场结束。')
+    if activity.id == 'tabletop':
+        return label + ('可加入，最多8人，每分钟消耗1点气力。' if manager.tabletop_groups.can_player_play(npc)
+                        else '需要空位、足够气力及共同时间。')
+    key = 'eat' if activity.id == 'home_eat' else activity.id
+    can = REGISTER_CAN.get(key + '_together')
+    if not can:
+        return label + '本项活动不能中途加入。'
+    if not can(world, npc):
+        return label + '当前不满足同室、日程、体力或活动条件。'
+    if key in OUTINGS or key == 'nature_watch':
+        stamina, energy = activity.resource_delta(world.player, 0, activity.duration)
+        return label + f'可加入，剩余时段体力{stamina:+d}，气力{energy:+d}。'
+    return label + '可加入，只结算剩余时段。'
 
 
 def available_companion(world: World, npc: ShipGirl, minutes: int) -> bool:

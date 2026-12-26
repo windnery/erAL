@@ -12,6 +12,7 @@ def open_your_eyes(world: World, option=None):
     world.menu_active = False
     # 开局作息调度
     world.npc_manager.update_positions(0, world.map_manager, world.player)
+    world.juus_manager.social.morning_report()
     return []
 
 

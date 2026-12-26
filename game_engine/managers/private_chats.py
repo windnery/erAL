@@ -130,7 +130,8 @@ class PrivateChats:
             return False
         if player.location == sg.location:
             return True
-        path = mm.find_path(player.location['region'], player.location['node'], sg.location['region'], sg.location['node'])
+        path = mm.find_path(player.location['region'], player.location['node'], sg.location['region'], sg.location['node'],
+                            umbrella=self.world.item_manager.has_item('umbrella'))
         if not path or any(nm.locked_home_owner(player, step['region'], step['node'], True) for step in path):
             return False
         duration = sum(step['time'] for step in path)

@@ -1,11 +1,14 @@
 from game_engine.activities.outing import Cinema
+from game_engine.activities.gathering import meeting_schedule
 from game_engine.dialogue import get_scene
 from game_engine.managers.MapManager import MapManager
 from game_engine.managers.NpcManager import NpcManager
 from game_engine.models.activity_progress import summarize_progress
 from game_engine.models.player import Player
+from game_engine.models.port_journal import PortJournal
+from game_engine.models.social_scene import may_interact
 from game_engine.models.port_calendar import (
-    MONTH_DAYS, WARNINGS, daily_weather, date_summary, forecast, port_date,
+    MONTH_DAYS, WARNINGS, daily_weather, date_summary, festival_schedule, forecast, port_date,
 )
 from game_engine.utils.text_color import c_chara, c_dialogue, c_loc
 
@@ -19,6 +22,7 @@ class TimeManager:
         self.hour = 7
         self.minute = 0
         self.calendar_notes: dict[int, str] = {}
+        self.journal = PortJournal()
         self.player = player
         self.npc_manager = npc_manager
         self.map_manager = map_manager
@@ -71,6 +75,8 @@ class TimeManager:
         first = day - date.date + 1
         dates = [date_summary(d, self.calendar_notes)
                  for d in range(first, first + MONTH_DAYS[date.month - 1])]
+        for item in dates:
+            item['has_records'] = bool(self.journal.days.get(item['day']))
         wake = self.player.wake_time
         schedule = [f"{wake['hour']:02d}:{wake['minute']:02d} 指挥官起床"]
         # 只展示公开的固定班次，不泄漏角色的私人安排或把临时到场误认为排班。
@@ -83,8 +89,11 @@ class TimeManager:
         # 电影依据开始日期轮换，翻看未来排片不创建预约或消耗游戏时间。
         film = Cinema('cinema', (day - 1) * 1440)
         schedule.append(f'全天 电影院 · {film.detail()}')
+        schedule.extend(meeting_schedule(day, self.map_manager))
+        schedule.extend(festival_schedule(day))
         return {
             'today': self.day, 'selected': day, 'dates': dates, 'schedule': sorted(schedule),
+            'journal': list(self.journal.days.get(day, ())),
             'forecast': [forecast(self.day), forecast(self.day + 1)],
         }
 
@@ -193,9 +202,9 @@ class TimeManager:
 
         # encounter 事件
         for sg_id, name in after.items():
-            # if sg_id in before:
-            #     continue  # 已经在这里的舰娘不触发 encounter
             sg = self.npc_manager.get_npc_by_id(sg_id)
+            if not may_interact(self.npc_manager.world, sg):
+                continue
             if player_move and not sg.is_following():
                 # 未跟随
                 events.append(f'在目的地遇到了{c_chara(name, sg.color)}。')

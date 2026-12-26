@@ -126,5 +126,43 @@
   "tea_milk": {
     "name": "奶茶茶包", "is_consumable": true, "is_usable": false, "kitchen_supply": true,
     "desc": "奶茶茶包，每份可泡一杯奶茶。", "price": 18
+  },
+  "umbrella": {
+    "name": "折叠伞", "is_consumable": false, "is_usable": false, "home_supply": true,
+    "desc": "雨天出行时自动使用，携带多把不叠加。", "price": 120
+  },
+  "vegetable_seed": {
+    "name": "时蔬种子", "is_consumable": true, "is_usable": false, "home_supply": true,
+    "desc": "在指挥官家客厅或公园花园通过园艺种植，累计生长12小时后可采收时蔬。", "price": 8
+  },
+  "rose_seedling": {
+    "name": "玫瑰幼苗", "is_consumable": true, "is_usable": false, "home_supply": true,
+    "desc": "在指挥官家客厅或公园花园通过园艺种植，累计生长24小时后可采收玫瑰。", "price": 30
+  },
+  "fertilizer": {
+    "name": "园艺肥料", "is_consumable": true, "is_usable": false, "home_supply": true,
+    "desc": "通过园艺为未成熟的植物施肥一次，采收时多收一份。", "price": 8
+  },
+  "bird_feed": {
+    "name": "鸟粮", "is_consumable": true, "is_usable": false, "home_supply": true,
+    "desc": "在公园草坪的动物角给小鸟喂食，每天可喂一次。", "price": 6
+  },
+  "craft_kit": {
+    "name": "手作材料包", "is_consumable": true, "is_usable": false, "home_supply": true,
+    "desc": "内含布料、木料与包装材料。在指挥官家客厅通过手作制作礼物、护理包和家具。", "price": 35
+  },
+  "care_kit": {
+    "name": "护理包", "is_consumable": true, "is_usable": false, "home_supply": true,
+    "desc": "选中同室休养或疲惫的舰娘后，通过照料为她恢复体力和气力。", "price": 55
+  },
+  "festival_tea_box": {
+    "name": "假日茶点礼盒", "is_consumable": false, "is_usable": false, "home_supply": true,
+    "desc": "周末和节日限定，购买后直接入袋红茶茶叶2份、奶茶茶包2份。", "price": 50,
+    "bundle": {"tea_black": 2, "tea_milk": 2}
+  },
+  "craft_box": {
+    "name": "熟练手作套装", "is_consumable": false, "is_usable": false, "home_supply": true,
+    "desc": "手作达到1级后供应，购买后直接入袋手作材料包4份。", "price": 110,
+    "bundle": {"craft_kit": 4}
   }
 }

@@ -78,7 +78,12 @@ class TrainManager:
             return None
 
         # 每种持续指令只保留一条；当前训练的参与者集合是统一的，重复登记没有额外语义。
-        if self.has_continuous_cmd(command_key):
+        if not REGISTER_CONTINUOUS.get(command_key) or self.has_continuous_cmd(command_key):
+            return None
+        # 同一人不能重复占用槽位，换侧后旧的操作也不能重新登记。
+        if (not actor_ids or not target_ids or len(set(actor_ids + target_ids)) != len(actor_ids) + len(target_ids)
+                or not set(actor_ids).issubset(self.train.actors)
+                or not set(target_ids).issubset(self.train.targets)):
             return None
 
         command_name = REGISTER_CMD_NAME.get(command_key, command_key)
@@ -194,11 +199,11 @@ class TrainManager:
         region = self.world.player.location['region']
         node = self.world.player.location['node']
         self.train = Train({'region': region, 'node': node}, self.world.player)
-        self.train.participants = participants
+        self.train.participants = list(dict.fromkeys(participants))
         # 默认分侧：玩家为调教者，其余为被调教者（之后可经 toggle_actor/toggle_target 动态调整）
-        self.train.actors = [p for p in participants if p == PLAYER_ID]
-        self.train.targets = [p for p in participants if p != PLAYER_ID]
-        self.train.initiative = initiative
+        self.train.actors = [p for p in self.train.participants if p == PLAYER_ID]
+        self.train.targets = [p for p in self.train.participants if p != PLAYER_ID]
+        self.train.initiative = dict(initiative)
         self.train.leader = leader
 
     def end_train(self):

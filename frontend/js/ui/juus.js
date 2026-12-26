@@ -4,6 +4,7 @@
 import { call } from '../api.js';
 import { showToast } from './daily_shop.js';
 import { renderPrivateChat } from './juus_chat.js';
+import { renderSocialFeed } from './juus_social.js';
 
 const FACTIONS = [
     { key: 'all', label: '[全部]' },
@@ -23,6 +24,12 @@ let callbacksRef = null;
 let viewMode = 'detail';
 let fetchRevision = 0;
 let viewRevision = 0;
+let socialUnread = {};
+const socialTabs = { group: '群聊', moments: '朋友圈', briefing: '晨报' };
+
+function tabLabel(key) {
+    return '[' + socialTabs[key] + (socialUnread[key] ? ' ' + socialUnread[key] : '') + ']';
+}
 
 export async function openJuus(callbacks) {
     callbacksRef = callbacks;
@@ -56,14 +63,17 @@ export function closeJuus() {
 async function fetchAndRenderContacts(preserveSelection = true) {
     const revision = ++fetchRevision;
     let list;
+    let unread = {};
     try {
         list = await call('juus_manager', 'get_contacts_list') || [];
+        unread = await call('juus_manager', 'get_social_unread').catch(() => ({}));
     } catch (e) {
         console.error('获取通讯录失败:', e);
         list = [];
     }
     if (revision !== fetchRevision || document.getElementById('juus_screen').style.display === 'none') return;
     contactsList = list;
+    socialUnread = unread || {};
 
     if (!preserveSelection) selectedContactId = null;
     renderJuusPad();
@@ -119,15 +129,15 @@ function renderJuusPad() {
     chatTab.onclick = () => changeView('chat');
     tabs.appendChild(chatTab);
 
-    const groupTab = document.createElement('span');
-    groupTab.className = 'juus-tab-btn disabled';
-    groupTab.textContent = '[群聊 (开发中)]';
-    tabs.appendChild(groupTab);
-
-    const momentsTab = document.createElement('span');
-    momentsTab.className = 'juus-tab-btn disabled';
-    momentsTab.textContent = '[朋友圈 (开发中)]';
-    tabs.appendChild(momentsTab);
+    for (const key of Object.keys(socialTabs)) {
+        const tab = document.createElement('button');
+        tab.type = 'button';
+        tab.className = 'juus-tab-btn' + (viewMode === key ? ' active' : '');
+        tab.textContent = tabLabel(key);
+        tab.dataset.social = key;
+        tab.onclick = () => changeView(key);
+        tabs.appendChild(tab);
+    }
 
     header.appendChild(tabs);
 
@@ -142,6 +152,21 @@ function renderJuusPad() {
     // 2. 主体双栏区域
     const body = document.createElement('div');
     body.className = 'juus-body';
+    if (Object.hasOwn(socialTabs, viewMode)) {
+        pad.appendChild(body);
+        container.appendChild(pad);
+        const revision = ++viewRevision;
+        renderSocialFeed(body, viewMode, {
+            current: () => revision === viewRevision && body.isConnected,
+            updateUnread: counts => {
+                socialUnread = counts;
+                for (const tab of tabs.querySelectorAll('[data-social]')) {
+                    tab.textContent = tabLabel(tab.dataset.social);
+                }
+            },
+        });
+        return;
+    }
 
     // 左侧通讯录
     const filtered = filterContacts(contactsList, filters);

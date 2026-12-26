@@ -12,6 +12,7 @@ SKY_WEATHER = {
     'stargaze': ('晴',),
 }
 LIMITED_OUTINGS = tuple(OUTINGS[key] for key in SKY_WEATHER) + (NatureWatch,)
+SEASONAL = {'beachcombing': ('夏', ('晴', '多云')), 'snowman': ('冬', ('雪',))}
 OUTDOOR = (*SKY_WEATHER, 'nature_watch', 'fishing', 'sea_watch', 'basketball', 'tennis')
 INDOOR = ('read', 'cinema', 'karaoke', 'arcade', 'tabletop')
 WEATHER_WEIGHTS = {
@@ -31,6 +32,10 @@ SEASON_WEIGHTS = {
 
 def outing_restriction(key: str, chara, clock) -> str:
     """玩家、邀请和舰娘候选共用同一套条件。不替代原来的时段与体力要求。"""
+    if key in SEASONAL:
+        season, allowed = SEASONAL[key]
+        if clock.season != season or clock.weather not in allowed:
+            return f"{OUTINGS[key].activity_name}仅限{season}季的{'或'.join(allowed)}天"
     allowed = SKY_WEATHER.get(key)
     if allowed and clock.weather not in allowed:
         conditions = '或'.join('晴天' if weather == '晴' else weather for weather in allowed)
@@ -50,12 +55,20 @@ def outing_notice(player, clock) -> str:
             reason = outing_restriction(cls.key, player, clock)
             if reason:
                 notes.append(reason)
+    for key, (season, _) in SEASONAL.items():
+        cls = OUTINGS[key]
+        if clock.season == season and cls.active_at(clock.hour) and is_activity_location(player, cls):
+            if reason := outing_restriction(key, player, clock):
+                notes.append(reason)
     return '，'.join(notes) + '。' if notes else ''
 
 
 def adjust_outing_weights(weights: dict[str, float], sg, clock) -> None:
     """在已有偏好、地点、饥饿和冷却等修正后调整相对权重，禁止项保持为零。"""
     outdoor, indoor = WEATHER_WEIGHTS[clock.weather]
+    for key in SEASONAL:
+        if weights[key] and outing_restriction(key, sg, clock):
+            weights[key] = 0
     for key in OUTDOOR:
         if weights[key] > 0:
             weights[key] *= 0 if outing_restriction(key, sg, clock) else outdoor

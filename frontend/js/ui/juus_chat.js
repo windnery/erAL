@@ -1,14 +1,14 @@
 import { call } from '../api.js';
 import { showToast } from './daily_shop.js';
 
-function getTimeLabel(totalMinutes) {
+export function getTimeLabel(totalMinutes) {
     const day = Math.floor(totalMinutes / 1440) + 1;
     const hour = Math.floor(totalMinutes % 1440 / 60);
     const minute = totalMinutes % 60;
     return `第${day}日 ${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
 }
 
-function makeAction(label, handler, disabled = false) {
+export function makeAction(label, handler, disabled = false) {
     const action = document.createElement('button');
     action.type = 'button';
     action.className = 'juus-chat-action';

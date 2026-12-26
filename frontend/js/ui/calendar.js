@@ -72,8 +72,9 @@ function monthView(data, select) {
         if (item.day === data.today) cell.setAttribute('aria-current', 'date');
         if (item.festival) cell.append(element('span', 'calendar-festival', '◆'));
         if (item.note) cell.append(element('span', 'calendar-marker', '●'));
+        if (item.has_records) cell.className += ' has-records';
         cell.title = [item.date, item.weekday, item.day === data.today && '今天',
-            item.festival, item.note].filter(Boolean).join('　');
+            item.festival, item.note, item.has_records && '有日记'].filter(Boolean).join('　');
         cell.setAttribute('aria-label', cell.title);
         cell.setAttribute('aria-pressed', String(isSelected));
         cell.tabIndex = isSelected ? 0 : -1;
@@ -86,7 +87,8 @@ function monthView(data, select) {
         grid.append(cell);
     });
     const legend = element('div', 'calendar-legend', '方框为今天　');
-    legend.append(element('span', 'calendar-festival', '◆ 节日'), element('span', 'calendar-marker', '● 备忘'));
+    legend.append(element('span', 'calendar-festival', '◆ 节日'), element('span', 'calendar-marker', '● 备忘'),
+        element('span', 'calendar-record-key', '蓝线为日记'));
     month.append(nav, grid, legend);
     return month;
 }
@@ -212,6 +214,12 @@ export async function openCalendar(onTodayNote) {
         update();
         actions.append(counter, save, undo, clear);
         details.append(title, note, actions, schedule);
+        if (data.journal?.length) {
+            const diary = element('section', 'calendar-schedule calendar-journal');
+            diary.append(element('h3', '', '指挥官日记'));
+            for (const line of data.journal) diary.append(element('div', '', line));
+            details.append(diary);
+        }
         content.replaceChildren(monthView(data, select), details, forecastView(data.forecast, data.today));
     }
     await select(0);

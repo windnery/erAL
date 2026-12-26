@@ -1,7 +1,9 @@
 from config.attr_defs import ATTR_DEFS
+from config.mood_config import MOOD_GOOD
 from config.cflag_config import NOT_MAPPING
 from config.palam_config import PALAM_LV
 from game_engine.activities.outing_conditions import outing_notice
+from game_engine.commands.interact.participation import participation_hint
 from game_engine.data_pipeline.abl.abl_lv_check import abl_lv_process
 from game_engine.data_pipeline.juel.juel_calc import juel_calc
 from game_engine.data_pipeline.mood.mood_calc import roll_daily_mood
@@ -21,6 +23,8 @@ from game_engine.managers.TrainManager import TrainManager
 from game_engine.managers.WorkManager import WorkManager
 from game_engine.models.player import Player
 from game_engine.models.collection import Collection
+from game_engine.commands.interact.errands import Errands
+from game_engine.models.home_life import HomeLife
 from game_engine.models.presentation import MessageResult
 from game_engine.utils.text_color import c_resource_delta
 
@@ -29,10 +33,13 @@ class World:
     def __init__(self):
         self.player = Player()
         self.collection = Collection()
+        self.errands = Errands()
+        self.home_life = HomeLife()
         self.map_manager = MapManager()
         self.npc_manager = NpcManager(self)
         self.work_manager = WorkManager()
         self.time_manager = TimeManager(self.player, self.npc_manager, self.map_manager)
+        self.map_manager.clock = self.time_manager
         self.command_manager = CommandManager(self)
         self.event_manager = EventManager(self)
         self.skin_manager = SkinManager(self.npc_manager)
@@ -51,6 +58,10 @@ class World:
         """返回收藏状态"""
         return self.collection.get_state(self.time_manager.season)
 
+    def set_collection_goal(self, kind: str, item_id: str) -> bool:
+        """设置收藏页的自选目标，不推进游戏时间。"""
+        return self.collection.set_goal(kind, item_id)
+
     def get_state(self, selected_npc_id: str | None = None):
         """一次性返回前端需要的全部状态"""
         r, n = self.player.location['region'], self.player.location['node']
@@ -61,6 +72,8 @@ class World:
             st['avatar'] = self.skin_manager.get_ship_skin_paths(sg.id)['avatar']
             st['portrait'] = self.skin_manager.get_ship_skin_paths(sg.id)['portrait']
             st['activity_desc'] = self.activity_manager.get_description(sg)
+            st['social'] = self.npc_manager.social.view(sg)
+            st['participation'] = participation_hint(self, sg)
             nearby.append(st)
         return {
             'player': self.player.get_state(),
@@ -150,7 +163,8 @@ class World:
                 # JSON 对象键顺序可能随客户端桥接方式改变，保留原始邻接顺序。
                 'link_order': list(node_data.get('links', {})),
                 'floor': node_data.get('floor'),
-                'time': self.map_manager.get_travel_time(cur_region, cur_node, region_id, node_id),
+                'time': self.map_manager.get_travel_time(cur_region, cur_node, region_id, node_id,
+                                                         umbrella=self.item_manager.has_item('umbrella')),
                 'locked': bool(self.npc_manager.locked_home_owner(self.player, region_id, node_id)),
             }
         view['nodes'] = nodes
@@ -288,6 +302,7 @@ class World:
         settlement = []   # 结算：新一天工作量提示
 
         # 体力和气力恢复
+        settled_day = self.time_manager.day
         if sleep:
             sleep_minutes = self.time_manager.get_sleep_time()
             self.juus_manager.contact_calls.clear()
@@ -386,7 +401,17 @@ class World:
 
         # 检查talent
         for npc in self.npc_manager.get_all_npcs():
+            if npc.mood_counted_day < settled_day:
+                npc.mood_counted_day = settled_day
+                if npc.get_mood() >= MOOD_GOOD:
+                    npc.good_mood_days += 1
+            old_relation = npc.get_talent_value('relationship')
             talent.extend(talent_check(self, npc))
+            if npc.get_talent_value('relationship') > old_relation:
+                relation = npc.get_talent_name('relationship')
+                self.time_manager.journal.record(self.time_manager.get_total_minutes(),
+                                                f'relation:{npc.id}:{relation}', '日终结算',
+                                                f'与{npc.name}的关系变为{relation}', once=True)
             if npc.has_talent('lover') and not npc.home_access_granted:
                 npc.home_access_granted = True
                 talent.append(f'作为{npc.name}的恋人，现在可以自由进入她的家了！')

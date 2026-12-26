@@ -9,7 +9,7 @@ const TABS = [
     { key: 'ability', name: '能力&经验', enabled: true },
     { key: 'costume', name: '服装&皮肤', enabled: true },
     { key: 'body', name: '身体情报', enabled: false },
-    { key: 'personal', name: '个人情报', enabled: false },
+    { key: 'personal', name: '好友与活动', enabled: true },
     { key: 'fallen', name: '堕落状态', enabled: false },
 ];
 
@@ -52,6 +52,8 @@ export function showCharacterInfo(npc, changedCb, ablDefs, expDefs) {
         renderAbilityTab(content, npc, ablDefsCache, expDefsCache);
     } else if (activeTab === 'costume') {
         renderCostumeTab(content, npc);
+    } else if (activeTab === 'personal') {
+        renderSocialTab(content, npc);
     } else {
         const hint = document.createElement('div');
         hint.className = 'charinfo-hint';
@@ -65,6 +67,28 @@ export function showCharacterInfo(npc, changedCb, ablDefs, expDefs) {
 
     document.getElementById('game_screen').style.display = 'none';
     el.style.display = 'block';
+}
+
+export function renderSocialTab(content, npc) {
+    const social = npc.social || {};
+    const row = (text, style = 'charinfo-info-row') => {
+        const el = document.createElement('div');
+        el.className = style;
+        el.textContent = text;
+        content.appendChild(el);
+    };
+    row(npc.name + (social.traits?.length ? '　' + social.traits.join(' · ') : ''));
+    if (npc.activity_desc) row(npc.activity_desc);
+    if (social.privacy) row(social.privacy, 'charinfo-hint');
+    if (npc.participation) row(npc.participation, 'charinfo-hint');
+    row('已知好友', 'charinfo-section-title');
+    if (!social.friends?.length) row('还没有已知的交往记录。', 'charinfo-hint');
+    for (const friend of social.friends || []) {
+        row(friend.name + '　' + (friend.sisters ? '姐妹 · ' : '') + friend.level + '　共同活动 ' + friend.minutes + ' 分钟');
+    }
+    row('累计活动时间', 'charinfo-section-title');
+    if (!social.activities?.length) row('当前存档还没有活动记录。', 'charinfo-hint');
+    for (const activity of social.activities || []) row(activity.name + '　' + activity.minutes + ' 分钟');
 }
 
 // ---------- 能力&经验页 ----------

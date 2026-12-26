@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING
 from data.time.time_data import LEAVE_TIME_DATA
 from game_engine.events._enums import EventTrigger
 from game_engine.models.movement import MovementSession
+from game_engine.models.social_scene import may_interact
 from game_engine.utils.text_color import c_chara
 
 if TYPE_CHECKING:
@@ -20,15 +21,14 @@ class MovementManager:
         self.session: MovementSession | None = None
 
     def _is_available_for_encounter(self, sg: ShipGirl) -> bool:
-        """检查舰娘是否可触发沿途偶遇中断（排除跟随中、睡眠中、失去意识状态）"""
-        return (
-            not sg.is_following()
-            and not sg.is_sleeping()
-            and not sg.cflag.get("unconscious", False)
-        )
+        """沿途偶遇和打招呼使用同一套筛选条件。"""
+        return not sg.is_following() and may_interact(self.world, sg)
 
     def start_move(self, target_region: str, target_node: str) -> list[str]:
         """统一发起移动（自动适配同区域房间步进与跨区域通勤）"""
+        if (not isinstance(target_region, str) or not isinstance(target_node, str)
+                or target_node not in self.world.map_manager.maps.get(target_region, {})):
+            return []
         player = self.world.player
         cur_region = player.location["region"]
         cur_node = player.location["node"]
@@ -39,7 +39,7 @@ class MovementManager:
         if owner is not None:
             return [f"{owner.name}正在家中睡觉，房门已经锁上了。"]
         steps = self.world.map_manager.find_path(
-            cur_region, cur_node, target_region, target_node
+            cur_region, cur_node, target_region, target_node, umbrella=self.world.item_manager.has_item('umbrella')
         )
 
         dst_name = self.world.map_manager.get_node_name(target_region, target_node)
@@ -90,6 +90,7 @@ class MovementManager:
             # 推进单步时间并调度 NPC
             step_time = step.get("time", 1)
             step_msgs = self.world.time_manager.advance_simulation(step_time)
+            self.world.time_manager.journal.visit(self.world)
             if step_msgs:
                 self.session.accumulated_msgs.extend(step_msgs)
 
@@ -98,6 +99,7 @@ class MovementManager:
 
             ctx = CommandContext(self.world)
             self.world.event_manager.trigger(EventTrigger.MOVE_ENTER, ctx)
+            self.session.accumulated_msgs.extend(ctx.messages)
 
             # 若有事件挂起了选项且未开启免打扰直达，中断步进并返回空列表（等待前端弹窗）
             if self.world.event_manager.pending_choice and not self.session.rush_to_end:

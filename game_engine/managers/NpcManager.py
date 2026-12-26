@@ -22,6 +22,8 @@ from game_engine.models.location_preferences import (
     stay_move_chance,
 )
 from game_engine.models.player import Player
+from game_engine.models.npc_social import NpcSocial
+from game_engine.models.social_scene import conscious, observers_at_start
 from game_engine.models.schedule import (
     current_schedule,
     first_schedule_offset,
@@ -52,6 +54,7 @@ class NpcManager:
         # 秘书舰
         self.secretary_ship: ShipGirl | None = None
         self.world = world
+        self.social = NpcSocial(self)
         self.follower_meals = FollowerMeals(self)
         self._room_observer = None
         self.home_owners = {
@@ -231,6 +234,18 @@ class NpcManager:
         current = self.world.time_manager.get_total_minutes()
         secretary_end_time = (self.world.time_manager.day - 1) * 24 * 60 + SECRETARY_FOLLOWING_END_TIME
 
+        # 先清理不再存在的节点和无效耗时，避免赴约、选址或候选活动复核读取损坏路线。
+        for sg in self.shipgirls.values():
+            if sg.move_steps and not all(
+                isinstance(step, dict) and isinstance(step.get('region'), str)
+                and isinstance(step.get('node'), str)
+                and step['node'] in map_manager.maps.get(step['region'], {})
+                and type(step.get('time')) is int and step['time'] > 0
+                for step in sg.move_steps
+            ):
+                sg.move_steps = []
+                activities.reset_will_activity(sg.id)
+
         # 更新秘书舰情况
         if self.secretary_ship:
             self.secretary_ship.cflag["secretary_ship"] = True
@@ -261,6 +276,7 @@ class NpcManager:
                 sg.is_talk_fatigue = False
 
         # 桌游结算先于位置或日程变化；每位参与者按实际离场时间独立扣费。
+        activities.chat_groups.record_time(elapsed_minutes)
         tabletop_messages, tabletop_processed = activities.tabletop_groups.advance(player, elapsed_minutes)
         activity_msgs.extend(tabletop_messages)
 
@@ -520,6 +536,8 @@ class NpcManager:
                             ),
                             destination_load=destination_load,
                             destination_floor=destination_floor,
+                            destination_region=(activities.gatherings.destination(sg)
+                                                if will_activity == 'gathering' else None),
                         )
                         if path is None:
                             activities.reset_will_activity(sg.id)
@@ -577,6 +595,7 @@ class NpcManager:
 
         # 私聊的等候回复和主动消息在本轮日程、位置及活动更新完毕后处理。
         self.world.juus_manager.private_chats.tick(elapsed_minutes)
+        self.world.juus_manager.social.tick(elapsed_minutes)
         return activity_msgs
 
     @staticmethod
@@ -598,5 +617,8 @@ class NpcManager:
 
     @staticmethod
     def with_mob(region: str, node: str) -> bool:
-        """判断是否有旁人在场"""
-        return len(NpcManager.get_npcs_at(region, node)) > 1
+        """普通互动按开始时旁人判定，其他来源按同室清醒人数判定。"""
+        observed = observers_at_start(region, node)
+        if observed is not None:
+            return observed
+        return sum(conscious(npc) for npc in NpcManager.get_npcs_at(region, node)) > 1

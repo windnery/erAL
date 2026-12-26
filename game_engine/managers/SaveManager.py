@@ -65,6 +65,8 @@ class SaveManager:
                 'cmd_cooldowns': dict(sg.cmd_cooldowns),
                 'hungry': sg.hungry,
                 'home_access_granted': sg.home_access_granted,
+                'good_mood_days': sg.good_mood_days,
+                'mood_counted_day': sg.mood_counted_day,
             }
         return {
             'version': SAVE_VERSION,
@@ -80,6 +82,7 @@ class SaveManager:
                     'hour': world.time_manager.hour,
                     'minute': world.time_manager.minute,
                     'calendar_notes': dict(world.time_manager.calendar_notes),
+                    'journal': world.time_manager.journal.serialize(),
                 },
                 'player': {
                     'location': player.location,
@@ -116,6 +119,7 @@ class SaveManager:
                 },
                 # v2 新增：道具系统
                 'items': dict(world.item_manager.items),
+                'shop_stock': world.item_manager.shop_stock.serialize(),
                 # v3 新增：事件系统
                 'events': world.event_manager.get_state(),
                 # 啾信系统
@@ -123,7 +127,10 @@ class SaveManager:
                 # 移动系统
                 'movement': world.movement_manager.serialize(),
                 'activities': world.activity_manager.serialize(),
+                'npc_social': world.npc_manager.social.serialize(),
                 'collection': world.collection.serialize(),
+                'errands': world.errands.dump(),
+                'home_life': world.home_life.serialize(),
                 'train': None if train is None else {
                     'location': train.location,
                     'actors': list(train.actors),
@@ -167,6 +174,7 @@ class SaveManager:
             self.world.time_manager.hour = tm['hour']
             self.world.time_manager.minute = tm['minute']
             self.world.time_manager.restore_calendar_notes(tm.get('calendar_notes'))
+            self.world.time_manager.journal.restore(tm.get('journal'))
 
             p = d['player']
             metadata = data.get('meta')
@@ -223,6 +231,9 @@ class SaveManager:
                     hungry = 0
                 sg.hungry = min(max(hungry, 0), 1440)
                 sg.home_access_granted = st.get('home_access_granted') is True
+                for field in ('good_mood_days', 'mood_counted_day'):
+                    value = st.get(field, 0)
+                    setattr(sg, field, value if type(value) is int and 0 <= value <= tm['day'] else 0)
                 sg.body_slots = dict(
                     st.get('body_slots', sg.DEFAULT_BODY_SLOTS)
                 )
@@ -255,6 +266,7 @@ class SaveManager:
             items = d.get('items')
             if items is not None:
                 self.world.item_manager.items = dict(items)
+            self.world.item_manager.shop_stock.deserialize(d.get('shop_stock'), self.world.time_manager.day)
 
             events = d.get('events')
             self.world.event_manager.load_state(events)
@@ -263,8 +275,11 @@ class SaveManager:
                 self.world.movement_manager.deserialize(d.get('movement'))
 
             self.world.activity_manager.deserialize(d.get('activities'))
+            self.world.npc_manager.social.restore(d.get('npc_social'))
 
             self.world.collection.deserialize(d.get('collection'))
+            self.world.errands.load(d.get('errands'), self.world)
+            self.world.home_life.deserialize(d.get('home_life'), self.world.time_manager.get_total_minutes())
 
             train_state = d.get('train')
             if train_state is None:
@@ -299,6 +314,7 @@ class SaveManager:
             # 赴约恢复需要已经复原的舰娘路径、活动与会话状态。
             self.world.juus_manager.deserialize(d.get('juus'))
             self.world.command_manager.claw_round = None
+            self.world.command_manager.challenge_round = None
             return None
         except (KeyError, TypeError, ValueError) as e:
             return f'存档数据损坏：{e}'

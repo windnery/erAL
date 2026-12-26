@@ -139,8 +139,8 @@ def _morose(world: World, chara: ShipGirl):
     if (
         chara.get_talent_value('morose') == 1 and  # 阴郁
         chara.abl['intimacy_abl'] >= 6 and  # 亲密达到6
-        chara.mark.get('pleasure_mark', 0) > 0  # 快乐刻印大于0
-        # TODO: 需要增加好心情的累计天数判定
+        chara.mark.get('pleasure_mark', 0) > 0 and  # 快乐刻印大于0
+        chara.good_mood_days >= 3  # 累计三天好心情，不要求连续
     ):
         chara.set_talent('morose', '0')
         mes.append(f'和{world.player.name}度过的日子里让{chara.name}感觉到很快乐……')

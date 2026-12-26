@@ -123,7 +123,7 @@ def kitchen_options(world, command, target_id=None):
     return [*choices(world, npc), {'key': 'return', 'name': '返回'}]
 
 
-def settle_source(ctx, chara, *, extra_guest_minutes=0, baseline=None, **effects):
+def settle_source(ctx, chara, *, extra_guest_minutes=0, baseline=None, completion_mood=True, **effects):
     """每个参与人独立结算，舰娘关系从同一份来源转换，正常完成只判定一次心情。"""
     player = ctx.world.player
     source = command_source(new_source(effects), chara, player, ctx.elapsed_minutes, social=True, baseline=baseline)
@@ -132,7 +132,8 @@ def settle_source(ctx, chara, *, extra_guest_minutes=0, baseline=None, **effects
     source_proc(source, player, chara, ctx, apply_mood=False)
     if chara is not player:
         favor_trust_proc(source, chara, ctx)
-        apply_activity_completion_mood(chara)
+        if completion_mood:
+            apply_activity_completion_mood(chara)
 
 
 def recover_meal(ctx, chara, stamina, energy):

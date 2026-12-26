@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, Any
 from game_engine.models.presentation import MessageResult
 from game_engine.managers.contact_calls import ContactCalls
 from game_engine.managers.private_chats import PrivateChats
+from game_engine.managers.juus_social import JuusSocial
 
 if TYPE_CHECKING:
     from world import World
@@ -51,6 +52,16 @@ class JuusManager:
         self.world = world
         self.contact_calls = ContactCalls(world)
         self.private_chats = PrivateChats(world)
+        self.social = JuusSocial(world)
+
+    def get_social_unread(self):
+        return self.social.unread()
+
+    def get_social_feed(self, mode):
+        return self.social.view(mode)
+
+    def send_social_action(self, mode, action, text='', item_id=None):
+        return self.social.interact(mode, action, text, item_id)
 
     def get_contacts_list(self) -> list[dict[str, Any]]:
         """获取所有已登记且已相识舰娘的即时状态列表（通讯录）"""
@@ -222,7 +233,8 @@ class JuusManager:
     ) -> int:
         """计算玩家从当前地点前往目标地点的通行时间（统一走 MapManager 图寻路）"""
         try:
-            t = self.world.map_manager.get_travel_time(src_reg, src_node, dst_reg, dst_node)
+            t = self.world.map_manager.get_travel_time(src_reg, src_node, dst_reg, dst_node,
+                                                       umbrella=self.world.item_manager.has_item('umbrella'))
             return max(t, 1)
         except Exception:
             return 3  # 兜底：不可达时按最短跨区域时间估算
@@ -261,6 +273,7 @@ class JuusManager:
 
         # 推进时间并获取沿途/目的地的 NPC 事件
         npc_events = self.world.advance_time_with_events(minutes)
+        self.world.time_manager.journal.visit(self.world)
 
         # 使用类型化消息保持原有扁平顺序：先到达叙述，再 NPC 事件
         messages = MessageResult([
@@ -277,9 +290,11 @@ class JuusManager:
 
     def serialize(self) -> dict[str, Any]:
         """序列化供 SaveManager 保存"""
-        return {'calls': self.contact_calls.serialize(), 'private_chat': self.private_chats.serialize()}
+        return {'calls': self.contact_calls.serialize(), 'private_chat': self.private_chats.serialize(),
+                'social': self.social.serialize()}
 
     def deserialize(self, data: dict[str, Any] | None):
         """反序列化读档"""
         self.contact_calls.deserialize(data.get('calls') if isinstance(data, dict) else None)
         self.private_chats.deserialize(data.get('private_chat') if isinstance(data, dict) else None)
+        self.social.deserialize(data.get('social') if isinstance(data, dict) else None)

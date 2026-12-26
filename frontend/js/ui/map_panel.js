@@ -569,7 +569,11 @@ export async function openLeaveSelector(callbacks, fromMap = false) {
     go.disabled = true;
     const trip = document.createElement('span');
     trip.setAttribute('aria-live', 'polite');
-    footer.append(go, back, trip);
+    const overview = document.createElement('button');
+    overview.type = 'button';
+    overview.className = 'visual-map-action';
+    overview.textContent = '港区总览';
+    footer.append(go, back, trip, overview);
     root.append(list, preview, footer);
     el.replaceChildren(root);
     el.scrollTop = 0;
@@ -643,6 +647,7 @@ export async function openLeaveSelector(callbacks, fromMap = false) {
     try {
         const options = await callbacks.getCmdOptions('leave');
         if (!root.isConnected) return;
+        const buttons = new Map();
         for (const option of options) {
             if (option.key === 'return') continue;
             const button = document.createElement('button');
@@ -652,12 +657,63 @@ export async function openLeaveSelector(callbacks, fromMap = false) {
             button.dataset.region = option.key;
             button.onclick = () => selectRegion(option, button);
             list.appendChild(button);
+            buttons.set(option.key, button);
         }
+        overview.onclick = () => {
+            if (busy) return;
+            ++revision;
+            releasePreview?.();
+            releasePreview = selected = null;
+            go.disabled = true;
+            for (const item of list.children) item.setAttribute('aria-pressed', 'false');
+            trip.textContent = '选择区域预览，确认后出发';
+            preview.replaceChildren(portOverview(options, buttons));
+            preview.scrollTop = preview.scrollLeft = 0;
+        };
         if (list.firstElementChild) list.firstElementChild.click();
         else preview.textContent = '暂无可前往的区域';
     } catch {
         preview.textContent = '读取区域失败，请返回后重试';
     }
+}
+
+// 总览按用途展示相对方位。分钟数来自真实路线，只有选中地名后点击「前往」才能移动。
+function portOverview(options, buttons) {
+    const map = document.createElement('section');
+    map.className = 'port-overview';
+    const places = new Map(options.filter(o => o.key !== 'return').map(o => [o.key, o]));
+    const origin = options[0]?.origin;
+    if (origin) places.set(origin, { name: options[0].origin_name });
+    const zones = [
+        ['北区 · 宿舍', ['eagle_union_dorm', 'royal_dorm', 'ironblood_dorm',
+            'sakura_dorm', 'dragon_empiry_dorm', 'northern_parliament_dorm']],
+        ['西区 · 日常', ['home', 'office', 'canteen', 'library']],
+        ['东区 · 生活', ['shop_street', 'entertainment_center', 'public_bath', 'medical_center']],
+        ['南区 · 沿岸', ['sports_area', 'park', 'seaside', 'harbor']],
+    ];
+    const assigned = new Set(zones.flatMap(([, keys]) => keys));
+    zones.push(['其他区域', [...places.keys()].filter(key => !assigned.has(key))]);
+    for (const [title, keys] of zones) {
+        if (!keys.some(key => places.has(key))) continue;
+        const zone = document.createElement('div');
+        const label = document.createElement('h3');
+        label.textContent = title;
+        zone.appendChild(label);
+        for (const key of keys) {
+            const option = places.get(key);
+            if (!option) continue;
+            const place = document.createElement('button');
+            place.type = 'button';
+            place.dataset.region = key;
+            place.className = 'port-place';
+            place.disabled = key === origin;
+            place.textContent = option.name + (place.disabled ? ' · 当前位置' : ' · ' + option.time + '分');
+            place.onclick = () => buttons.get(key)?.click();
+            zone.appendChild(place);
+        }
+        map.appendChild(zone);
+    }
+    return map;
 }
 
 /**

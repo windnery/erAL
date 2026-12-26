@@ -162,6 +162,29 @@ class Karaoke(Outing):
         return f"（{genre}）"
 
 
+@register_activity("instrument")
+class Instrument(Outing):
+    """按开演时刻轮换练习项目，读档和中途参与均保留原场次。"""
+
+    key = "instrument"
+    activity_name = "乐器演奏"
+    loc_tags: ClassVar[list[str]] = ["CAN_INSTRUMENT_LOC"]
+    duration_minutes = 20
+    active_hours = (8, 21)
+    weight = 0.28
+    resources = (-8, -24)
+    source: ClassVar[dict[str, int]] = {"happiness_source": 65, "achievement_source": 50}
+    target_regions = ("park", "entertainment_center")
+
+    def piece(self):
+        from game_engine.models.repertoire import PIECES
+        return tuple(PIECES)[((self.start_time or 0) // 60) % len(PIECES)]
+
+    def detail(self) -> str:
+        from game_engine.models.repertoire import PIECES
+        return f"（{PIECES[self.piece()]}）"
+
+
 @register_activity("swim")
 class Swim(Outing):
     """游泳。"""
@@ -207,4 +230,32 @@ class Tennis(Outing):
     target_regions = ("sports_area",)
 
 
-OUTINGS = {cls.key: cls for cls in (SkyWatch, Sunbathe, Stargaze, Cinema, Karaoke, Swim, Basketball, Tennis)}
+@register_activity('beachcombing')
+class Beachcombing(Outing):
+    key = 'beachcombing'
+    activity_name = '沿滩拾贝'
+    loc_tags = ['CAN_BEACHCOMB_LOC']
+    duration_minutes = 20
+    active_hours = (7, 18)
+    weight = 0.65
+    resources = (-35, -15)
+    source = {'happiness_source': 75, 'achievement_source': 25}
+    target_regions = ('seaside',)
+
+
+@register_activity('snowman')
+class Snowman(Outing):
+    key = 'snowman'
+    activity_name = '堆雪人'
+    loc_tags = ['CAN_SNOWMAN_LOC']
+    duration_minutes = 20
+    active_hours = (8, 17)
+    weight = 0.80
+    resources = (-65, -40)
+    source = {'happiness_source': 80, 'achievement_source': 60}
+    target_regions = ('park',)
+
+
+OUTINGS = {cls.key: cls for cls in (
+    SkyWatch, Sunbathe, Stargaze, Cinema, Karaoke, Instrument, Swim, Basketball, Tennis, Beachcombing, Snowman,
+)}

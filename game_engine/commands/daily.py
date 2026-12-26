@@ -84,6 +84,7 @@ def nap(world: World, option=None):
 
     # 按实际位置判断设施档位。
     tier = player_nap_tier(player.location['region'], player.location['node'])
+    percent = world.home_life.rest_percent(player.location, world.time_manager.get_total_minutes())
     if tier == 'bed':
         ctx.say(f"{player.name}在床上躺下……")
     elif tier == 'sofa':
@@ -97,6 +98,10 @@ def nap(world: World, option=None):
     # 回复体力和气力（完整 30 分钟按档位固定比例）
     stamina_recovered, energy_recovered = player_nap_totals(
         player.get_max_stamina(), player.get_max_energy(), tier)
+    if percent != 100:
+        ctx.say(f'房间环境使本次小睡的恢复量调整为平时的{percent}%。')
+        stamina_recovered = stamina_recovered * percent // 100
+        energy_recovered = energy_recovered * percent // 100
     ctx.recover(stamina=stamina_recovered, energy=energy_recovered)
 
     ctx.say_block(
