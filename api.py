@@ -16,6 +16,9 @@ _PUBLIC_OPERATIONS = {
     'port_manager': {'get_setup', 'get_state', 'construct', 'claim', 'claim_supply', 'build'},
     'codex_manager': {'get_state', 'unlock_slot'},
     'research_manager': {'snapshot', 'execute'},
+    # 获得、扣除材料由结算代码负责，保留原商店、背包及只读查询接口。
+    'item_manager': {'get_shop_items', 'buy_items', 'get_state', 'use_items', 'has_item', 'get_item_name_by_id'},
+    'wardrobe_manager': {'snapshot', 'buy', 'change'},
 }
 
 
@@ -44,6 +47,7 @@ class Api:
             'port_manager': world.port_manager,
             'codex_manager': world.codex_manager,
             'research_manager': world.research_manager,
+            'wardrobe_manager': world.wardrobe_manager,
         }
 
     def call(self, manager_name: str, func_name: str, *args, **kwargs):

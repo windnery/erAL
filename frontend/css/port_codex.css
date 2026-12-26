@@ -19,10 +19,155 @@
 .codex-filters .port-help { margin-left: auto; }
 .codex-ships {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 242px),1fr));
-    gap: 8px;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 112px), 1fr));
+    gap: 12px 10px;
+    max-height: min(64vh, calc(94vh - 248px));
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 0 4px 4px 0;
 }
-.codex-record {
+.codex-ships > .port-help { grid-column: 1 / -1; }
+/* 外沿、头像底色和舰名栏分开着色，灰度滤镜只作用在图片上。 */
+.codex-tile {
+    --trim: #d9e0e7;
+    --sea: #80909f;
+    --plate: #394550;
+    --cut: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 9px 100%, 0 calc(100% - 9px));
+    position: relative;
+    isolation: isolate;
+    min-width: 0;
+    padding: 1px;
+    clip-path: var(--cut);
+    background: var(--trim);
+}
+.codex-tile[data-rarity="R"] {
+    --trim: #80ccff;
+    --sea: #247bc5;
+    --plate: #194b78;
+}
+.codex-tile[data-rarity="SR"] {
+    --trim: #d2a2ff;
+    --sea: #8b55cb;
+    --plate: #543583;
+}
+.codex-tile[data-rarity="SSR"] {
+    --trim: #ffdc83;
+    --sea: #daa332;
+    --plate: #785118;
+}
+.codex-tile[data-rarity="PR"] {
+    --trim: #ffd371;
+    --sea: #d79430;
+    --plate: #75431a;
+}
+.codex-tile:is([data-rarity="UR"], [data-rarity="DR"]) {
+    --trim: linear-gradient(120deg, #a1ffff 5%, #a7cbff 30%, #e7aeff 56%, #ffdfa1 80%, #9bf7dc);
+    --sea: linear-gradient(130deg, #53d6db, #94a5e9 40%, #d38ad7 66%, #ffe1a3);
+    --plate: linear-gradient(115deg, #176578, #554586 48%, #803e76 76%, #9a673b);
+}
+.codex-tile::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 1px;
+    clip-path: var(--cut);
+    background: linear-gradient(120deg, #fff1 26%, transparent 26% 69%, #0002 69%),
+                linear-gradient(#10182600 66%, #0a121cb3), var(--plate);
+}
+.codex-frame {
+    position: relative;
+    margin: 2px 2px 0;
+    aspect-ratio: 1;
+    clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 0 100%);
+    background: repeating-linear-gradient(125deg, #fff1 0 2px, transparent 2px 7px),
+                linear-gradient(125deg, #fff3, #fff1 44%, #0001 44%, #09172c66), var(--sea);
+}
+.codex-frame img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.codex-frame::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(transparent 70%, #0e172782);
+    box-shadow: inset 0 0 0 1px #ffffff33;
+}
+/* 科研舰在右上角带有独立的舷侧斜纹。 */
+.codex-tile:is([data-rarity="PR"], [data-rarity="DR"]) .codex-frame::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 33px;
+    height: 10px;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 8px 100%);
+    background: repeating-linear-gradient(52deg, #12203b 0 3px, transparent 3px 6px), var(--trim);
+}
+.codex-tile.locked img { filter: grayscale(100%) brightness(.76); }
+.codex-frame .codex-flag, .codex-rarity {
+    position: absolute;
+    bottom: 0;
+    line-height: 19px;
+}
+.codex-frame .codex-flag {
+    right: 0;
+    padding: 0 4px 0 10px;
+    background: #0b1423de;
+    color: #eff3f7;
+    font-size: 12px;
+    clip-path: polygon(8px 0, 100% 0, 100% 100%, 0 100%);
+}
+.codex-rarity {
+    left: 0;
+    min-width: 28px;
+    padding: 0 12px 0 5px;
+    background: var(--trim);
+    color: #122033;
+    font: italic 900 13px/19px Arial, sans-serif;
+    clip-path: polygon(0 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+}
+.codex-tile.unlocked .codex-flag { color: #91e8c2; }
+.codex-frame.text-only { aspect-ratio: auto; height: 30px; }
+.codex-caption {
+    position: relative;
+    padding: 5px 3px 6px;
+    text-align: center;
+    line-height: 1.35;
+}
+.codex-caption::before {
+    content: "";
+    position: absolute;
+    inset: 0 2px auto;
+    height: 1px;
+    background: var(--trim);
+}
+.codex-caption strong {
+    display: block;
+    text-wrap: balance;
+    font-size: 14px;
+    color: #fff;
+    text-shadow: 0 1px 2px #071322;
+}
+.codex-caption small {
+    display: block;
+    margin-top: 2px;
+    font-size: 12px;
+    color: #dce8f3;
+}
+@media(max-width: 620px) {
+    .codex-ships {
+        grid-template-columns: repeat(auto-fill, minmax(98px, 1fr));
+        gap: 7px;
+        max-height: calc(94dvh - 306px);
+    }
+}
+@media(max-height: 560px) {
+    .codex-ships { max-height: none; overflow: visible; }
+}
+.codex-achievements .codex-record {
     display: flex;
     gap: 10px;
     align-items: center;
@@ -31,22 +176,14 @@
     color: var(--color-text-dim);
     padding: 10px;
 }
-.codex-record.unlocked {
+.codex-achievements .codex-record.unlocked {
     border-color: #395e71;
     color: var(--color-text-main);
     background: #1d2933;
 }
-.codex-record img, .codex-seal {
-    width: 44px;
-    height: 44px;
-    flex: none;
-    border-radius: 4px;
-    object-fit: cover;
-}
-.codex-seal { background: var(--ui-surface); display: grid; place-items: center; font-size: 1.2em; }
-.codex-flag { margin-left: auto; flex: none; font-size: .8em; }
-.unlocked .codex-flag { color: var(--color-stamina); }
-.codex-record small { display: block; font-size: .78em; color: var(--color-text-dim); }
+.codex-achievements .codex-flag { margin-left: auto; flex: none; font-size: .8em; }
+.codex-achievements .unlocked .codex-flag { color: var(--color-stamina); }
+.codex-achievements small { display: block; font-size: .78em; color: var(--color-text-dim); }
 .codex-achievements { display: grid; gap: 8px; }
 @media(max-width: 480px) {
     .port-codex .port-top { flex-wrap: nowrap; }

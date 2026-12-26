@@ -5,10 +5,14 @@
 import { appendTalents, dismissTalentDetail } from './talent_badges.js';
 import { call } from '../api.js';
 import { showToast } from './daily_shop.js';
+import { renderShipGearTab } from './ship_gear.js';
+import { renderWardrobeTab } from './wardrobe.js';
 
 const TABS = [
     { key: 'ability', name: '能力&经验', enabled: true },
-    { key: 'costume', name: '服装&皮肤', enabled: true },
+    { key: 'gear', name: '舰装', enabled: true },
+    { key: 'wardrobe', name: '日常着装', enabled: true },
+    { key: 'costume', name: '外观皮肤', enabled: true },
     { key: 'body', name: '身体情报', enabled: false },
     { key: 'personal', name: '好友与活动', enabled: true },
     { key: 'fallen', name: '堕落状态', enabled: false },
@@ -55,6 +59,10 @@ export function showCharacterInfo(npc, changedCb, ablDefs, expDefs) {
     content.className = 'charinfo-content';
     if (activeTab === 'ability') {
         renderAbilityTab(content, npc, ablDefsCache, expDefsCache);
+    } else if (activeTab === 'gear') {
+        renderShipGearTab(content, npc, onChanged);
+    } else if (activeTab === 'wardrobe') {
+        renderWardrobeTab(content, npc);
     } else if (activeTab === 'costume') {
         renderCostumeTab(content, npc);
     } else if (activeTab === 'personal') {
@@ -222,7 +230,7 @@ function rankColor(value) {
     return colors[Math.min(v, colors.length - 1)];
 }
 
-// ---------- 服装&皮肤页 ----------
+// ---------- 外观皮肤页 ----------
 
 async function renderCostumeTab(content, npc) {
     content.textContent = '';

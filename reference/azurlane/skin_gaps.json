@@ -10,14 +10,16 @@
     "existing_local_skins": 435,
     "missing_configured_files": 0,
     "research_ships": 35,
-    "missing_default_pairs": 35,
+    "missing_default_pairs": 3,
     "listed_skin_ids": 87,
-    "named_skins": 84
+    "named_skins": 84,
+    "bundled_avatars": 32,
+    "bundled_portraits": 32
   },
   "notes": [
-    "本目录只记录游戏内缺少本地默认素材的舰娘，未下载第三方图片。",
+    "本目录对应所有已实装科研舰。eraalk 记录玩家提供的本地原件，未下载第三方图片。",
     "站点的换装编号与原生舰娘编号含义不同。只按站点舰船与换装表交叉索引，未取得名称的换装仅保留编号。",
-    "local_avatar 与 local_portrait 是各自独立的用户自备图片路径。放入有使用权的 WebP 后重启客户端。缺失时使用舰锚占位图。"
+    "local_avatar 与 local_portrait 是独立的自备 WebP 路径，重启后优先使用。缺少自备图片时依次使用 eraalk 所列原图、舰锚占位图。"
   ],
   "ships": [
     {
@@ -45,7 +47,22 @@
           "name": "Officer Bunneptune Is on the Case!",
           "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20001?skin=299013"
         }
-      ]
+      ],
+      "eraalk": {
+        "csv": "opensoure/eraALK1.067_14_α/CSV/Chara/ロイヤル/軽巡洋艦/chara_1025 ネプチューン.csv",
+        "number": 1025,
+        "image_name": "HMS_Neptune",
+        "avatar": {
+          "archive": "opensoure/附加资源/ALK画像基本パックwep.zip",
+          "member": "ALK画像基本パックwep/FACE/1025.webp",
+          "file": "frontend/assets/avatars/海王星/research_001_eraalk.webp"
+        },
+        "portrait": {
+          "archive": "opensoure/附加资源/ALK画像基本パックwep.zip",
+          "member": "ALK画像基本パックwep/IMAGE/HMS_Neptune.webp",
+          "file": "frontend/assets/portraits/海王星/research_001_eraalk.webp"
+        }
+      }
     },
     {
       "eral_id": "research_002",
@@ -77,7 +94,22 @@
           "name": "Sovereign of the Beach",
           "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20002?skin=299024"
         }
-      ]
+      ],
+      "eraalk": {
+        "csv": "opensoure/eraALK1.067_14_α/CSV/Chara/ロイヤル/戦艦/chara_1065 モナーク.csv",
+        "number": 1065,
+        "image_name": "Monarch",
+        "avatar": {
+          "archive": "opensoure/附加资源/ALK画像基本パックwep.zip",
+          "member": "ALK画像基本パックwep/FACE/1065.webp",
+          "file": "frontend/assets/avatars/君主/research_002_eraalk.webp"
+        },
+        "portrait": {
+          "archive": "opensoure/附加资源/ALK画像基本パックwep.zip",
+          "member": "ALK画像基本パックwep/IMAGE/Monarch.webp",
+          "file": "frontend/assets/portraits/君主/research_002_eraalk.webp"
+        }
+      }
     },
     {
       "eral_id": "research_003",
@@ -114,7 +146,22 @@
           "name": "Traces of Summery Love",
           "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20003?skin=399015"
         }
-      ]
+      ],
+      "eraalk": {
+        "csv": "opensoure/eraALK1.067_14_α/CSV/Chara/重桜/重巡/chara_2062 伊吹.csv",
+        "number": 2062,
+        "image_name": "Ibuki",
+        "avatar": {
+          "archive": "opensoure/附加资源/ALK画像基本パックwep.zip",
+          "member": "ALK画像基本パックwep/FACE/2062.webp",
+          "file": "frontend/assets/avatars/伊吹/research_003_eraalk.webp"
+        },
+        "portrait": {
+          "archive": "opensoure/附加资源/ALK画像基本パックwep.zip",
+          "member": "ALK画像基本パックwep/IMAGE/Ibuki.webp",
+          "file": "frontend/assets/portraits/伊吹/research_003_eraalk.webp"
+        }
+      }
     },
     {
       "eral_id": "research_004",
@@ -136,7 +183,22 @@
           "name": "Tail-Stirred Cocktail",
           "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20004?skin=399022"
         }
-      ]
+      ],
+      "eraalk": {
+        "csv": "opensoure/eraALK1.067_14_α/CSV/Chara/重桜/戦艦/chara_2082 出雲.csv",
+        "number": 2082,
+        "image_name": "Izumo",
+        "avatar": {
+          "archive": "opensoure/附加资源/ALK画像基本パックwep.zip",
+          "member": "ALK画像基本パックwep/FACE/2082.webp",
+          "file": "frontend/assets/avatars/出云/research_004_eraalk.webp"
+        },
+        "portrait": {
+          "archive": "opensoure/附加资源/ALK画像基本パックwep.zip",
+          "member": "ALK画像基本パックwep/IMAGE/Izumo.webp",
+          "file": "frontend/assets/portraits/出云/research_004_eraalk.webp"
+        }
+      }
     },
     {
       "eral_id": "research_005",
@@ -168,7 +230,22 @@
           "name": "The Abyssal Embrace",
           "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20005?skin=499018"
         }
-      ]
+      ],
+      "eraalk": {
+        "csv": "opensoure/eraALK1.067_14_α/CSV/Chara/鉄血/重巡洋艦/chara_3017 ローン.csv",
+        "number": 3017,
+        "image_name": "Roon",
+        "avatar": {
+          "archive": "opensoure/附加资源/ALK画像基本パックwep.zip",
+          "member": "ALK画像基本パックwep/FACE/3017.webp",
+          "file": "frontend/assets/avatars/罗恩/research_005_eraalk.webp"
+        },
+        "portrait": {
+          "archive": "opensoure/附加资源/ALK画像基本パックwep.zip",
+          "member": "ALK画像基本パックwep/IMAGE/Roon.webp",
+          "file": "frontend/assets/portraits/罗恩/research_005_eraalk.webp"
+        }
+      }
     },
     {
       "eral_id": "research_007",
@@ -195,7 +272,22 @@
           "name": "Sunfish Spell!",
           "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20007?skin=199013"
         }
-      ]
+      ],
+      "eraalk": {
+        "csv": "opensoure/eraALK1.067_14_α/CSV/Chara/ユニオン/軽巡/chara_35 シアトル.csv",
+        "number": 35,
+        "image_name": "Seattle",
+        "avatar": {
+          "archive": "opensoure/附加资源/ALK画像基本パックwep.zip",
+          "member": "ALK画像基本パックwep/FACE/0035.webp",
+          "file": "frontend/assets/avatars/西雅图/research_007_eraalk.webp"
+        },
+        "portrait": {
+          "archive": "opensoure/附加资源/ALK画像基本パックwep.zip",
+          "member": "ALK画像基本パックwep/IMAGE/Seattle.webp",
+          "file": "frontend/assets/portraits/西雅图/research_007_eraalk.webp"
+        }
+      }
     },
     {
       "eral_id": "research_008",
@@ -222,7 +314,22 @@
           "name": "Exalted Vibrance",
           "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20008?skin=199023"
         }
-      ]
+      ],
+      "eraalk": {
+        "csv": "opensoure/eraALK1.067_14_α/CSV/Chara/ユニオン/戦艦/chara_75 ジョージア.csv",
+        "number": 75,
+        "image_name": "Georgia",
+        "avatar": {
+          "archive": "opensoure/附加资源/ALK画像基本パックwep.zip",
+          "member": "ALK画像基本パックwep/FACE/0075.webp",
+          "file": "frontend/assets/avatars/佐治亚/research_008_eraalk.webp"
+        },
+        "portrait": {
+          "archive": "opensoure/附加资源/ALK画像基本パックwep.zip",
+          "member": "ALK画像基本パックwep/IMAGE/Georgia.webp",
+          "file": "frontend/assets/portraits/佐治亚/research_008_eraalk.webp"
+        }
+      }
     },
     {
       "eral_id": "research_009",
@@ -244,7 +351,22 @@
           "name": "Night of Doves and Magic",
           "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20009?skin=399033"
         }
-      ]
+      ],
+      "eraalk": {
+        "csv": "opensoure/eraALK1.067_14_α/CSV/Chara/重桜/駆逐艦/chara_2001 北風.csv",
+        "number": 2001,
+        "image_name": "Kitakaze",
+        "avatar": {
+          "archive": "opensoure/附加资源/ALK画像基本パックwep.zip",
+          "member": "ALK画像基本パックwep/FACE/2001.webp",
+          "file": "frontend/assets/avatars/北风/research_009_eraalk.webp"
+        },
+        "portrait": {
+          "archive": "opensoure/附加资源/ALK画像基本パックwep.zip",
+          "member": "ALK画像基本パックwep/IMAGE/Kitakaze.webp",
+          "file": "frontend/assets/portraits/北风/research_009_eraalk.webp"
+        }
+      }
     },
     {
       "eral_id": "research_010",
@@ -271,7 +393,22 @@
           "name": "Lily-White Longing",
           "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20010?skin=399048"
         }
-      ]
+      ],
+      "eraalk": {
+        "csv": "opensoure/eraALK1.067_14_α/CSV/Chara/重桜/その他/chara_2075 吾妻.csv",
+        "number": 2075,
+        "image_name": "Azuma",
+        "avatar": {
+          "archive": "opensoure/附加资源/ALK画像基本パックwep.zip",
+          "member": "ALK画像基本パックwep/FACE/2075.webp",
+          "file": "frontend/assets/avatars/吾妻/research_010_eraalk.webp"
+        },
+        "portrait": {
+          "archive": "opensoure/附加资源/ALK画像基本パックwep.zip",
+          "member": "ALK画像基本パックwep/IMAGE/Azuma.webp",
+          "file": "frontend/assets/portraits/吾妻/research_010_eraalk.webp"
+        }
+      }
     },
     {
       "eral_id": "research_011",
@@ -308,7 +445,22 @@
           "name": "Zeremonie of the Cradle",
           "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20011?skin=499028"
         }
-      ]
+      ],
+      "eraalk": {
+        "csv": "opensoure/eraALK1.067_14_α/CSV/Chara/鉄血/戦艦/chara_3026 フリードリヒ・デア・グローセ.csv",
+        "number": 3026,
+        "image_name": "Friedrich_der_Große",
+        "avatar": {
+          "archive": "opensoure/附加资源/ALK画像基本パックwep.zip",
+          "member": "ALK画像基本パックwep/FACE/3026.webp",
+          "file": "frontend/assets/avatars/腓特烈大帝/research_011_eraalk.webp"
+        },
+        "portrait": {
+          "archive": "opensoure/附加资源/ALK画像基本パックwep.zip",
+          "member": "ALK画像基本パックwep/IMAGE/Friedrich_der_Große.webp",
+          "file": "frontend/assets/portraits/腓特烈大帝/research_011_eraalk.webp"
+        }
+      }
     },
     {
       "eral_id": "research_013",
@@ -350,7 +502,22 @@
           "name": "White Seaside Melody",
           "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20013?skin=299038"
         }
-      ]
+      ],
+      "eraalk": {
+        "csv": "opensoure/eraALK1.067_14_α/CSV/Chara/ロイヤル/重巡洋艦/chara_1050 チェシャー.csv",
+        "number": 1050,
+        "image_name": "Cheshire",
+        "avatar": {
+          "archive": "opensoure/附加资源/ALK画像基本パックwep.zip",
+          "member": "ALK画像基本パックwep/FACE/1050.webp",
+          "file": "frontend/assets/avatars/柴郡/research_013_eraalk.webp"
+        },
+        "portrait": {
+          "archive": "opensoure/附加资源/ALK画像基本パックwep.zip",
+          "member": "ALK画像基本パックwep/IMAGE/Cheshire.webp",
+          "file": "frontend/assets/portraits/柴郡/research_013_eraalk.webp"
+        }
+      }
     },
     {
       "eral_id": "research_014",
@@ -367,7 +534,22 @@
           "name": "The Golden Hind's Respite",
           "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20014?skin=299041"
         }
-      ]
+      ],
+      "eraalk": {
+        "csv": "opensoure/eraALK1.067_14_α/CSV/Chara/ロイヤル/重巡洋艦/chara_1051 ドレイク.csv",
+        "number": 1051,
+        "image_name": "Drake",
+        "avatar": {
+          "archive": "opensoure/附加资源/ALK画像基本パックwep.zip",
+          "member": "ALK画像基本パックwep/FACE/1051.webp",
+          "file": "frontend/assets/avatars/德雷克/research_014_eraalk.webp"
+        },
+        "portrait": {
+          "archive": "opensoure/附加资源/ALK画像基本パックwep.zip",
+          "member": "ALK画像基本パックwep/IMAGE/Drake.webp",
+          "file": "frontend/assets/portraits/德雷克/research_014_eraalk.webp"
+        }
+      }
     },
     {
       "eral_id": "research_015",
@@ -389,7 +571,22 @@
           "name": "A Blend of Serenity",
           "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20015?skin=499033"
         }
-      ]
+      ],
+      "eraalk": {
+        "csv": "opensoure/eraALK1.067_14_α/CSV/Chara/鉄血/軽巡洋艦/chara_3012 マインツ.csv",
+        "number": 3012,
+        "image_name": "Mainz",
+        "avatar": {
+          "archive": "opensoure/附加资源/ALK画像基本パックwep.zip",
+          "member": "ALK画像基本パックwep/FACE/3012.webp",
+          "file": "frontend/assets/avatars/美因茨/research_015_eraalk.webp"
+        },
+        "portrait": {
+          "archive": "opensoure/附加资源/ALK画像基本パックwep.zip",
+          "member": "ALK画像基本パックwep/IMAGE/Mainz.webp",
+          "file": "frontend/assets/portraits/美因茨/research_015_eraalk.webp"
+        }
+      }
     },
     {
       "eral_id": "research_016",
@@ -406,7 +603,22 @@
           "name": "Black Strokes upon Blank Snow",
           "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20016?skin=499041"
         }
-      ]
+      ],
+      "eraalk": {
+        "csv": "opensoure/eraALK1.067_14_α/CSV/Chara/鉄血/巡洋戦艦/chara_3023 オーディン.csv",
+        "number": 3023,
+        "image_name": "Odin",
+        "avatar": {
+          "archive": "opensoure/附加资源/ALK画像基本パックwep.zip",
+          "member": "ALK画像基本パックwep/FACE/3023.webp",
+          "file": "frontend/assets/avatars/奥丁/research_016_eraalk.webp"
+        },
+        "portrait": {
+          "archive": "opensoure/附加资源/ALK画像基本パックwep.zip",
+          "member": "ALK画像基本パックwep/IMAGE/Odin.webp",
+          "file": "frontend/assets/portraits/奥丁/research_016_eraalk.webp"
+        }
+      }
     },
     {
       "eral_id": "research_018",
@@ -438,7 +650,22 @@
           "name": "Oath of Sunsets and Fireworks",
           "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20018?skin=199038"
         }
-      ]
+      ],
+      "eraalk": {
+        "csv": "opensoure/eraALK1.067_14_α/CSV/Chara/ユニオン/重巡/chara_125 アンカレッジ.csv",
+        "number": 125,
+        "image_name": "Anchorage",
+        "avatar": {
+          "archive": "opensoure/附加资源/ALK画像基本パックwep.zip",
+          "member": "ALK画像基本パックwep/FACE/0125.webp",
+          "file": "frontend/assets/avatars/安克雷奇/research_018_eraalk.webp"
+        },
+        "portrait": {
+          "archive": "opensoure/附加资源/ALK画像基本パックwep.zip",
+          "member": "ALK画像基本パックwep/IMAGE/Anchorage.webp",
+          "file": "frontend/assets/portraits/安克雷奇/research_018_eraalk.webp"
+        }
+      }
     },
     {
       "eral_id": "research_019",
@@ -470,7 +697,22 @@
           "name": "Four Fine Layers",
           "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20019?skin=399054"
         }
-      ]
+      ],
+      "eraalk": {
+        "csv": "opensoure/eraALK1.067_14_α/CSV/Chara/重桜/空母/chara_2128 白龍.csv",
+        "number": 2128,
+        "image_name": "Hakuryuu",
+        "avatar": {
+          "archive": "opensoure/附加资源/ALK画像基本パックwep.zip",
+          "member": "ALK画像基本パックwep/FACE/2128.webp",
+          "file": "frontend/assets/avatars/白龙/research_019_eraalk.webp"
+        },
+        "portrait": {
+          "archive": "opensoure/附加资源/ALK画像基本パックwep.zip",
+          "member": "ALK画像基本パックwep/IMAGE/Hakuryuu.webp",
+          "file": "frontend/assets/portraits/白龙/research_019_eraalk.webp"
+        }
+      }
     },
     {
       "eral_id": "research_020",
@@ -497,7 +739,22 @@
           "name": "One-on-One Leisure Time",
           "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20020?skin=499053"
         }
-      ]
+      ],
+      "eraalk": {
+        "csv": "opensoure/eraALK1.067_14_α/CSV/Chara/鉄血/超巡洋艦/chara_3051 エーギル.csv",
+        "number": 3051,
+        "image_name": "Ägir",
+        "avatar": {
+          "archive": "opensoure/附加资源/ALK画像基本パックwep.zip",
+          "member": "ALK画像基本パックwep/FACE/3051.webp",
+          "file": "frontend/assets/avatars/埃吉尔/research_020_eraalk.webp"
+        },
+        "portrait": {
+          "archive": "opensoure/附加资源/ALK画像基本パックwep.zip",
+          "member": "ALK画像基本パックwep/IMAGE/Ägir.webp",
+          "file": "frontend/assets/portraits/埃吉尔/research_020_eraalk.webp"
+        }
+      }
     },
     {
       "eral_id": "research_021",
@@ -524,7 +781,22 @@
           "name": "Night Rendezvous with the Unhulde",
           "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20021?skin=499063"
         }
-      ]
+      ],
+      "eraalk": {
+        "csv": "opensoure/eraALK1.067_14_α/CSV/Chara/鉄血/空母/chara_3050 アウグスト・フォン・パーセヴァル.csv",
+        "number": 3050,
+        "image_name": "August_von_Parseval",
+        "avatar": {
+          "archive": "opensoure/附加资源/ALK画像基本パックwep.zip",
+          "member": "ALK画像基本パックwep/FACE/3050.webp",
+          "file": "frontend/assets/avatars/奥古斯特·冯·帕塞瓦尔/research_021_eraalk.webp"
+        },
+        "portrait": {
+          "archive": "opensoure/附加资源/ALK画像基本パックwep.zip",
+          "member": "ALK画像基本パックwep/IMAGE/August_von_Parseval.webp",
+          "file": "frontend/assets/portraits/奥古斯特·冯·帕塞瓦尔/research_021_eraalk.webp"
+        }
+      }
     },
     {
       "eral_id": "research_023",
@@ -546,7 +818,22 @@
           "name": "An Angelic Physical",
           "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20023?skin=299052"
         }
-      ]
+      ],
+      "eraalk": {
+        "csv": "opensoure/eraALK1.067_14_α/CSV/Chara/ロイヤル/軽巡洋艦/chara_1101 プリマス.csv",
+        "number": 1101,
+        "image_name": "Plymouth",
+        "avatar": {
+          "archive": "opensoure/附加资源/2025-07-31原本配布.zip",
+          "member": "原本配布/FACE/1101.png",
+          "file": "frontend/assets/avatars/普利茅斯/research_023_eraalk.png"
+        },
+        "portrait": {
+          "archive": "opensoure/附加资源/2025-07-31原本配布.zip",
+          "member": "原本配布/IMAGE/Plymouth.png",
+          "file": "frontend/assets/portraits/普利茅斯/research_023_eraalk.png"
+        }
+      }
     },
     {
       "eral_id": "research_024",
@@ -568,7 +855,22 @@
           "name": "Midnight Pearl",
           "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20024?skin=499072"
         }
-      ]
+      ],
+      "eraalk": {
+        "csv": "opensoure/eraALK1.067_14_α/CSV/Chara/鉄血/巡洋戦艦/chara_3064 プリンツ・ループレヒト.csv",
+        "number": 3064,
+        "image_name": "Prinz_Rupprecht",
+        "avatar": {
+          "archive": "opensoure/附加资源/2025-07-31原本配布.zip",
+          "member": "原本配布/FACE/3064.png",
+          "file": "frontend/assets/avatars/鲁普雷希特亲王/research_024_eraalk.png"
+        },
+        "portrait": {
+          "archive": "opensoure/附加资源/2025-07-31原本配布.zip",
+          "member": "原本配布/IMAGE/Prinz_Rupprecht.png",
+          "file": "frontend/assets/portraits/鲁普雷希特亲王/research_024_eraalk.png"
+        }
+      }
     },
     {
       "eral_id": "research_025",
@@ -595,7 +897,22 @@
           "name": "Red Paeonia",
           "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20025?skin=599018"
         }
-      ]
+      ],
+      "eraalk": {
+        "csv": "opensoure/eraALK1.067_14_α/CSV/Chara/その他/東煌/chara_5213 ハルビン.csv",
+        "number": 5213,
+        "image_name": "Harbin",
+        "avatar": {
+          "archive": "opensoure/附加资源/2025-07-31原本配布.zip",
+          "member": "原本配布/FACE/5213.png",
+          "file": "frontend/assets/avatars/哈尔滨/research_025_eraalk.png"
+        },
+        "portrait": {
+          "archive": "opensoure/附加资源/2025-07-31原本配布.zip",
+          "member": "原本配布/IMAGE/Harbin.png",
+          "file": "frontend/assets/portraits/哈尔滨/research_025_eraalk.png"
+        }
+      }
     },
     {
       "eral_id": "research_026",
@@ -612,7 +929,22 @@
           "name": "Seaside Sunset",
           "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20026?skin=799011"
         }
-      ]
+      ],
+      "eraalk": {
+        "csv": "opensoure/eraALK1.067_14_α/CSV/Chara/その他/北方/chara_5122 チカロフ.csv",
+        "number": 5122,
+        "image_name": "Chkalov",
+        "avatar": {
+          "archive": "opensoure/附加资源/2025-07-31原本配布.zip",
+          "member": "原本配布/FACE/5122.png",
+          "file": "frontend/assets/avatars/契卡洛夫/research_026_eraalk.png"
+        },
+        "portrait": {
+          "archive": "opensoure/附加资源/2025-07-31原本配布.zip",
+          "member": "原本配布/IMAGE/Chkalov.png",
+          "file": "frontend/assets/portraits/契卡洛夫/research_026_eraalk.png"
+        }
+      }
     },
     {
       "eral_id": "research_028",
@@ -639,7 +971,22 @@
           "name": "Code: OATH",
           "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20028?skin=199048"
         }
-      ]
+      ],
+      "eraalk": {
+        "csv": "opensoure/eraALK1.067_14_α/CSV/Chara/ユニオン/その他/chara_130 キアサージ.csv",
+        "number": 130,
+        "image_name": "Kearsarge",
+        "avatar": {
+          "archive": "opensoure/附加资源/2025-07-31原本配布.zip",
+          "member": "原本配布/FACE/0130.png",
+          "file": "frontend/assets/avatars/奇尔沙治/research_028_eraalk.png"
+        },
+        "portrait": {
+          "archive": "opensoure/附加资源/2025-07-31原本配布.zip",
+          "member": "原本配布/IMAGE/Kearsarge.png",
+          "file": "frontend/assets/portraits/奇尔沙治/research_028_eraalk.png"
+        }
+      }
     },
     {
       "eral_id": "research_029",
@@ -666,7 +1013,22 @@
           "name": "The Relaxing Dragon God (Dynamic Form)",
           "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20029?skin=399063"
         }
-      ]
+      ],
+      "eraalk": {
+        "csv": "opensoure/eraALK1.067_14_α/CSV/Chara/重桜/軽巡/chara_2141 四万十.csv",
+        "number": 2141,
+        "image_name": "Shimanto",
+        "avatar": {
+          "archive": "opensoure/附加资源/2025-07-31原本配布.zip",
+          "member": "原本配布/FACE/2141.png",
+          "file": "frontend/assets/avatars/四万十/research_029_eraalk.png"
+        },
+        "portrait": {
+          "archive": "opensoure/附加资源/2025-07-31原本配布.zip",
+          "member": "原本配布/IMAGE/Shimanto.png",
+          "file": "frontend/assets/portraits/四万十/research_029_eraalk.png"
+        }
+      }
     },
     {
       "eral_id": "research_030",
@@ -683,7 +1045,22 @@
           "name": "Sweet, Sleepy \"Revenge\"",
           "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20030?skin=499081"
         }
-      ]
+      ],
+      "eraalk": {
+        "csv": "opensoure/eraALK1.067_14_α/CSV/Chara/鉄血/駆逐艦/chara_3073 フィリックス・シュルツ.csv",
+        "number": 3073,
+        "image_name": "Felix_Schultz",
+        "avatar": {
+          "archive": "opensoure/附加资源/2025-07-31原本配布.zip",
+          "member": "原本配布/FACE/3073.png",
+          "file": "frontend/assets/avatars/菲利克斯·舒尔茨/research_030_eraalk.png"
+        },
+        "portrait": {
+          "archive": "opensoure/附加资源/2025-07-31原本配布.zip",
+          "member": "原本配布/IMAGE/Felix_Schultz.png",
+          "file": "frontend/assets/portraits/菲利克斯·舒尔茨/research_030_eraalk.png"
+        }
+      }
     },
     {
       "eral_id": "research_031",
@@ -705,7 +1082,22 @@
           "name": "Dancer of the Deep Chamber",
           "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20031?skin=499092"
         }
-      ]
+      ],
+      "eraalk": {
+        "csv": "opensoure/eraALK1.067_14_α/CSV/Chara/鉄血/重巡洋艦/chara_3072 ヒンデンブルク.csv",
+        "number": 3072,
+        "image_name": "Hindenburg",
+        "avatar": {
+          "archive": "opensoure/附加资源/2025-07-31原本配布.zip",
+          "member": "原本配布/FACE/3072.png",
+          "file": "frontend/assets/avatars/兴登堡/research_031_eraalk.png"
+        },
+        "portrait": {
+          "archive": "opensoure/附加资源/2025-07-31原本配布.zip",
+          "member": "原本配布/IMAGE/Hindenburg.png",
+          "file": "frontend/assets/portraits/兴登堡/research_031_eraalk.png"
+        }
+      }
     },
     {
       "eral_id": "research_033",
@@ -722,7 +1114,22 @@
           "name": "A Special Day with the Bunny Lord",
           "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20033?skin=199051"
         }
-      ]
+      ],
+      "eraalk": {
+        "csv": "opensoure/eraALK1.067_14_α/CSV/Chara/ユニオン/駆逐艦/chara_137 ハルフォード.csv",
+        "number": 137,
+        "image_name": "Halford",
+        "avatar": {
+          "archive": "opensoure/附加资源/2025-07-31原本配布.zip",
+          "member": "原本配布/FACE/0137.png",
+          "file": "frontend/assets/avatars/哈尔福德/research_033_eraalk.png"
+        },
+        "portrait": {
+          "archive": "opensoure/附加资源/2025-07-31原本配布.zip",
+          "member": "原本配布/IMAGE/Halford.png",
+          "file": "frontend/assets/portraits/哈尔福德/research_033_eraalk.png"
+        }
+      }
     },
     {
       "eral_id": "research_034",
@@ -744,7 +1151,22 @@
           "name": "Angel in the Devil's Mirror?",
           "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20034?skin=399072"
         }
-      ]
+      ],
+      "eraalk": {
+        "csv": "opensoure/eraALK1.067_14_α/CSV/Chara/重桜/戦艦/chara_2150 大山.csv",
+        "number": 2150,
+        "image_name": "Daisen",
+        "avatar": {
+          "archive": "opensoure/附加资源/2025-07-31原本配布.zip",
+          "member": "原本配布/FACE/2150.png",
+          "file": "frontend/assets/avatars/大山/research_034_eraalk.png"
+        },
+        "portrait": {
+          "archive": "opensoure/附加资源/2025-07-31原本配布.zip",
+          "member": "原本配布/IMAGE/Daisen.png",
+          "file": "frontend/assets/portraits/大山/research_034_eraalk.png"
+        }
+      }
     },
     {
       "eral_id": "research_036",
@@ -771,7 +1193,22 @@
           "name": "Cheerleading Mechanic?",
           "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20036?skin=799023"
         }
-      ]
+      ],
+      "eraalk": {
+        "csv": "opensoure/eraALK1.067_14_α/CSV/Chara/その他/北方/chara_5131 アドミラル・ナヒーモフ.csv",
+        "number": 5131,
+        "image_name": "Admiral_Nakhimov",
+        "avatar": {
+          "archive": "opensoure/附加资源/2025-07-31原本配布.zip",
+          "member": "原本配布/FACE/5131.png",
+          "file": "frontend/assets/avatars/纳希莫夫海军上将/research_036_eraalk.png"
+        },
+        "portrait": {
+          "archive": "opensoure/附加资源/2025-07-31原本配布.zip",
+          "member": "原本配布/IMAGE/Admiral_Nakhimov.png",
+          "file": "frontend/assets/portraits/纳希莫夫海军上将/research_036_eraalk.png"
+        }
+      }
     },
     {
       "eral_id": "research_038",
@@ -788,7 +1225,22 @@
           "name": "Late-Night Leisure",
           "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20038?skin=199061"
         }
-      ]
+      ],
+      "eraalk": {
+        "csv": "opensoure/eraALK1.067_14_α/CSV/Chara/ユニオン/戦艦/chara_147 カンザス.csv",
+        "number": 147,
+        "image_name": "Kansas",
+        "avatar": {
+          "archive": "opensoure/附加资源/2025-07-31原本配布.zip",
+          "member": "原本配布/FACE/0147.png",
+          "file": "frontend/assets/avatars/堪萨斯/research_038_eraalk.png"
+        },
+        "portrait": {
+          "archive": "opensoure/附加资源/2025-07-31原本配布.zip",
+          "member": "原本配布/IMAGE/Kansas.png",
+          "file": "frontend/assets/portraits/堪萨斯/research_038_eraalk.png"
+        }
+      }
     },
     {
       "eral_id": "research_039",
@@ -805,7 +1257,22 @@
           "name": "Branding Witchcraft",
           "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20039?skin=499101"
         }
-      ]
+      ],
+      "eraalk": {
+        "csv": "opensoure/eraALK1.067_14_α/CSV/Chara/鉄血/戦艦/chara_3090 メークレンブルク.csv",
+        "number": 3090,
+        "image_name": "Mecklenburg",
+        "avatar": {
+          "archive": "opensoure/附加资源/2025-07-31原本配布.zip",
+          "member": "原本配布/FACE/3090.png",
+          "file": "frontend/assets/avatars/梅克伦堡/research_039_eraalk.png"
+        },
+        "portrait": {
+          "archive": "opensoure/附加资源/2025-07-31原本配布.zip",
+          "member": "原本配布/IMAGE/Mecklenburg.png",
+          "file": "frontend/assets/portraits/梅克伦堡/research_039_eraalk.png"
+        }
+      }
     },
     {
       "eral_id": "research_041",
@@ -822,7 +1289,22 @@
           "name": "Bedside Bunny",
           "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20041?skin=799031"
         }
-      ]
+      ],
+      "eraalk": {
+        "csv": "opensoure/eraALK1.067_14_α/CSV/Chara/その他/北方/chara_5134 ドミートリィ・ドンスコイ.csv",
+        "number": 5134,
+        "image_name": "Dmitri_Donskoi",
+        "avatar": {
+          "archive": "opensoure/附加资源/2025-07-31原本配布.zip",
+          "member": "原本配布/FACE/5134.png",
+          "file": "frontend/assets/avatars/迪米特里·顿斯科伊/research_041_eraalk.png"
+        },
+        "portrait": {
+          "archive": "opensoure/附加资源/2025-07-31原本配布.zip",
+          "member": "原本配布/IMAGE/Dmitri_Donskoi.png",
+          "file": "frontend/assets/portraits/迪米特里·顿斯科伊/research_041_eraalk.png"
+        }
+      }
     },
     {
       "eral_id": "research_043",
@@ -839,7 +1321,10 @@
           "name": null,
           "catalog_url": null
         }
-      ]
+      ],
+      "eraalk": {
+        "missing": "角色 CSV 中没有可按姓名和阵营核实的默认图记录。"
+      }
     },
     {
       "eral_id": "research_044",
@@ -856,7 +1341,10 @@
           "name": null,
           "catalog_url": null
         }
-      ]
+      ],
+      "eraalk": {
+        "missing": "角色 CSV 中没有可按姓名和阵营核实的默认图记录。"
+      }
     },
     {
       "eral_id": "research_045",
@@ -873,7 +1361,10 @@
           "name": null,
           "catalog_url": null
         }
-      ]
+      ],
+      "eraalk": {
+        "missing": "角色 CSV 中没有可按姓名和阵营核实的默认图记录。"
+      }
     }
   ]
 }

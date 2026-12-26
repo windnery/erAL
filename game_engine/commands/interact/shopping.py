@@ -128,6 +128,13 @@ def _visit(world, command, option):
     return ctx.result()
 
 
+@register_cmd('clothing_shop', '选购服装', '日常', needs_target=False, frontend=True,
+              can=lambda world: world.wardrobe_manager.at_shop())
+def clothing_shop(world, option=None):
+    """服装店由前端打开，实际交易由衣橱管理器复核。"""
+    return []
+
+
 @register_cmd('window_shop', '逛街', '日常', can=_browse, needs_target=False)
 def window_shop(world, option=None):
     return _visit(world, 'window_shop', option)

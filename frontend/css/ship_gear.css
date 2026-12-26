@@ -1,0 +1,32 @@
+/* 角色舰装沿用资料页主题色和通用按钮，窄屏将选择区移至栏位下方。 */
+.gear-pane { color:var(--color-text-main); overflow-wrap:anywhere; }
+.gear-pane button { cursor:default; }
+.gear-head, .gear-choice-head, .gear-option { display:flex; align-items:center; gap:4px 16px; flex-wrap:wrap; }
+.gear-head { color:var(--color-text-sub); padding:2px 0 12px; }
+.gear-bonus { color:var(--color-active-green); }
+.gear-layout { display:grid; grid-template-columns:minmax(240px, 32%) minmax(0, 1fr); gap:18px; }
+.gear-slot { display:grid; grid-template-columns:2em minmax(0, 1fr); width:100%; padding:8px; gap:0 8px;
+    font:inherit; color:inherit; text-align:left; background:transparent; border:1px solid transparent;
+    border-radius:4px; border-bottom-color:var(--color-border-divider); }
+.gear-slot[aria-pressed=true] { border-color:var(--ui-button-border); background:var(--ui-surface); }
+.gear-number { grid-row:span 2; align-self:center; text-align:center; color:var(--color-text-sub); }
+.gear-slot[aria-pressed=true] .gear-number, .gear-types, .gear-choice-head strong { color:var(--ui-accent); }
+.gear-slot:hover, .gear-slot:hover span { color:var(--color-hover); }
+.gear-pane button:focus-visible { outline:1px solid var(--ui-accent); outline-offset:-2px; }
+.gear-muted { color:var(--color-text-sub); font-size:.94em; }
+.gear-choice-head { justify-content:space-between; border-bottom:1px solid var(--color-border-divider); padding:4px 0 8px; }
+.gear-option { padding:9px 0; border-bottom:1px dashed var(--color-border-divider); }
+.gear-option > div:first-child { flex:1 1 210px; }
+.gear-stock { margin-left:12px; color:var(--color-text-sub); }
+.gear-controls { margin-left:auto; }
+.gear-message, .gear-installed, .gear-current strong { color:var(--color-active-green); }
+.gear-message { min-height:1.8em; padding-top:4px; }
+.gear-error { color:var(--color-hover); }
+.gear-choices p { margin:9px 0 0; }
+@media (max-width:660px) {
+    .gear-layout { grid-template-columns:minmax(0,1fr); gap:12px; }
+    .gear-slot { grid-template-columns:1.5em 1fr 1fr; line-height:1.5; padding:6px 3px; min-height:38px; align-items:center; }
+    .gear-number { grid-row:auto; }
+    .gear-head, .gear-option { gap:4px 8px; }
+    .gear-option > div:first-child { flex-basis:180px; }
+}

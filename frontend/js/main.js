@@ -187,9 +187,10 @@ function showPlayerInfoPanel() {
     showPlayerInfo(currentPlayer, currentAblDefs, currentExpDefs);
 }
 
-// 换装等操作后：重新拉取后端数据更新 currentNearby，并重开角色信息面板
-async function refreshCharacterInfo(npcId) {
+// 外观更换后重绘角色页。舰装页自行更新，保留已选中的装备槽位。
+async function refreshCharacterInfo(npcId, keepTab = false) {
     const state = await getState(selectedNpcId);
+    renderStatusBar(state.location, state.time, state.player, state.cflag_defs);
     currentPlayer = state.player || {};
     currentNearby = state.nearby_npcs || [];
     currentActCom = state.act_com || [];
@@ -206,7 +207,7 @@ async function refreshCharacterInfo(npcId) {
     renderCharaPanel(currentNearby, selectedNpcId, currentPalamDefs, currentPalamLvMap, currentCflagDefs);
     const npc = currentNearby.find(n => n.id === npcId);
     if (npc) {
-        showCharacterInfo(npc, refreshCharacterInfo, currentAblDefs, currentExpDefs);
+        if (!keepTab) showCharacterInfo(npc, refreshCharacterInfo, currentAblDefs, currentExpDefs);
     } else {
         // 舰娘已不在附近：关面板回游戏
         hideCharacterInfo();

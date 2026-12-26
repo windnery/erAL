@@ -3,6 +3,7 @@ import { openClaw } from './claw.js';
 import { isChallenge, openChallenge } from './challenges.js';
 import { openLeaveSelector } from './map_panel.js';
 import { openCollections } from './collections.js';
+import { openClothingShop } from './wardrobe.js';
 import { hasKitchenMenu, openKitchenMenu } from './kitchen.js';
 import { openTabletopMenu } from './guest_picker.js';
 
@@ -61,6 +62,7 @@ function makeCommand(cmd, callbacks, type) {
         if (type === 'act' && selected !== callbacks.getSelectedNpc()) return;
         // 纯前端指令优先（不分 needs_target）
         if (cmd.frontend) {
+            if (cmd.key === 'clothing_shop') return openClothingShop(callbacks.refresh);
             if (isChallenge(cmd.key)) return openChallenge(cmd, callbacks);
             if (cmd.key === 'collections') {
                 return openCollections(callbacks);

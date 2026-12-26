@@ -19,6 +19,7 @@ from game_engine.managers.NpcManager import NpcManager
 from game_engine.managers.PortManager import PortManager
 from game_engine.managers.CodexManager import CodexManager
 from game_engine.managers.ResearchManager import ResearchManager
+from game_engine.managers.WardrobeManager import WardrobeManager
 from game_engine.managers.SaveManager import SaveManager
 from game_engine.managers.SkinManager import SkinManager
 from game_engine.managers.TimeManager import TimeManager
@@ -59,6 +60,7 @@ class World:
         self.port_manager = PortManager(self)
         self.codex_manager = CodexManager(self)
         self.research_manager = ResearchManager(self)
+        self.wardrobe_manager = WardrobeManager(self)
 
     def get_collections(self):
         """返回收藏状态"""

@@ -104,6 +104,7 @@ class SaveManager:
                 'shipgirls': sg_state,
                 'port': world.port_manager.save(),
                 'research': world.research_manager.save(),
+                'wardrobe': world.wardrobe_manager.save(),
                 'work': {
                     'works': world.work_manager.works,
                     'works_done': world.work_manager.works_done,
@@ -167,6 +168,7 @@ class SaveManager:
 
             # 订单引用已入港角色、未建成宿舍等问题须在清理当前局之前发现。
             port_state = self.world.port_manager.prepare_load(d.get('port'), d['shipgirls'])
+            wardrobe_state = self.world.wardrobe_manager.prepare_load(d.get('wardrobe'), d['shipgirls'])
 
             # 读档可能发生在当前调教过程中，先清理旧会话占用的槽位，避免
             # 当前世界的玩家对象残留旧状态。
@@ -286,6 +288,7 @@ class SaveManager:
             self.world.activity_manager.deserialize(d.get('activities'))
             self.world.npc_manager.social.restore(d.get('npc_social'))
             self.world.research_manager.load(d.get('research'))
+            self.world.wardrobe_manager.load(wardrobe_state)
 
             self.world.collection.deserialize(d.get('collection'))
             self.world.errands.load(d.get('errands'), self.world)

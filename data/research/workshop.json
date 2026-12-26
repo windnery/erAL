@@ -1,15 +1,33 @@
 {
   "supplies": {
-    "equip_11040": {"name": "76mm火炮T3", "price": 100},
     "steel_basic": {"name": "普通钢材", "price": 3},
     "explosive_basic": {"name": "常规炸药", "price": 3},
     "rubber_natural": {"name": "天然橡胶", "price": 3},
     "steel_fine": {"name": "优质钢材", "price": 6},
     "explosive_b": {"name": "B炸药", "price": 6},
     "rubber_synthetic": {"name": "通用合成橡胶", "price": 6},
-    "gold_bulin": {"name": "金布里", "price": 600},
-    "equip_11060": {"name": "127mm单装炮早期型T0"},
-    "equip_11140": {"name": "127mm单装炮T3"}
+    "gold_bulin": {"name": "金布里", "price": 600}
+  },
+  "gear_prices": {
+    "equip_11040": 100,
+    "equip_12000": 100,
+    "equip_13000": 120,
+    "equip_14100": 150,
+    "equip_43100": 150,
+    "equip_5000": 80,
+    "equip_6000": 60,
+    "equip_16460": 500,
+    "equip_17000": 120,
+    "equip_18000": 120,
+    "equip_19000": 120,
+    "equip_39200": 120,
+    "equip_4200": 100,
+    "equip_4000": 80,
+    "equip_740": 300,
+    "equip_1700": 80,
+    "equip_2500": 60,
+    "equip_1400": 160,
+    "equip_3220": 300
   },
   "recipes": {
     "equip_11060": {

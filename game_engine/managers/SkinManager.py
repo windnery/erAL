@@ -1,3 +1,4 @@
+import json
 import random
 from typing import Any
 
@@ -6,14 +7,14 @@ from game_engine.managers.NpcManager import NpcManager
 from game_engine.research_ships import research_projects
 
 
-def _research_default(project):
-    """分别检查用户自备头像和立绘，两者可独立替换。"""
+def _research_default(project, bundled):
+    """头像和立绘分别优先用自备图片，其次用本地资源包，最后用舰锚。"""
     uid, name = project['id'], project['name']
     paths = {}
     for field in ('avatar', 'portrait'):
         relative = f'assets/{field}s/{name}/{uid}_default.webp'
         path = DATA_DIR.parent / 'frontend' / relative
-        paths[field] = relative if path.is_file() else 'assets/ship_placeholder.svg'
+        paths[field] = relative if path.is_file() else bundled.get(field, 'assets/ship_placeholder.svg')
     return {
         'skin_id': f'{uid}_default', 'chara_id': uid, 'chara_name': name,
         'skin_name': '默认形象', 'is_wearing': True, **paths,
@@ -33,8 +34,11 @@ class SkinManager:
         # 皮肤数据库：{角色名: {skin_id: {...}}}
         self.skin_db: dict[str, dict[str, dict[str, Any]]] = load_skins()
         # 科研舰可能在开局后才入港。占位图不进入换装商店或旧档的皮肤清单。
+        manifest = DATA_DIR / 'research_art.json'
+        # 安卓的前端图片在 WebView 资源目录，只有玩家自备文件需要向本机查询。
+        art = json.loads(manifest.read_text(encoding='utf-8')) if manifest.is_file() else {}
         self._research_defaults = {
-            p['id']: _research_default(p)
+            p['id']: _research_default(p, art.get(p['id'], {}))
             for p in research_projects() if p['name'] not in self.skin_db
         }
         # 已有皮肤（默认皮肤/改造/誓约/已购买）

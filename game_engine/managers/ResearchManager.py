@@ -8,6 +8,7 @@ from functools import lru_cache
 from config.attr_defs import ATTR_DEFS
 from data.data_loader import DATA_DIR, load_shipgirls
 from game_engine.research_ships import research_projects
+from game_engine.ship_gear import GEAR, ShipGear
 
 
 PHASE_TIME = 10 * 24 * 60
@@ -52,6 +53,11 @@ class ResearchManager:
         self.world = world
         self.projects = {p['id']: p for p in research_projects()}
         self.products = deepcopy(WORKSHOP['supplies'])
+        self.gear = ShipGear(self)
+        for key, info in GEAR['items'].items():
+            self.products[key] = dict(info)
+            if key in WORKSHOP['gear_prices']:
+                self.products[key]['price'] = WORKSHOP['gear_prices'][key]
         for key, row in RETROFITS.items():
             self.products['part_' + key] = {
                 'name': row['name'] + '专用改造组件', 'faction': row['faction'],
@@ -61,7 +67,8 @@ class ResearchManager:
             world.item_manager.items_db[item] = {
                 'name': info['name'], 'price': info.get('price', 0), 'is_usable': False,
                 'is_consumable': False, 'research_only': True,
-                'desc': '在科研区用于研发或改造。' if item != 'equip_11140' else '研发完成的驱逐炮，保存在背包中。',
+                'desc': (info['category'] + '，在角色信息的「舰装」页安装。'
+                         if item in GEAR['items'] else '在科研区用于研发或改造。'),
             }
         self.load({})
 
@@ -75,13 +82,14 @@ class ResearchManager:
 
     def save(self):
         return {'combat_level': dict(self.combat_level), 'retrofits': dict(self.retrofits),
-                'jobs': deepcopy(self.jobs)}
+                'jobs': deepcopy(self.jobs), 'loadouts': self.gear.save()}
 
     def load(self, data):
         """进度按已开始的阶段存档。条件检查和下一笔付款只由玩家确认触发。"""
         data = data if isinstance(data, dict) else {}
         self.combat_level = _balances(data.get('combat_level'), self._ships, TRAINING['max_level'])
         self.retrofits = _balances(data.get('retrofits'), self._ships.keys() & RETROFITS.keys(), len(RETROFIT_STEPS))
+        self.gear.load(data.get('loadouts'))
         self.jobs = {}
         jobs = data.get('jobs')
         if isinstance(jobs, dict):
@@ -165,8 +173,11 @@ class ResearchManager:
                 'finish': job.get('finish'), 'reason': reason, 'people': people[faction], 'minimum': minimum,
                 'veterans': veterans[faction], 'high': high, 'cubes': cubes, 'money': cost}
 
-    def snapshot(self):
+    def snapshot(self, ship_id=None):
+        if ship_id is not None:
+            return self.gear.snapshot(ship_id)
         port = self.world.port_manager
+        holders = self.gear.holders()
         members = []
         for key, ship in self._ships.items():
             refit = RETROFITS.get(key)
@@ -175,6 +186,8 @@ class ResearchManager:
                 'level': self.combat_level.get(key, 1), 'ship_type': self.effective_ship_type(key),
                 'rarity': self.effective_rarity(key), 'step': self.retrofits.get(key, 0),
                 'refit': {**refit, **WORKSHOP['retrofit_costs'][ship.rarity]} if refit else None,
+                'returns': [self.products[item]['name'] for item in self.gear.conflicts(key).values()]
+                if refit and self.retrofits.get(key) == len(RETROFIT_STEPS) - 1 else [],
             })
         strength = self._strength()
         return {
@@ -182,7 +195,8 @@ class ResearchManager:
             'factions': [f for f in _capacity() if port.is_open(f)],
             'projects': [self._project(key, strength) for key in self.projects],
             'members': members, 'training': TRAINING, 'steps': RETROFIT_STEPS, 'stage_minutes': PHASE_TIME,
-            'items': {key: {**info, 'owned': self.world.item_manager.items.get(key, 0)}
+            'items': {key: {**info, 'owned': self.world.item_manager.items.get(key, 0),
+                            'equipped': holders.get(key, [])}
                       for key, info in self.products.items()},
             'recipes': WORKSHOP['recipes'],
         }
@@ -243,6 +257,25 @@ class ResearchManager:
         self.world.item_manager.gain_items(key, count)
         return True, f"购入{info['name']} × {count}，消耗 {money} 资金"
 
+    def _buy_missing(self, key, expected):
+        """只按当前配方与背包补齐公共商店的缺口，不代替玩家研发前置装备。"""
+        recipe = WORKSHOP['recipes'].get(key)
+        if not recipe:
+            return False, '请选择有效配方'
+        bag = self.world.item_manager
+        missing = {k: n - bag.items.get(k, 0) for k, n in recipe['inputs'].items() if bag.items.get(k, 0) < n}
+        if not missing or any(not self.products[k].get('price') or self.products[k].get('faction') for k in missing):
+            return False, '材料已备齐或缺少无法购买的前置装备'
+        if not isinstance(expected, dict) or any(type(n) is not int for n in expected.values()) or expected != missing:
+            return False, '材料缺口已变化，请重新确认'
+        cost = sum(self.products[k]['price'] * n for k, n in missing.items())
+        if self.world.player.money < cost:
+            return False, '购买资金不足'
+        self.world.player.set_money(self.world.player.money - cost)
+        for item, count in missing.items():
+            bag.gain_items(item, count)
+        return True, f'已补齐本步所需材料，消耗 {cost} 资金'
+
     def _pay(self, cost, inputs, cubes=0):
         if self.world.player.money < cost or self.world.port_manager.cubes < cubes:
             return False
@@ -274,8 +307,10 @@ class ResearchManager:
         self.retrofits[key] = step
         self.sync_ship(key)
         if self.is_retrofitted(key):
+            removed = self.gear.apply_retrofit(key)
+            notice = '，已放回背包：' + '、'.join(removed) if removed else ''
             self.world.codex_manager.achieve('first_retrofit')
-            return True, f'{self._ships[key].name}完成改造，已解锁改造换装'
+            return True, f'{self._ships[key].name}完成改造，已解锁改造换装{notice}'
         return True, f'已完成{RETROFIT_STEPS[step - 1]}'
 
     def execute(self, action, payload):
@@ -292,6 +327,11 @@ class ResearchManager:
                 result = self._train(key, payload.get('count'))
             elif action == 'buy':
                 result = self._buy(key, payload.get('count'))
+            elif action == 'buy_missing':
+                result = self._buy_missing(key, payload.get('missing'))
+            elif action == 'change_gear':
+                ok, message = self.gear.change(key, payload)
+                return {'ok': ok, 'message': message, 'state': self.gear.snapshot(key)}
             elif action == 'craft':
                 result = self._craft(key)
             elif action == 'retrofit':
