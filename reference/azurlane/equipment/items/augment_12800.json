@@ -1,0 +1,61 @@
+{
+  "kind": "augment",
+  "id": 12800,
+  "group_id": 12800,
+  "name": "七桥智慧的训诫",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "七桥智慧的训诫T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E4%B8%83%E6%A1%A5%E6%99%BA%E6%85%A7%E7%9A%84%E8%AE%AD%E8%AF%ABT0",
+  "in_catalog": true,
+  "ship_types": [
+    "轻巡"
+  ],
+  "exclusive_ship": "柯尼斯堡",
+  "wiki_id": "12800",
+  "augment_stats": {
+    "炮击": {
+      "base": 20,
+      "max": 30,
+      "bonus": 10
+    },
+    "机动": {
+      "base": 1,
+      "max": 10,
+      "bonus": 5
+    }
+  },
+  "key": "augment_12800",
+  "notes": [
+    "改装可额外增加炮击 10。",
+    "改装可额外增加机动 5。"
+  ],
+  "stats": {
+    "base": {
+      "炮击": 20,
+      "机动": 1
+    },
+    "max": {
+      "炮击": 30,
+      "机动": 10
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "轻巡"
+  ],
+  "eligible_ships": [
+    "柯尼斯堡"
+  ],
+  "retrofit_only_ships": []
+}

@@ -28,6 +28,10 @@ class ShipGirl(Character):
     color: str = '#ffffff'
     armor_type: str | None = None  # 读取舰娘的基础装甲，独立于舰种与存档内的素质
     rarity: ShipRarity | None = None  # 原生稀有度，由舰娘配置提供，改造和皮肤不改变此值
+    combat_level: int = 1
+    retrofitted: bool = False
+    effective_ship_type: str | None = None
+    effective_rarity: ShipRarity | None = None
     HUNGRY_THRESHOLD: ClassVar[int] = 300
     DEFAULT_BODY_SLOTS: ClassVar[dict[str, int]] = {
         'hands': 2,
@@ -74,6 +78,10 @@ class ShipGirl(Character):
             "talent_details": self.get_talent_details(),
             "armor_type": self.armor_type,
             "rarity": self.rarity,
+            "combat_level": self.combat_level,
+            "retrofitted": self.retrofitted,
+            "effective_ship_type": self.effective_ship_type,
+            "effective_rarity": self.effective_rarity or self.rarity,
             "schedule": self.schedule,
             "mood": self.get_mood(),
             "mood_label": self.get_mood_label(),

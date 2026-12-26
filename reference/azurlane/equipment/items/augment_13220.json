@@ -1,0 +1,61 @@
+{
+  "kind": "augment",
+  "id": 13220,
+  "group_id": 13220,
+  "name": "直播攻略装备",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "直播攻略装备T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E7%9B%B4%E6%92%AD%E6%94%BB%E7%95%A5%E8%A3%85%E5%A4%87T0",
+  "in_catalog": true,
+  "ship_types": [
+    "轻航"
+  ],
+  "exclusive_ship": "长岛",
+  "wiki_id": "13220",
+  "augment_stats": {
+    "航空": {
+      "base": 22,
+      "max": 30,
+      "bonus": 10
+    },
+    "装填": {
+      "base": 6,
+      "max": 15,
+      "bonus": 10
+    }
+  },
+  "key": "augment_13220",
+  "notes": [
+    "改装可额外增加航空 10。",
+    "改装可额外增加装填 10。"
+  ],
+  "stats": {
+    "base": {
+      "航空": 22,
+      "装填": 6
+    },
+    "max": {
+      "航空": 30,
+      "装填": 15
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "轻航"
+  ],
+  "eligible_ships": [
+    "长岛"
+  ],
+  "retrofit_only_ships": []
+}

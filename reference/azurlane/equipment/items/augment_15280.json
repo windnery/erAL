@@ -1,0 +1,58 @@
+{
+  "kind": "augment",
+  "id": 15280,
+  "group_id": 15280,
+  "name": "汉堡",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "汉堡T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E6%B1%89%E5%A0%A1T0",
+  "in_catalog": true,
+  "ship_types": [
+    "潜艇"
+  ],
+  "exclusive_ship": "派蒂",
+  "wiki_id": "15280",
+  "augment_stats": {
+    "雷击": {
+      "base": 27,
+      "max": 35,
+      "bonus": 0
+    },
+    "命中": {
+      "base": 10,
+      "max": 20,
+      "bonus": 0
+    }
+  },
+  "key": "augment_15280",
+  "notes": [],
+  "stats": {
+    "base": {
+      "雷击": 27,
+      "命中": 10
+    },
+    "max": {
+      "雷击": 35,
+      "命中": 20
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "潜艇"
+  ],
+  "eligible_ships": [
+    "派蒂"
+  ],
+  "retrofit_only_ships": []
+}

@@ -1,0 +1,58 @@
+{
+  "kind": "augment",
+  "id": 14260,
+  "group_id": 14260,
+  "name": "Dead Scythe",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "Dead ScytheT0",
+  "wiki_url": "https://wiki.biligame.com/blhx/Dead%20ScytheT0",
+  "in_catalog": true,
+  "ship_types": [
+    "航母"
+  ],
+  "exclusive_ship": "DEAD MASTER",
+  "wiki_id": "14260",
+  "augment_stats": {
+    "航空": {
+      "base": 20,
+      "max": 40,
+      "bonus": 0
+    },
+    "命中": {
+      "base": 5,
+      "max": 15,
+      "bonus": 0
+    }
+  },
+  "key": "augment_14260",
+  "notes": [],
+  "stats": {
+    "base": {
+      "航空": 20,
+      "命中": 5
+    },
+    "max": {
+      "航空": 40,
+      "命中": 15
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "航母"
+  ],
+  "eligible_ships": [
+    "DEAD MASTER"
+  ],
+  "retrofit_only_ships": []
+}

@@ -1,0 +1,61 @@
+{
+  "kind": "augment",
+  "id": 13640,
+  "group_id": 13640,
+  "name": "强力秘药",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "强力秘药T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E5%BC%BA%E5%8A%9B%E7%A7%98%E8%8D%AFT0",
+  "in_catalog": true,
+  "ship_types": [
+    "风帆V"
+  ],
+  "exclusive_ship": "朴茨茅斯冒险号",
+  "wiki_id": "13640",
+  "augment_stats": {
+    "炮击": {
+      "base": 10,
+      "max": 20,
+      "bonus": 10
+    },
+    "机动": {
+      "base": 1,
+      "max": 10,
+      "bonus": 5
+    }
+  },
+  "key": "augment_13640",
+  "notes": [
+    "改装可额外增加炮击 10。",
+    "改装可额外增加机动 5。"
+  ],
+  "stats": {
+    "base": {
+      "炮击": 10,
+      "机动": 1
+    },
+    "max": {
+      "炮击": 20,
+      "机动": 10
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "风帆V"
+  ],
+  "eligible_ships": [
+    "朴茨茅斯冒险号"
+  ],
+  "retrofit_only_ships": []
+}

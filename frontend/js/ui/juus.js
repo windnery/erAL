@@ -1,5 +1,4 @@
 // 港区战术终端 (Juus Pad) 交互模块
-// 特性：平板大视窗、双栏Master-Detail架构、纯文字无Emoji终端风格、通讯录/即时状态雷达
 
 import { call } from '../api.js';
 import { showToast } from './daily_shop.js';
@@ -7,13 +6,13 @@ import { renderPrivateChat } from './juus_chat.js';
 import { renderSocialFeed } from './juus_social.js';
 
 const FACTIONS = [
-    { key: 'all', label: '[全部]' },
-    { key: '0', label: '[白鹰]' },
-    { key: '1', label: '[重樱]' },
-    { key: '2', label: '[铁血]' },
-    { key: '6', label: '[皇家]' },
-    { key: '7', label: '[东煌]' },
-    { key: '8', label: '[北方联合]' },
+    { key: 'all', label: '全部' },
+    { key: '0', label: '白鹰' },
+    { key: '1', label: '重樱' },
+    { key: '2', label: '铁血' },
+    { key: '6', label: '皇家' },
+    { key: '7', label: '东煌' },
+    { key: '8', label: '北方联合' },
 ];
 
 let contactsList = [];
@@ -27,8 +26,36 @@ let viewRevision = 0;
 let socialUnread = {};
 const socialTabs = { group: '群聊', moments: '朋友圈', briefing: '晨报' };
 
-function tabLabel(key) {
-    return '[' + socialTabs[key] + (socialUnread[key] ? ' ' + socialUnread[key] : '') + ']';
+function textNode(className, value = '', tag = 'span') {
+    const node = document.createElement(tag);
+    node.className = className;
+    node.textContent = value;
+    return node;
+}
+
+function button(className, label, action) {
+    const node = textNode(className, label, 'button');
+    node.type = 'button';
+    node.onclick = action;
+    return node;
+}
+
+function updateTab(tab, label, unread) {
+    tab.textContent = label;
+    if (unread) {
+        const count = textNode('juus-chat-unread', unread);
+        count.setAttribute('aria-label', `${unread}条未读`);
+        tab.appendChild(count);
+    }
+}
+
+function closeKey(event) {
+    if (event.isComposing || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.target.closest?.('input, select, textarea')) return;
+    if (event.key === 'Escape' || event.key.toLowerCase() === 'x') {
+        event.preventDefault();
+        closeJuus();
+    }
 }
 
 export async function openJuus(callbacks) {
@@ -46,10 +73,12 @@ export async function openJuus(callbacks) {
     if (fullscreenOpts) fullscreenOpts.style.display = 'none';
 
     el.style.display = 'flex';
+    document.addEventListener('keydown', closeKey);
     await fetchAndRenderContacts();
 }
 
 export function closeJuus() {
+    document.removeEventListener('keydown', closeKey);
     fetchRevision++;
     viewRevision++;
     const el = document.getElementById('juus_screen');
@@ -99,10 +128,14 @@ function resolveSelection(filtered) {
 
 function renderJuusPad() {
     const container = document.getElementById('juus_screen');
+    const lastScroll = container.querySelector('.juus-contacts-list')?.scrollTop;
+    const restoreFocus = container.contains(document.activeElement);
     container.innerHTML = '';
 
     const pad = document.createElement('div');
     pad.className = 'juus-pad';
+    pad.setAttribute('role', 'dialog');
+    pad.setAttribute('aria-label', '啾信');
 
     // 1. 顶部终端标题与Tab栏
     const header = document.createElement('div');
@@ -110,41 +143,31 @@ function renderJuusPad() {
 
     const title = document.createElement('div');
     title.className = 'juus-title';
-    title.textContent = '☆JUUS·啾信☆';
+    title.innerHTML = '<svg class="ui-icon" aria-hidden="true"><use href="#anchor"/></svg><span>JUUS</span>啾信';
     header.appendChild(title);
 
     const tabs = document.createElement('div');
     tabs.className = 'juus-tabs';
 
-    const contactTab = document.createElement('span');
-    contactTab.className = 'juus-tab-btn' + (viewMode === 'detail' ? ' active' : '');
-    contactTab.textContent = '[通讯录]';
-    contactTab.onclick = () => changeView('detail');
-    tabs.appendChild(contactTab);
-
-    const chatTab = document.createElement('span');
-    chatTab.className = 'juus-tab-btn' + (viewMode === 'chat' ? ' active' : '');
-    chatTab.dataset.juusChatTab = '';
-    chatTab.textContent = chatTabLabel();
-    chatTab.onclick = () => changeView('chat');
-    tabs.appendChild(chatTab);
-
-    for (const key of Object.keys(socialTabs)) {
-        const tab = document.createElement('button');
-        tab.type = 'button';
-        tab.className = 'juus-tab-btn' + (viewMode === key ? ' active' : '');
-        tab.textContent = tabLabel(key);
-        tab.dataset.social = key;
-        tab.onclick = () => changeView(key);
+    for (const [key, label] of Object.entries({detail: '通讯录', chat: '私聊', ...socialTabs})) {
+        const tab = button('juus-tab-btn', label, () => changeView(key));
+        tab.classList.toggle('active', key === viewMode);
+        tab.setAttribute('aria-pressed', String(key === viewMode));
+        if (key === 'chat') {
+            tab.dataset.juusChatTab = '';
+            updateTab(tab, label, unreadChats());
+        } else if (Object.hasOwn(socialTabs, key)) {
+            tab.dataset.social = key;
+            updateTab(tab, label, socialUnread[key]);
+        }
         tabs.appendChild(tab);
     }
 
     header.appendChild(tabs);
 
-    const closeBtn = document.createElement('span');
-    closeBtn.className = 'juus-close-btn';
-    closeBtn.textContent = '[关闭 (X)]';
-    closeBtn.onclick = closeJuus;
+    const closeBtn = button('juus-close-btn', '关闭', closeJuus);
+    closeBtn.title = '关闭啾信（Esc / X）';
+    closeBtn.appendChild(textNode('juus-close-icon', '×'));
     header.appendChild(closeBtn);
 
     pad.appendChild(header);
@@ -152,16 +175,17 @@ function renderJuusPad() {
     // 2. 主体双栏区域
     const body = document.createElement('div');
     body.className = 'juus-body';
+    pad.appendChild(body);
+    container.appendChild(pad);
+    if (restoreFocus) tabs.querySelector('.active').focus({preventScroll:true});
     if (Object.hasOwn(socialTabs, viewMode)) {
-        pad.appendChild(body);
-        container.appendChild(pad);
         const revision = ++viewRevision;
         renderSocialFeed(body, viewMode, {
             current: () => revision === viewRevision && body.isConnected,
             updateUnread: counts => {
                 socialUnread = counts;
                 for (const tab of tabs.querySelectorAll('[data-social]')) {
-                    tab.textContent = tabLabel(tab.dataset.social);
+                    updateTab(tab, socialTabs[tab.dataset.social], socialUnread[tab.dataset.social]);
                 }
             },
         });
@@ -179,14 +203,14 @@ function renderJuusPad() {
     mainArea.id = 'juus_main_area';
 
     body.appendChild(mainArea);
-    pad.appendChild(body);
-    container.appendChild(pad);
+    const list = body.querySelector('.juus-contacts-list');
+    if (lastScroll) list.scrollTop = lastScroll;
+    list.querySelector('.selected')?.scrollIntoView({block: 'nearest'});
     renderCurrentView(mainArea);
 }
 
-function chatTabLabel() {
-    const unread = contactsList.reduce((total, contact) => total + (contact.unread_count || 0), 0);
-    return unread ? `[私聊 ${unread}条未读]` : '[私聊]';
+function unreadChats() {
+    return contactsList.reduce((total, contact) => total + (contact.unread_count || 0), 0);
 }
 
 function changeView(mode) {
@@ -198,7 +222,7 @@ function markContactRead(id) {
     const contact = contactsList.find(item => item.id === id);
     if (contact) contact.unread_count = 0;
     const tab = document.querySelector('[data-juus-chat-tab]');
-    if (tab) tab.textContent = chatTabLabel();
+    if (tab) updateTab(tab, '私聊', unreadChats());
     document.querySelectorAll('[data-juus-unread]').forEach(badge => {
         if (badge.dataset.juusUnread === id) badge.remove();
     });
@@ -208,12 +232,9 @@ function renderCurrentView(container) {
     const revision = ++viewRevision;
     if (!selectedContactId) {
         container.textContent = '';
-        if (viewMode === 'chat' && filterContacts(contactsList, filters).length) {
-            const hint = document.createElement('p');
-            hint.className = 'juus-chat-empty';
-            hint.textContent = '选择联系人查看消息';
-            container.appendChild(hint);
-        }
+        const message = !contactsList.length ? '在港区初次相遇后，舰娘会加入通讯录。'
+            : filterContacts(contactsList, filters).length ? '选择联系人查看消息' : '试试更换筛选条件或重置搜索。';
+        container.appendChild(textNode('juus-chat-empty', message, 'p'));
         return;
     }
     if (viewMode === 'detail') {
@@ -254,15 +275,20 @@ function renderSidebar(filtered) {
     list.className = 'juus-contacts-list';
     const filterBar = document.createElement('div');
     filterBar.className = 'juus-filter-bar';
+    const counter = textNode('juus-result-count', `${filtered.length} / ${contactsList.length}`);
+    const caption = textNode('juus-list-title', '联系人', 'div');
+    caption.appendChild(counter);
 
     function updateList() {
         const previous = selectedContactId;
         const matches = filterContacts(contactsList, filters);
         resolveSelection(matches);
         renderContactList(list, matches);
+        counter.textContent = `${matches.length} / ${contactsList.length}`;
         list.scrollTop = 0;
         for (const tag of filterBar.children) {
             tag.classList.toggle('selected', tag.dataset.faction === filters.faction);
+            tag.setAttribute('aria-pressed', String(tag.dataset.faction === filters.faction));
         }
         // 仅在目标变化时更新右栏，避免中断输入、私聊阅读及异步取数。
         if (previous !== selectedContactId || !selectedContactId) {
@@ -274,6 +300,7 @@ function renderSidebar(filtered) {
         const tag = document.createElement('button');
         tag.type = 'button';
         tag.dataset.faction = f.key;
+        tag.setAttribute('aria-pressed', String(filters.faction === f.key));
         tag.className = 'juus-filter-tag' + (filters.faction === f.key ? ' selected' : '');
         tag.textContent = f.label;
         tag.onclick = () => {
@@ -321,14 +348,14 @@ function renderSidebar(filtered) {
     const status = makeSelect('status', '全部状态', [['online', '在线'], ['busy', '忙碌'], ['offline', '离线']]);
     const clear = document.createElement('button');
     clear.type = 'button';
-    clear.textContent = '[重置]';
+    clear.textContent = '重置';
     clear.onclick = () => {
         filters = emptyFilters();
         search.value = relation.value = status.value = '';
         updateList();
     };
     controls.append(search, clear, relation, status);
-    sidebar.append(filterBar, controls, list);
+    sidebar.append(filterBar, controls, caption, list);
     renderContactList(list, filtered);
     return sidebar;
 }
@@ -342,14 +369,20 @@ function renderContactList(list, filtered) {
         list.appendChild(empty);
     } else {
         for (const c of filtered) {
-            const item = document.createElement('div');
+            const item = document.createElement('button');
+            item.type = 'button';
+            item.setAttribute('aria-pressed', String(c.id === selectedContactId));
             item.className = 'juus-contact-item' + (c.id === selectedContactId ? ' selected' : '');
             item.onclick = () => {
+                item.scrollIntoView({ block: 'nearest' });
                 if (selectedContactId !== c.id) {
                     selectedContactId = c.id;
                     // 仅在 DOM 中切换选中高亮，不重建侧边栏，避免滚动位置回弹
-                    list.querySelectorAll('.juus-contact-item').forEach(el => el.classList.remove('selected'));
+                    const previous = list.querySelector('.juus-contact-item.selected');
+                    previous?.classList.remove('selected');
+                    previous?.setAttribute('aria-pressed', 'false');
                     item.classList.add('selected');
+                    item.setAttribute('aria-pressed', 'true');
 
                     const main = document.getElementById('juus_main_area');
                     if (main) renderCurrentView(main);
@@ -362,16 +395,20 @@ function renderContactList(list, filtered) {
             img.className = 'juus-contact-avatar';
             item.appendChild(img);
 
-            const meta = document.createElement('div');
+            const meta = document.createElement('span');
             meta.className = 'juus-contact-meta';
 
-            const topRow = document.createElement('div');
+            const topRow = document.createElement('span');
             topRow.className = 'juus-contact-row-top';
 
             const name = document.createElement('span');
             name.className = 'juus-contact-name';
             name.textContent = c.name;
             topRow.appendChild(name);
+            const presence = textNode('juus-presence');
+            presence.dataset.status = c.chat_status_type;
+            presence.title = c.chat_status.replace(/^[🔴🟡🟢]/u, '');
+            topRow.appendChild(presence);
             if (c.unread_count) {
                 const unread = document.createElement('span');
                 unread.className = 'juus-chat-unread';
@@ -383,7 +420,7 @@ function renderContactList(list, filtered) {
             meta.appendChild(topRow);
 
             // 状态标签排（非按钮不使用 []）
-            const tags = document.createElement('div');
+            const tags = document.createElement('span');
             tags.className = 'juus-contact-tags';
 
             // 初遇/关系徽章
@@ -434,31 +471,43 @@ async function renderDetailView(container, revision) {
     const wrap = document.createElement('div');
     wrap.className = 'juus-detail-container';
 
-    // 1. 实时监视看板 (Radar & Status)
+    // 与左栏共享当前换装和显图状态，切换联系人时右侧始终注明选中的舰娘。
+    const identity = textNode('juus-identity', '', 'div');
+    const avatar = document.querySelector('.juus-contact-item.selected img')?.cloneNode();
+    if (avatar) {
+        avatar.alt = '';
+        identity.appendChild(avatar);
+    }
+    const profile = textNode('juus-profile');
+    const name = textNode('juus-profile-name', detail.name, 'strong');
+    const presence = textNode('juus-presence', detail.chat_status.replace(/^[🔴🟡🟢]/u, ''));
+    presence.dataset.status = detail.chat_status_type;
+    name.appendChild(presence);
+    const identityFacts = [detail.alignment_name, detail.ship_type_name, detail.relationship_label];
+    profile.append(name, textNode('juus-profile-facts', identityFacts.filter(Boolean).join(' · ')));
+    identity.append(profile, button('juus-goto-btn juus-primary', '私聊', () => changeView('chat')));
+    wrap.appendChild(identity);
+
     const statusSec = document.createElement('div');
     statusSec.className = 'juus-detail-status-section';
 
     const secTitle = document.createElement('div');
     secTitle.className = 'juus-section-title';
     secTitle.textContent = '舰娘状态';
-    const privateButton = document.createElement('span');
-    privateButton.className = 'juus-goto-btn';
-    privateButton.textContent = '[私聊]';
-    privateButton.onclick = () => changeView('chat');
-    secTitle.appendChild(privateButton);
     statusSec.appendChild(secTitle);
 
-    const locRow = document.createElement('div');
-    locRow.className = 'juus-info-row';
-    locRow.innerHTML = `<span class="juus-info-label">当前位置：</span><span class="juus-info-val" style="font-weight: bold;">${detail.location_text}</span>`;
+    function infoRow(label, value) {
+        const row = textNode('juus-info-row', '', 'div');
+        row.append(textNode('juus-info-label', label), textNode('juus-info-val', value || '无'));
+        return row;
+    }
 
-    const gotoBtn = document.createElement('span');
+    const locRow = infoRow('当前位置', detail.location_text);
+    const gotoBtn = button('juus-goto-btn', '前往');
     if (detail.is_current_location) {
-        gotoBtn.className = 'juus-goto-btn disabled';
-        gotoBtn.textContent = '[当前地点]';
+        gotoBtn.disabled = true;
+        gotoBtn.textContent = '当前地点';
     } else {
-        gotoBtn.className = 'juus-goto-btn';
-        gotoBtn.textContent = '[前往]';
         gotoBtn.onclick = async () => {
             try {
                 const res = await call('juus_manager', 'navigate_to_contact', detail.id);
@@ -479,26 +528,17 @@ async function renderDetailView(container, revision) {
     statusSec.appendChild(locRow);
 
     // 呼叫沿用游戏中的实际时间推进，通讯面板本身不推进时间。
-    const callRow = document.createElement('div');
-    callRow.className = 'juus-info-row';
-    const callLabel = document.createElement('span');
-    callLabel.className = 'juus-info-label';
-    callLabel.textContent = '赴约状态：';
-    callRow.appendChild(callLabel);
-    const callStatus = document.createElement('span');
-    callStatus.className = 'juus-info-val';
     const hasCall = detail.call_status === 'travel' || detail.call_status === 'arrived';
-    callStatus.textContent = detail.call_status === 'travel'
+    const callStatus = detail.call_status === 'travel'
         ? `赴约途中（预计${detail.call_eta}分钟）`
         : detail.call_status === 'arrived' ? '已到达约定地点' : detail.call_reason || '可以呼叫';
-    callRow.appendChild(callStatus);
-    const callBtn = document.createElement('span');
+    const callRow = infoRow('赴约状态', callStatus);
+    const callBtn = button('juus-goto-btn', hasCall ? '取消呼叫' : '呼叫');
     const enabled = hasCall || detail.call_available;
-    callBtn.className = 'juus-goto-btn' + (enabled ? '' : ' disabled');
-    callBtn.textContent = hasCall ? '[取消呼叫]' : '[呼叫]';
+    callBtn.disabled = !enabled;
     if (enabled) {
         callBtn.onclick = async () => {
-            callBtn.onclick = null;
+            callBtn.disabled = true;
             try {
                 const result = await call('juus_manager', hasCall ? 'cancel_call' : 'call_contact', detail.id);
                 showToast(result?.message || '呼叫失败');
@@ -512,16 +552,8 @@ async function renderDetailView(container, revision) {
     callRow.appendChild(callBtn);
     statusSec.appendChild(callRow);
 
-    const actRow = document.createElement('div');
-    actRow.className = 'juus-info-row';
-    const tagHtml = detail.status_tags.map(t => `<span class="juus-badge juus-badge-loc" style="margin-right: 6px;">${t}</span>`).join('');
-    actRow.innerHTML = `<span class="juus-info-label">行为状态：</span><span class="juus-info-val">${tagHtml || '自由行动'}</span>`;
-    statusSec.appendChild(actRow);
-
-    const chatStatusRow = document.createElement('div');
-    chatStatusRow.className = 'juus-info-row';
-    chatStatusRow.innerHTML = `<span class="juus-info-label">通讯状态：</span><span class="juus-info-val">${detail.chat_status}</span>`;
-    statusSec.appendChild(chatStatusRow);
+    statusSec.appendChild(infoRow('行为状态', detail.status_tags.join(' · ') || '自由行动'));
+    statusSec.appendChild(infoRow('当前心情', detail.mood_label || '平常'));
 
     wrap.appendChild(statusSec);
 
@@ -534,15 +566,7 @@ async function renderDetailView(container, revision) {
     schedTitle.textContent = '日程概况';
     schedSec.appendChild(schedTitle);
 
-    const sleepRow = document.createElement('div');
-    sleepRow.className = 'juus-info-row';
-    sleepRow.innerHTML = `<span class="juus-info-label">睡眠作息：</span><span class="juus-info-val">${detail.sleep_schedule || '无'}</span>`;
-    schedSec.appendChild(sleepRow);
-
-    const workRow = document.createElement('div');
-    workRow.className = 'juus-info-row';
-    workRow.innerHTML = `<span class="juus-info-label">工作安排：</span><span class="juus-info-val">${detail.work_schedule || '无'}</span>`;
-    schedSec.appendChild(workRow);
+    schedSec.append(infoRow('睡眠作息', detail.sleep_schedule), infoRow('工作安排', detail.work_schedule));
 
     wrap.appendChild(schedSec);
 

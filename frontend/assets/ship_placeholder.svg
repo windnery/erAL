@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="384" height="384" viewBox="0 0 384 384" role="img" aria-label="舰娘形象待补充">
+  <rect width="384" height="384" rx="16" fill="#172a3b"/>
+  <circle cx="192" cy="192" r="148" fill="#20394f" stroke="#41647f" stroke-width="4"/>
+  <circle cx="192" cy="192" r="130" fill="none" stroke="#597b94" stroke-width="3" stroke-dasharray="3 12"/>
+  <g fill="none" stroke="#a8cfea" stroke-width="13" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="192" cy="114" r="22"/>
+    <path d="M192 136V289M145 164H239M101 212Q119 270 192 289Q265 270 283 212M96 242L101 212L128 226M288 242L283 212L256 226"/>
+  </g>
+</svg>

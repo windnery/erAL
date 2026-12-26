@@ -1,0 +1,61 @@
+{
+  "kind": "augment",
+  "id": 15320,
+  "group_id": 15320,
+  "name": "荣誉与崇高之剑",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "荣誉与崇高之剑T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E8%8D%A3%E8%AA%89%E4%B8%8E%E5%B4%87%E9%AB%98%E4%B9%8B%E5%89%91T0",
+  "in_catalog": true,
+  "ship_types": [
+    "轻巡"
+  ],
+  "exclusive_ship": "基洛夫",
+  "wiki_id": "15320",
+  "augment_stats": {
+    "炮击": {
+      "base": 13,
+      "max": 25,
+      "bonus": 10
+    },
+    "命中": {
+      "base": 8,
+      "max": 20,
+      "bonus": 5
+    }
+  },
+  "key": "augment_15320",
+  "notes": [
+    "改装可额外增加炮击 10。",
+    "改装可额外增加命中 5。"
+  ],
+  "stats": {
+    "base": {
+      "炮击": 13,
+      "命中": 8
+    },
+    "max": {
+      "炮击": 25,
+      "命中": 20
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "轻巡"
+  ],
+  "eligible_ships": [
+    "基洛夫"
+  ],
+  "retrofit_only_ships": []
+}

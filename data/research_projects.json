@@ -1,0 +1,282 @@
+[
+  {
+    "id": "research_001",
+    "name": "海王星",
+    "faction": "皇家",
+    "ship_type": "轻巡",
+    "rarity": "PR",
+    "armor_type": "light"
+  },
+  {
+    "id": "research_002",
+    "name": "君主",
+    "faction": "皇家",
+    "ship_type": "战列",
+    "rarity": "PR",
+    "armor_type": "heavy"
+  },
+  {
+    "id": "research_003",
+    "name": "伊吹",
+    "faction": "重樱",
+    "ship_type": "重巡",
+    "rarity": "PR",
+    "armor_type": "medium"
+  },
+  {
+    "id": "research_004",
+    "name": "出云",
+    "faction": "重樱",
+    "ship_type": "战列",
+    "rarity": "PR",
+    "armor_type": "heavy"
+  },
+  {
+    "id": "research_005",
+    "name": "罗恩",
+    "faction": "铁血",
+    "ship_type": "重巡",
+    "rarity": "PR",
+    "armor_type": "medium"
+  },
+  {
+    "id": "research_007",
+    "name": "西雅图",
+    "faction": "白鹰",
+    "ship_type": "轻巡",
+    "rarity": "PR",
+    "armor_type": "light"
+  },
+  {
+    "id": "research_008",
+    "name": "佐治亚",
+    "faction": "白鹰",
+    "ship_type": "战列",
+    "rarity": "PR",
+    "armor_type": "heavy"
+  },
+  {
+    "id": "research_009",
+    "name": "北风",
+    "faction": "重樱",
+    "ship_type": "驱逐",
+    "rarity": "PR",
+    "armor_type": "light"
+  },
+  {
+    "id": "research_010",
+    "name": "吾妻",
+    "faction": "重樱",
+    "ship_type": "超巡",
+    "rarity": "DR",
+    "armor_type": "medium"
+  },
+  {
+    "id": "research_011",
+    "name": "腓特烈大帝",
+    "faction": "铁血",
+    "ship_type": "战列",
+    "rarity": "DR",
+    "armor_type": "heavy"
+  },
+  {
+    "id": "research_013",
+    "name": "柴郡",
+    "faction": "皇家",
+    "ship_type": "重巡",
+    "rarity": "PR",
+    "armor_type": "medium"
+  },
+  {
+    "id": "research_014",
+    "name": "德雷克",
+    "faction": "皇家",
+    "ship_type": "重巡",
+    "rarity": "DR",
+    "armor_type": "medium"
+  },
+  {
+    "id": "research_015",
+    "name": "美因茨",
+    "faction": "铁血",
+    "ship_type": "轻巡",
+    "rarity": "PR",
+    "armor_type": "medium"
+  },
+  {
+    "id": "research_016",
+    "name": "奥丁",
+    "faction": "铁血",
+    "ship_type": "战巡",
+    "rarity": "PR",
+    "armor_type": "heavy"
+  },
+  {
+    "id": "research_018",
+    "name": "安克雷奇",
+    "faction": "白鹰",
+    "ship_type": "重巡",
+    "rarity": "PR",
+    "armor_type": "medium"
+  },
+  {
+    "id": "research_019",
+    "name": "白龙",
+    "faction": "重樱",
+    "ship_type": "航母",
+    "rarity": "DR",
+    "armor_type": "heavy"
+  },
+  {
+    "id": "research_020",
+    "name": "埃吉尔",
+    "faction": "铁血",
+    "ship_type": "超巡",
+    "rarity": "DR",
+    "armor_type": "heavy"
+  },
+  {
+    "id": "research_021",
+    "name": "奥古斯特·冯·帕塞瓦尔",
+    "faction": "铁血",
+    "ship_type": "航母",
+    "rarity": "PR",
+    "armor_type": "medium"
+  },
+  {
+    "id": "research_023",
+    "name": "普利茅斯",
+    "faction": "皇家",
+    "ship_type": "轻巡",
+    "rarity": "DR",
+    "armor_type": "light"
+  },
+  {
+    "id": "research_024",
+    "name": "鲁普雷希特亲王",
+    "faction": "铁血",
+    "ship_type": "战巡",
+    "rarity": "PR",
+    "armor_type": "heavy"
+  },
+  {
+    "id": "research_025",
+    "name": "哈尔滨",
+    "faction": "东煌",
+    "ship_type": "轻巡",
+    "rarity": "PR",
+    "armor_type": "light"
+  },
+  {
+    "id": "research_026",
+    "name": "契卡洛夫",
+    "faction": "北方联合",
+    "ship_type": "航母",
+    "rarity": "PR",
+    "armor_type": "medium"
+  },
+  {
+    "id": "research_028",
+    "name": "奇尔沙治",
+    "faction": "白鹰",
+    "ship_type": "航战",
+    "rarity": "DR",
+    "armor_type": "heavy"
+  },
+  {
+    "id": "research_029",
+    "name": "四万十",
+    "faction": "重樱",
+    "ship_type": "轻巡",
+    "rarity": "PR",
+    "armor_type": "light"
+  },
+  {
+    "id": "research_030",
+    "name": "菲利克斯·舒尔茨",
+    "faction": "铁血",
+    "ship_type": "驱逐",
+    "rarity": "PR",
+    "armor_type": "light"
+  },
+  {
+    "id": "research_031",
+    "name": "兴登堡",
+    "faction": "铁血",
+    "ship_type": "重巡",
+    "rarity": "DR",
+    "armor_type": "medium"
+  },
+  {
+    "id": "research_033",
+    "name": "哈尔福德",
+    "faction": "白鹰",
+    "ship_type": "驱逐",
+    "rarity": "PR",
+    "armor_type": "light"
+  },
+  {
+    "id": "research_034",
+    "name": "大山",
+    "faction": "重樱",
+    "ship_type": "战列",
+    "rarity": "PR",
+    "armor_type": "heavy"
+  },
+  {
+    "id": "research_036",
+    "name": "纳希莫夫海军上将",
+    "faction": "北方联合",
+    "ship_type": "航母",
+    "rarity": "DR",
+    "armor_type": "medium"
+  },
+  {
+    "id": "research_038",
+    "name": "堪萨斯",
+    "faction": "白鹰",
+    "ship_type": "战列",
+    "rarity": "PR",
+    "armor_type": "heavy"
+  },
+  {
+    "id": "research_039",
+    "name": "梅克伦堡",
+    "faction": "铁血",
+    "ship_type": "战列",
+    "rarity": "DR",
+    "armor_type": "heavy"
+  },
+  {
+    "id": "research_041",
+    "name": "迪米特里·顿斯科伊",
+    "faction": "北方联合",
+    "ship_type": "轻巡",
+    "rarity": "PR",
+    "armor_type": "light"
+  },
+  {
+    "id": "research_043",
+    "name": "邓肯",
+    "faction": "皇家",
+    "ship_type": "战巡",
+    "rarity": "PR",
+    "armor_type": "medium"
+  },
+  {
+    "id": "research_044",
+    "name": "高梁",
+    "faction": "重樱",
+    "ship_type": "轻巡",
+    "rarity": "PR",
+    "armor_type": "light"
+  },
+  {
+    "id": "research_045",
+    "name": "马克斯·殷麦曼",
+    "faction": "铁血",
+    "ship_type": "航母",
+    "rarity": "DR",
+    "armor_type": "medium"
+  }
+]

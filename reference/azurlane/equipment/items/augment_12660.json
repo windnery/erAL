@@ -1,0 +1,58 @@
+{
+  "kind": "augment",
+  "id": 12660,
+  "group_id": 12660,
+  "name": "扇・紫冰连华",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "扇・紫冰连华T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E6%89%87%E3%83%BB%E7%B4%AB%E5%86%B0%E8%BF%9E%E5%8D%8ET0",
+  "in_catalog": true,
+  "ship_types": [
+    "战列"
+  ],
+  "exclusive_ship": "雪不归",
+  "wiki_id": "12660",
+  "augment_stats": {
+    "炮击": {
+      "base": 20,
+      "max": 30,
+      "bonus": 0
+    },
+    "装填": {
+      "base": 10,
+      "max": 20,
+      "bonus": 0
+    }
+  },
+  "key": "augment_12660",
+  "notes": [],
+  "stats": {
+    "base": {
+      "炮击": 20,
+      "装填": 10
+    },
+    "max": {
+      "炮击": 30,
+      "装填": 20
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "战列"
+  ],
+  "eligible_ships": [
+    "雪不归"
+  ],
+  "retrofit_only_ships": []
+}

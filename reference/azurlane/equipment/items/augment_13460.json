@@ -1,0 +1,61 @@
+{
+  "kind": "augment",
+  "id": 13460,
+  "group_id": 13460,
+  "name": "少女的日用品",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "少女的日用品T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E5%B0%91%E5%A5%B3%E7%9A%84%E6%97%A5%E7%94%A8%E5%93%81T0",
+  "in_catalog": true,
+  "ship_types": [
+    "重巡"
+  ],
+  "exclusive_ship": "罗恩",
+  "wiki_id": "13460",
+  "augment_stats": {
+    "炮击": {
+      "base": 13,
+      "max": 25,
+      "bonus": 10
+    },
+    "机动": {
+      "base": 1,
+      "max": 10,
+      "bonus": 5
+    }
+  },
+  "key": "augment_13460",
+  "notes": [
+    "改装可额外增加炮击 10。",
+    "改装可额外增加机动 5。"
+  ],
+  "stats": {
+    "base": {
+      "炮击": 13,
+      "机动": 1
+    },
+    "max": {
+      "炮击": 25,
+      "机动": 10
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "重巡"
+  ],
+  "eligible_ships": [
+    "罗恩"
+  ],
+  "retrofit_only_ships": []
+}

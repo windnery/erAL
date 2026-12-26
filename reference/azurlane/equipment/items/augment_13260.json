@@ -1,0 +1,61 @@
+{
+  "kind": "augment",
+  "id": 13260,
+  "group_id": 13260,
+  "name": "甜点工具套组",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "甜点工具套组T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E7%94%9C%E7%82%B9%E5%B7%A5%E5%85%B7%E5%A5%97%E7%BB%84T0",
+  "in_catalog": true,
+  "ship_types": [
+    "战巡"
+  ],
+  "exclusive_ship": "敦刻尔克",
+  "wiki_id": "13260",
+  "augment_stats": {
+    "炮击": {
+      "base": 8,
+      "max": 20,
+      "bonus": 10
+    },
+    "装填": {
+      "base": 6,
+      "max": 15,
+      "bonus": 5
+    }
+  },
+  "key": "augment_13260",
+  "notes": [
+    "改装可额外增加炮击 10。",
+    "改装可额外增加装填 5。"
+  ],
+  "stats": {
+    "base": {
+      "炮击": 8,
+      "装填": 6
+    },
+    "max": {
+      "炮击": 20,
+      "装填": 15
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "战巡"
+  ],
+  "eligible_ships": [
+    "敦刻尔克"
+  ],
+  "retrofit_only_ships": []
+}

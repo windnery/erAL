@@ -1,0 +1,61 @@
+{
+  "kind": "augment",
+  "id": 15360,
+  "group_id": 15360,
+  "name": "海盗英雄的剑枪组合",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "海盗英雄的剑枪组合T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E6%B5%B7%E7%9B%97%E8%8B%B1%E9%9B%84%E7%9A%84%E5%89%91%E6%9E%AA%E7%BB%84%E5%90%88T0",
+  "in_catalog": true,
+  "ship_types": [
+    "重巡"
+  ],
+  "exclusive_ship": "德雷克",
+  "wiki_id": "15360",
+  "augment_stats": {
+    "机动": {
+      "base": 5,
+      "max": 15,
+      "bonus": 5
+    },
+    "炮击": {
+      "base": 10,
+      "max": 30,
+      "bonus": 5
+    }
+  },
+  "key": "augment_15360",
+  "notes": [
+    "改装可额外增加机动 5。",
+    "改装可额外增加炮击 5。"
+  ],
+  "stats": {
+    "base": {
+      "机动": 5,
+      "炮击": 10
+    },
+    "max": {
+      "机动": 15,
+      "炮击": 30
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "重巡"
+  ],
+  "eligible_ships": [
+    "德雷克"
+  ],
+  "retrofit_only_ships": []
+}

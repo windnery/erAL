@@ -1,0 +1,61 @@
+{
+  "kind": "augment",
+  "id": 13440,
+  "group_id": 13440,
+  "name": "制作工具PROMAX",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "制作工具PROMAXT0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E5%88%B6%E4%BD%9C%E5%B7%A5%E5%85%B7PROMAXT0",
+  "in_catalog": true,
+  "ship_types": [
+    "轻巡"
+  ],
+  "exclusive_ship": "夕张",
+  "wiki_id": "13440",
+  "augment_stats": {
+    "炮击": {
+      "base": 8,
+      "max": 20,
+      "bonus": 10
+    },
+    "雷击": {
+      "base": 10,
+      "max": 25,
+      "bonus": 5
+    }
+  },
+  "key": "augment_13440",
+  "notes": [
+    "改装可额外增加炮击 10。",
+    "改装可额外增加雷击 5。"
+  ],
+  "stats": {
+    "base": {
+      "炮击": 8,
+      "雷击": 10
+    },
+    "max": {
+      "炮击": 20,
+      "雷击": 25
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "轻巡"
+  ],
+  "eligible_ships": [
+    "夕张"
+  ],
+  "retrofit_only_ships": []
+}

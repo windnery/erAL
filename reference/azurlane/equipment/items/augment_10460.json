@@ -1,0 +1,58 @@
+{
+  "kind": "augment",
+  "id": 10460,
+  "group_id": 10460,
+  "name": "百合长老",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "百合长老T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E7%99%BE%E5%90%88%E9%95%BF%E8%80%81T0",
+  "in_catalog": true,
+  "ship_types": [
+    "超巡"
+  ],
+  "exclusive_ship": "卡菈·伊迪亚斯",
+  "wiki_id": "10460",
+  "augment_stats": {
+    "耐久": {
+      "base": 180,
+      "max": 280,
+      "bonus": 0
+    },
+    "机动": {
+      "base": 5,
+      "max": 15,
+      "bonus": 0
+    }
+  },
+  "key": "augment_10460",
+  "notes": [],
+  "stats": {
+    "base": {
+      "耐久": 180,
+      "机动": 5
+    },
+    "max": {
+      "耐久": 280,
+      "机动": 15
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "超巡"
+  ],
+  "eligible_ships": [
+    "卡菈·伊迪亚斯"
+  ],
+  "retrofit_only_ships": []
+}

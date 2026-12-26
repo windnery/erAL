@@ -1,0 +1,61 @@
+{
+  "kind": "augment",
+  "id": 14200,
+  "group_id": 14200,
+  "name": "岩清水仙龙真言锋",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "岩清水仙龙真言锋T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E5%B2%A9%E6%B8%85%E6%B0%B4%E4%BB%99%E9%BE%99%E7%9C%9F%E8%A8%80%E9%94%8BT0",
+  "in_catalog": true,
+  "ship_types": [
+    "重巡"
+  ],
+  "exclusive_ship": "鸟海",
+  "wiki_id": "14200",
+  "augment_stats": {
+    "机动": {
+      "base": 5,
+      "max": 15,
+      "bonus": 5
+    },
+    "炮击": {
+      "base": 15,
+      "max": 35,
+      "bonus": 10
+    }
+  },
+  "key": "augment_14200",
+  "notes": [
+    "改装可额外增加机动 5。",
+    "改装可额外增加炮击 10。"
+  ],
+  "stats": {
+    "base": {
+      "机动": 5,
+      "炮击": 15
+    },
+    "max": {
+      "机动": 15,
+      "炮击": 35
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "重巡"
+  ],
+  "eligible_ships": [
+    "鸟海"
+  ],
+  "retrofit_only_ships": []
+}

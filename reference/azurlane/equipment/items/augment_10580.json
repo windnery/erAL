@@ -1,0 +1,61 @@
+{
+  "kind": "augment",
+  "id": 10580,
+  "group_id": 10580,
+  "name": "奇妙的午茶时间",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "奇妙的午茶时间T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E5%A5%87%E5%A6%99%E7%9A%84%E5%8D%88%E8%8C%B6%E6%97%B6%E9%97%B4T0",
+  "in_catalog": true,
+  "ship_types": [
+    "轻航"
+  ],
+  "exclusive_ship": "追赶者",
+  "wiki_id": "10580",
+  "augment_stats": {
+    "航空": {
+      "base": 17,
+      "max": 25,
+      "bonus": 10
+    },
+    "反潜": {
+      "base": 11,
+      "max": 17,
+      "bonus": 5
+    }
+  },
+  "key": "augment_10580",
+  "notes": [
+    "改装可额外增加航空 10。",
+    "改装可额外增加反潜 5。"
+  ],
+  "stats": {
+    "base": {
+      "航空": 17,
+      "反潜": 11
+    },
+    "max": {
+      "航空": 25,
+      "反潜": 17
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "轻航"
+  ],
+  "eligible_ships": [
+    "追赶者"
+  ],
+  "retrofit_only_ships": []
+}

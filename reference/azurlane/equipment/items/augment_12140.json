@@ -1,0 +1,58 @@
+{
+  "kind": "augment",
+  "id": 12140,
+  "group_id": 12140,
+  "name": "巨大煌翼炎龙的禅绕画",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "巨大煌翼炎龙的禅绕画T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E5%B7%A8%E5%A4%A7%E7%85%8C%E7%BF%BC%E7%82%8E%E9%BE%99%E7%9A%84%E7%A6%85%E7%BB%95%E7%94%BBT0",
+  "in_catalog": true,
+  "ship_types": [
+    "航母"
+  ],
+  "exclusive_ship": "飞鸟川千濑",
+  "wiki_id": "12140",
+  "augment_stats": {
+    "航空": {
+      "base": 20,
+      "max": 40,
+      "bonus": 0
+    },
+    "命中": {
+      "base": 1,
+      "max": 10,
+      "bonus": 0
+    }
+  },
+  "key": "augment_12140",
+  "notes": [],
+  "stats": {
+    "base": {
+      "航空": 20,
+      "命中": 1
+    },
+    "max": {
+      "航空": 40,
+      "命中": 10
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "航母"
+  ],
+  "eligible_ships": [
+    "飞鸟川千濑"
+  ],
+  "retrofit_only_ships": []
+}

@@ -16,6 +16,7 @@ const empty = {
 
 export async function renderSocialFeed(container, mode, callbacks) {
     const panel = line('', 'juus-social');
+    panel.dataset.feed = mode;
     container.replaceChildren(panel);
     const group = mode === 'group';
     const log = line('', 'juus-social-log');

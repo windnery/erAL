@@ -1,0 +1,61 @@
+{
+  "kind": "augment",
+  "id": 10620,
+  "group_id": 10620,
+  "name": "西姆斯的快乐时间",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "西姆斯的快乐时间T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E8%A5%BF%E5%A7%86%E6%96%AF%E7%9A%84%E5%BF%AB%E4%B9%90%E6%97%B6%E9%97%B4T0",
+  "in_catalog": true,
+  "ship_types": [
+    "驱逐"
+  ],
+  "exclusive_ship": "西姆斯",
+  "wiki_id": "10620",
+  "augment_stats": {
+    "炮击": {
+      "base": 11,
+      "max": 22,
+      "bonus": 10
+    },
+    "耐久": {
+      "base": 70,
+      "max": 120,
+      "bonus": 30
+    }
+  },
+  "key": "augment_10620",
+  "notes": [
+    "改装可额外增加炮击 10。",
+    "改装可额外增加耐久 30。"
+  ],
+  "stats": {
+    "base": {
+      "炮击": 11,
+      "耐久": 70
+    },
+    "max": {
+      "炮击": 22,
+      "耐久": 120
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "驱逐"
+  ],
+  "eligible_ships": [
+    "西姆斯"
+  ],
+  "retrofit_only_ships": []
+}

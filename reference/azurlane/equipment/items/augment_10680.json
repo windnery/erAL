@@ -1,0 +1,61 @@
+{
+  "kind": "augment",
+  "id": 10680,
+  "group_id": 10680,
+  "name": "狩猎者的徽记",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "狩猎者的徽记T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E7%8B%A9%E7%8C%8E%E8%80%85%E7%9A%84%E5%BE%BD%E8%AE%B0T0",
+  "in_catalog": true,
+  "ship_types": [
+    "重巡"
+  ],
+  "exclusive_ship": "明尼阿波利斯",
+  "wiki_id": "10680",
+  "augment_stats": {
+    "炮击": {
+      "base": 13,
+      "max": 25,
+      "bonus": 5
+    },
+    "装填": {
+      "base": 8,
+      "max": 15,
+      "bonus": 5
+    }
+  },
+  "key": "augment_10680",
+  "notes": [
+    "改装可额外增加炮击 5。",
+    "改装可额外增加装填 5。"
+  ],
+  "stats": {
+    "base": {
+      "炮击": 13,
+      "装填": 8
+    },
+    "max": {
+      "炮击": 25,
+      "装填": 15
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "重巡"
+  ],
+  "eligible_ships": [
+    "明尼阿波利斯"
+  ],
+  "retrofit_only_ships": []
+}

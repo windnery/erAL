@@ -1,0 +1,61 @@
+{
+  "kind": "augment",
+  "id": 10140,
+  "group_id": 10140,
+  "name": "强探照投射攻性舰装NT",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "强探照投射攻性舰装NTT0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E5%BC%BA%E6%8E%A2%E7%85%A7%E6%8A%95%E5%B0%84%E6%94%BB%E6%80%A7%E8%88%B0%E8%A3%85NTT0",
+  "in_catalog": true,
+  "ship_types": [
+    "航母"
+  ],
+  "exclusive_ship": "齐柏林伯爵",
+  "wiki_id": "10140",
+  "augment_stats": {
+    "航空": {
+      "base": 22,
+      "max": 30,
+      "bonus": 10
+    },
+    "装填": {
+      "base": 4,
+      "max": 10,
+      "bonus": 5
+    }
+  },
+  "key": "augment_10140",
+  "notes": [
+    "改装可额外增加航空 10。",
+    "改装可额外增加装填 5。"
+  ],
+  "stats": {
+    "base": {
+      "航空": 22,
+      "装填": 4
+    },
+    "max": {
+      "航空": 30,
+      "装填": 10
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "航母"
+  ],
+  "eligible_ships": [
+    "齐柏林伯爵"
+  ],
+  "retrofit_only_ships": []
+}

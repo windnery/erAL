@@ -1,0 +1,63 @@
+{
+  "kind": "augment",
+  "id": 12380,
+  "group_id": 12380,
+  "name": "来自妹妹的关爱",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "来自妹妹的关爱T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E6%9D%A5%E8%87%AA%E5%A6%B9%E5%A6%B9%E7%9A%84%E5%85%B3%E7%88%B1T0",
+  "in_catalog": true,
+  "ship_types": [
+    "轻巡",
+    "重巡"
+  ],
+  "exclusive_ship": "最上",
+  "wiki_id": "12380",
+  "augment_stats": {
+    "炮击": {
+      "base": 11,
+      "max": 22,
+      "bonus": 10
+    },
+    "机动": {
+      "base": 1,
+      "max": 10,
+      "bonus": 5
+    }
+  },
+  "key": "augment_12380",
+  "notes": [
+    "改装可额外增加炮击 10。",
+    "改装可额外增加机动 5。"
+  ],
+  "stats": {
+    "base": {
+      "炮击": 11,
+      "机动": 1
+    },
+    "max": {
+      "炮击": 22,
+      "机动": 10
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "轻巡",
+    "重巡"
+  ],
+  "eligible_ships": [
+    "最上"
+  ],
+  "retrofit_only_ships": []
+}

@@ -1,0 +1,95 @@
+{
+  "kind": "equipment",
+  "id": 3820,
+  "group_id": 3820,
+  "name": "戊型水上机",
+  "tech": 0,
+  "aliases": [],
+  "category": "货物",
+  "type_id": 18,
+  "rarity": "精锐",
+  "color": "紫色",
+  "rarity_id": 4,
+  "faction": "东煌",
+  "nationality": 5,
+  "wiki_title": "戊型水上机T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E6%88%8A%E5%9E%8B%E6%B0%B4%E4%B8%8A%E6%9C%BAT0",
+  "in_catalog": true,
+  "ship_types": [
+    "运输"
+  ],
+  "exclusive_ship": null,
+  "wiki_id": "03820",
+  "key": "equipment_3820",
+  "notes": [],
+  "stats": {
+    "base": {
+      "耐久": 120,
+      "航空": 14
+    },
+    "max": {
+      "耐久": 315,
+      "航空": 38
+    },
+    "max_level": 11
+  },
+  "forbidden_type_ids": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    17,
+    18,
+    20,
+    21,
+    22,
+    23,
+    24
+  ],
+  "main_type_ids": [
+    19
+  ],
+  "secondary_type_ids": [
+    19
+  ],
+  "weapon": null,
+  "forbidden_ship_types": [
+    "驱逐",
+    "轻巡",
+    "重巡",
+    "战巡",
+    "战列",
+    "轻航",
+    "航母",
+    "潜艇",
+    "航战",
+    "维修",
+    "重炮",
+    "潜母",
+    "超巡",
+    "导驱先锋",
+    "导驱主力",
+    "风帆S",
+    "风帆V",
+    "风帆M"
+  ],
+  "wiki_ship_types": [
+    "运输"
+  ],
+  "eligible_ships": [
+    "樫野",
+    "定安",
+    "秋月律子",
+    "公主"
+  ],
+  "retrofit_only_ships": []
+}

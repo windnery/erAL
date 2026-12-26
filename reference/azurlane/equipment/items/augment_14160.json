@@ -1,0 +1,61 @@
+{
+  "kind": "augment",
+  "id": 14160,
+  "group_id": 14160,
+  "name": "老女士的王家之剑",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "老女士的王家之剑T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E8%80%81%E5%A5%B3%E5%A3%AB%E7%9A%84%E7%8E%8B%E5%AE%B6%E4%B9%8B%E5%89%91T0",
+  "in_catalog": true,
+  "ship_types": [
+    "战列"
+  ],
+  "exclusive_ship": "厌战",
+  "wiki_id": "14160",
+  "augment_stats": {
+    "炮击": {
+      "base": 13,
+      "max": 25,
+      "bonus": 10
+    },
+    "命中": {
+      "base": 6,
+      "max": 15,
+      "bonus": 5
+    }
+  },
+  "key": "augment_14160",
+  "notes": [
+    "改装可额外增加炮击 10。",
+    "改装可额外增加命中 5。"
+  ],
+  "stats": {
+    "base": {
+      "炮击": 13,
+      "命中": 6
+    },
+    "max": {
+      "炮击": 25,
+      "命中": 15
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "战列"
+  ],
+  "eligible_ships": [
+    "厌战"
+  ],
+  "retrofit_only_ships": []
+}

@@ -1,0 +1,61 @@
+{
+  "kind": "augment",
+  "id": 13380,
+  "group_id": 13380,
+  "name": "伙伴们的纪念",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "伙伴们的纪念T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E4%BC%99%E4%BC%B4%E4%BB%AC%E7%9A%84%E7%BA%AA%E5%BF%B5T0",
+  "in_catalog": true,
+  "ship_types": [
+    "驱逐"
+  ],
+  "exclusive_ship": "大斗犬",
+  "wiki_id": "13380",
+  "augment_stats": {
+    "雷击": {
+      "base": 8,
+      "max": 20,
+      "bonus": 10
+    },
+    "命中": {
+      "base": 4,
+      "max": 10,
+      "bonus": 5
+    }
+  },
+  "key": "augment_13380",
+  "notes": [
+    "改装可额外增加雷击 10。",
+    "改装可额外增加命中 5。"
+  ],
+  "stats": {
+    "base": {
+      "雷击": 8,
+      "命中": 4
+    },
+    "max": {
+      "雷击": 20,
+      "命中": 10
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "驱逐"
+  ],
+  "eligible_ships": [
+    "大斗犬"
+  ],
+  "retrofit_only_ships": []
+}

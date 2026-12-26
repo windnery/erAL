@@ -20,3 +20,15 @@ def can(world: World, npc: ShipGirl):
 def shiranui_shop(world: World, option: str):
     """不知火商店（纯前端指令，后端不执行逻辑）"""
     return []
+
+
+def can_self_serve(world: World) -> bool:
+    """未招募不知火时，公共商店依然供应基础道具。"""
+    return (world.player.location == {'region': 'shop_street', 'node': 'shop'}
+            and 'shiranui' not in world.npc_manager.shipgirls)
+
+
+@register_cmd('self_service_shop', '自助购买', '日常', can=can_self_serve,
+              needs_target=False, frontend=True)
+def self_service_shop(world: World, option=None):
+    return []

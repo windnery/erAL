@@ -1,0 +1,120 @@
+{
+  "kind": "equipment",
+  "id": 25300,
+  "group_id": 25300,
+  "name": "潜艇用Mark 20 S鱼雷-彼得",
+  "tech": 0,
+  "aliases": [],
+  "category": "潜艇鱼雷",
+  "type_id": 13,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 5,
+  "faction": "皇家",
+  "nationality": 2,
+  "wiki_title": "潜艇用Mark 20 S鱼雷-彼得T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E6%BD%9C%E8%89%87%E7%94%A8Mark%2020%20S%E9%B1%BC%E9%9B%B7-%E5%BD%BC%E5%BE%97T0",
+  "in_catalog": true,
+  "ship_types": [
+    "潜艇",
+    "潜母"
+  ],
+  "exclusive_ship": null,
+  "wiki_id": "25300",
+  "key": "equipment_25300",
+  "notes": [],
+  "stats": {
+    "base": {
+      "雷击": 45
+    },
+    "max": {
+      "雷击": 45
+    },
+    "max_level": 13
+  },
+  "forbidden_type_ids": [
+    22,
+    23,
+    24
+  ],
+  "main_type_ids": [
+    8,
+    17
+  ],
+  "secondary_type_ids": [
+    8,
+    17
+  ],
+  "weapon": {
+    "base": {
+      "弹种": "声导鱼雷",
+      "伤害": "70 × 3",
+      "伤害补正": "100%"
+    },
+    "max": {
+      "弹种": "声导鱼雷",
+      "伤害": "176 × 3",
+      "伤害补正": "118%"
+    },
+    "armor_modifiers": [
+      70.0,
+      100,
+      120.0
+    ]
+  },
+  "forbidden_ship_types": [
+    "风帆S",
+    "风帆V",
+    "风帆M"
+  ],
+  "wiki_ship_types": [
+    "潜艇",
+    "潜母"
+  ],
+  "eligible_ships": [
+    "伊19",
+    "伊26",
+    "伊58",
+    "U-81",
+    "鲦鱼",
+    "U-47",
+    "U-557",
+    "絮库夫",
+    "大青花鱼",
+    "伊13",
+    "U-556",
+    "U-73",
+    "伊25",
+    "伊56",
+    "伊168",
+    "U-101",
+    "U-522",
+    "棘鳍",
+    "U-110",
+    "蓝鳃鱼",
+    "U-96",
+    "大青花鱼(μ兵装)",
+    "U-37",
+    "U-410",
+    "托里拆利",
+    "射水鱼",
+    "鹦鹉螺",
+    "U-1206",
+    "莱昂纳多·达·芬奇",
+    "松鲷",
+    "U-31",
+    "鲱鱼",
+    "巴拉卡少校",
+    "U-552",
+    "伊404",
+    "U-2501",
+    "伊14",
+    "湊阿库娅",
+    "双海亚美",
+    "双海真美",
+    "焰",
+    "派蒂",
+    "U-556·META"
+  ],
+  "retrofit_only_ships": []
+}

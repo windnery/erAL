@@ -1,0 +1,61 @@
+{
+  "kind": "augment",
+  "id": 13500,
+  "group_id": 13500,
+  "name": "再来一球！",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "再来一球！T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E5%86%8D%E6%9D%A5%E4%B8%80%E7%90%83%EF%BC%81T0",
+  "in_catalog": true,
+  "ship_types": [
+    "轻航"
+  ],
+  "exclusive_ship": "博格",
+  "wiki_id": "13500",
+  "augment_stats": {
+    "航空": {
+      "base": 22,
+      "max": 30,
+      "bonus": 10
+    },
+    "命中": {
+      "base": 4,
+      "max": 10,
+      "bonus": 5
+    }
+  },
+  "key": "augment_13500",
+  "notes": [
+    "改装可额外增加航空 10。",
+    "改装可额外增加命中 5。"
+  ],
+  "stats": {
+    "base": {
+      "航空": 22,
+      "命中": 4
+    },
+    "max": {
+      "航空": 30,
+      "命中": 10
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "轻航"
+  ],
+  "eligible_ships": [
+    "博格"
+  ],
+  "retrofit_only_ships": []
+}

@@ -1,0 +1,61 @@
+{
+  "kind": "augment",
+  "id": 15420,
+  "group_id": 15420,
+  "name": "蝴蝶结铃铛警报器",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "蝴蝶结铃铛警报器T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E8%9D%B4%E8%9D%B6%E7%BB%93%E9%93%83%E9%93%9B%E8%AD%A6%E6%8A%A5%E5%99%A8T0",
+  "in_catalog": true,
+  "ship_types": [
+    "驱逐"
+  ],
+  "exclusive_ship": "如月",
+  "wiki_id": "15420",
+  "augment_stats": {
+    "耐久": {
+      "base": 100,
+      "max": 150,
+      "bonus": 20
+    },
+    "炮击": {
+      "base": 9,
+      "max": 20,
+      "bonus": 5
+    }
+  },
+  "key": "augment_15420",
+  "notes": [
+    "改装可额外增加耐久 20。",
+    "改装可额外增加炮击 5。"
+  ],
+  "stats": {
+    "base": {
+      "耐久": 100,
+      "炮击": 9
+    },
+    "max": {
+      "耐久": 150,
+      "炮击": 20
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "驱逐"
+  ],
+  "eligible_ships": [
+    "如月"
+  ],
+  "retrofit_only_ships": []
+}

@@ -1,0 +1,58 @@
+{
+  "kind": "augment",
+  "id": 10940,
+  "group_id": 10940,
+  "name": "帕帕纳西",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "帕帕纳西T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E5%B8%95%E5%B8%95%E7%BA%B3%E8%A5%BFT0",
+  "in_catalog": true,
+  "ship_types": [
+    "轻巡"
+  ],
+  "exclusive_ship": "莫妮卡",
+  "wiki_id": "10940",
+  "augment_stats": {
+    "雷击": {
+      "base": 21,
+      "max": 32,
+      "bonus": 0
+    },
+    "防空": {
+      "base": 10,
+      "max": 20,
+      "bonus": 0
+    }
+  },
+  "key": "augment_10940",
+  "notes": [],
+  "stats": {
+    "base": {
+      "雷击": 21,
+      "防空": 10
+    },
+    "max": {
+      "雷击": 32,
+      "防空": 20
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "轻巡"
+  ],
+  "eligible_ships": [
+    "莫妮卡"
+  ],
+  "retrofit_only_ships": []
+}

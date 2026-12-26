@@ -1,0 +1,58 @@
+{
+  "kind": "augment",
+  "id": 14580,
+  "group_id": 14580,
+  "name": "赫斯缇雅的缎带",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "赫斯缇雅的缎带T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E8%B5%AB%E6%96%AF%E7%BC%87%E9%9B%85%E7%9A%84%E7%BC%8E%E5%B8%A6T0",
+  "in_catalog": true,
+  "ship_types": [
+    "维修"
+  ],
+  "exclusive_ship": "赫斯缇雅",
+  "wiki_id": "14580",
+  "augment_stats": {
+    "耐久": {
+      "base": 180,
+      "max": 280,
+      "bonus": 0
+    },
+    "机动": {
+      "base": 5,
+      "max": 15,
+      "bonus": 0
+    }
+  },
+  "key": "augment_14580",
+  "notes": [],
+  "stats": {
+    "base": {
+      "耐久": 180,
+      "机动": 5
+    },
+    "max": {
+      "耐久": 280,
+      "机动": 15
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "维修"
+  ],
+  "eligible_ships": [
+    "赫斯缇雅"
+  ],
+  "retrofit_only_ships": []
+}

@@ -1,0 +1,62 @@
+{
+  "kind": "augment",
+  "id": 13060,
+  "group_id": 13060,
+  "name": "鲁莽与谨慎",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "鲁莽与谨慎T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E9%B2%81%E8%8E%BD%E4%B8%8E%E8%B0%A8%E6%85%8ET0",
+  "in_catalog": true,
+  "ship_types": [
+    "战巡"
+  ],
+  "exclusive_ship": "沙恩霍斯特",
+  "wiki_id": "13060",
+  "augment_stats": {
+    "炮击": {
+      "base": 8,
+      "max": 20,
+      "bonus": 10
+    },
+    "装填": {
+      "base": 6,
+      "max": 15,
+      "bonus": 5
+    }
+  },
+  "key": "augment_13060",
+  "notes": [
+    "改装可额外增加炮击 10。",
+    "改装可额外增加装填 5。",
+    "按专属舰娘身份核对，图鉴的舰种筛选和实际形态有差异。"
+  ],
+  "stats": {
+    "base": {
+      "炮击": 8,
+      "装填": 6
+    },
+    "max": {
+      "炮击": 20,
+      "装填": 15
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "战列"
+  ],
+  "eligible_ships": [
+    "沙恩霍斯特"
+  ],
+  "retrofit_only_ships": []
+}

@@ -1,0 +1,58 @@
+{
+  "kind": "augment",
+  "id": 14240,
+  "group_id": 14240,
+  "name": "Rock Cannon",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "Rock CannonT0",
+  "wiki_url": "https://wiki.biligame.com/blhx/Rock%20CannonT0",
+  "in_catalog": true,
+  "ship_types": [
+    "战巡"
+  ],
+  "exclusive_ship": "BLACK★ROCK SHOOTER",
+  "wiki_id": "14240",
+  "augment_stats": {
+    "炮击": {
+      "base": 25,
+      "max": 35,
+      "bonus": 0
+    },
+    "命中": {
+      "base": 10,
+      "max": 20,
+      "bonus": 0
+    }
+  },
+  "key": "augment_14240",
+  "notes": [],
+  "stats": {
+    "base": {
+      "炮击": 25,
+      "命中": 10
+    },
+    "max": {
+      "炮击": 35,
+      "命中": 20
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "战巡"
+  ],
+  "eligible_ships": [
+    "BLACK★ROCK SHOOTER"
+  ],
+  "retrofit_only_ships": []
+}

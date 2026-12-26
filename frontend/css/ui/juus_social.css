@@ -1,47 +1,87 @@
 .juus-social {
+    display: flex;
+    flex-direction: column;
     flex: 1;
     min-width: 0;
     min-height: 0;
-    display: flex;
-    flex-direction: column;
-    font-size: 14px;
-    line-height: 1.6;
+    line-height: 1.65;
 }
-.juus-social-title, .juus-social-log, .juus-social-compose:not([hidden]) { padding: 10px 18px; }
 .juus-social-title {
-    max-height: 30%;
+    font-size: 16px;
+    padding: 13px var(--juus-pad);
+    border-bottom: 1px solid var(--juus-line);
+    color: var(--juus-blue);
     overflow: auto;
-    color: #aad9ff;
-    border-bottom: 1px solid var(--color-border-dashed);
+    max-height: 35%;
 }
-.juus-social-title summary { cursor: default; }
+.juus-social-title details, .juus-social-title > div + div {
+    color: var(--color-text-sub);
+    font-size: 14px;
+    margin-top: 3px;
+}
+.juus-social-title summary { color: var(--ui-accent); cursor: default; }
 .juus-social-title summary:hover { color: var(--color-hover); }
-.juus-social-log { flex: 1; min-height: 0; overflow-y: auto; overflow-wrap: anywhere; }
-.juus-social-post { padding: 9px 0; border-bottom: 1px dashed var(--color-border-dark); }
-.juus-social-post .juus-chat-meta { color: #aad9ff; }
+.juus-social-log {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: var(--juus-pad);
+    overflow-wrap: anywhere;
+}
+.juus-social-log > .juus-chat-empty:only-child, .juus-chat-log > .juus-chat-empty:only-child {
+    display: grid;
+    place-content: center;
+    min-height: 90%;
+    max-width: 38em;
+    margin-inline: auto;
+}
+.juus-social-post {
+    max-width: 48em;
+    padding: 14px 18px;
+    margin: 0 auto 12px;
+    border: 1px solid var(--juus-line);
+    background: var(--ui-surface);
+    border-radius: 6px;
+}
+.juus-social-post .juus-chat-meta { color: var(--juus-blue); font-size: 14px; }
 .juus-social-text { white-space: pre-wrap; }
-.juus-social-comment, .juus-social-likes { color: var(--color-text-sub); padding-left: 1em; }
-.juus-social-notice { color: var(--color-gold); padding-inline: 18px; }
+.juus-social[data-feed=group] .juus-social-post {
+    width: fit-content;
+    max-width: 85%;
+    margin-left: 0;
+    padding: 9px 13px;
+}
+.juus-social[data-feed=briefing] .juus-social-text { line-height: 1.85; }
+.juus-social-comment, .juus-social-likes {
+    font-size: 14px;
+    color: var(--color-text-sub);
+    padding-left: 12px;
+    margin-top: 6px;
+    border-left: 2px solid var(--ui-button-border);
+}
+.juus-social-likes { color: #f3a9bc; }
+.juus-social-notice:not(:empty) { color: #f4bd81; padding: 4px var(--juus-pad); }
 .juus-social-compose:not([hidden]), .juus-social-buttons {
     display: flex;
-    gap: 8px;
     align-items: center;
+    gap: 8px;
+    margin-top: 10px;
 }
-.juus-social-compose input {
-    flex: 1;
-    min-width: 0;
-    color: inherit;
-    background: var(--color-bg-black);
-    font: inherit;
-    padding: 6px;
-    border: 1px solid var(--color-border-dashed);
+.juus-social > .juus-social-compose:not([hidden]) {
+    padding: 12px var(--juus-pad);
+    margin-top: 0;
+    background: var(--ui-surface);
+    border-top: 1px solid var(--juus-line);
 }
-.juus-social button:focus-visible, .juus-social input:focus-visible { outline: 1px solid var(--color-selected); }
-@media (max-width: 650px) {
-    .juus-header { padding: 0 6px; }
-    .juus-title { display: none; }
-    .juus-tabs { min-width: 0; overflow-x: auto; gap: 2px; }
-    .juus-tab-btn, .juus-close-btn { white-space: nowrap; }
-    .juus-social-title, .juus-social-log, .juus-social-compose:not([hidden]) { padding: 6px 8px; }
+.juus-social-compose input { flex: 1; min-width: 0; }
+.juus-social-compose .juus-chat-action:first-of-type {
+    background: var(--juus-selected);
+    border-color: var(--juus-edge);
+}
+@media (max-width: 620px), (max-height: 480px) {
+    .juus-social-post, .juus-social-title { padding: 8px 10px; }
+    .juus-social-title { font-size: 14px; }
+    .juus-social-compose .juus-chat-action { padding: 5px 7px; font-size: 13px; }
     .juus-social-compose input { font-size: 16px; }
+    .juus-social > .juus-social-compose:not([hidden]) { padding: 8px; gap: 5px; }
 }

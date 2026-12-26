@@ -185,6 +185,39 @@ for (const [region] of DORM_REGIONS) {
     });
 }
 
+// 老手开局只建宿舍，未入住的房间与未建配套设施都不出现在地图中。
+for (const residents of [0, 1]) {
+    test(`每个阵营 ${residents} 人入住时，空宿舍及分区走廊仍能容纳花盆和出口`, () => {
+        const { sizes } = readMapStyles();
+        for (const [region, , pageCount] of DORM_REGIONS) {
+            const nodes = loadNodes(region);
+            const homes = Object.keys(nodes).filter(id => id.endsWith('_room')).slice(0, residents);
+            for (const id of Object.keys(nodes)) {
+                if (!id.endsWith('corridor') && !homes.includes(id)) delete nodes[id];
+            }
+            for (const node of Object.values(nodes)) {
+                node.link_order = node.link_order.filter(id => Object.hasOwn(nodes, id));
+            }
+            const layout = getMapLayout({ region, nodes, current_node: homes[0] || 'corridor' });
+            assert.equal(layout.pages.length, pageCount);
+            for (const page of layout.pages) {
+                const panel = page.panels[0];
+                const center = panel.rooms.find(room => room.node === page.id);
+                const area = box(0, 0, center.w * MAP_GRID_SIZE, center.h * MAP_GRID_SIZE);
+                const label = region + '/' + page.id;
+                assert.ok(center.w > 0, label);
+                for (const item of center.decor) {
+                    assert.ok(inside(box(item.x, item.y, ...sizes.get(item.kind)), area), label);
+                }
+                const note = panel.notes[0];
+                assert.ok(note.x > 0 && note.x < panel.width && note.y > 0 && note.y < panel.height, label);
+                const rooms = panel.rooms.slice(1).map(room => room.node);
+                assert.deepEqual(rooms, nodes[page.id].link_order.filter(id => id !== 'corridor'), label);
+            }
+        }
+    });
+}
+
 // 新增三个单页区域：节点数、主题、面板尺寸与出口坐标。
 const NEW_REGIONS = [
     ['office', 3, '指挥室', 'office', { width: 504, height: 444 }, { x: 55, y: 132 }],

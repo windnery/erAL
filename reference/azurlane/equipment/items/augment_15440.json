@@ -1,0 +1,61 @@
+{
+  "kind": "augment",
+  "id": 15440,
+  "group_id": 15440,
+  "name": "贵公主的命令",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "贵公主的命令T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E8%B4%B5%E5%85%AC%E4%B8%BB%E7%9A%84%E5%91%BD%E4%BB%A4T0",
+  "in_catalog": true,
+  "ship_types": [
+    "重巡"
+  ],
+  "exclusive_ship": "德意志",
+  "wiki_id": "15440",
+  "augment_stats": {
+    "炮击": {
+      "base": 20,
+      "max": 40,
+      "bonus": 5
+    },
+    "雷击": {
+      "base": 14,
+      "max": 20,
+      "bonus": 5
+    }
+  },
+  "key": "augment_15440",
+  "notes": [
+    "改装可额外增加炮击 5。",
+    "改装可额外增加雷击 5。"
+  ],
+  "stats": {
+    "base": {
+      "炮击": 20,
+      "雷击": 14
+    },
+    "max": {
+      "炮击": 40,
+      "雷击": 20
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "重巡"
+  ],
+  "eligible_ships": [
+    "德意志"
+  ],
+  "retrofit_only_ships": []
+}

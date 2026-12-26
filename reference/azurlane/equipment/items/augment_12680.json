@@ -1,0 +1,58 @@
+{
+  "kind": "augment",
+  "id": 12680,
+  "group_id": 12680,
+  "name": "手里剑・圆月潜影",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "手里剑・圆月潜影T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E6%89%8B%E9%87%8C%E5%89%91%E3%83%BB%E5%9C%86%E6%9C%88%E6%BD%9C%E5%BD%B1T0",
+  "in_catalog": true,
+  "ship_types": [
+    "轻航"
+  ],
+  "exclusive_ship": "紫",
+  "wiki_id": "12680",
+  "augment_stats": {
+    "航空": {
+      "base": 27,
+      "max": 35,
+      "bonus": 0
+    },
+    "防空": {
+      "base": 9,
+      "max": 15,
+      "bonus": 0
+    }
+  },
+  "key": "augment_12680",
+  "notes": [],
+  "stats": {
+    "base": {
+      "航空": 27,
+      "防空": 9
+    },
+    "max": {
+      "航空": 35,
+      "防空": 15
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "轻航"
+  ],
+  "eligible_ships": [
+    "紫"
+  ],
+  "retrofit_only_ships": []
+}

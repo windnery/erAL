@@ -1,0 +1,61 @@
+{
+  "kind": "augment",
+  "id": 10200,
+  "group_id": 10200,
+  "name": "爱与和平之海",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "爱与和平之海T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E7%88%B1%E4%B8%8E%E5%92%8C%E5%B9%B3%E4%B9%8B%E6%B5%B7T0",
+  "in_catalog": true,
+  "ship_types": [
+    "航母"
+  ],
+  "exclusive_ship": "光辉",
+  "wiki_id": "10200",
+  "augment_stats": {
+    "航空": {
+      "base": 17,
+      "max": 25,
+      "bonus": 10
+    },
+    "命中": {
+      "base": 11,
+      "max": 17,
+      "bonus": 5
+    }
+  },
+  "key": "augment_10200",
+  "notes": [
+    "改装可额外增加航空 10。",
+    "改装可额外增加命中 5。"
+  ],
+  "stats": {
+    "base": {
+      "航空": 17,
+      "命中": 11
+    },
+    "max": {
+      "航空": 25,
+      "命中": 17
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "航母"
+  ],
+  "eligible_ships": [
+    "光辉"
+  ],
+  "retrofit_only_ships": []
+}

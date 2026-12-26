@@ -1,0 +1,58 @@
+{
+  "kind": "augment",
+  "id": 12600,
+  "group_id": 12600,
+  "name": "拔刀・凤闪飞燕",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "拔刀・凤闪飞燕T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E6%8B%94%E5%88%80%E3%83%BB%E5%87%A4%E9%97%AA%E9%A3%9E%E7%87%95T0",
+  "in_catalog": true,
+  "ship_types": [
+    "重巡"
+  ],
+  "exclusive_ship": "斑鸠",
+  "wiki_id": "12600",
+  "augment_stats": {
+    "炮击": {
+      "base": 12,
+      "max": 32,
+      "bonus": 0
+    },
+    "装填": {
+      "base": 8,
+      "max": 18,
+      "bonus": 0
+    }
+  },
+  "key": "augment_12600",
+  "notes": [],
+  "stats": {
+    "base": {
+      "炮击": 12,
+      "装填": 8
+    },
+    "max": {
+      "炮击": 32,
+      "装填": 18
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "重巡"
+  ],
+  "eligible_ships": [
+    "斑鸠"
+  ],
+  "retrofit_only_ships": []
+}

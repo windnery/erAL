@@ -1,0 +1,83 @@
+{
+  "kind": "equipment",
+  "id": 90360,
+  "group_id": 90360,
+  "name": "试作型四联装330mm主炮Mle1931(超巡用)",
+  "tech": 0,
+  "aliases": [
+    "试作型四联装330mm主炮Mle1931（超巡用）"
+  ],
+  "category": "大口径重巡炮",
+  "type_id": 11,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 5,
+  "faction": "鸢尾教国",
+  "nationality": 8,
+  "wiki_title": "试作型四联装330mm主炮Mle1931(超巡用)T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E8%AF%95%E4%BD%9C%E5%9E%8B%E5%9B%9B%E8%81%94%E8%A3%85330mm%E4%B8%BB%E7%82%AEMle1931%28%E8%B6%85%E5%B7%A1%E7%94%A8%29T0",
+  "in_catalog": true,
+  "ship_types": [
+    "超巡"
+  ],
+  "exclusive_ship": null,
+  "wiki_id": "90360",
+  "key": "equipment_90360",
+  "notes": [],
+  "stats": {
+    "base": {
+      "炮击": 45
+    },
+    "max": {
+      "炮击": 45
+    },
+    "max_level": 13
+  },
+  "forbidden_type_ids": [
+    3,
+    22,
+    23,
+    24
+  ],
+  "main_type_ids": [
+    18
+  ],
+  "secondary_type_ids": [],
+  "weapon": {
+    "base": {
+      "弹种": "穿甲弹",
+      "伤害": "41 × 4",
+      "伤害补正": "110%"
+    },
+    "max": {
+      "弹种": "穿甲弹",
+      "伤害": "102 × 4",
+      "伤害补正": "130%"
+    },
+    "armor_modifiers": [
+      55.0,
+      110.0,
+      90.0
+    ]
+  },
+  "forbidden_ship_types": [
+    "重巡",
+    "风帆S",
+    "风帆V",
+    "风帆M"
+  ],
+  "wiki_ship_types": [
+    "超巡"
+  ],
+  "eligible_ships": [
+    "喀琅施塔得",
+    "关岛",
+    "小埃吉尔",
+    "瑟堡",
+    "卡菈·伊迪亚斯",
+    "吾妻",
+    "埃吉尔",
+    "布雷斯特"
+  ],
+  "retrofit_only_ships": []
+}

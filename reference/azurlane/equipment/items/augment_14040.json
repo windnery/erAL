@@ -1,0 +1,61 @@
+{
+  "kind": "augment",
+  "id": 14040,
+  "group_id": 14040,
+  "name": "冬日权杖剑",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "冬日权杖剑T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E5%86%AC%E6%97%A5%E6%9D%83%E6%9D%96%E5%89%91T0",
+  "in_catalog": true,
+  "ship_types": [
+    "战列"
+  ],
+  "exclusive_ship": "苏维埃罗西亚",
+  "wiki_id": "14040",
+  "augment_stats": {
+    "炮击": {
+      "base": 13,
+      "max": 25,
+      "bonus": 10
+    },
+    "命中": {
+      "base": 1,
+      "max": 10,
+      "bonus": 5
+    }
+  },
+  "key": "augment_14040",
+  "notes": [
+    "改装可额外增加炮击 10。",
+    "改装可额外增加命中 5。"
+  ],
+  "stats": {
+    "base": {
+      "炮击": 13,
+      "命中": 1
+    },
+    "max": {
+      "炮击": 25,
+      "命中": 10
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "战列"
+  ],
+  "eligible_ships": [
+    "苏维埃罗西亚"
+  ],
+  "retrofit_only_ships": []
+}

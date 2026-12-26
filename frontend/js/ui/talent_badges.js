@@ -96,7 +96,7 @@ function positionDetail(button, detail, section) {
 }
 
 // 姓名前的性别、基础资料和各组素质共用一处说明，换页时固定状态一并销毁。
-export function appendTalents(content, character, { ship = false, barRow } = {}) {
+export function appendTalents(content, character, { ship = false, barRow, relationshipBars } = {}) {
     const section = element('section', 'charinfo-talents');
     section.setAttribute('aria-label', '角色资料与素质');
     content.appendChild(section);
@@ -238,15 +238,26 @@ export function appendTalents(content, character, { ship = false, barRow } = {})
             description: '本舰的基础装甲为' + name + '。同一舰种的装甲也可能不同。',
         });
     }
-    const rarityName = RARITIES.get(character.rarity);
+    const currentRarity = character.effective_rarity || character.rarity;
+    const rarityName = RARITIES.get(currentRarity);
+    const hull = facts.get('ship_type');
+    if (hull && character.retrofitted && character.effective_ship_type && hull.name !== character.effective_ship_type) {
+        facts.set('ship_type', {...hull, name: character.effective_ship_type,
+            description: '原生舰种为' + hull.name + '，改造后为' + character.effective_ship_type + '。'});
+    }
     if (ship && rarityName) {
         facts.set('rarity', {
-            id: 'rarity', name: character.rarity, category: '稀有度',
-            description: '本舰的原生稀有度为' + rarityName + '，不含改造后的变化。',
+            id: 'rarity', name: currentRarity, category: '稀有度',
+            description: character.retrofitted
+                ? '原生稀有度为' + RARITIES.get(character.rarity) + '，改造后为' + rarityName + '。'
+                : '本舰的原生稀有度为' + rarityName + '，不含改造后的变化。',
         });
     }
     if (ship || facts.size) {
         const profile = element('div', 'charinfo-facts');
+        if (ship && character.combat_level) {
+            profile.appendChild(element('span', 'charinfo-fact-empty', 'Lv.' + character.combat_level));
+        }
         for (const [id, label] of PROFILE) {
             const fact = facts.get(id);
             if (fact) profile.appendChild(makeButton(fact, label));
@@ -267,9 +278,10 @@ export function appendTalents(content, character, { ship = false, barRow } = {})
         row.append(element('span', 'charinfo-group-title', label), list);
         section.appendChild(row);
     }
+    if (relationshipBars) section.appendChild(relationshipBars(character, makeButton));
     if (!groups.size && !facts.size && !sexButton) {
         section.appendChild(element('div', 'charinfo-hint', '暂无素质'));
-        return;
+        if (!relationshipBars) return;
     }
     section.appendChild(detail);
 }

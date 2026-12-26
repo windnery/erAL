@@ -1,0 +1,58 @@
+{
+  "kind": "augment",
+  "id": 10980,
+  "group_id": 10980,
+  "name": "烤白薯",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "烤白薯T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E7%83%A4%E7%99%BD%E8%96%AFT0",
+  "in_catalog": true,
+  "ship_types": [
+    "轻航"
+  ],
+  "exclusive_ship": "露娜",
+  "wiki_id": "10980",
+  "augment_stats": {
+    "航空": {
+      "base": 20,
+      "max": 40,
+      "bonus": 0
+    },
+    "命中": {
+      "base": 5,
+      "max": 15,
+      "bonus": 0
+    }
+  },
+  "key": "augment_10980",
+  "notes": [],
+  "stats": {
+    "base": {
+      "航空": 20,
+      "命中": 5
+    },
+    "max": {
+      "航空": 40,
+      "命中": 15
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "轻航"
+  ],
+  "eligible_ships": [
+    "露娜"
+  ],
+  "retrofit_only_ships": []
+}

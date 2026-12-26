@@ -1,0 +1,61 @@
+{
+  "kind": "augment",
+  "id": 11000,
+  "group_id": 11000,
+  "name": "计算完成的作战计划",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "计算完成的作战计划T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E8%AE%A1%E7%AE%97%E5%AE%8C%E6%88%90%E7%9A%84%E4%BD%9C%E6%88%98%E8%AE%A1%E5%88%92T0",
+  "in_catalog": true,
+  "ship_types": [
+    "战巡"
+  ],
+  "exclusive_ship": "格奈森瑙",
+  "wiki_id": "11000",
+  "augment_stats": {
+    "炮击": {
+      "base": 8,
+      "max": 20,
+      "bonus": 10
+    },
+    "装填": {
+      "base": 6,
+      "max": 15,
+      "bonus": 5
+    }
+  },
+  "key": "augment_11000",
+  "notes": [
+    "改装可额外增加炮击 10。",
+    "改装可额外增加装填 5。"
+  ],
+  "stats": {
+    "base": {
+      "炮击": 8,
+      "装填": 6
+    },
+    "max": {
+      "炮击": 20,
+      "装填": 15
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "战巡"
+  ],
+  "eligible_ships": [
+    "格奈森瑙"
+  ],
+  "retrofit_only_ships": []
+}

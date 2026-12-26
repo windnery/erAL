@@ -1,0 +1,61 @@
+{
+  "kind": "augment",
+  "id": 12440,
+  "group_id": 12440,
+  "name": "黄金时代之枪",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "黄金时代之枪T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E9%BB%84%E9%87%91%E6%97%B6%E4%BB%A3%E4%B9%8B%E6%9E%AAT0",
+  "in_catalog": true,
+  "ship_types": [
+    "风帆M"
+  ],
+  "exclusive_ship": "圣马丁号",
+  "wiki_id": "12440",
+  "augment_stats": {
+    "耐久": {
+      "base": 110,
+      "max": 170,
+      "bonus": 30
+    },
+    "命中": {
+      "base": 4,
+      "max": 9,
+      "bonus": 5
+    }
+  },
+  "key": "augment_12440",
+  "notes": [
+    "改装可额外增加耐久 30。",
+    "改装可额外增加命中 5。"
+  ],
+  "stats": {
+    "base": {
+      "耐久": 110,
+      "命中": 4
+    },
+    "max": {
+      "耐久": 170,
+      "命中": 9
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "风帆M"
+  ],
+  "eligible_ships": [
+    "圣马丁号"
+  ],
+  "retrofit_only_ships": []
+}

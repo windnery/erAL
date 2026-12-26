@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 from contextlib import contextmanager
+from copy import deepcopy
 from random import choice, randint
+from types import MethodType
 from typing import TYPE_CHECKING
 
 from config.base_config import TALK_FATIGUE_RECOVER_THRESHOLD
@@ -35,6 +37,16 @@ if TYPE_CHECKING:
     from world import World
 
 
+class _RosterMethod:
+    """旧指令通过类查当前名单，实例调用始终查自己所属的世界。"""
+
+    def __init__(self, function):
+        self.function = function
+
+    def __get__(self, obj, owner):
+        return MethodType(self.function, obj if obj is not None else owner)
+
+
 class NpcManager:
     """NPC管理器类"""
 
@@ -43,20 +55,26 @@ class NpcManager:
     # 初始化所有舰娘对象
     shipgirls = {sg_id: ShipGirl(**sg_data) for sg_id, sg_data in shipgirls_db.items()}
 
-    def __init__(self, world: World):
-        from copy import deepcopy
-
-        self.shipgirls = {
-            sg_id: ShipGirl(**deepcopy(sg_data))
-            for sg_id, sg_data in self.shipgirls_db.items()
-        }
-        NpcManager.shipgirls = self.shipgirls
-        # 秘书舰
-        self.secretary_ship: ShipGirl | None = None
+    def __init__(self, world: World, roster=None):
         self.world = world
+        self.reset_roster(roster)
         self.social = NpcSocial(self)
         self.follower_meals = FollowerMeals(self)
         self._room_observer = None
+
+    def reset_roster(self, roster=None):
+        """重建本局人物。None 保留全员开局，空列表表示尚无人入港。"""
+        self.shipgirls_db = dict(type(self).shipgirls_db)
+        names = self.shipgirls_db.keys() if roster is None else roster
+        if any(uid not in self.shipgirls_db for uid in names):
+            from game_engine.research_ships import research_templates
+            templates = research_templates()
+            for uid in names:
+                if uid not in self.shipgirls_db:
+                    self.shipgirls_db[uid] = templates[uid]
+        self.shipgirls = {uid: ShipGirl(**deepcopy(self.shipgirls_db[uid])) for uid in names}
+        NpcManager.shipgirls = self.shipgirls
+        self.secretary_ship: ShipGirl | None = None
         self.home_owners = {
             (data['location']['region'], data['location']['node']): sg_id
             for sg_id, data in self.shipgirls_db.items()
@@ -598,27 +616,27 @@ class NpcManager:
         self.world.juus_manager.social.tick(elapsed_minutes)
         return activity_msgs
 
-    @staticmethod
-    def get_npcs_at(region: str, node: str):
+    @_RosterMethod
+    def get_npcs_at(self, region: str, node: str):
         """获取指定位置的NPC列表"""
         return [
             sg
-            for sg in NpcManager.shipgirls.values()
+            for sg in self.shipgirls.values()
             if sg.location["region"] == region and sg.location["node"] == node
         ]
 
-    @staticmethod
-    def get_npc_by_id(shipgirl_id: str):
+    @_RosterMethod
+    def get_npc_by_id(self, shipgirl_id: str):
         """根据舰娘ID获取舰娘对象
         shipgirl_id: 舰娘ID
         return: ShipGirl对象
         """
-        return NpcManager.shipgirls[shipgirl_id]
+        return self.shipgirls[shipgirl_id]
 
-    @staticmethod
-    def with_mob(region: str, node: str) -> bool:
+    @_RosterMethod
+    def with_mob(self, region: str, node: str) -> bool:
         """普通互动按开始时旁人判定，其他来源按同室清醒人数判定。"""
         observed = observers_at_start(region, node)
         if observed is not None:
             return observed
-        return sum(conscious(npc) for npc in NpcManager.get_npcs_at(region, node)) > 1
+        return sum(conscious(npc) for npc in self.get_npcs_at(region, node)) > 1

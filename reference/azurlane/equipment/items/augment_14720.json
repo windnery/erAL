@@ -1,0 +1,61 @@
+{
+  "kind": "augment",
+  "id": 14720,
+  "group_id": 14720,
+  "name": "极速潜行",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "极速潜行T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E6%9E%81%E9%80%9F%E6%BD%9C%E8%A1%8CT0",
+  "in_catalog": true,
+  "ship_types": [
+    "潜艇"
+  ],
+  "exclusive_ship": "U-81",
+  "wiki_id": "14720",
+  "augment_stats": {
+    "雷击": {
+      "base": 15,
+      "max": 25,
+      "bonus": 10
+    },
+    "命中": {
+      "base": 5,
+      "max": 15,
+      "bonus": 5
+    }
+  },
+  "key": "augment_14720",
+  "notes": [
+    "改装可额外增加雷击 10。",
+    "改装可额外增加命中 5。"
+  ],
+  "stats": {
+    "base": {
+      "雷击": 15,
+      "命中": 5
+    },
+    "max": {
+      "雷击": 25,
+      "命中": 15
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "潜艇"
+  ],
+  "eligible_ships": [
+    "U-81"
+  ],
+  "retrofit_only_ships": []
+}

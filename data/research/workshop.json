@@ -1,0 +1,29 @@
+{
+  "supplies": {
+    "equip_11040": {"name": "76mm火炮T3", "price": 100},
+    "steel_basic": {"name": "普通钢材", "price": 3},
+    "explosive_basic": {"name": "常规炸药", "price": 3},
+    "rubber_natural": {"name": "天然橡胶", "price": 3},
+    "steel_fine": {"name": "优质钢材", "price": 6},
+    "explosive_b": {"name": "B炸药", "price": 6},
+    "rubber_synthetic": {"name": "通用合成橡胶", "price": 6},
+    "gold_bulin": {"name": "金布里", "price": 600},
+    "equip_11060": {"name": "127mm单装炮早期型T0"},
+    "equip_11140": {"name": "127mm单装炮T3"}
+  },
+  "recipes": {
+    "equip_11060": {
+      "money": 50, "inputs": {"equip_11040": 1, "steel_basic": 12, "explosive_basic": 9, "rubber_natural": 9}
+    },
+    "equip_11140": {
+      "money": 400, "inputs": {"equip_11060": 1, "steel_fine": 18, "explosive_b": 15, "rubber_synthetic": 15}
+    }
+  },
+  "retrofit_costs": {
+    "N": {"money": 500, "cubes": 1},
+    "R": {"money": 1000, "cubes": 2},
+    "SR": {"money": 1500, "cubes": 3},
+    "SSR": {"money": 2500, "cubes": 5}
+  },
+  "retrofit_supply_price": 200
+}

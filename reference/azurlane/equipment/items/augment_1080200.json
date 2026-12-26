@@ -1,0 +1,105 @@
+{
+  "kind": "augment",
+  "id": 1080200,
+  "group_id": 1080200,
+  "name": "苦无",
+  "tech": 1,
+  "aliases": [],
+  "category": "通用特殊兵装",
+  "type_id": 101,
+  "rarity": "稀有",
+  "color": "蓝色",
+  "rarity_id": 2,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "苦无T1",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E8%8B%A6%E6%97%A0T1",
+  "in_catalog": true,
+  "ship_types": [
+    "潜艇",
+    "潜母"
+  ],
+  "exclusive_ship": null,
+  "wiki_id": "1080200",
+  "augment_stats": {
+    "雷击": {
+      "base": 10,
+      "max": 21,
+      "bonus": 5
+    },
+    "命中": {
+      "base": 1,
+      "max": 3,
+      "bonus": 3
+    }
+  },
+  "key": "augment_1080200",
+  "notes": [
+    "改装可额外增加雷击 5。",
+    "改装可额外增加命中 3。"
+  ],
+  "stats": {
+    "base": {
+      "雷击": 10,
+      "命中": 1
+    },
+    "max": {
+      "雷击": 21,
+      "命中": 3
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "潜艇",
+    "潜母"
+  ],
+  "eligible_ships": [
+    "伊19",
+    "伊26",
+    "伊58",
+    "U-81",
+    "鲦鱼",
+    "U-47",
+    "U-557",
+    "絮库夫",
+    "大青花鱼",
+    "伊13",
+    "U-556",
+    "U-73",
+    "伊25",
+    "伊56",
+    "伊168",
+    "U-101",
+    "U-522",
+    "棘鳍",
+    "U-110",
+    "蓝鳃鱼",
+    "U-96",
+    "大青花鱼(μ兵装)",
+    "U-37",
+    "U-410",
+    "托里拆利",
+    "射水鱼",
+    "鹦鹉螺",
+    "U-1206",
+    "莱昂纳多·达·芬奇",
+    "松鲷",
+    "U-31",
+    "鲱鱼",
+    "巴拉卡少校",
+    "U-552",
+    "伊404",
+    "U-2501",
+    "伊14",
+    "湊阿库娅",
+    "双海亚美",
+    "双海真美",
+    "焰",
+    "派蒂",
+    "U-556·META"
+  ],
+  "retrofit_only_ships": []
+}

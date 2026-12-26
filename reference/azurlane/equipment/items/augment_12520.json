@@ -1,0 +1,63 @@
+{
+  "kind": "augment",
+  "id": 12520,
+  "group_id": 12520,
+  "name": "便携式“小的们”",
+  "tech": 0,
+  "aliases": [
+    "便携式“小的们” "
+  ],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "便携式“小的们”T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E4%BE%BF%E6%90%BA%E5%BC%8F%E2%80%9C%E5%B0%8F%E7%9A%84%E4%BB%AC%E2%80%9DT0",
+  "in_catalog": true,
+  "ship_types": [
+    "风帆S"
+  ],
+  "exclusive_ship": "维达号",
+  "wiki_id": "12520",
+  "augment_stats": {
+    "耐久": {
+      "base": 100,
+      "max": 150,
+      "bonus": 20
+    },
+    "装填": {
+      "base": 1,
+      "max": 10,
+      "bonus": 5
+    }
+  },
+  "key": "augment_12520",
+  "notes": [
+    "改装可额外增加耐久 20。",
+    "改装可额外增加装填 5。"
+  ],
+  "stats": {
+    "base": {
+      "耐久": 100,
+      "装填": 1
+    },
+    "max": {
+      "耐久": 150,
+      "装填": 10
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "风帆S"
+  ],
+  "eligible_ships": [
+    "维达号"
+  ],
+  "retrofit_only_ships": []
+}

@@ -1,0 +1,61 @@
+{
+  "kind": "augment",
+  "id": 10520,
+  "group_id": 10520,
+  "name": "优雅与沉稳的勋章",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "优雅与沉稳的勋章T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E4%BC%98%E9%9B%85%E4%B8%8E%E6%B2%89%E7%A8%B3%E7%9A%84%E5%8B%8B%E7%AB%A0T0",
+  "in_catalog": true,
+  "ship_types": [
+    "战巡"
+  ],
+  "exclusive_ship": "胡德",
+  "wiki_id": "10520",
+  "augment_stats": {
+    "炮击": {
+      "base": 13,
+      "max": 25,
+      "bonus": 10
+    },
+    "命中": {
+      "base": 4,
+      "max": 6,
+      "bonus": 5
+    }
+  },
+  "key": "augment_10520",
+  "notes": [
+    "改装可额外增加炮击 10。",
+    "改装可额外增加命中 5。"
+  ],
+  "stats": {
+    "base": {
+      "炮击": 13,
+      "命中": 4
+    },
+    "max": {
+      "炮击": 25,
+      "命中": 6
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "战巡"
+  ],
+  "eligible_ships": [
+    "胡德"
+  ],
+  "retrofit_only_ships": []
+}

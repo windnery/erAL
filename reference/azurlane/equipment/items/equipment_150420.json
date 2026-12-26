@@ -1,0 +1,114 @@
+{
+  "kind": "equipment",
+  "id": 150420,
+  "group_id": 150420,
+  "name": "酒饮补给品",
+  "tech": 0,
+  "aliases": [],
+  "category": "设备",
+  "type_id": 10,
+  "rarity": "精锐",
+  "color": "紫色",
+  "rarity_id": 4,
+  "faction": "飓风",
+  "nationality": 96,
+  "wiki_title": "酒饮补给品T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E9%85%92%E9%A5%AE%E8%A1%A5%E7%BB%99%E5%93%81T0",
+  "in_catalog": true,
+  "ship_types": [
+    "风帆S",
+    "风帆V",
+    "风帆M"
+  ],
+  "exclusive_ship": null,
+  "wiki_id": "150420",
+  "key": "equipment_150420",
+  "notes": [],
+  "stats": {
+    "base": {
+      "耐久": 200
+    },
+    "max": {
+      "耐久": 530
+    },
+    "max_level": 11
+  },
+  "forbidden_type_ids": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    17,
+    18,
+    19,
+    20,
+    21
+  ],
+  "main_type_ids": [
+    22,
+    23,
+    24
+  ],
+  "secondary_type_ids": [
+    22,
+    23,
+    24
+  ],
+  "weapon": null,
+  "forbidden_ship_types": [
+    "驱逐",
+    "轻巡",
+    "重巡",
+    "战巡",
+    "战列",
+    "轻航",
+    "航母",
+    "潜艇",
+    "航战",
+    "维修",
+    "重炮",
+    "潜母",
+    "超巡",
+    "运输",
+    "导驱先锋",
+    "导驱主力"
+  ],
+  "wiki_ship_types": [
+    "风帆M",
+    "风帆V",
+    "风帆S"
+  ],
+  "eligible_ships": [
+    "皇家财富号",
+    "金鹿号",
+    "玛丽·西莱斯特号",
+    "加里冒险号",
+    "圣马丁号",
+    "维达号",
+    "冈依沙瓦号",
+    "幻想号",
+    "和睦号",
+    "朴茨茅斯冒险号",
+    "海豚号",
+    "安妮女王复仇号",
+    "莱姆号",
+    "珍珠号",
+    "皇家詹姆斯号",
+    "冒险号",
+    "长蛇号",
+    "雷伊尔·贝号",
+    "铁角号",
+    "水星号",
+    "塞利米耶号"
+  ],
+  "retrofit_only_ships": []
+}

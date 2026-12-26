@@ -156,11 +156,13 @@ class LangleyReading(Arrival):
 
     def can_trigger(self, world, ctx, target=None, **kwargs):
         from game_engine.commands.interact.activity_together import can_read
-        npc = world.npc_manager.shipgirls['langley']
-        return (super().can_trigger(world, ctx) and npc.cflag.get('have_encountered')
+        npc = world.npc_manager.shipgirls.get('langley')
+        return (npc is not None and super().can_trigger(world, ctx) and npc.cflag.get('have_encountered')
                 and can_read(world, npc))
 
     def execute(self, world, ctx, target=None, **kwargs):
+        if 'langley' not in world.activity_manager.activities:
+            return False
         minutes = world.activity_manager.activities['langley'].duration
         ctx.say(f'兰利正在阅览室读书，还剩{minutes}分钟。选中她即可一起阅读。')
         return True

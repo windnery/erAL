@@ -1,0 +1,58 @@
+{
+  "kind": "augment",
+  "id": 13700,
+  "group_id": 13700,
+  "name": "爆裂之花",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "爆裂之花T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E7%88%86%E8%A3%82%E4%B9%8B%E8%8A%B1T0",
+  "in_catalog": true,
+  "ship_types": [
+    "轻巡"
+  ],
+  "exclusive_ship": "梦梦·贝莉雅·戴比路克",
+  "wiki_id": "13700",
+  "augment_stats": {
+    "炮击": {
+      "base": 21,
+      "max": 32,
+      "bonus": 0
+    },
+    "装填": {
+      "base": 11,
+      "max": 20,
+      "bonus": 0
+    }
+  },
+  "key": "augment_13700",
+  "notes": [],
+  "stats": {
+    "base": {
+      "炮击": 21,
+      "装填": 11
+    },
+    "max": {
+      "炮击": 32,
+      "装填": 20
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "轻巡"
+  ],
+  "eligible_ships": [
+    "梦梦·贝莉雅·戴比路克"
+  ],
+  "retrofit_only_ships": []
+}

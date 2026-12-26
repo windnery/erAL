@@ -1,0 +1,61 @@
+{
+  "kind": "augment",
+  "id": 14460,
+  "group_id": 14460,
+  "name": "高贵！幸运！无敌！",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "高贵！幸运！无敌！T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E9%AB%98%E8%B4%B5%EF%BC%81%E5%B9%B8%E8%BF%90%EF%BC%81%E6%97%A0%E6%95%8C%EF%BC%81T0",
+  "in_catalog": true,
+  "ship_types": [
+    "驱逐"
+  ],
+  "exclusive_ship": "雪风",
+  "wiki_id": "14460",
+  "augment_stats": {
+    "雷击": {
+      "base": 22,
+      "max": 30,
+      "bonus": 10
+    },
+    "耐久": {
+      "base": 130,
+      "max": 180,
+      "bonus": 20
+    }
+  },
+  "key": "augment_14460",
+  "notes": [
+    "改装可额外增加雷击 10。",
+    "改装可额外增加耐久 20。"
+  ],
+  "stats": {
+    "base": {
+      "雷击": 22,
+      "耐久": 130
+    },
+    "max": {
+      "雷击": 30,
+      "耐久": 180
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "驱逐"
+  ],
+  "eligible_ships": [
+    "雪风"
+  ],
+  "retrofit_only_ships": []
+}

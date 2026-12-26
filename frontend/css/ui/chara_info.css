@@ -104,7 +104,7 @@
 
 .charinfo-bar-row {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: end;
     gap: 10px 24px;
     margin: 12px 0 14px;
@@ -129,6 +129,34 @@
 .charinfo-bar-text { color: var(--color-text-main); white-space: nowrap; }
 .charinfo-bar-limit { color: var(--color-text-dim); }
 
+.charinfo-relationships {
+    border-top: 1px solid var(--color-border-divider);
+    padding-top: 9px;
+}
+
+.charinfo-relationships .charinfo-bar-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.charinfo-relationships [data-grade] {
+    --badge-ink: #c6cbd4;
+    --badge-line: #525a67;
+    --badge-bg: var(--ui-surface);
+    font-weight: bold;
+    padding: 1px 7px;
+    min-width: 32px;
+}
+.charinfo-relationships [data-grade="F"] { --badge-ink: #88e4f2; }
+.charinfo-relationships [data-grade="E"] { --badge-ink: #82dfa1; }
+.charinfo-relationships [data-grade="D"] { --badge-ink: #f3dd79; }
+.charinfo-relationships [data-grade="C"] { --badge-ink: #ffb36d; }
+.charinfo-relationships [data-grade="B"] { --badge-ink: #ff8080; }
+.charinfo-relationships [data-grade="A"] { --badge-ink: #ffa3c4; }
+.charinfo-relationships :is([data-grade="S"], [data-grade="SS"]) { --badge-ink: #fff; }
+.charinfo-relationships [data-grade="Ex"] { --badge-ink: #dab6ff; }
+
 .charinfo-bar-track {
     flex: 0 0 100%;
     position: relative;
@@ -146,7 +174,7 @@
     background: linear-gradient(90deg, #14151740, transparent) var(--meter-color);
 }
 
-/* 细刻度保留连续的条长，方便比较四项的进度。 */
+/* 细刻度保留连续的条长，方便比较每组两项的进度。 */
 .charinfo-bar-track::after {
     content: '';
     position: absolute;
@@ -417,7 +445,6 @@
     .charinfo-profile .charinfo-identity { align-self: end; }
     .charinfo-bar-row {
         grid-column: 1 / -1;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
         column-gap: 16px;
         margin: 2px 0 4px;
     }

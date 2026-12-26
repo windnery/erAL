@@ -1,0 +1,61 @@
+{
+  "kind": "augment",
+  "id": 10240,
+  "group_id": 10240,
+  "name": "破风神拳？",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "破风神拳？T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E7%A0%B4%E9%A3%8E%E7%A5%9E%E6%8B%B3%EF%BC%9FT0",
+  "in_catalog": true,
+  "ship_types": [
+    "轻巡"
+  ],
+  "exclusive_ship": "卡尔斯鲁厄",
+  "wiki_id": "10240",
+  "augment_stats": {
+    "炮击": {
+      "base": 9,
+      "max": 20,
+      "bonus": 10
+    },
+    "命中": {
+      "base": 9,
+      "max": 20,
+      "bonus": 5
+    }
+  },
+  "key": "augment_10240",
+  "notes": [
+    "改装可额外增加炮击 10。",
+    "改装可额外增加命中 5。"
+  ],
+  "stats": {
+    "base": {
+      "炮击": 9,
+      "命中": 9
+    },
+    "max": {
+      "炮击": 20,
+      "命中": 20
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "轻巡"
+  ],
+  "eligible_ships": [
+    "卡尔斯鲁厄"
+  ],
+  "retrofit_only_ships": []
+}

@@ -1,0 +1,58 @@
+{
+  "kind": "augment",
+  "id": 13680,
+  "group_id": 13680,
+  "name": "突进雪友",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "突进雪友T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E7%AA%81%E8%BF%9B%E9%9B%AA%E5%8F%8BT0",
+  "in_catalog": true,
+  "ship_types": [
+    "驱逐"
+  ],
+  "exclusive_ship": "娜娜·阿丝达·戴比路克",
+  "wiki_id": "13680",
+  "augment_stats": {
+    "雷击": {
+      "base": 21,
+      "max": 32,
+      "bonus": 0
+    },
+    "命中": {
+      "base": 12,
+      "max": 18,
+      "bonus": 0
+    }
+  },
+  "key": "augment_13680",
+  "notes": [],
+  "stats": {
+    "base": {
+      "雷击": 21,
+      "命中": 12
+    },
+    "max": {
+      "雷击": 32,
+      "命中": 18
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "驱逐"
+  ],
+  "eligible_ships": [
+    "娜娜·阿丝达·戴比路克"
+  ],
+  "retrofit_only_ships": []
+}

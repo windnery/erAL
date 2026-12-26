@@ -1,0 +1,58 @@
+{
+  "kind": "augment",
+  "id": 12200,
+  "group_id": 12200,
+  "name": "龙的饰品",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "龙的饰品T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E9%BE%99%E7%9A%84%E9%A5%B0%E5%93%81T0",
+  "in_catalog": true,
+  "ship_types": [
+    "运输"
+  ],
+  "exclusive_ship": "公主",
+  "wiki_id": "12200",
+  "augment_stats": {
+    "炮击": {
+      "base": 19,
+      "max": 30,
+      "bonus": 0
+    },
+    "机动": {
+      "base": 14,
+      "max": 22,
+      "bonus": 0
+    }
+  },
+  "key": "augment_12200",
+  "notes": [],
+  "stats": {
+    "base": {
+      "炮击": 19,
+      "机动": 14
+    },
+    "max": {
+      "炮击": 30,
+      "机动": 22
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "运输"
+  ],
+  "eligible_ships": [
+    "公主"
+  ],
+  "retrofit_only_ships": []
+}

@@ -1,0 +1,83 @@
+{
+  "kind": "equipment",
+  "id": 85520,
+  "group_id": 85520,
+  "name": "B-50 三联装305mm主炮MK-15",
+  "tech": 0,
+  "aliases": [
+    "B-50 三联装305mm主炮Mk-15"
+  ],
+  "category": "大口径重巡炮",
+  "type_id": 11,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 5,
+  "faction": "北方联合",
+  "nationality": 7,
+  "wiki_title": "B-50 三联装305mm主炮MK-15T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/B-50%20%E4%B8%89%E8%81%94%E8%A3%85305mm%E4%B8%BB%E7%82%AEMK-15T0",
+  "in_catalog": true,
+  "ship_types": [
+    "超巡"
+  ],
+  "exclusive_ship": null,
+  "wiki_id": "85520",
+  "key": "equipment_85520",
+  "notes": [],
+  "stats": {
+    "base": {
+      "炮击": 45
+    },
+    "max": {
+      "炮击": 45
+    },
+    "max_level": 13
+  },
+  "forbidden_type_ids": [
+    3,
+    22,
+    23,
+    24
+  ],
+  "main_type_ids": [
+    18
+  ],
+  "secondary_type_ids": [],
+  "weapon": {
+    "base": {
+      "弹种": "穿甲弹",
+      "伤害": "60 × 3",
+      "伤害补正": "110%"
+    },
+    "max": {
+      "弹种": "穿甲弹",
+      "伤害": "108 × 3",
+      "伤害补正": "130%"
+    },
+    "armor_modifiers": [
+      70.0,
+      115.0,
+      80.0
+    ]
+  },
+  "forbidden_ship_types": [
+    "重巡",
+    "风帆S",
+    "风帆V",
+    "风帆M"
+  ],
+  "wiki_ship_types": [
+    "超巡"
+  ],
+  "eligible_ships": [
+    "喀琅施塔得",
+    "关岛",
+    "小埃吉尔",
+    "瑟堡",
+    "卡菈·伊迪亚斯",
+    "吾妻",
+    "埃吉尔",
+    "布雷斯特"
+  ],
+  "retrofit_only_ships": []
+}

@@ -1,0 +1,61 @@
+{
+  "kind": "augment",
+  "id": 10340,
+  "group_id": 10340,
+  "name": "鸾凤流丽",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "鸾凤流丽T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E9%B8%BE%E5%87%A4%E6%B5%81%E4%B8%BDT0",
+  "in_catalog": true,
+  "ship_types": [
+    "航母"
+  ],
+  "exclusive_ship": "大凤",
+  "wiki_id": "10340",
+  "augment_stats": {
+    "航空": {
+      "base": 22,
+      "max": 30,
+      "bonus": 10
+    },
+    "幸运": {
+      "base": 1,
+      "max": 6,
+      "bonus": 2
+    }
+  },
+  "key": "augment_10340",
+  "notes": [
+    "改装可额外增加航空 10。",
+    "改装可额外增加幸运 2。"
+  ],
+  "stats": {
+    "base": {
+      "航空": 22,
+      "幸运": 1
+    },
+    "max": {
+      "航空": 30,
+      "幸运": 6
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "航母"
+  ],
+  "eligible_ships": [
+    "大凤"
+  ],
+  "retrofit_only_ships": []
+}

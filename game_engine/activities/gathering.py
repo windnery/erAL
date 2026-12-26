@@ -28,6 +28,8 @@ def meeting_today(region, day):
 
 def meeting_schedule(day, map_manager):
     for region in MEETINGS:
+        if 'common_hall' not in map_manager.maps.get(region, {}):
+            continue
         if name := meeting_today(region, day):
             room = map_manager.get_node_name(region, 'common_hall')
             yield f'14:00–16:00 {room} · {name}（每半小时一场，可中途加入）'
@@ -89,7 +91,8 @@ class GatheringManager:
             group = self.participants(region)
             if len(group) < MAX_GUESTS and any(nm.social.affinity(sg.id, g.id) >= 30 for g in group):
                 return region
-        if not meeting_today(home, tm.day) or len(self.participants(home)) >= MAX_GUESTS:
+        if ('common_hall' not in tm.map_manager.maps.get(home, {})
+                or not meeting_today(home, tm.day) or len(self.participants(home)) >= MAX_GUESTS):
             return None
         return home
 

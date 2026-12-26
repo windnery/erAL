@@ -1,0 +1,61 @@
+{
+  "kind": "augment",
+  "id": 10280,
+  "group_id": 10280,
+  "name": "一分钱硬币（大量）",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "一分钱硬币（大量）T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E4%B8%80%E5%88%86%E9%92%B1%E7%A1%AC%E5%B8%81%EF%BC%88%E5%A4%A7%E9%87%8F%EF%BC%89T0",
+  "in_catalog": true,
+  "ship_types": [
+    "潜艇"
+  ],
+  "exclusive_ship": "U-557",
+  "wiki_id": "10280",
+  "augment_stats": {
+    "雷击": {
+      "base": 11,
+      "max": 22,
+      "bonus": 10
+    },
+    "装填": {
+      "base": 2,
+      "max": 7,
+      "bonus": 5
+    }
+  },
+  "key": "augment_10280",
+  "notes": [
+    "改装可额外增加雷击 10。",
+    "改装可额外增加装填 5。"
+  ],
+  "stats": {
+    "base": {
+      "雷击": 11,
+      "装填": 2
+    },
+    "max": {
+      "雷击": 22,
+      "装填": 7
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "潜艇"
+  ],
+  "eligible_ships": [
+    "U-557"
+  ],
+  "retrofit_only_ships": []
+}

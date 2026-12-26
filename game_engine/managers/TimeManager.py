@@ -205,6 +205,8 @@ class TimeManager:
             sg = self.npc_manager.get_npc_by_id(sg_id)
             if not may_interact(self.npc_manager.world, sg):
                 continue
+            # 既有存档可能早已登记通讯录。升级后再次真实相遇时点亮图鉴。
+            self.npc_manager.world.codex_manager.encounter(sg_id)
             if player_move and not sg.is_following():
                 # 未跟随
                 events.append(f'在目的地遇到了{c_chara(name, sg.color)}。')

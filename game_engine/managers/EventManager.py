@@ -100,7 +100,9 @@ class EventManager:
 
         from game_engine.commands._context import CommandContext
         ctx = CommandContext(self.world)
-        target = self.world.npc_manager.get_npc_by_id(choice.target_id) if choice.target_id else None
+        target = self.world.npc_manager.shipgirls.get(choice.target_id) if choice.target_id else None
+        if choice.target_id and target is None:
+            return []
 
         # 查找对应事件并调用 on_choice
         for event_list in EVENT_REGISTRY.values():

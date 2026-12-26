@@ -1,0 +1,58 @@
+{
+  "kind": "augment",
+  "id": 12220,
+  "group_id": 12220,
+  "name": "原始接收器",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "原始接收器T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E5%8E%9F%E5%A7%8B%E6%8E%A5%E6%94%B6%E5%99%A8T0",
+  "in_catalog": true,
+  "ship_types": [
+    "轻巡"
+  ],
+  "exclusive_ship": "宝多六花",
+  "wiki_id": "12220",
+  "augment_stats": {
+    "炮击": {
+      "base": 21,
+      "max": 32,
+      "bonus": 0
+    },
+    "装填": {
+      "base": 13,
+      "max": 20,
+      "bonus": 0
+    }
+  },
+  "key": "augment_12220",
+  "notes": [],
+  "stats": {
+    "base": {
+      "炮击": 21,
+      "装填": 13
+    },
+    "max": {
+      "炮击": 32,
+      "装填": 20
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "轻巡"
+  ],
+  "eligible_ships": [
+    "宝多六花"
+  ],
+  "retrofit_only_ships": []
+}

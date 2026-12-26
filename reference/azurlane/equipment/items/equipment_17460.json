@@ -1,0 +1,103 @@
+{
+  "kind": "equipment",
+  "id": 17460,
+  "group_id": 17460,
+  "name": "试作型F8F熊猫（浮筒型）",
+  "tech": 0,
+  "aliases": [],
+  "category": "水上机",
+  "type_id": 12,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 5,
+  "faction": "白鹰",
+  "nationality": 1,
+  "wiki_title": "试作型F8F熊猫（浮筒型）T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E8%AF%95%E4%BD%9C%E5%9E%8BF8F%E7%86%8A%E7%8C%AB%EF%BC%88%E6%B5%AE%E7%AD%92%E5%9E%8B%EF%BC%89T0",
+  "in_catalog": true,
+  "ship_types": [
+    "航战",
+    "潜母",
+    "轻航",
+    "运输",
+    "驱逐"
+  ],
+  "exclusive_ship": null,
+  "wiki_id": "17460",
+  "key": "equipment_17460",
+  "notes": [
+    "按首组出击挂载分别列出单发数值，不合计多种弹药的伤害。"
+  ],
+  "stats": {
+    "base": {
+      "航空": 45
+    },
+    "max": {
+      "航空": 45
+    },
+    "max_level": 13
+  },
+  "forbidden_type_ids": [
+    22,
+    23,
+    24
+  ],
+  "main_type_ids": [
+    1,
+    10,
+    17
+  ],
+  "secondary_type_ids": [
+    1,
+    10,
+    17
+  ],
+  "weapon": {
+    "base": {
+      "飞机基础耐久": 48,
+      "飞机速度": 50,
+      "挂载 1 单发伤害": 36,
+      "挂载 1 对轻 / 中 / 重甲": "100% / 100% / 100%",
+      "挂载 2 单发伤害": 210,
+      "挂载 2 对轻 / 中 / 重甲": "50% / 110% / 130%"
+    },
+    "max": {
+      "飞机基础耐久": 140,
+      "飞机速度": 50,
+      "挂载 1 单发伤害": 101,
+      "挂载 1 对轻 / 中 / 重甲": "100% / 100% / 100%",
+      "挂载 2 单发伤害": 425,
+      "挂载 2 对轻 / 中 / 重甲": "50% / 110% / 130%"
+    },
+    "armor_modifiers": null
+  },
+  "forbidden_ship_types": [
+    "风帆S",
+    "风帆V",
+    "风帆M"
+  ],
+  "wiki_ship_types": [
+    "驱逐",
+    "航战",
+    "潜母"
+  ],
+  "eligible_ships": [
+    "扶桑",
+    "山城",
+    "伊势",
+    "日向",
+    "伊13",
+    "镇海",
+    "华甲",
+    "定安",
+    "伊404",
+    "伊14",
+    "哈尔福德"
+  ],
+  "retrofit_only_ships": [
+    "扶桑",
+    "山城",
+    "伊势",
+    "日向"
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "kind": "equipment",
+  "id": 91180,
+  "group_id": 91180,
+  "name": "FBA 19",
+  "tech": 2,
+  "aliases": [],
+  "category": "水上机",
+  "type_id": 12,
+  "rarity": "稀有",
+  "color": "蓝色",
+  "rarity_id": 3,
+  "faction": "鸢尾教国",
+  "nationality": 8,
+  "wiki_title": "FBA 19T2",
+  "wiki_url": "https://wiki.biligame.com/blhx/FBA%2019T2",
+  "in_catalog": true,
+  "ship_types": [
+    "航战",
+    "潜母",
+    "轻航",
+    "运输",
+    "驱逐"
+  ],
+  "exclusive_ship": null,
+  "wiki_id": "91180",
+  "key": "equipment_91180",
+  "notes": [
+    "按首组出击挂载分别列出单发数值，不合计多种弹药的伤害。"
+  ],
+  "stats": {
+    "base": {
+      "航空": 12
+    },
+    "max": {
+      "航空": 12
+    },
+    "max_level": 6
+  },
+  "forbidden_type_ids": [
+    22,
+    23,
+    24
+  ],
+  "main_type_ids": [
+    10,
+    17
+  ],
+  "secondary_type_ids": [
+    10,
+    17
+  ],
+  "weapon": {
+    "base": {
+      "飞机基础耐久": 25,
+      "飞机速度": 46,
+      "挂载 1 单发伤害": 120,
+      "挂载 1 对轻 / 中 / 重甲": "80% / 90% / 110%"
+    },
+    "max": {
+      "飞机基础耐久": 51,
+      "飞机速度": 46,
+      "挂载 1 单发伤害": 228,
+      "挂载 1 对轻 / 中 / 重甲": "80% / 90% / 110%"
+    },
+    "armor_modifiers": null
+  },
+  "forbidden_ship_types": [
+    "风帆S",
+    "风帆V",
+    "风帆M"
+  ],
+  "wiki_ship_types": [
+    "航战",
+    "潜母"
+  ],
+  "eligible_ships": [
+    "扶桑",
+    "山城",
+    "伊势",
+    "日向",
+    "伊13",
+    "镇海",
+    "华甲",
+    "定安",
+    "伊404",
+    "伊14",
+    "哈尔福德"
+  ],
+  "retrofit_only_ships": [
+    "扶桑",
+    "山城",
+    "伊势",
+    "日向"
+  ]
+}

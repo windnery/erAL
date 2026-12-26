@@ -16,6 +16,9 @@ from game_engine.managers.JuusManager import JuusManager
 from game_engine.managers.MapManager import MapManager
 from game_engine.managers.MovementManager import MovementManager
 from game_engine.managers.NpcManager import NpcManager
+from game_engine.managers.PortManager import PortManager
+from game_engine.managers.CodexManager import CodexManager
+from game_engine.managers.ResearchManager import ResearchManager
 from game_engine.managers.SaveManager import SaveManager
 from game_engine.managers.SkinManager import SkinManager
 from game_engine.managers.TimeManager import TimeManager
@@ -30,13 +33,13 @@ from game_engine.utils.text_color import c_resource_delta
 
 
 class World:
-    def __init__(self):
+    def __init__(self, roster=None):
         self.player = Player()
         self.collection = Collection()
         self.errands = Errands()
         self.home_life = HomeLife()
         self.map_manager = MapManager()
-        self.npc_manager = NpcManager(self)
+        self.npc_manager = NpcManager(self, roster)
         self.work_manager = WorkManager()
         self.time_manager = TimeManager(self.player, self.npc_manager, self.map_manager)
         self.map_manager.clock = self.time_manager
@@ -53,6 +56,9 @@ class World:
         self.save_manager = SaveManager(self)
         # 日常/调教模式
         self.train_mode = False
+        self.port_manager = PortManager(self)
+        self.codex_manager = CodexManager(self)
+        self.research_manager = ResearchManager(self)
 
     def get_collections(self):
         """返回收藏状态"""
@@ -143,7 +149,7 @@ class World:
         额外附带：nodes（浏览区域全部节点详情）、nearby_npcs（始终为玩家当前实际房间内的舰娘）、
         current_location_name（玩家实际当前节点名称）。
         """
-        if region_id is None:
+        if region_id is None or region_id not in self.map_manager.regions:
             region_id = self.player.location['region']
         view = self.map_manager.get_map_view(region_id)
         view['current_region'] = self.player.location['region']

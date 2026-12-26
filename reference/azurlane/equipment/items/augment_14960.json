@@ -1,0 +1,61 @@
+{
+  "kind": "augment",
+  "id": 14960,
+  "group_id": 14960,
+  "name": "月桂时轮",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "月桂时轮T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E6%9C%88%E6%A1%82%E6%97%B6%E8%BD%AET0",
+  "in_catalog": true,
+  "ship_types": [
+    "战列"
+  ],
+  "exclusive_ship": "朱利奥·凯撒",
+  "wiki_id": "14960",
+  "augment_stats": {
+    "炮击": {
+      "base": 20,
+      "max": 30,
+      "bonus": 5
+    },
+    "命中": {
+      "base": 1,
+      "max": 10,
+      "bonus": 5
+    }
+  },
+  "key": "augment_14960",
+  "notes": [
+    "改装可额外增加炮击 5。",
+    "改装可额外增加命中 5。"
+  ],
+  "stats": {
+    "base": {
+      "炮击": 20,
+      "命中": 1
+    },
+    "max": {
+      "炮击": 30,
+      "命中": 10
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "战列"
+  ],
+  "eligible_ships": [
+    "朱利奥·凯撒"
+  ],
+  "retrofit_only_ships": []
+}

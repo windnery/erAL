@@ -1,0 +1,362 @@
+{
+  "cassin": {
+    "name": "卡辛",
+    "faction": "白鹰",
+    "ship_type": "驱逐",
+    "rarity": "R"
+  },
+  "downes": {
+    "name": "唐斯",
+    "faction": "白鹰",
+    "ship_type": "驱逐",
+    "rarity": "R"
+  },
+  "maury": {
+    "name": "莫里",
+    "faction": "白鹰",
+    "ship_type": "驱逐",
+    "rarity": "SSR"
+  },
+  "charles_ausburne": {
+    "name": "查尔斯·奥斯本",
+    "faction": "白鹰",
+    "ship_type": "驱逐",
+    "rarity": "SSR"
+  },
+  "laffey": {
+    "name": "拉菲",
+    "faction": "白鹰",
+    "ship_type": "驱逐",
+    "rarity": "SSR"
+  },
+  "sims": {
+    "name": "西姆斯",
+    "faction": "白鹰",
+    "ship_type": "驱逐",
+    "rarity": "SR"
+  },
+  "hammann": {
+    "name": "哈曼",
+    "faction": "白鹰",
+    "ship_type": "驱逐",
+    "rarity": "SR"
+  },
+  "eldridge": {
+    "name": "埃尔德里奇",
+    "faction": "白鹰",
+    "ship_type": "驱逐",
+    "rarity": "UR"
+  },
+  "helena": {
+    "name": "海伦娜",
+    "faction": "白鹰",
+    "ship_type": "轻巡",
+    "rarity": "SSR"
+  },
+  "juneau": {
+    "name": "朱诺",
+    "faction": "白鹰",
+    "ship_type": "轻巡",
+    "rarity": "SR"
+  },
+  "san_diego": {
+    "name": "圣地亚哥",
+    "faction": "白鹰",
+    "ship_type": "轻巡",
+    "rarity": "UR"
+  },
+  "portland": {
+    "name": "波特兰",
+    "faction": "白鹰",
+    "ship_type": "重巡",
+    "rarity": "SR"
+  },
+  "nevada": {
+    "name": "内华达",
+    "faction": "白鹰",
+    "ship_type": "战列",
+    "rarity": "R"
+  },
+  "oklahoma": {
+    "name": "俄克拉荷马",
+    "faction": "白鹰",
+    "ship_type": "战列",
+    "rarity": "R"
+  },
+  "long_island": {
+    "name": "长岛",
+    "faction": "白鹰",
+    "ship_type": "轻航",
+    "rarity": "SR"
+  },
+  "bogue": {
+    "name": "博格",
+    "faction": "白鹰",
+    "ship_type": "轻航",
+    "rarity": "R"
+  },
+  "langley": {
+    "name": "兰利",
+    "faction": "白鹰",
+    "ship_type": "轻航",
+    "rarity": "R"
+  },
+  "saratoga": {
+    "name": "萨拉托加",
+    "faction": "白鹰",
+    "ship_type": "航母",
+    "rarity": "SSR"
+  },
+  "ranger": {
+    "name": "突击者",
+    "faction": "白鹰",
+    "ship_type": "轻航",
+    "rarity": "R"
+  },
+  "amazon": {
+    "name": "女将",
+    "faction": "皇家",
+    "ship_type": "驱逐",
+    "rarity": "SR"
+  },
+  "comet": {
+    "name": "彗星",
+    "faction": "皇家",
+    "ship_type": "驱逐",
+    "rarity": "R"
+  },
+  "crescent_jp": {
+    "name": "新月",
+    "faction": "皇家",
+    "ship_type": "驱逐",
+    "rarity": "R"
+  },
+  "cygnet": {
+    "name": "小天鹅",
+    "faction": "皇家",
+    "ship_type": "驱逐",
+    "rarity": "R"
+  },
+  "foxhound": {
+    "name": "狐提",
+    "faction": "皇家",
+    "ship_type": "驱逐",
+    "rarity": "R"
+  },
+  "fortune": {
+    "name": "命运女神",
+    "faction": "皇家",
+    "ship_type": "驱逐",
+    "rarity": "SR"
+  },
+  "glowworm": {
+    "name": "萤火虫",
+    "faction": "皇家",
+    "ship_type": "驱逐",
+    "rarity": "SSR"
+  },
+  "javelin": {
+    "name": "标枪",
+    "faction": "皇家",
+    "ship_type": "驱逐",
+    "rarity": "SSR"
+  },
+  "leander": {
+    "name": "利安得",
+    "faction": "皇家",
+    "ship_type": "轻巡",
+    "rarity": "R"
+  },
+  "achilles": {
+    "name": "阿基里斯",
+    "faction": "皇家",
+    "ship_type": "轻巡",
+    "rarity": "SR"
+  },
+  "ajax": {
+    "name": "阿贾克斯",
+    "faction": "皇家",
+    "ship_type": "轻巡",
+    "rarity": "SR"
+  },
+  "london": {
+    "name": "伦敦",
+    "faction": "皇家",
+    "ship_type": "重巡",
+    "rarity": "SSR"
+  },
+  "shropshire": {
+    "name": "什罗普郡",
+    "faction": "皇家",
+    "ship_type": "重巡",
+    "rarity": "SR"
+  },
+  "suffolk": {
+    "name": "萨福克",
+    "faction": "皇家",
+    "ship_type": "重巡",
+    "rarity": "SR"
+  },
+  "york": {
+    "name": "约克",
+    "faction": "皇家",
+    "ship_type": "重巡",
+    "rarity": "SSR"
+  },
+  "exeter": {
+    "name": "埃克塞特",
+    "faction": "皇家",
+    "ship_type": "重巡",
+    "rarity": "SSR"
+  },
+  "warspite": {
+    "name": "厌战",
+    "faction": "皇家",
+    "ship_type": "战列",
+    "rarity": "UR"
+  },
+  "nelson": {
+    "name": "纳尔逊",
+    "faction": "皇家",
+    "ship_type": "战列",
+    "rarity": "SSR"
+  },
+  "hermes": {
+    "name": "竞技神",
+    "faction": "皇家",
+    "ship_type": "轻航",
+    "rarity": "R"
+  },
+  "unicorn": {
+    "name": "独角兽",
+    "faction": "皇家",
+    "ship_type": "轻航",
+    "rarity": "SSR"
+  },
+  "ark_royal": {
+    "name": "皇家方舟",
+    "faction": "皇家",
+    "ship_type": "航母",
+    "rarity": "SSR"
+  },
+  "ayanami": {
+    "name": "绫波",
+    "faction": "重樱",
+    "ship_type": "驱逐",
+    "rarity": "SSR"
+  },
+  "shiratsuyu": {
+    "name": "白露",
+    "faction": "重樱",
+    "ship_type": "驱逐",
+    "rarity": "SR"
+  },
+  "yuudachi": {
+    "name": "夕立",
+    "faction": "重樱",
+    "ship_type": "驱逐",
+    "rarity": "UR"
+  },
+  "shigure": {
+    "name": "时雨",
+    "faction": "重樱",
+    "ship_type": "驱逐",
+    "rarity": "SSR"
+  },
+  "kagerou": {
+    "name": "阳炎",
+    "faction": "重樱",
+    "ship_type": "驱逐",
+    "rarity": "SR"
+  },
+  "shiranui": {
+    "name": "不知火",
+    "faction": "重樱",
+    "ship_type": "驱逐",
+    "rarity": "R"
+  },
+  "furutaka": {
+    "name": "古鹰",
+    "faction": "重樱",
+    "ship_type": "重巡",
+    "rarity": "R"
+  },
+  "kako": {
+    "name": "加古",
+    "faction": "重樱",
+    "ship_type": "重巡",
+    "rarity": "R"
+  },
+  "fusou": {
+    "name": "扶桑",
+    "faction": "重樱",
+    "ship_type": "航战",
+    "rarity": "SR"
+  },
+  "yamashiro": {
+    "name": "山城",
+    "faction": "重樱",
+    "ship_type": "航战",
+    "rarity": "SR"
+  },
+  "shouhou": {
+    "name": "祥凤",
+    "faction": "重樱",
+    "ship_type": "轻航",
+    "rarity": "SR"
+  },
+  "souryuu": {
+    "name": "苍龙",
+    "faction": "重樱",
+    "ship_type": "航母",
+    "rarity": "SSR"
+  },
+  "hiryuu": {
+    "name": "飞龙",
+    "faction": "重樱",
+    "ship_type": "航母",
+    "rarity": "SSR"
+  },
+  "z1": {
+    "name": "Z1",
+    "faction": "铁血",
+    "ship_type": "驱逐",
+    "rarity": "SSR"
+  },
+  "Z23": {
+    "name": "Z23",
+    "faction": "铁血",
+    "ship_type": "驱逐",
+    "rarity": "SSR"
+  },
+  "karlsruhe": {
+    "name": "卡尔斯鲁厄",
+    "faction": "铁血",
+    "ship_type": "轻巡",
+    "rarity": "R"
+  },
+  "koln": {
+    "name": "科隆",
+    "faction": "铁血",
+    "ship_type": "轻巡",
+    "rarity": "R"
+  },
+  "leipzig": {
+    "name": "莱比锡",
+    "faction": "铁血",
+    "ship_type": "轻巡",
+    "rarity": "SR"
+  },
+  "ning_hai": {
+    "name": "宁海",
+    "faction": "东煌",
+    "ship_type": "轻巡",
+    "rarity": "SSR"
+  },
+  "ping_hai": {
+    "name": "平海",
+    "faction": "东煌",
+    "ship_type": "轻巡",
+    "rarity": "SSR"
+  }
+}

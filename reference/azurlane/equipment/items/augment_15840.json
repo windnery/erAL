@@ -1,0 +1,61 @@
+{
+  "kind": "augment",
+  "id": 15840,
+  "group_id": 15840,
+  "name": "远洋狩猎者",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "远洋狩猎者T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E8%BF%9C%E6%B4%8B%E7%8B%A9%E7%8C%8E%E8%80%85T0",
+  "in_catalog": true,
+  "ship_types": [
+    "潜艇"
+  ],
+  "exclusive_ship": "U-522",
+  "wiki_id": "15840",
+  "augment_stats": {
+    "雷击": {
+      "base": 15,
+      "max": 25,
+      "bonus": 10
+    },
+    "命中": {
+      "base": 7,
+      "max": 15,
+      "bonus": 5
+    }
+  },
+  "key": "augment_15840",
+  "notes": [
+    "改装可额外增加雷击 10。",
+    "改装可额外增加命中 5。"
+  ],
+  "stats": {
+    "base": {
+      "雷击": 15,
+      "命中": 7
+    },
+    "max": {
+      "雷击": 25,
+      "命中": 15
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "潜艇"
+  ],
+  "eligible_ships": [
+    "U-522"
+  ],
+  "retrofit_only_ships": []
+}

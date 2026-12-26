@@ -1,0 +1,61 @@
+{
+  "kind": "augment",
+  "id": 12540,
+  "group_id": 12540,
+  "name": "光风霁月",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "光风霁月T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E5%85%89%E9%A3%8E%E9%9C%81%E6%9C%88T0",
+  "in_catalog": true,
+  "ship_types": [
+    "重巡"
+  ],
+  "exclusive_ship": "高雄",
+  "wiki_id": "12540",
+  "augment_stats": {
+    "机动": {
+      "base": 5,
+      "max": 15,
+      "bonus": 5
+    },
+    "炮击": {
+      "base": 15,
+      "max": 35,
+      "bonus": 10
+    }
+  },
+  "key": "augment_12540",
+  "notes": [
+    "改装可额外增加机动 5。",
+    "改装可额外增加炮击 10。"
+  ],
+  "stats": {
+    "base": {
+      "机动": 5,
+      "炮击": 15
+    },
+    "max": {
+      "机动": 15,
+      "炮击": 35
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "重巡"
+  ],
+  "eligible_ships": [
+    "高雄"
+  ],
+  "retrofit_only_ships": []
+}

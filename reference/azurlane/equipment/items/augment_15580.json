@@ -1,0 +1,61 @@
+{
+  "kind": "augment",
+  "id": 15580,
+  "group_id": 15580,
+  "name": "粒子存储器",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "粒子存储器T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E7%B2%92%E5%AD%90%E5%AD%98%E5%82%A8%E5%99%A8T0",
+  "in_catalog": true,
+  "ship_types": [
+    "航母"
+  ],
+  "exclusive_ship": "无畏",
+  "wiki_id": "15580",
+  "augment_stats": {
+    "航空": {
+      "base": 20,
+      "max": 30,
+      "bonus": 10
+    },
+    "装填": {
+      "base": 5,
+      "max": 15,
+      "bonus": 5
+    }
+  },
+  "key": "augment_15580",
+  "notes": [
+    "改装可额外增加航空 10。",
+    "改装可额外增加装填 5。"
+  ],
+  "stats": {
+    "base": {
+      "航空": 20,
+      "装填": 5
+    },
+    "max": {
+      "航空": 30,
+      "装填": 15
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "航母"
+  ],
+  "eligible_ships": [
+    "无畏"
+  ],
+  "retrofit_only_ships": []
+}

@@ -1,0 +1,58 @@
+{
+  "kind": "augment",
+  "id": 14380,
+  "group_id": 14380,
+  "name": "黄泉之螳螂",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "黄泉之螳螂T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E9%BB%84%E6%B3%89%E4%B9%8B%E8%9E%B3%E8%9E%82T0",
+  "in_catalog": true,
+  "ship_types": [
+    "驱逐"
+  ],
+  "exclusive_ship": "蕾妮雅",
+  "wiki_id": "14380",
+  "augment_stats": {
+    "雷击": {
+      "base": 25,
+      "max": 35,
+      "bonus": 0
+    },
+    "命中": {
+      "base": 6,
+      "max": 15,
+      "bonus": 0
+    }
+  },
+  "key": "augment_14380",
+  "notes": [],
+  "stats": {
+    "base": {
+      "雷击": 25,
+      "命中": 6
+    },
+    "max": {
+      "雷击": 35,
+      "命中": 15
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "驱逐"
+  ],
+  "eligible_ships": [
+    "蕾妮雅"
+  ],
+  "retrofit_only_ships": []
+}

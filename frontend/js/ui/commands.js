@@ -72,7 +72,7 @@ function makeCommand(cmd, callbacks, type) {
                 callbacks.openSkinShop(callbacks.refresh);
                 return;
             }
-            if (cmd.key === 'shiranui_shop' || cmd.key === 'gift_store') {
+            if (['shiranui_shop', 'gift_store', 'self_service_shop'].includes(cmd.key)) {
                 callbacks.openDailyShop(callbacks.refresh);
                 return;
             }

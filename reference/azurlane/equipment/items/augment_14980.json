@@ -1,0 +1,61 @@
+{
+  "kind": "augment",
+  "id": 14980,
+  "group_id": 14980,
+  "name": "锐爪与飘带",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "锐爪与飘带T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E9%94%90%E7%88%AA%E4%B8%8E%E9%A3%98%E5%B8%A6T0",
+  "in_catalog": true,
+  "ship_types": [
+    "轻巡"
+  ],
+  "exclusive_ship": "马格德堡",
+  "wiki_id": "14980",
+  "augment_stats": {
+    "炮击": {
+      "base": 20,
+      "max": 30,
+      "bonus": 5
+    },
+    "雷击": {
+      "base": 20,
+      "max": 30,
+      "bonus": 5
+    }
+  },
+  "key": "augment_14980",
+  "notes": [
+    "改装可额外增加炮击 5。",
+    "改装可额外增加雷击 5。"
+  ],
+  "stats": {
+    "base": {
+      "炮击": 20,
+      "雷击": 20
+    },
+    "max": {
+      "炮击": 30,
+      "雷击": 30
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "轻巡"
+  ],
+  "eligible_ships": [
+    "马格德堡"
+  ],
+  "retrofit_only_ships": []
+}

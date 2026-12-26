@@ -1,0 +1,63 @@
+{
+  "kind": "augment",
+  "id": 12420,
+  "group_id": 12420,
+  "name": "除厄七五三",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "除厄七五三T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E9%99%A4%E5%8E%84%E4%B8%83%E4%BA%94%E4%B8%89T0",
+  "in_catalog": true,
+  "ship_types": [
+    "战列",
+    "航战"
+  ],
+  "exclusive_ship": "扶桑",
+  "wiki_id": "12420",
+  "augment_stats": {
+    "炮击": {
+      "base": 13,
+      "max": 25,
+      "bonus": 10
+    },
+    "命中": {
+      "base": 4,
+      "max": 6,
+      "bonus": 5
+    }
+  },
+  "key": "augment_12420",
+  "notes": [
+    "改装可额外增加炮击 10。",
+    "改装可额外增加命中 5。"
+  ],
+  "stats": {
+    "base": {
+      "炮击": 13,
+      "命中": 4
+    },
+    "max": {
+      "炮击": 25,
+      "命中": 6
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "航战",
+    "战列"
+  ],
+  "eligible_ships": [
+    "扶桑"
+  ],
+  "retrofit_only_ships": []
+}

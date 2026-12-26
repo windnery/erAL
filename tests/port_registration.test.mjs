@@ -1,0 +1,90 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { createRegistration } from '../frontend/js/ui/port_registration.js';
+
+// 对照登记界面接收的桥接结构，校验切换、筛选和实际提交名单。
+class Element {
+    constructor(tag) {
+        this.tag = tag;
+        this.children = [];
+        this.dataset = {};
+        this.value = '';
+    }
+    setAttribute(key, value) { this[key] = value; }
+    append(...children) { this.children.push(...children); }
+    replaceChildren(...children) { this.children = children; }
+    find(check) {
+        if (check(this)) return this;
+        for (const child of this.children) {
+            const result = child.find(check);
+            if (result) return result;
+        }
+    }
+    querySelector(selector) {
+        return this.find(item => selector.includes('aria-pressed') && item['aria-pressed'] === 'true');
+    }
+    focus() {}
+    click() { if (!this.disabled) return this.onclick(); }
+}
+
+async function setup(t) {
+    const ships = Array.from({length: 23}, (_, index) => ({
+        id: 'id_' + index, name: '舰娘' + index,
+        rarity: index < 2 ? 'SSR' : 'SR', ship_type: '轻巡', faction: index < 9 ? '白鹰' : '皇家',
+    }));
+    const factions = ['白鹰', '皇家'].map(id => ({
+        name: id, id, count: ships.filter(ship => ship.faction === id).length,
+    }));
+    globalThis.window = { pywebview: { api: { call: async (manager, name) => {
+        if (manager === 'port_manager' && name === 'get_setup') return {ships, factions};
+        if (manager === 'codex_manager' && name === 'get_state') return {ssr_limit:1, points:0, next_cost:20};
+        throw new Error('非预期的桥接调用');
+    } } } };
+    globalThis.document = { createElement: tag => new Element(tag) };
+    t.after(() => { delete globalThis.window; delete globalThis.document; });
+    const draft = await createRegistration();
+    const screen = new Element('div'), personal = new Element('div'), finish = new Element('button');
+    screen.append(personal);
+    draft.attach(screen, personal, finish);
+    const button = name => screen.find(item => item.textContent === name);
+    const ship = index => screen.find(item => item.dataset.id === 'id_' + index);
+    return {draft, screen, finish, button, ship};
+}
+
+test('新手默认领券，SSR 共享上限，切换阵营后只提交当前草稿', async t => {
+    const { draft, finish, button, ship } = await setup(t);
+    assert.deepEqual(draft.payload(), {mode:'new', faction:'白鹰', ship_ids:[]});
+    assert.match(finish.textContent, /20 张券/);
+    ship(0).click();
+    assert.equal(ship(1).disabled,true);
+    for (let index = 2; index < 7; index++) ship(index).click();
+    assert.equal(ship(7).disabled, true);
+    assert.equal(draft.payload().ship_ids.length, 6);
+    button('皇家 · 14').click();
+    assert.deepEqual(draft.payload().ship_ids, []);
+    ship(10).click();
+    assert.deepEqual(draft.payload().ship_ids, ['id_10']);
+    button('白鹰 · 9').click();
+    assert.equal(draft.payload().ship_ids.length, 6);
+    button('清空选择').click();
+    assert.match(finish.textContent,/20 张券/);
+});
+
+test('老手跨阵营 18 人封顶，搜索过滤不改变已选名单', async t => {
+    const { draft, screen, finish, button, ship } = await setup(t);
+    button('老手开荒').click();
+    assert.doesNotMatch(finish.textContent, /券/);
+    for (let i = 0; i < 23; i++) ship(i).click();
+    const before = draft.payload();
+    assert.equal(before.mode, 'veteran');
+    assert.equal(before.ship_ids.length, 18);
+    assert.ok(before.ship_ids.includes('id_0') && before.ship_ids.includes('id_10'));
+    const search = screen.find(item => item.type === 'search');
+    search.value = '舰娘22';
+    search.oninput();
+    assert.equal(ship(22).disabled, true);
+    assert.deepEqual(draft.payload(),before);
+    button('清空选择').click();
+    assert.deepEqual(draft.payload().ship_ids, []);
+    assert.doesNotMatch(finish.textContent, /券/);
+});

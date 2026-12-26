@@ -1,0 +1,100 @@
+{
+  "kind": "equipment",
+  "id": 39300,
+  "group_id": 39300,
+  "name": "晴岚",
+  "tech": 0,
+  "aliases": [],
+  "category": "水上机",
+  "type_id": 12,
+  "rarity": "精锐",
+  "color": "紫色",
+  "rarity_id": 4,
+  "faction": "重樱",
+  "nationality": 3,
+  "wiki_title": "晴岚T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E6%99%B4%E5%B2%9AT0",
+  "in_catalog": true,
+  "ship_types": [
+    "航战",
+    "潜母",
+    "轻航",
+    "运输",
+    "驱逐"
+  ],
+  "exclusive_ship": null,
+  "wiki_id": "39300",
+  "key": "equipment_39300",
+  "notes": [
+    "按首组出击挂载分别列出单发数值，不合计多种弹药的伤害。"
+  ],
+  "stats": {
+    "base": {
+      "航空": 25
+    },
+    "max": {
+      "航空": 25
+    },
+    "max_level": 11
+  },
+  "forbidden_type_ids": [
+    22,
+    23,
+    24
+  ],
+  "main_type_ids": [
+    10,
+    17
+  ],
+  "secondary_type_ids": [
+    10,
+    17
+  ],
+  "weapon": {
+    "base": {
+      "飞机基础耐久": 38,
+      "飞机速度": 46,
+      "挂载 1 单发伤害": 8,
+      "挂载 1 对轻 / 中 / 重甲": "100% / 100% / 100%",
+      "挂载 2 单发伤害": 171,
+      "挂载 2 对轻 / 中 / 重甲": "75% / 100% / 120%"
+    },
+    "max": {
+      "飞机基础耐久": 101,
+      "飞机速度": 46,
+      "挂载 1 单发伤害": 19,
+      "挂载 1 对轻 / 中 / 重甲": "100% / 100% / 100%",
+      "挂载 2 单发伤害": 446,
+      "挂载 2 对轻 / 中 / 重甲": "75% / 100% / 120%"
+    },
+    "armor_modifiers": null
+  },
+  "forbidden_ship_types": [
+    "风帆S",
+    "风帆V",
+    "风帆M"
+  ],
+  "wiki_ship_types": [
+    "潜母",
+    "航战"
+  ],
+  "eligible_ships": [
+    "扶桑",
+    "山城",
+    "伊势",
+    "日向",
+    "伊13",
+    "镇海",
+    "华甲",
+    "定安",
+    "伊404",
+    "伊14",
+    "哈尔福德"
+  ],
+  "retrofit_only_ships": [
+    "扶桑",
+    "山城",
+    "伊势",
+    "日向"
+  ]
+}

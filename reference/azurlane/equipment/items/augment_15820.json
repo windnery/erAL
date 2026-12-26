@@ -1,0 +1,61 @@
+{
+  "kind": "augment",
+  "id": 15820,
+  "group_id": 15820,
+  "name": "执红茶而雅",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "执红茶而雅T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E6%89%A7%E7%BA%A2%E8%8C%B6%E8%80%8C%E9%9B%85T0",
+  "in_catalog": true,
+  "ship_types": [
+    "战巡"
+  ],
+  "exclusive_ship": "金刚",
+  "wiki_id": "15820",
+  "augment_stats": {
+    "炮击": {
+      "base": 13,
+      "max": 25,
+      "bonus": 10
+    },
+    "命中": {
+      "base": 1,
+      "max": 10,
+      "bonus": 5
+    }
+  },
+  "key": "augment_15820",
+  "notes": [
+    "改装可额外增加炮击 10。",
+    "改装可额外增加命中 5。"
+  ],
+  "stats": {
+    "base": {
+      "炮击": 13,
+      "命中": 1
+    },
+    "max": {
+      "炮击": 25,
+      "命中": 10
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "战巡"
+  ],
+  "eligible_ships": [
+    "金刚"
+  ],
+  "retrofit_only_ships": []
+}

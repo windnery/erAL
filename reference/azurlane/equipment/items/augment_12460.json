@@ -1,0 +1,61 @@
+{
+  "kind": "augment",
+  "id": 12460,
+  "group_id": 12460,
+  "name": "一张字条",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "一张字条T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E4%B8%80%E5%BC%A0%E5%AD%97%E6%9D%A1T0",
+  "in_catalog": true,
+  "ship_types": [
+    "风帆V"
+  ],
+  "exclusive_ship": "加里冒险号",
+  "wiki_id": "12460",
+  "augment_stats": {
+    "炮击": {
+      "base": 10,
+      "max": 20,
+      "bonus": 10
+    },
+    "命中": {
+      "base": 4,
+      "max": 9,
+      "bonus": 5
+    }
+  },
+  "key": "augment_12460",
+  "notes": [
+    "改装可额外增加炮击 10。",
+    "改装可额外增加命中 5。"
+  ],
+  "stats": {
+    "base": {
+      "炮击": 10,
+      "命中": 4
+    },
+    "max": {
+      "炮击": 20,
+      "命中": 9
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "风帆V"
+  ],
+  "eligible_ships": [
+    "加里冒险号"
+  ],
+  "retrofit_only_ships": []
+}

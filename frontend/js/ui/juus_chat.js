@@ -12,7 +12,7 @@ export function makeAction(label, handler, disabled = false) {
     const action = document.createElement('button');
     action.type = 'button';
     action.className = 'juus-chat-action';
-    action.textContent = `[${label}]`;
+    action.textContent = label;
     action.disabled = disabled;
     if (!disabled) action.onclick = handler;
     return action;
@@ -50,6 +50,7 @@ export async function renderPrivateChat(container, contact, callbacks) {
     for (const message of thread.messages) {
         const row = document.createElement('div');
         row.className = 'juus-chat-message';
+        row.classList.toggle('juus-outgoing', message.sender !== 'npc');
         const meta = document.createElement('div');
         meta.className = 'juus-chat-meta';
         const sender = message.sender === 'npc' ? contact.name : thread.player_name || '指挥官';

@@ -1,0 +1,58 @@
+{
+  "kind": "augment",
+  "id": 13760,
+  "group_id": 13760,
+  "name": "纪律旗帜",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "纪律旗帜T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E7%BA%AA%E5%BE%8B%E6%97%97%E5%B8%9CT0",
+  "in_catalog": true,
+  "ship_types": [
+    "航母"
+  ],
+  "exclusive_ship": "古手川唯",
+  "wiki_id": "13760",
+  "augment_stats": {
+    "航空": {
+      "base": 14,
+      "max": 35,
+      "bonus": 0
+    },
+    "命中": {
+      "base": 6,
+      "max": 17,
+      "bonus": 0
+    }
+  },
+  "key": "augment_13760",
+  "notes": [],
+  "stats": {
+    "base": {
+      "航空": 14,
+      "命中": 6
+    },
+    "max": {
+      "航空": 35,
+      "命中": 17
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "航母"
+  ],
+  "eligible_ships": [
+    "古手川唯"
+  ],
+  "retrofit_only_ships": []
+}

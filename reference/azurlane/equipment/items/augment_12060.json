@@ -1,0 +1,61 @@
+{
+  "kind": "augment",
+  "id": 12060,
+  "group_id": 12060,
+  "name": "休斯敦的腾飞",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "休斯敦的腾飞T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E4%BC%91%E6%96%AF%E6%95%A6%E7%9A%84%E8%85%BE%E9%A3%9ET0",
+  "in_catalog": true,
+  "ship_types": [
+    "重巡"
+  ],
+  "exclusive_ship": "休斯敦",
+  "wiki_id": "12060",
+  "augment_stats": {
+    "炮击": {
+      "base": 13,
+      "max": 25,
+      "bonus": 10
+    },
+    "耐久": {
+      "base": 80,
+      "max": 200,
+      "bonus": 20
+    }
+  },
+  "key": "augment_12060",
+  "notes": [
+    "改装可额外增加炮击 10。",
+    "改装可额外增加耐久 20。"
+  ],
+  "stats": {
+    "base": {
+      "炮击": 13,
+      "耐久": 80
+    },
+    "max": {
+      "炮击": 25,
+      "耐久": 200
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "重巡"
+  ],
+  "eligible_ships": [
+    "休斯敦"
+  ],
+  "retrofit_only_ships": []
+}

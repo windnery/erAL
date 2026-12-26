@@ -1,0 +1,63 @@
+{
+  "kind": "augment",
+  "id": 10180,
+  "group_id": 10180,
+  "name": "三五式“绫波”对舰强击械装",
+  "tech": 0,
+  "aliases": [
+    "三五式“柚”对舰强击械装"
+  ],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "三五式“绫波”对舰强击械装T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E4%B8%89%E4%BA%94%E5%BC%8F%E2%80%9C%E7%BB%AB%E6%B3%A2%E2%80%9D%E5%AF%B9%E8%88%B0%E5%BC%BA%E5%87%BB%E6%A2%B0%E8%A3%85T0",
+  "in_catalog": true,
+  "ship_types": [
+    "驱逐"
+  ],
+  "exclusive_ship": "绫波",
+  "wiki_id": "10180",
+  "augment_stats": {
+    "雷击": {
+      "base": 11,
+      "max": 22,
+      "bonus": 10
+    },
+    "命中": {
+      "base": 7,
+      "max": 13,
+      "bonus": 5
+    }
+  },
+  "key": "augment_10180",
+  "notes": [
+    "改装可额外增加雷击 10。",
+    "改装可额外增加命中 5。"
+  ],
+  "stats": {
+    "base": {
+      "雷击": 11,
+      "命中": 7
+    },
+    "max": {
+      "雷击": 22,
+      "命中": 13
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "驱逐"
+  ],
+  "eligible_ships": [
+    "绫波"
+  ],
+  "retrofit_only_ships": []
+}

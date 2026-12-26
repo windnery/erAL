@@ -1,0 +1,58 @@
+{
+  "kind": "augment",
+  "id": 15460,
+  "group_id": 15460,
+  "name": "四o式战术刀",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "四o式战术刀T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E5%9B%9Bo%E5%BC%8F%E6%88%98%E6%9C%AF%E5%88%80T0",
+  "in_catalog": true,
+  "ship_types": [
+    "重巡"
+  ],
+  "exclusive_ship": "A2",
+  "wiki_id": "15460",
+  "augment_stats": {
+    "炮击": {
+      "base": 20,
+      "max": 30,
+      "bonus": 0
+    },
+    "机动": {
+      "base": 1,
+      "max": 10,
+      "bonus": 0
+    }
+  },
+  "key": "augment_15460",
+  "notes": [],
+  "stats": {
+    "base": {
+      "炮击": 20,
+      "机动": 1
+    },
+    "max": {
+      "炮击": 30,
+      "机动": 10
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "重巡"
+  ],
+  "eligible_ships": [
+    "A2"
+  ],
+  "retrofit_only_ships": []
+}

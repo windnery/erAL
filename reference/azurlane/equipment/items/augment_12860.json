@@ -1,0 +1,61 @@
+{
+  "kind": "augment",
+  "id": 12860,
+  "group_id": 12860,
+  "name": "大宝",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "大宝T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E5%A4%A7%E5%AE%9DT0",
+  "in_catalog": true,
+  "ship_types": [
+    "轻巡"
+  ],
+  "exclusive_ship": "宁海",
+  "wiki_id": "12860",
+  "augment_stats": {
+    "炮击": {
+      "base": 20,
+      "max": 30,
+      "bonus": 5
+    },
+    "命中": {
+      "base": 6,
+      "max": 12,
+      "bonus": 10
+    }
+  },
+  "key": "augment_12860",
+  "notes": [
+    "改装可额外增加炮击 5。",
+    "改装可额外增加命中 10。"
+  ],
+  "stats": {
+    "base": {
+      "炮击": 20,
+      "命中": 6
+    },
+    "max": {
+      "炮击": 30,
+      "命中": 12
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "轻巡"
+  ],
+  "eligible_ships": [
+    "宁海"
+  ],
+  "retrofit_only_ships": []
+}

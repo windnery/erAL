@@ -1,0 +1,61 @@
+{
+  "kind": "augment",
+  "id": 12320,
+  "group_id": 12320,
+  "name": "莱伯君",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "莱伯君T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E8%8E%B1%E4%BC%AF%E5%90%9BT0",
+  "in_catalog": true,
+  "ship_types": [
+    "驱逐"
+  ],
+  "exclusive_ship": "Z2",
+  "wiki_id": "12320",
+  "augment_stats": {
+    "炮击": {
+      "base": 13,
+      "max": 25,
+      "bonus": 10
+    },
+    "命中": {
+      "base": 5,
+      "max": 13,
+      "bonus": 5
+    }
+  },
+  "key": "augment_12320",
+  "notes": [
+    "改装可额外增加炮击 10。",
+    "改装可额外增加命中 5。"
+  ],
+  "stats": {
+    "base": {
+      "炮击": 13,
+      "命中": 5
+    },
+    "max": {
+      "炮击": 25,
+      "命中": 13
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "驱逐"
+  ],
+  "eligible_ships": [
+    "Z2"
+  ],
+  "retrofit_only_ships": []
+}

@@ -1,0 +1,61 @@
+{
+  "kind": "augment",
+  "id": 13420,
+  "group_id": 13420,
+  "name": "刹车请注意！",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "刹车请注意！T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E5%88%B9%E8%BD%A6%E8%AF%B7%E6%B3%A8%E6%84%8F%EF%BC%81T0",
+  "in_catalog": true,
+  "ship_types": [
+    "驱逐"
+  ],
+  "exclusive_ship": "白露",
+  "wiki_id": "13420",
+  "augment_stats": {
+    "雷击": {
+      "base": 11,
+      "max": 22,
+      "bonus": 10
+    },
+    "装填": {
+      "base": 10,
+      "max": 20,
+      "bonus": 5
+    }
+  },
+  "key": "augment_13420",
+  "notes": [
+    "改装可额外增加雷击 10。",
+    "改装可额外增加装填 5。"
+  ],
+  "stats": {
+    "base": {
+      "雷击": 11,
+      "装填": 10
+    },
+    "max": {
+      "雷击": 22,
+      "装填": 20
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "驱逐"
+  ],
+  "eligible_ships": [
+    "白露"
+  ],
+  "retrofit_only_ships": []
+}

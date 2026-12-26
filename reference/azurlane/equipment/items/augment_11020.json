@@ -1,0 +1,61 @@
+{
+  "kind": "augment",
+  "id": 11020,
+  "group_id": 11020,
+  "name": "御狐的赠礼",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "御狐的赠礼T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E5%BE%A1%E7%8B%90%E7%9A%84%E8%B5%A0%E7%A4%BCT0",
+  "in_catalog": true,
+  "ship_types": [
+    "驱逐"
+  ],
+  "exclusive_ship": "江风",
+  "wiki_id": "11020",
+  "augment_stats": {
+    "雷击": {
+      "base": 20,
+      "max": 30,
+      "bonus": 10
+    },
+    "命中": {
+      "base": 1,
+      "max": 10,
+      "bonus": 5
+    }
+  },
+  "key": "augment_11020",
+  "notes": [
+    "改装可额外增加雷击 10。",
+    "改装可额外增加命中 5。"
+  ],
+  "stats": {
+    "base": {
+      "雷击": 20,
+      "命中": 1
+    },
+    "max": {
+      "雷击": 30,
+      "命中": 10
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "驱逐"
+  ],
+  "eligible_ships": [
+    "江风"
+  ],
+  "retrofit_only_ships": []
+}

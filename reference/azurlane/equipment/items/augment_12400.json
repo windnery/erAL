@@ -1,0 +1,61 @@
+{
+  "kind": "augment",
+  "id": 12400,
+  "group_id": 12400,
+  "name": "于碧海晴空下闪耀",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "于碧海晴空下闪耀T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E4%BA%8E%E7%A2%A7%E6%B5%B7%E6%99%B4%E7%A9%BA%E4%B8%8B%E9%97%AA%E8%80%80T0",
+  "in_catalog": true,
+  "ship_types": [
+    "航母"
+  ],
+  "exclusive_ship": "胜利",
+  "wiki_id": "12400",
+  "augment_stats": {
+    "航空": {
+      "base": 20,
+      "max": 30,
+      "bonus": 10
+    },
+    "装填": {
+      "base": 4,
+      "max": 10,
+      "bonus": 5
+    }
+  },
+  "key": "augment_12400",
+  "notes": [
+    "改装可额外增加航空 10。",
+    "改装可额外增加装填 5。"
+  ],
+  "stats": {
+    "base": {
+      "航空": 20,
+      "装填": 4
+    },
+    "max": {
+      "航空": 30,
+      "装填": 10
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "航母"
+  ],
+  "eligible_ships": [
+    "胜利"
+  ],
+  "retrofit_only_ships": []
+}

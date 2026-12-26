@@ -1,0 +1,61 @@
+{
+  "kind": "augment",
+  "id": 13240,
+  "group_id": 13240,
+  "name": "风味特调（勿饮）",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "风味特调（勿饮）T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E9%A3%8E%E5%91%B3%E7%89%B9%E8%B0%83%EF%BC%88%E5%8B%BF%E9%A5%AE%EF%BC%89T0",
+  "in_catalog": true,
+  "ship_types": [
+    "潜艇"
+  ],
+  "exclusive_ship": "U-96",
+  "wiki_id": "13240",
+  "augment_stats": {
+    "雷击": {
+      "base": 15,
+      "max": 25,
+      "bonus": 10
+    },
+    "命中": {
+      "base": 5,
+      "max": 15,
+      "bonus": 5
+    }
+  },
+  "key": "augment_13240",
+  "notes": [
+    "改装可额外增加雷击 10。",
+    "改装可额外增加命中 5。"
+  ],
+  "stats": {
+    "base": {
+      "雷击": 15,
+      "命中": 5
+    },
+    "max": {
+      "雷击": 25,
+      "命中": 15
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "潜艇"
+  ],
+  "eligible_ships": [
+    "U-96"
+  ],
+  "retrofit_only_ships": []
+}

@@ -109,13 +109,11 @@ function renderAbilityTab(content, npc, ablDefs, expDefs) {
 
     const barRow = document.createElement('div');
     barRow.className = 'charinfo-bar-row';
-    const ref = npc.relationship_reference;
-    const hint = ref ? `以「${ref.name}」的门槛为参考，数值可继续增长。该阶段还需要亲密达到 ${ref.intimacy_abl} 级。` : '';
-    appendBar(barRow, '好感度', npc.favor, ref?.favor, 'favor', hint);
-    appendBar(barRow, '信赖度', npc.trust, ref?.trust, 'trust', hint);
+    barRow.setAttribute('role', 'group');
+    barRow.setAttribute('aria-label', '体力和气力');
     appendBar(barRow, '体力', base.stamina, base.max_stamina, 'stamina');
     appendBar(barRow, '气力', base.energy, base.max_energy, 'energy');
-    appendTalents(summary, npc, { ship: true, barRow });
+    appendTalents(summary, npc, { ship: true, barRow, relationshipBars });
 
     const portraitButton = document.createElement('button');
     portraitButton.type = 'button';
@@ -387,16 +385,54 @@ function renderCharinfoBottomBar(el, npc) {
 
 // ---------- 通用 ----------
 
+// 参考 eraTW 的 COMMON.ERB 中 MAX_50000 与 MAX_20000 两张评级表。
+// 字母只表达单项数值的档位，进度条仍以本作关系阶段为参考。
+const GRADES = ['G', 'F', 'E', 'D', 'C', 'B', 'A', 'S', 'SS', 'Ex'];
+const GRADE_LIMITS = {
+    favor: [100, 500, 1000, 1500, 3000, 5000, 10000, 30000, 50000],
+    trust: [10, 50, 100, 150, 500, 1000, 3000, 10000, 20000],
+};
+
+export function relationshipGrade(kind, value) {
+    const limits = GRADE_LIMITS[kind];
+    const next = limits.findIndex(limit => (value ?? 0) < limit);
+    if (next < 0) return { grade: GRADES.at(-1) };
+    return { grade: GRADES[next], nextGrade: GRADES[next + 1], nextValue: limits[next] };
+}
+
+function relationshipBars(npc, makeButton) {
+    const row = document.createElement('div');
+    row.className = 'charinfo-bar-row charinfo-relationships';
+    row.setAttribute('role', 'group');
+    row.setAttribute('aria-label', '好感度和信赖度');
+    const ref = npc.relationship_reference;
+    for (const [kind, label] of [['favor', '好感度'], ['trust', '信赖度']]) {
+        const value = npc[kind] ?? 0;
+        const { grade, nextGrade, nextValue } = relationshipGrade(kind, value);
+        const progress = nextGrade
+            ? `达到 ${nextValue} 升至 ${nextGrade}，还差 ${nextValue - value}。`
+            : '已达最高评级，数值仍可增长。';
+        const reference = ref
+            ? `进度条以「${ref.name}」为参考，需好感度 ${ref.favor}、信赖度 ${ref.trust}、亲密 ${ref.intimacy_abl} 级。`
+            : '';
+        const badge = makeButton({ name: grade, category: label + '评级', description: progress + reference });
+        badge.dataset.grade = grade;
+        appendBar(row, label, value, ref?.[kind], kind, reference, badge);
+    }
+    return row;
+}
+
 // 仅限制色条宽度。关系值可以为负或高于参考门槛，数字保留原值。
-export function appendBar(row, label, value, max, kind, hint = '') {
+export function appendBar(row, label, value, max, kind, hint = '', badge = null) {
     const meter = document.createElement('div');
     meter.className = 'charinfo-meter';
     meter.dataset.stat = kind;
-    if (hint) meter.title = hint;
+    if (hint && !badge) meter.title = hint;
 
     const lab = document.createElement('span');
     lab.className = 'charinfo-bar-label';
     lab.textContent = label;
+    if (badge) lab.appendChild(badge);
     const txt = document.createElement('span');
     txt.className = 'charinfo-bar-text';
     txt.textContent = String(value ?? 0);
@@ -415,12 +451,14 @@ export function appendBar(row, label, value, max, kind, hint = '') {
     const percent = Math.max(0, Math.min(100, ratio * 100));
     fill.style.width = percent + '%';
     track.appendChild(fill);
-    meter.setAttribute('role', 'meter');
-    meter.setAttribute('aria-label', label);
-    meter.setAttribute('aria-valuemin', '0');
-    meter.setAttribute('aria-valuemax', '100');
-    meter.setAttribute('aria-valuenow', String(percent));
-    meter.setAttribute('aria-valuetext', txt.textContent + (hint ? '，' + hint : ''));
+    // 有交互的评级按钮不能嵌在辅助技术视作纯数值的 meter 里。
+    const gauge = badge ? track : meter;
+    gauge.setAttribute('role', 'meter');
+    gauge.setAttribute('aria-label', label);
+    gauge.setAttribute('aria-valuemin', '0');
+    gauge.setAttribute('aria-valuemax', '100');
+    gauge.setAttribute('aria-valuenow', String(percent));
+    gauge.setAttribute('aria-valuetext', txt.textContent + (hint ? '，' + hint : ''));
     meter.append(lab, txt, track);
     row.appendChild(meter);
 }

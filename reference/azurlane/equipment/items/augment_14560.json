@@ -1,0 +1,61 @@
+{
+  "kind": "augment",
+  "id": 14560,
+  "group_id": 14560,
+  "name": "禁止扰乱风纪！",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "禁止扰乱风纪！T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E7%A6%81%E6%AD%A2%E6%89%B0%E4%B9%B1%E9%A3%8E%E7%BA%AA%EF%BC%81T0",
+  "in_catalog": true,
+  "ship_types": [
+    "重巡"
+  ],
+  "exclusive_ship": "妙高",
+  "wiki_id": "14560",
+  "augment_stats": {
+    "耐久": {
+      "base": 80,
+      "max": 200,
+      "bonus": 20
+    },
+    "机动": {
+      "base": 1,
+      "max": 10,
+      "bonus": 5
+    }
+  },
+  "key": "augment_14560",
+  "notes": [
+    "改装可额外增加耐久 20。",
+    "改装可额外增加机动 5。"
+  ],
+  "stats": {
+    "base": {
+      "耐久": 80,
+      "机动": 1
+    },
+    "max": {
+      "耐久": 200,
+      "机动": 10
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "重巡"
+  ],
+  "eligible_ships": [
+    "妙高"
+  ],
+  "retrofit_only_ships": []
+}

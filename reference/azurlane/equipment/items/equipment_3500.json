@@ -1,0 +1,95 @@
+{
+  "kind": "equipment",
+  "id": 3500,
+  "group_id": 3500,
+  "name": "兵装补给(航空)",
+  "tech": 0,
+  "aliases": [
+    "兵装补给（航空）"
+  ],
+  "category": "货物",
+  "type_id": 18,
+  "rarity": "精锐",
+  "color": "紫色",
+  "rarity_id": 4,
+  "faction": "重樱",
+  "nationality": 0,
+  "wiki_title": "兵装补给(航空)T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E5%85%B5%E8%A3%85%E8%A1%A5%E7%BB%99%28%E8%88%AA%E7%A9%BA%29T0",
+  "in_catalog": true,
+  "ship_types": [
+    "运输"
+  ],
+  "exclusive_ship": null,
+  "wiki_id": "03500",
+  "key": "equipment_3500",
+  "notes": [],
+  "stats": {
+    "base": {
+      "耐久": 250
+    },
+    "max": {
+      "耐久": 580
+    },
+    "max_level": 11
+  },
+  "forbidden_type_ids": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    17,
+    18,
+    20,
+    21,
+    22,
+    23,
+    24
+  ],
+  "main_type_ids": [
+    19
+  ],
+  "secondary_type_ids": [
+    19
+  ],
+  "weapon": null,
+  "forbidden_ship_types": [
+    "驱逐",
+    "轻巡",
+    "重巡",
+    "战巡",
+    "战列",
+    "轻航",
+    "航母",
+    "潜艇",
+    "航战",
+    "维修",
+    "重炮",
+    "潜母",
+    "超巡",
+    "导驱先锋",
+    "导驱主力",
+    "风帆S",
+    "风帆V",
+    "风帆M"
+  ],
+  "wiki_ship_types": [
+    "运输"
+  ],
+  "eligible_ships": [
+    "樫野",
+    "定安",
+    "秋月律子",
+    "公主"
+  ],
+  "retrofit_only_ships": []
+}

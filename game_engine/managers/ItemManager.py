@@ -73,6 +73,8 @@ class ItemManager:
         if type(num) is not int or num <= 0:
             return False, ['无效道具或数量']
         info = self.items_db[item_id]
+        if info.get('research_only'):
+            return False, ['请在科研区使用研究材料']
         if info.get('home_supply'):
             return False, ['折叠伞在出行时自动生效' if item_id == 'umbrella' else '请通过对应的生活指令使用材料']
         if info.get('kitchen_supply'):
@@ -135,9 +137,14 @@ class ItemManager:
         location = self.player.location
         shop = location['node'] if location['region'] == 'shop_street' else None
         seller = self.npc_manager.shipgirls.get('shiranui') if self.npc_manager else None
-        kitchen_open = shop == 'shop' and seller and seller.location == location and seller.is_working()
+        kitchen_open = shop == 'shop' and (
+            (self.npc_manager is not None and seller is None)
+            or (seller is not None and seller.location == location and seller.is_working())
+        )
         available = {}
         for item_id, info in self.items_db.items():
+            if info.get('research_only'):
+                continue
             if info.get('prepared_meal') or ((info.get('kitchen_supply') or info.get('home_supply')) and not kitchen_open):
                 continue
             if shop in ('gift_shop', 'flower_shop'):

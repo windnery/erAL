@@ -1,0 +1,61 @@
+{
+  "kind": "augment",
+  "id": 13520,
+  "group_id": 13520,
+  "name": "绚烂花簪",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "绚烂花簪T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E7%BB%9A%E7%83%82%E8%8A%B1%E7%B0%AAT0",
+  "in_catalog": true,
+  "ship_types": [
+    "轻航"
+  ],
+  "exclusive_ship": "凤翔",
+  "wiki_id": "13520",
+  "augment_stats": {
+    "航空": {
+      "base": 22,
+      "max": 30,
+      "bonus": 10
+    },
+    "装填": {
+      "base": 6,
+      "max": 15,
+      "bonus": 5
+    }
+  },
+  "key": "augment_13520",
+  "notes": [
+    "改装可额外增加航空 10。",
+    "改装可额外增加装填 5。"
+  ],
+  "stats": {
+    "base": {
+      "航空": 22,
+      "装填": 6
+    },
+    "max": {
+      "航空": 30,
+      "装填": 15
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "轻航"
+  ],
+  "eligible_ships": [
+    "凤翔"
+  ],
+  "retrofit_only_ships": []
+}

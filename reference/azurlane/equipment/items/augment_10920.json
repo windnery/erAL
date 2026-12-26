@@ -1,0 +1,58 @@
+{
+  "kind": "augment",
+  "id": 10920,
+  "group_id": 10920,
+  "name": "甜馅馒头",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "甜馅馒头T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E7%94%9C%E9%A6%85%E9%A6%92%E5%A4%B4T0",
+  "in_catalog": true,
+  "ship_types": [
+    "航母"
+  ],
+  "exclusive_ship": "女天狗",
+  "wiki_id": "10920",
+  "augment_stats": {
+    "航空": {
+      "base": 14,
+      "max": 35,
+      "bonus": 0
+    },
+    "命中": {
+      "base": 6,
+      "max": 17,
+      "bonus": 0
+    }
+  },
+  "key": "augment_10920",
+  "notes": [],
+  "stats": {
+    "base": {
+      "航空": 14,
+      "命中": 6
+    },
+    "max": {
+      "航空": 35,
+      "命中": 17
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "航母"
+  ],
+  "eligible_ships": [
+    "女天狗"
+  ],
+  "retrofit_only_ships": []
+}

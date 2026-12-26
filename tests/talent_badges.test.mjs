@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { appendBar } from '../frontend/js/ui/chara_info.js';
+import { appendBar, relationshipGrade, showCharacterInfo } from '../frontend/js/ui/chara_info.js';
 import { appendTalents, dismissTalentDetail } from '../frontend/js/ui/talent_badges.js';
 
 class Element {
@@ -16,9 +16,10 @@ class Element {
     setAttribute(key, value) { this[key] = value; }
     removeAttribute(key) { delete this[key]; }
     contains(target) { return this === target || this.children.some(child => child.contains(target)); }
+    querySelector(selector) { return this.querySelectorAll(selector)[0] || null; }
     querySelectorAll(selector) {
         const classes = selector.split(', ').map(part => part.slice(1));
-        return this.children.flatMap(child => [
+        return this.children.filter(child => child instanceof Element).flatMap(child => [
             ...(classes.includes(child.className) ? [child] : []), ...child.querySelectorAll(selector),
         ]);
     }
@@ -285,6 +286,57 @@ test('资料页进度条只限制色条宽度，保留负数、超出门槛的�
         assert.equal(meter['aria-valuenow'], String(percent));
         assert.equal(meter['aria-valuetext'], text.textContent);
     }
+});
+
+test('好感度与信赖度各用自己的十档评级，负数、临界点和满级均保留', () => {
+    const labels = ['G', 'F', 'E', 'D', 'C', 'B', 'A', 'S', 'SS', 'Ex'];
+    for (const [kind, limits] of [
+        ['favor', [100, 500, 1000, 1500, 3000, 5000, 10000, 30000, 50000]],
+        ['trust', [10, 50, 100, 150, 500, 1000, 3000, 10000, 20000]],
+    ]) {
+        assert.equal(relationshipGrade(kind, -32).grade, 'G');
+        assert.equal(relationshipGrade(kind, 0).grade, 'G');
+        for (const [index, value] of limits.entries()) {
+            assert.deepEqual(relationshipGrade(kind, value - 1), {
+                grade: labels[index], nextGrade: labels[index + 1], nextValue: value,
+            });
+            assert.equal(relationshipGrade(kind, value).grade, labels[index + 1]);
+        }
+        assert.deepEqual(relationshipGrade(kind, 999999), { grade: 'Ex' });
+    }
+});
+
+test('舰娘体力气力在素质上方，好感信赖在下方，评级提示与关系参考分开', t => {
+    useDocument(t);
+    const panel = new Element();
+    document.getElementById = id => id === 'fullscreen_charinfo' ? panel : new Element();
+    showCharacterInfo({
+        name: 'Z23', id: 'Z23', favor: 1499, trust: 20000, combat_level: 101,
+        base: { stamina: 1250, max_stamina: 1650, energy: 1600, max_energy: 1750 },
+        talent_details: [{ id: 'courage', name: '坚强', group: 'mind' }],
+        relationship_reference: { name: '朋友', favor: 800, trust: 150, intimacy_abl: 4 },
+    });
+    const section = panel.querySelectorAll('.charinfo-talents')[0];
+    const [resources, traits, relations, detail] = section.children.slice(-4);
+    assert.deepEqual(resources.children.map(m => m.dataset.stat), ['stamina', 'energy']);
+    assert.equal(traits.dataset.group, 'mind');
+    assert.deepEqual(relations.children.map(m => m.dataset.stat), ['favor', 'trust']);
+    const [favor, trust] = relations.children;
+    assert.equal(favor.children[1].textContent, '1499 / 800');
+    assert.equal(trust.children[1].textContent, '20000 / 150');
+    const [grade] = favor.children[0].children;
+    assert.equal(grade.dataset.grade, 'D');
+    grade.onpointerenter({ pointerType: 'mouse' });
+    assert.match(detail.textContent, /好感度评级.*1500 升至 C.*还差 1.*朋友.*亲密 4 级/);
+    grade.onpointerleave();
+    assert.equal(detail.hidden, true);
+    const [max] = trust.children[0].children;
+    max.onclick();
+    assert.match(detail.textContent, /Ex.*信赖度评级.*最高评级/);
+    assert.equal(escape(), true);
+    assert.equal(detail.hidden, true);
+    const tabs = panel.children[0].children;
+    assert.deepEqual(tabs.filter(tab => tab.disabled).map(tab => tab.textContent), ['身体情报', '堕落状态']);
 });
 
 test('临时素质留在所属分组，角标显示简写，详情保留完整时长和来源', t => {

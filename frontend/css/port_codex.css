@@ -1,0 +1,56 @@
+.codex-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 14px 0;
+}
+.codex-filters select, .codex-filters input {
+    font: inherit;
+    background: var(--ui-surface);
+    border: 1px solid var(--ui-button-border);
+    border-radius: 4px;
+    padding: 6px;
+    color: var(--color-text-main);
+    min-width: 0;
+}
+.codex-filters input { flex: 1 1 12em; }
+.codex-filters select { cursor: default; }
+.codex-filters .port-help { margin-left: auto; }
+.codex-ships {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 242px),1fr));
+    gap: 8px;
+}
+.codex-record {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    border: 1px solid var(--color-border-divider);
+    border-radius: 5px;
+    color: var(--color-text-dim);
+    padding: 10px;
+}
+.codex-record.unlocked {
+    border-color: #395e71;
+    color: var(--color-text-main);
+    background: #1d2933;
+}
+.codex-record img, .codex-seal {
+    width: 44px;
+    height: 44px;
+    flex: none;
+    border-radius: 4px;
+    object-fit: cover;
+}
+.codex-seal { background: var(--ui-surface); display: grid; place-items: center; font-size: 1.2em; }
+.codex-flag { margin-left: auto; flex: none; font-size: .8em; }
+.unlocked .codex-flag { color: var(--color-stamina); }
+.codex-record small { display: block; font-size: .78em; color: var(--color-text-dim); }
+.codex-achievements { display: grid; gap: 8px; }
+@media(max-width: 480px) {
+    .port-codex .port-top { flex-wrap: nowrap; }
+    .port-codex .port-top .port-inline { font-size: .88em; }
+    .port-codex .port-top .port-link { flex: none; }
+    .codex-filters input { flex-basis: 100%; order: -1; }
+}

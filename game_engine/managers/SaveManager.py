@@ -102,6 +102,8 @@ class SaveManager:
                     'hungry': player.hungry,
                 },
                 'shipgirls': sg_state,
+                'port': world.port_manager.save(),
+                'research': world.research_manager.save(),
                 'work': {
                     'works': world.work_manager.works,
                     'works_done': world.work_manager.works_done,
@@ -163,6 +165,9 @@ class SaveManager:
             if version > SAVE_VERSION:
                 return f'存档版本过新（{version} > {SAVE_VERSION}），请更新游戏'
 
+            # 订单引用已入港角色、未建成宿舍等问题须在清理当前局之前发现。
+            port_state = self.world.port_manager.prepare_load(d.get('port'), d['shipgirls'])
+
             # 读档可能发生在当前调教过程中，先清理旧会话占用的槽位，避免
             # 当前世界的玩家对象残留旧状态。
             self.world.train_manager.clear_all_continuous_cmds()
@@ -208,11 +213,11 @@ class SaveManager:
                 player_hungry = 0
             self.world.player.hungry = min(max(player_hungry, 0), 1440)
 
-            from game_engine.models.shipgirl import ShipGirl
+            self.world.port_manager.load(*port_state)
             for sg_id, st in d['shipgirls'].items():
-                if sg_id not in self.world.npc_manager.shipgirls_db:
+                sg = self.world.npc_manager.shipgirls.get(sg_id)
+                if sg is None:
                     continue
-                sg = ShipGirl(**self.world.npc_manager.shipgirls_db[sg_id])
                 sg.location = st['location']
                 sg.base = st['base']
                 sg.favor = st['favor']
@@ -243,7 +248,6 @@ class SaveManager:
                 )
                 sg.cmd_cooldowns = dict(st.get('cmd_cooldowns', {}))
                 sg.update_palam_level()
-                self.world.npc_manager.shipgirls[sg_id] = sg
 
             self.world.work_manager.works = d['work']['works']
             self.world.work_manager.works_done = d['work']['works_done']
@@ -257,8 +261,11 @@ class SaveManager:
             self.world.player.update_palam_level()
 
             skins = d.get('skins')
-            if skins is not None:
-                skin_mgr = self.world.skin_manager
+            skin_mgr = self.world.skin_manager
+            if skins is None:
+                # 早期存档没有换装数据，恢复默认外观，不能继承上个槽位解锁的改造皮肤。
+                skin_mgr.__init__(self.world.npc_manager)
+            else:
                 skin_mgr.unlocked_skins = set(skins.get('unlocked_skins', []))
                 skin_mgr.locked_skins = set(skins.get('locked_skins', []))
                 skin_mgr.ships_wear_skin = dict(skins.get('ships_wear_skin', {}))
@@ -267,9 +274,7 @@ class SaveManager:
                 else:
                     skin_mgr.refresh_daily_shop()
 
-            items = d.get('items')
-            if items is not None:
-                self.world.item_manager.items = dict(items)
+            self.world.item_manager.items = dict(d.get('items') or {})
             self.world.item_manager.shop_stock.deserialize(d.get('shop_stock'), self.world.time_manager.day)
 
             events = d.get('events')
@@ -280,6 +285,7 @@ class SaveManager:
 
             self.world.activity_manager.deserialize(d.get('activities'))
             self.world.npc_manager.social.restore(d.get('npc_social'))
+            self.world.research_manager.load(d.get('research'))
 
             self.world.collection.deserialize(d.get('collection'))
             self.world.errands.load(d.get('errands'), self.world)

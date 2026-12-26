@@ -1,0 +1,61 @@
+{
+  "kind": "augment",
+  "id": 10540,
+  "group_id": 10540,
+  "name": "将军的战袍",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "将军的战袍T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E5%B0%86%E5%86%9B%E7%9A%84%E6%88%98%E8%A2%8DT0",
+  "in_catalog": true,
+  "ship_types": [
+    "重巡"
+  ],
+  "exclusive_ship": "威奇塔",
+  "wiki_id": "10540",
+  "augment_stats": {
+    "炮击": {
+      "base": 15,
+      "max": 25,
+      "bonus": 10
+    },
+    "命中": {
+      "base": 10,
+      "max": 20,
+      "bonus": 5
+    }
+  },
+  "key": "augment_10540",
+  "notes": [
+    "改装可额外增加炮击 10。",
+    "改装可额外增加命中 5。"
+  ],
+  "stats": {
+    "base": {
+      "炮击": 15,
+      "命中": 10
+    },
+    "max": {
+      "炮击": 25,
+      "命中": 20
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "重巡"
+  ],
+  "eligible_ships": [
+    "威奇塔"
+  ],
+  "retrofit_only_ships": []
+}

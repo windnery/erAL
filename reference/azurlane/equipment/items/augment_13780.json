@@ -1,0 +1,61 @@
+{
+  "kind": "augment",
+  "id": 13780,
+  "group_id": 13780,
+  "name": "紫霞絮语",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "紫霞絮语T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E7%B4%AB%E9%9C%9E%E7%B5%AE%E8%AF%ADT0",
+  "in_catalog": true,
+  "ship_types": [
+    "轻巡"
+  ],
+  "exclusive_ship": "应瑞",
+  "wiki_id": "13780",
+  "augment_stats": {
+    "炮击": {
+      "base": 13,
+      "max": 25,
+      "bonus": 10
+    },
+    "机动": {
+      "base": 1,
+      "max": 10,
+      "bonus": 5
+    }
+  },
+  "key": "augment_13780",
+  "notes": [
+    "改装可额外增加炮击 10。",
+    "改装可额外增加机动 5。"
+  ],
+  "stats": {
+    "base": {
+      "炮击": 13,
+      "机动": 1
+    },
+    "max": {
+      "炮击": 25,
+      "机动": 10
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "轻巡"
+  ],
+  "eligible_ships": [
+    "应瑞"
+  ],
+  "retrofit_only_ships": []
+}

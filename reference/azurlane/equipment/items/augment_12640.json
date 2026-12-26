@@ -1,0 +1,58 @@
+{
+  "kind": "augment",
+  "id": 12640,
+  "group_id": 12640,
+  "name": "扇・霜袖雪舞",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "扇・霜袖雪舞T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E6%89%87%E3%83%BB%E9%9C%9C%E8%A2%96%E9%9B%AA%E8%88%9ET0",
+  "in_catalog": true,
+  "ship_types": [
+    "航母"
+  ],
+  "exclusive_ship": "雪泉",
+  "wiki_id": "12640",
+  "augment_stats": {
+    "航空": {
+      "base": 20,
+      "max": 40,
+      "bonus": 0
+    },
+    "命中": {
+      "base": 5,
+      "max": 15,
+      "bonus": 0
+    }
+  },
+  "key": "augment_12640",
+  "notes": [],
+  "stats": {
+    "base": {
+      "航空": 20,
+      "命中": 5
+    },
+    "max": {
+      "航空": 40,
+      "命中": 15
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "航母"
+  ],
+  "eligible_ships": [
+    "雪泉"
+  ],
+  "retrofit_only_ships": []
+}

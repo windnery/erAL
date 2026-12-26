@@ -6,6 +6,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>erAL</title>
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/port_operations.css">
+    <link rel="stylesheet" href="css/research.css">
+    <link rel="stylesheet" href="css/port_codex.css">
 </head>
 
 <body>
@@ -23,7 +26,7 @@
             </h1>
             <img class="title-art" src="assets/menu.webp" alt="">
             <div id="menu_options">
-                <button type="button" id="new_game_btn" class="menu-option">初入港区</button>
+                <button type="button" id="new_game_btn" class="menu-option" title="新的游戏 · 选择开局、阵营与舰娘">初入港区</button>
                 <button type="button" id="continue_game_btn" class="menu-option">继续经营</button>
             </div>
         </div>
@@ -81,6 +84,12 @@
             </div>
             <span id="player_flags"></span>
         </div>
+        <nav id="port_nav" aria-label="港区管理" hidden>
+            <button type="button" id="open_port" aria-haspopup="dialog">港区建设</button>
+            <button type="button" id="open_shipyard" aria-haspopup="dialog">造船</button>
+            <button type="button" id="open_research" aria-haspopup="dialog">科研区</button>
+            <button type="button" id="open_codex" aria-haspopup="dialog">图鉴</button>
+        </nav>
     </div>
 
     <!-- 缓冲菜单界面（每日开始） -->

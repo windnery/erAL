@@ -1,0 +1,63 @@
+{
+  "kind": "augment",
+  "id": 15000,
+  "group_id": 15000,
+  "name": "骑士的誓约长剑",
+  "tech": 0,
+  "aliases": [
+    "骑士的誓约长剑 "
+  ],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "骑士的誓约长剑T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E9%AA%91%E5%A3%AB%E7%9A%84%E8%AA%93%E7%BA%A6%E9%95%BF%E5%89%91T0",
+  "in_catalog": true,
+  "ship_types": [
+    "战巡"
+  ],
+  "exclusive_ship": "声望",
+  "wiki_id": "15000",
+  "augment_stats": {
+    "炮击": {
+      "base": 20,
+      "max": 30,
+      "bonus": 5
+    },
+    "命中": {
+      "base": 5,
+      "max": 15,
+      "bonus": 5
+    }
+  },
+  "key": "augment_15000",
+  "notes": [
+    "改装可额外增加炮击 5。",
+    "改装可额外增加命中 5。"
+  ],
+  "stats": {
+    "base": {
+      "炮击": 20,
+      "命中": 5
+    },
+    "max": {
+      "炮击": 30,
+      "命中": 15
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "战巡"
+  ],
+  "eligible_ships": [
+    "声望"
+  ],
+  "retrofit_only_ships": []
+}

@@ -1,8 +1,23 @@
 import random
 from typing import Any
 
-from data.data_loader import load_skins
+from data.data_loader import DATA_DIR, load_skins
 from game_engine.managers.NpcManager import NpcManager
+from game_engine.research_ships import research_projects
+
+
+def _research_default(project):
+    """分别检查用户自备头像和立绘，两者可独立替换。"""
+    uid, name = project['id'], project['name']
+    paths = {}
+    for field in ('avatar', 'portrait'):
+        relative = f'assets/{field}s/{name}/{uid}_default.webp'
+        path = DATA_DIR.parent / 'frontend' / relative
+        paths[field] = relative if path.is_file() else 'assets/ship_placeholder.svg'
+    return {
+        'skin_id': f'{uid}_default', 'chara_id': uid, 'chara_name': name,
+        'skin_name': '默认形象', 'is_wearing': True, **paths,
+    }
 
 
 class SkinManager:
@@ -17,6 +32,11 @@ class SkinManager:
         self.npc_manager = npc_manager
         # 皮肤数据库：{角色名: {skin_id: {...}}}
         self.skin_db: dict[str, dict[str, dict[str, Any]]] = load_skins()
+        # 科研舰可能在开局后才入港。占位图不进入换装商店或旧档的皮肤清单。
+        self._research_defaults = {
+            p['id']: _research_default(p)
+            for p in research_projects() if p['name'] not in self.skin_db
+        }
         # 已有皮肤（默认皮肤/改造/誓约/已购买）
         self.unlocked_skins: set[str] = set()
         # 未购买皮肤（全部可购买的皮肤池）
@@ -72,6 +92,9 @@ class SkinManager:
         从 ships_wear_skin 取当前皮肤 id，到皮肤库查路径。
         查不到时返回空路径（前端会用默认拼法兜底）。
         """
+        if ship_id in self._research_defaults:
+            default = self._research_defaults[ship_id]
+            return {key: default[key] for key in ('avatar', 'portrait')}
         skin_id = self.ships_wear_skin.get(ship_id, f'{ship_id}_default')
         # 舰娘 id -> 角色名（反向查 _chara_name_to_id）
         chara_name = None
@@ -158,6 +181,8 @@ class SkinManager:
         每项: {skin_id, chara_id, chara_name, skin_name, avatar, portrait, is_wearing}
         is_wearing: 是否当前穿戴
         """
+        if ship_id in self._research_defaults:
+            return [self._research_defaults[ship_id].copy()] if ship_id in self.npc_manager.shipgirls else []
         result: list[dict[str, Any]] = []
         chara_name = None
         for name, sid in self._chara_name_to_id.items():

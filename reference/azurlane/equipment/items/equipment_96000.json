@@ -1,0 +1,113 @@
+{
+  "kind": "equipment",
+  "id": 96000,
+  "group_id": 96000,
+  "name": "上游-1",
+  "tech": 0,
+  "aliases": [],
+  "category": "导弹",
+  "type_id": 20,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 5,
+  "faction": "东煌",
+  "nationality": 5,
+  "wiki_title": "上游-1T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E4%B8%8A%E6%B8%B8-1T0",
+  "in_catalog": true,
+  "ship_types": [
+    "导驱先锋",
+    "导驱主力"
+  ],
+  "exclusive_ship": null,
+  "wiki_id": "96000",
+  "key": "equipment_96000",
+  "notes": [],
+  "stats": {
+    "base": {
+      "雷击": 45
+    },
+    "max": {
+      "雷击": 45
+    },
+    "max_level": 13
+  },
+  "forbidden_type_ids": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    11,
+    12,
+    17,
+    18,
+    19,
+    22,
+    23,
+    24
+  ],
+  "main_type_ids": [
+    1,
+    20,
+    21
+  ],
+  "secondary_type_ids": [
+    1,
+    20,
+    21
+  ],
+  "weapon": {
+    "base": {
+      "弹种": "导弹",
+      "伤害": "100 × 4",
+      "伤害补正": "100%"
+    },
+    "max": {
+      "弹种": "导弹",
+      "伤害": "264 × 4",
+      "伤害补正": "118%"
+    },
+    "armor_modifiers": [
+      130.0,
+      110.0,
+      80.0
+    ]
+  },
+  "forbidden_ship_types": [
+    "驱逐",
+    "轻巡",
+    "重巡",
+    "战巡",
+    "战列",
+    "轻航",
+    "航母",
+    "潜艇",
+    "维修",
+    "潜母",
+    "超巡",
+    "运输",
+    "风帆S",
+    "风帆V",
+    "风帆M"
+  ],
+  "wiki_ship_types": [
+    "驱逐"
+  ],
+  "eligible_ships": [
+    "鞍山",
+    "抚顺",
+    "长春",
+    "太原"
+  ],
+  "retrofit_only_ships": [
+    "鞍山",
+    "抚顺",
+    "长春",
+    "太原"
+  ]
+}

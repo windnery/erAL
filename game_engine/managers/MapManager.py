@@ -1,3 +1,4 @@
+from copy import deepcopy
 from typing import Any
 
 from config.map_config import MAP_DB
@@ -32,7 +33,7 @@ class MapManager:
     def __init__(self):
         self.clock = None
         # 地图库
-        self.maps: dict[str, dict[str, dict[str, Any]]] = MAP_DB
+        self.maps: dict[str, dict[str, dict[str, Any]]] = deepcopy(MAP_DB)
 
         # 区域地图
         self.regions: dict[str, dict[str, str]] = load_regions()
@@ -42,6 +43,25 @@ class MapManager:
 
         # 全局最短路表（Floyd）
         self._build_all_pairs_shortest_path()
+
+    def apply_port(self, dorms, rooms, *, rebuild=True):
+        """在本局地图上关闭未建区域和空房间，重新连通所有公共道路。"""
+        self.maps = deepcopy(MAP_DB)
+        self.regions = load_regions()
+        for region, unavailable in dorms.items():
+            if unavailable is None:
+                self.regions.pop(region)
+                self.maps.pop(region)
+                continue
+            nodes = self.maps[region]
+            for node in unavailable:
+                nodes.pop(node, None)
+            for node in rooms.get(region, ()):
+                nodes.pop(node, None)
+            for node in nodes.values():
+                node['links'] = {key: cost for key, cost in node['links'].items() if key in nodes}
+        if rebuild:
+            self._build_all_pairs_shortest_path()
 
     # ==================== Floyd 全局最短路表 ====================
 

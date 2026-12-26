@@ -1,0 +1,61 @@
+{
+  "kind": "augment",
+  "id": 11060,
+  "group_id": 11060,
+  "name": "睦月的糖果！",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "睦月的糖果！T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E7%9D%A6%E6%9C%88%E7%9A%84%E7%B3%96%E6%9E%9C%EF%BC%81T0",
+  "in_catalog": true,
+  "ship_types": [
+    "驱逐"
+  ],
+  "exclusive_ship": "睦月",
+  "wiki_id": "11060",
+  "augment_stats": {
+    "雷击": {
+      "base": 15,
+      "max": 25,
+      "bonus": 10
+    },
+    "装填": {
+      "base": 6,
+      "max": 15,
+      "bonus": 10
+    }
+  },
+  "key": "augment_11060",
+  "notes": [
+    "改装可额外增加雷击 10。",
+    "改装可额外增加装填 10。"
+  ],
+  "stats": {
+    "base": {
+      "雷击": 15,
+      "装填": 6
+    },
+    "max": {
+      "雷击": 25,
+      "装填": 15
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "驱逐"
+  ],
+  "eligible_ships": [
+    "睦月"
+  ],
+  "retrofit_only_ships": []
+}

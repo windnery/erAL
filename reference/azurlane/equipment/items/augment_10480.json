@@ -1,0 +1,61 @@
+{
+  "kind": "augment",
+  "id": 10480,
+  "group_id": 10480,
+  "name": "特制舰装铁血兽Raubtier",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "特制舰装铁血兽RaubtierT0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E7%89%B9%E5%88%B6%E8%88%B0%E8%A3%85%E9%93%81%E8%A1%80%E5%85%BDRaubtierT0",
+  "in_catalog": true,
+  "ship_types": [
+    "驱逐"
+  ],
+  "exclusive_ship": "Z23",
+  "wiki_id": "10480",
+  "augment_stats": {
+    "炮击": {
+      "base": 11,
+      "max": 22,
+      "bonus": 10
+    },
+    "耐久": {
+      "base": 110,
+      "max": 170,
+      "bonus": 30
+    }
+  },
+  "key": "augment_10480",
+  "notes": [
+    "改装可额外增加炮击 10。",
+    "改装可额外增加耐久 30。"
+  ],
+  "stats": {
+    "base": {
+      "炮击": 11,
+      "耐久": 110
+    },
+    "max": {
+      "炮击": 22,
+      "耐久": 170
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "驱逐"
+  ],
+  "eligible_ships": [
+    "Z23"
+  ],
+  "retrofit_only_ships": []
+}

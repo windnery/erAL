@@ -1,0 +1,61 @@
+{
+  "kind": "augment",
+  "id": 12920,
+  "group_id": 12920,
+  "name": "朝夕苦练",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "朝夕苦练T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E6%9C%9D%E5%A4%95%E8%8B%A6%E7%BB%83T0",
+  "in_catalog": true,
+  "ship_types": [
+    "轻巡"
+  ],
+  "exclusive_ship": "川内",
+  "wiki_id": "12920",
+  "augment_stats": {
+    "雷击": {
+      "base": 10,
+      "max": 20,
+      "bonus": 10
+    },
+    "机动": {
+      "base": 5,
+      "max": 15,
+      "bonus": 5
+    }
+  },
+  "key": "augment_12920",
+  "notes": [
+    "改装可额外增加雷击 10。",
+    "改装可额外增加机动 5。"
+  ],
+  "stats": {
+    "base": {
+      "雷击": 10,
+      "机动": 5
+    },
+    "max": {
+      "雷击": 20,
+      "机动": 15
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "轻巡"
+  ],
+  "eligible_ships": [
+    "川内"
+  ],
+  "retrofit_only_ships": []
+}

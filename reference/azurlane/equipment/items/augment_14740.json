@@ -1,0 +1,61 @@
+{
+  "kind": "augment",
+  "id": 14740,
+  "group_id": 14740,
+  "name": "正中靶心",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "正中靶心T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E6%AD%A3%E4%B8%AD%E9%9D%B6%E5%BF%83T0",
+  "in_catalog": true,
+  "ship_types": [
+    "轻航"
+  ],
+  "exclusive_ship": "独立",
+  "wiki_id": "14740",
+  "augment_stats": {
+    "航空": {
+      "base": 22,
+      "max": 30,
+      "bonus": 10
+    },
+    "装填": {
+      "base": 1,
+      "max": 10,
+      "bonus": 5
+    }
+  },
+  "key": "augment_14740",
+  "notes": [
+    "改装可额外增加航空 10。",
+    "改装可额外增加装填 5。"
+  ],
+  "stats": {
+    "base": {
+      "航空": 22,
+      "装填": 1
+    },
+    "max": {
+      "航空": 30,
+      "装填": 10
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "轻航"
+  ],
+  "eligible_ships": [
+    "独立"
+  ],
+  "retrofit_only_ships": []
+}

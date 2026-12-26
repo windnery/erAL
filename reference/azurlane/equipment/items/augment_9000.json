@@ -1,0 +1,58 @@
+{
+  "kind": "augment",
+  "id": 9000,
+  "group_id": 9000,
+  "name": "超级彩虹锤1号",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "超级彩虹锤1号T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E8%B6%85%E7%BA%A7%E5%BD%A9%E8%99%B9%E9%94%A41%E5%8F%B7T0",
+  "in_catalog": true,
+  "ship_types": [
+    "驱逐"
+  ],
+  "exclusive_ship": "特装型布里MKIII",
+  "wiki_id": "09000",
+  "augment_stats": {
+    "耐久": {
+      "base": 99,
+      "max": 99,
+      "bonus": null
+    },
+    "幸运": {
+      "base": 9,
+      "max": 9,
+      "bonus": null
+    }
+  },
+  "key": "augment_9000",
+  "notes": [],
+  "stats": {
+    "base": {
+      "耐久": 99,
+      "幸运": 9
+    },
+    "max": {
+      "耐久": 99,
+      "幸运": 9
+    },
+    "max_level": 0
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "驱逐"
+  ],
+  "eligible_ships": [
+    "特装型布里MKIII"
+  ],
+  "retrofit_only_ships": []
+}

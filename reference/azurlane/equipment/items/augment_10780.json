@@ -1,0 +1,61 @@
+{
+  "kind": "augment",
+  "id": 10780,
+  "group_id": 10780,
+  "name": "幻想之环",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "幻想之环T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E5%B9%BB%E6%83%B3%E4%B9%8B%E7%8E%AFT0",
+  "in_catalog": true,
+  "ship_types": [
+    "轻巡"
+  ],
+  "exclusive_ship": "埃米尔·贝尔汀",
+  "wiki_id": "10780",
+  "augment_stats": {
+    "炮击": {
+      "base": 9,
+      "max": 20,
+      "bonus": 10
+    },
+    "机动": {
+      "base": 8,
+      "max": 17,
+      "bonus": 5
+    }
+  },
+  "key": "augment_10780",
+  "notes": [
+    "改装可额外增加炮击 10。",
+    "改装可额外增加机动 5。"
+  ],
+  "stats": {
+    "base": {
+      "炮击": 9,
+      "机动": 8
+    },
+    "max": {
+      "炮击": 20,
+      "机动": 17
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "轻巡"
+  ],
+  "eligible_ships": [
+    "埃米尔·贝尔汀"
+  ],
+  "retrofit_only_ships": []
+}

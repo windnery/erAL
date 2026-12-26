@@ -1,0 +1,61 @@
+{
+  "kind": "augment",
+  "id": 14500,
+  "group_id": 14500,
+  "name": "偶像的必杀技",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "偶像的必杀技T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E5%81%B6%E5%83%8F%E7%9A%84%E5%BF%85%E6%9D%80%E6%8A%80T0",
+  "in_catalog": true,
+  "ship_types": [
+    "驱逐"
+  ],
+  "exclusive_ship": "Z35",
+  "wiki_id": "14500",
+  "augment_stats": {
+    "炮击": {
+      "base": 22,
+      "max": 30,
+      "bonus": 10
+    },
+    "雷击": {
+      "base": 8,
+      "max": 20,
+      "bonus": 5
+    }
+  },
+  "key": "augment_14500",
+  "notes": [
+    "改装可额外增加炮击 10。",
+    "改装可额外增加雷击 5。"
+  ],
+  "stats": {
+    "base": {
+      "炮击": 22,
+      "雷击": 8
+    },
+    "max": {
+      "炮击": 30,
+      "雷击": 20
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "驱逐"
+  ],
+  "eligible_ships": [
+    "Z35"
+  ],
+  "retrofit_only_ships": []
+}

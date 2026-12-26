@@ -1,0 +1,81 @@
+{
+  "kind": "equipment",
+  "id": 13180,
+  "group_id": 13180,
+  "name": "三联装305mm主炮Mk8",
+  "tech": 0,
+  "aliases": [],
+  "category": "大口径重巡炮",
+  "type_id": 11,
+  "rarity": "海上传奇",
+  "color": "彩色",
+  "rarity_id": 6,
+  "faction": "白鹰",
+  "nationality": 1,
+  "wiki_title": "三联装305mm主炮Mk8T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E4%B8%89%E8%81%94%E8%A3%85305mm%E4%B8%BB%E7%82%AEMk8T0",
+  "in_catalog": true,
+  "ship_types": [
+    "超巡"
+  ],
+  "exclusive_ship": null,
+  "wiki_id": "13180",
+  "key": "equipment_13180",
+  "notes": [],
+  "stats": {
+    "base": {
+      "炮击": 65
+    },
+    "max": {
+      "炮击": 65
+    },
+    "max_level": 13
+  },
+  "forbidden_type_ids": [
+    3,
+    22,
+    23,
+    24
+  ],
+  "main_type_ids": [
+    18
+  ],
+  "secondary_type_ids": [],
+  "weapon": {
+    "base": {
+      "弹种": "穿甲弹",
+      "伤害": "62 × 3",
+      "伤害补正": "115%"
+    },
+    "max": {
+      "弹种": "穿甲弹",
+      "伤害": "110 × 3",
+      "伤害补正": "136%"
+    },
+    "armor_modifiers": [
+      60.0,
+      120.0,
+      100
+    ]
+  },
+  "forbidden_ship_types": [
+    "重巡",
+    "风帆S",
+    "风帆V",
+    "风帆M"
+  ],
+  "wiki_ship_types": [
+    "超巡"
+  ],
+  "eligible_ships": [
+    "喀琅施塔得",
+    "关岛",
+    "小埃吉尔",
+    "瑟堡",
+    "卡菈·伊迪亚斯",
+    "吾妻",
+    "埃吉尔",
+    "布雷斯特"
+  ],
+  "retrofit_only_ships": []
+}

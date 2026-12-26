@@ -1,0 +1,61 @@
+{
+  "kind": "augment",
+  "id": 15700,
+  "group_id": 15700,
+  "name": "GB的淑女帽",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "GB的淑女帽T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/GB%E7%9A%84%E6%B7%91%E5%A5%B3%E5%B8%BDT0",
+  "in_catalog": true,
+  "ship_types": [
+    "驱逐"
+  ],
+  "exclusive_ship": "文琴佐·焦贝蒂",
+  "wiki_id": "15700",
+  "augment_stats": {
+    "炮击": {
+      "base": 20,
+      "max": 30,
+      "bonus": 5
+    },
+    "耐久": {
+      "base": 100,
+      "max": 150,
+      "bonus": 20
+    }
+  },
+  "key": "augment_15700",
+  "notes": [
+    "改装可额外增加炮击 5。",
+    "改装可额外增加耐久 20。"
+  ],
+  "stats": {
+    "base": {
+      "炮击": 20,
+      "耐久": 100
+    },
+    "max": {
+      "炮击": 30,
+      "耐久": 150
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "驱逐"
+  ],
+  "eligible_ships": [
+    "文琴佐·焦贝蒂"
+  ],
+  "retrofit_only_ships": []
+}

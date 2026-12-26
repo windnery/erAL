@@ -1,0 +1,61 @@
+{
+  "kind": "augment",
+  "id": 14940,
+  "group_id": 14940,
+  "name": "注意危险哦？",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "注意危险哦？T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E6%B3%A8%E6%84%8F%E5%8D%B1%E9%99%A9%E5%93%A6%EF%BC%9FT0",
+  "in_catalog": true,
+  "ship_types": [
+    "重巡"
+  ],
+  "exclusive_ship": "阿斯托利亚",
+  "wiki_id": "14940",
+  "augment_stats": {
+    "炮击": {
+      "base": 10,
+      "max": 20,
+      "bonus": 10
+    },
+    "命中": {
+      "base": 1,
+      "max": 10,
+      "bonus": 5
+    }
+  },
+  "key": "augment_14940",
+  "notes": [
+    "改装可额外增加炮击 10。",
+    "改装可额外增加命中 5。"
+  ],
+  "stats": {
+    "base": {
+      "炮击": 10,
+      "命中": 1
+    },
+    "max": {
+      "炮击": 20,
+      "命中": 10
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "重巡"
+  ],
+  "eligible_ships": [
+    "阿斯托利亚"
+  ],
+  "retrofit_only_ships": []
+}

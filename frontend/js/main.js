@@ -12,6 +12,9 @@ import { openJuus } from './ui/juus.js';
 import { openMap } from './ui/map_panel.js';
 import { normalizePresentation, createPresentationBlock, appendPresentationText } from './ui/presentation.js';
 import { showNewGameSetup } from './ui/new_game_setup.js';
+import { openPort } from './ui/port_operations.js';
+import { openResearch } from './ui/research.js';
+import { openPortCodex } from './ui/port_codex.js';
 
 // 当前选中的舰娘 id（前端 UI 态，不进后端）
 let selectedNpcId = null;
@@ -275,6 +278,7 @@ async function refresh() {
     callbacks.clearSelection = () => selectNpc(null);
     callbacks.updateCommandLine = () => updateCommandLine(document.getElementById('game_screen'));
     renderStatusBar(state.location, state.time, state.player, state.cflag_defs);
+    document.getElementById('port_nav').hidden = currentTrainMode || Boolean(state.pending_choice);
 
     // 若有挂起的事件选择，直接展示选项幕
     if (state.pending_choice) {
@@ -284,6 +288,8 @@ async function refresh() {
 
     const menu_screen = document.getElementById('menu_screen');
     const main_menu = document.getElementById('game_screen');
+    // 工具栏跟随指令区隐藏，商店只保留原有状态栏。
+    (state.menu_active ? menu_screen : main_menu).prepend(document.getElementById('port_nav'));
 
     if (state.menu_active) {
         // 缓冲菜单：状态区 + 菜单指令区
@@ -329,6 +335,7 @@ function new_game() {
     document.getElementById('main_menu').style.display = 'none';
     showNewGameSetup(
         () => {
+            selectedNpcId = null;
             showStatusBar();
             refresh();
         },
@@ -418,3 +425,7 @@ document.getElementById('skin_shop_portrait').addEventListener('click', function
 // 绑定新游戏和继续游戏按钮的点击事件
 document.getElementById('new_game_btn').addEventListener('click', new_game);
 document.getElementById('continue_game_btn').addEventListener('click', load_game);
+document.getElementById('open_port').onclick = () => openPort('buildings', refresh, openResearch);
+document.getElementById('open_shipyard').onclick = () => openPort('shipyard', refresh, openResearch);
+document.getElementById('open_research').onclick = () => openResearch(refresh);
+document.getElementById('open_codex').onclick = () => openPortCodex();

@@ -1,0 +1,61 @@
+{
+  "kind": "augment",
+  "id": 15500,
+  "group_id": 15500,
+  "name": "波拉的护手刺剑",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "波拉的护手刺剑T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E6%B3%A2%E6%8B%89%E7%9A%84%E6%8A%A4%E6%89%8B%E5%88%BA%E5%89%91T0",
+  "in_catalog": true,
+  "ship_types": [
+    "重巡"
+  ],
+  "exclusive_ship": "波拉",
+  "wiki_id": "15500",
+  "augment_stats": {
+    "炮击": {
+      "base": 12,
+      "max": 32,
+      "bonus": 10
+    },
+    "命中": {
+      "base": 5,
+      "max": 15,
+      "bonus": 5
+    }
+  },
+  "key": "augment_15500",
+  "notes": [
+    "改装可额外增加炮击 10。",
+    "改装可额外增加命中 5。"
+  ],
+  "stats": {
+    "base": {
+      "炮击": 12,
+      "命中": 5
+    },
+    "max": {
+      "炮击": 32,
+      "命中": 15
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "重巡"
+  ],
+  "eligible_ships": [
+    "波拉"
+  ],
+  "retrofit_only_ships": []
+}

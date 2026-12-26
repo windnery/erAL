@@ -1,0 +1,58 @@
+{
+  "kind": "augment",
+  "id": 15260,
+  "group_id": 15260,
+  "name": "杯面",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "杯面T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E6%9D%AF%E9%9D%A2T0",
+  "in_catalog": true,
+  "ship_types": [
+    "驱逐"
+  ],
+  "exclusive_ship": "筑紫",
+  "wiki_id": "15260",
+  "augment_stats": {
+    "雷击": {
+      "base": 20,
+      "max": 40,
+      "bonus": 0
+    },
+    "炮击": {
+      "base": 8,
+      "max": 18,
+      "bonus": 0
+    }
+  },
+  "key": "augment_15260",
+  "notes": [],
+  "stats": {
+    "base": {
+      "雷击": 20,
+      "炮击": 8
+    },
+    "max": {
+      "雷击": 40,
+      "炮击": 18
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "驱逐"
+  ],
+  "eligible_ships": [
+    "筑紫"
+  ],
+  "retrofit_only_ships": []
+}

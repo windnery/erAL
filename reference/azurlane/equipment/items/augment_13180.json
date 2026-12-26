@@ -1,0 +1,61 @@
+{
+  "kind": "augment",
+  "id": 13180,
+  "group_id": 13180,
+  "name": "林间晨风",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "林间晨风T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E6%9E%97%E9%97%B4%E6%99%A8%E9%A3%8ET0",
+  "in_catalog": true,
+  "ship_types": [
+    "轻航"
+  ],
+  "exclusive_ship": "半人马",
+  "wiki_id": "13180",
+  "augment_stats": {
+    "航空": {
+      "base": 17,
+      "max": 25,
+      "bonus": 10
+    },
+    "装填": {
+      "base": 6,
+      "max": 15,
+      "bonus": 10
+    }
+  },
+  "key": "augment_13180",
+  "notes": [
+    "改装可额外增加航空 10。",
+    "改装可额外增加装填 10。"
+  ],
+  "stats": {
+    "base": {
+      "航空": 17,
+      "装填": 6
+    },
+    "max": {
+      "航空": 25,
+      "装填": 15
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "轻航"
+  ],
+  "eligible_ships": [
+    "半人马"
+  ],
+  "retrofit_only_ships": []
+}

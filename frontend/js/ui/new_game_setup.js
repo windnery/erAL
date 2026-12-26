@@ -1,10 +1,14 @@
 // 开局设置向导面板：设置指挥官姓名、初始最大体力与气力 (1800~2500)
 
-import { getInitialSettingDefs, applyInitialSettings } from '../api.js';
+import { getInitialSettingDefs, call } from '../api.js';
+import { createRegistration } from './port_registration.js';
+import { action, node } from './port_controls.js';
 
 export async function showNewGameSetup(onConfirm, onCancel) {
     const el = document.getElementById('new_game_setup');
-    el.innerHTML = '';
+    el.replaceChildren(node('div','setup-screen','正在读取入港名单…'));
+    el.style.display = 'block';
+    el.scrollTop = 0;
 
     // 获取后端配置默认值与范围
     let defs = {
@@ -29,12 +33,27 @@ export async function showNewGameSetup(onConfirm, onCancel) {
     let currentStamina = defs.default_stamina;
     let currentEnergy = defs.default_energy;
     let isEditingName = false;
+    let registration;
+    try {
+        registration = await createRegistration();
+    } catch (err) {
+        const status = node('div', 'setup-screen');
+        status.append(node('p', '', '读取入港名单失败。' + (err?.message || err)),
+            action('重试', () => showNewGameSetup(onConfirm, onCancel)),
+            action('返回主菜单', () => {
+                el.style.display = 'none';
+                el.replaceChildren();
+                onCancel?.();
+            }));
+        el.replaceChildren(status);
+        return;
+    }
 
     function render(focusSelector) {
         el.innerHTML = '';
 
         const screen = document.createElement('div');
-        screen.className = 'setup-screen';
+        screen.className = 'setup-screen port-setup';
         // 到达上限或下限后焦点会转移，长按回车时不应误触下一个按钮。
         screen.onkeydown = (event) => {
             if (event.key === 'Enter' && event.repeat && !event.isComposing) event.preventDefault();
@@ -46,7 +65,8 @@ export async function showNewGameSetup(onConfirm, onCancel) {
         header.textContent = '指挥官就任登记表';
         screen.appendChild(header);
 
-        screen.appendChild(createDivider());
+        const personal = node('section','port-personal');
+        screen.appendChild(personal);
 
         // 名字设置行
         const nameRow = document.createElement('div');
@@ -132,9 +152,9 @@ export async function showNewGameSetup(onConfirm, onCancel) {
             };
             nameRow.appendChild(changeBtn);
         }
-        screen.appendChild(nameRow);
+        personal.appendChild(nameRow);
 
-        screen.appendChild(createDivider());
+        personal.appendChild(createDivider());
 
         // 体力与气力设置行
         const staRow = createBaseBarRow({
@@ -145,7 +165,7 @@ export async function showNewGameSetup(onConfirm, onCancel) {
             fillColor: 'var(--color-stamina)',
             onChange: (value) => { currentStamina = value; }
         });
-        screen.appendChild(staRow);
+        personal.appendChild(staRow);
 
         const eneRow = createBaseBarRow({
             label: '气力',
@@ -155,9 +175,9 @@ export async function showNewGameSetup(onConfirm, onCancel) {
             fillColor: 'var(--color-energy)',
             onChange: (value) => { currentEnergy = value; }
         });
-        screen.appendChild(eneRow);
+        personal.appendChild(eneRow);
 
-        screen.appendChild(createDivider());
+        personal.appendChild(createDivider());
 
         // 底部操作按钮
         const bottomBox = document.createElement('div');
@@ -165,9 +185,10 @@ export async function showNewGameSetup(onConfirm, onCancel) {
 
         const finishBtn = document.createElement('button');
         finishBtn.className = 'setup-menu-option';
-        finishBtn.textContent = '设定完毕';
+        registration.attach(screen, personal, finishBtn);
         finishBtn.disabled = isEditingName;
         finishBtn.onclick = async () => {
+            if (screen.inert) return;
             screen.inert = true;
             finishBtn.textContent = '正在进入港区…';
 
@@ -176,14 +197,16 @@ export async function showNewGameSetup(onConfirm, onCancel) {
             const finalEnergy = Math.max(defs.energy_min, Math.min(defs.energy_max, Number(currentEnergy) || defs.default_energy));
 
             try {
-                await applyInitialSettings(finalName, finalStamina, finalEnergy);
+                const result = await call('setting_manager', 'apply_initial_settings',
+                    finalName, finalStamina, finalEnergy, registration.payload());
+                if (!result?.success) throw new Error(result?.message || '未能保存本次登记。');
                 el.style.display = 'none';
                 el.innerHTML = '';
                 if (onConfirm) onConfirm();
             } catch (err) {
-                alert('保存开局设置失败：' + (err?.message || err));
+                feedback.textContent = '保存开局设置失败。' + (err?.message || err);
                 screen.inert = false;
-                finishBtn.textContent = '设定完毕';
+                registration.updateSelection();
                 finishBtn.focus();
             }
         };
@@ -198,6 +221,9 @@ export async function showNewGameSetup(onConfirm, onCancel) {
             if (onCancel) onCancel();
         };
         bottomBox.appendChild(backBtn);
+        const feedback = node('div','port-message');
+        feedback.setAttribute('role','status');
+        bottomBox.appendChild(feedback);
 
         screen.appendChild(bottomBox);
         el.appendChild(screen);

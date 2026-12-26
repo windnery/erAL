@@ -1,0 +1,61 @@
+{
+  "kind": "augment",
+  "id": 10600,
+  "group_id": 10600,
+  "name": "凯旋的护腕",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "凯旋的护腕T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E5%87%AF%E6%97%8B%E7%9A%84%E6%8A%A4%E8%85%95T0",
+  "in_catalog": true,
+  "ship_types": [
+    "驱逐"
+  ],
+  "exclusive_ship": "凯旋",
+  "wiki_id": "10600",
+  "augment_stats": {
+    "炮击": {
+      "base": 11,
+      "max": 22,
+      "bonus": 10
+    },
+    "耐久": {
+      "base": 130,
+      "max": 180,
+      "bonus": 20
+    }
+  },
+  "key": "augment_10600",
+  "notes": [
+    "改装可额外增加炮击 10。",
+    "改装可额外增加耐久 20。"
+  ],
+  "stats": {
+    "base": {
+      "炮击": 11,
+      "耐久": 130
+    },
+    "max": {
+      "炮击": 22,
+      "耐久": 180
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "驱逐"
+  ],
+  "eligible_ships": [
+    "凯旋"
+  ],
+  "retrofit_only_ships": []
+}

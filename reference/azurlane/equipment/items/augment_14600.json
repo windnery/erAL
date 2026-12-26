@@ -1,0 +1,58 @@
+{
+  "kind": "augment",
+  "id": 14600,
+  "group_id": 14600,
+  "name": "精灵正义女神",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "精灵正义女神T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E7%B2%BE%E7%81%B5%E6%AD%A3%E4%B9%89%E5%A5%B3%E7%A5%9ET0",
+  "in_catalog": true,
+  "ship_types": [
+    "轻巡"
+  ],
+  "exclusive_ship": "琉·璃昂",
+  "wiki_id": "14600",
+  "augment_stats": {
+    "炮击": {
+      "base": 25,
+      "max": 35,
+      "bonus": 0
+    },
+    "机动": {
+      "base": 5,
+      "max": 15,
+      "bonus": 0
+    }
+  },
+  "key": "augment_14600",
+  "notes": [],
+  "stats": {
+    "base": {
+      "炮击": 25,
+      "机动": 5
+    },
+    "max": {
+      "炮击": 35,
+      "机动": 15
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "轻巡"
+  ],
+  "eligible_ships": [
+    "琉·璃昂"
+  ],
+  "retrofit_only_ships": []
+}

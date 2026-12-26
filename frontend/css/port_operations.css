@@ -1,0 +1,235 @@
+/* 港区登记、造船和建设沿用日常指令的文字颜色与键盘交互。 */
+#port_nav, .port-inline, .port-wallet, .port-top, .port-facility, .port-roster-head,
+.port-budget, .port-picked {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+}
+#port_nav {
+    border-bottom: 1px solid var(--color-border-divider);
+    gap: 6px clamp(14px, 2.4vw, 32px);
+    padding: 4px 0;
+}
+#port_nav[hidden], .port-factions[hidden] { display: none; }
+#port_nav button, .port-link {
+    color: var(--ui-accent);
+    font: inherit;
+    min-height: 34px;
+}
+#port_nav button::before { content: '['; color: var(--color-text-dim); margin-right: 3px; }
+#port_nav button::after { content: ']'; color: var(--color-text-dim); margin-left: 3px; }
+.port-btn, .port-chip, .port-ship {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-text-sub);
+    border: 1px solid var(--ui-button-border);
+    border-radius: 5px;
+    padding: 7px 12px;
+    font: inherit;
+    line-height: 1.4;
+    min-height: 38px;
+    background: var(--ui-surface);
+}
+.port-primary, .port-btn[aria-pressed=true], .port-ship[aria-pressed=true], .port-chip {
+    color: #a6d7ff;
+    background: #1b3043;
+    border-color: #5898c6;
+}
+:is(#port_nav button,.port-btn,.port-chip,.port-link,.port-ship):enabled:is(:hover,:focus-visible),
+.port-candidates summary:is(:hover,:focus-visible) {
+    color: var(--color-hover);
+    border-color: currentColor;
+}
+.port-confirm, .port-panel {
+    margin: auto;
+    padding: 0 clamp(14px, 2vw, 26px) 22px;
+    border: 1px solid #496881;
+    border-radius: 6px;
+    background: var(--ui-bg);
+    color: var(--color-text-main);
+    max-width: 96vw;
+    max-height: 94vh;
+    max-height: 94dvh;
+    overflow: auto;
+    overscroll-behavior: contain;
+    font-size: 16px;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+.port-confirm { width: 440px; }
+.port-confirm .port-inline { justify-content: flex-end; }
+.port-panel { width: 920px; }
+.port-confirm::backdrop, .port-panel::backdrop { background: rgb(0 0 0 / 70%); }
+.port-setup h2, .port-content h2 {
+    font-size: 1.08em;
+    color: #b4daff;
+    margin: 0;
+}
+.port-message { color: #ffd27f; font-size: .93em; margin: 10px 0; }
+.port-message:empty, .port-picked:empty { display: none; }
+.port-help, .port-facility small, .port-ship small, .port-btn small, .port-candidates small {
+    color: var(--color-text-dim);
+    font-size: .88em;
+    font-weight: normal;
+}
+p.port-help { margin: 6px 0 10px; }
+.port-btn small, .port-ship small, .port-facility small { display: block; }
+.port-setup.setup-screen {
+    display: grid;
+    grid-template-columns: minmax(368px, .86fr) minmax(0, 1.35fr);
+    align-items: start;
+    gap: 20px clamp(18px, 3vw, 40px);
+    max-width: var(--ui-width);
+    padding-top: clamp(16px, 4vh, 48px);
+}
+.port-setup .setup-header, .port-setup .setup-bottom-box { grid-column: 1 / -1; }
+.port-setup .setup-header {
+    border-bottom: 1px solid var(--color-border-divider);
+    padding-bottom: 14px;
+}
+.port-setup .setup-base-row {
+    gap: 8px;
+    grid-template-columns: auto minmax(0, 1fr) auto 3.6em 3.6em;
+}
+.port-setup .setup-base-range { font-size: .76em; }
+.port-setup .setup-base-val { margin: 0; font-size: .9em; }
+.port-setup .setup-menu-option { min-height: 44px; }
+.port-setup .setup-bottom-box {
+    position: sticky;
+    bottom: 0;
+    background: var(--ui-bg);
+    z-index: 1;
+    padding: 14px 0;
+    border-top: 1px solid var(--color-border-divider);
+}
+.port-setup .setup-bottom-box .port-message { grid-column: 1 / -1; margin: 0; }
+.port-mode,.port-factions,.port-roster,.port-districts,.port-pools,.port-candidates-list {
+    display: grid;
+    gap: 8px;
+}
+.port-mode { grid-template-columns: 1fr 1fr; margin: 10px 0; }
+.port-factions { grid-template-columns: repeat(3,minmax(0,1fr)); }
+.port-factions .port-btn { font-size: .9em; padding-inline: 2px; }
+.port-budget, .port-roster-head { justify-content: space-between; }
+.port-budget { margin-top: 16px; font-size: .9em; }
+.port-crew { display: flex; flex-direction: column; min-width: 0; gap: 8px; }
+.port-roster-head input {
+    width: min(100%, 202px);
+    padding: 7px 10px;
+    font: inherit;
+    font-size: .93em;
+    border-radius: 5px;
+    background: var(--ui-surface);
+    border: 1px solid var(--ui-button-border);
+    color: var(--color-text-main);
+}
+.port-roster-head input::placeholder { color: var(--color-text-dim); }
+.port-crew .port-inline { justify-content: space-between; font-size: .94em; }
+.port-tally { color: #a1dec7; }
+.port-picked { gap: 5px; }
+.port-chip { padding: 3px 8px; min-height: 30px; font-size: .89em; }
+.port-roster {
+    grid-template-columns: repeat(auto-fill,minmax(min(100%, 182px), 1fr));
+    height: auto;
+    max-height: clamp(236px, calc(100vh - 374px), 560px);
+    align-content: start;
+    padding: 3px 4px 3px 2px;
+    overflow: auto;
+    scroll-padding: 3px;
+}
+.port-ship {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-start;
+    text-align: left;
+    min-width: 0;
+    padding: 7px;
+}
+.port-ship img {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 4px;
+    object-fit: cover;
+}
+.port-ship:disabled img { opacity: .5; }
+.port-ship:disabled small, .port-ship:disabled .port-grade { color: inherit; }
+.port-ship strong { font-weight: 500; overflow-wrap: anywhere; }
+.port-ship small { font-size: .78em; }
+.port-grade { font-size: .85em; font-weight: 600; margin-right: 8px; }
+.port-ship .port-grade { margin-left: auto; margin-right: 0; }
+.port-N { color: #bed1e5; }
+.port-R { color: #7eb8ff; }
+.port-SR { color: #c9a2f1; }
+.port-SSR, .port-cash { color: #ffcf68; }
+.port-gems { color: #ff8192; }
+.port-cubes { color: #91caff; }
+.port-built { color: var(--color-stamina); }
+.port-top {
+    justify-content: space-between;
+    position: sticky;
+    z-index: 1;
+    top: 0;
+    background: var(--ui-bg);
+    padding: 14px 0;
+}
+.port-wallet {
+    border-block: 1px solid var(--color-border-divider);
+    padding-block: 10px;
+    font-size: .93em;
+}
+.port-wallet button { margin-left: auto; }
+.port-districts { grid-template-columns: repeat(6, minmax(0, 1fr)); margin-block: 18px; }
+.port-pools { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-block: 18px; }
+.port-districts .port-btn,.port-pools .port-btn { flex-direction: column; padding-inline: 2px; }
+.port-facility {
+    justify-content: space-between;
+    border-top: 1px solid var(--color-border-divider);
+    padding: 12px 0;
+}
+.port-content h2 { margin-right: auto; }
+.port-content > h2 { margin: 20px 0 8px; }
+.port-order { margin: 12px 0; justify-content: space-between; }
+.port-candidates summary { color: var(--ui-accent); padding-block: 10px; cursor: default; }
+.port-candidates-list {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 218px), 1fr));
+    max-height: 240px;
+    overflow-y: auto;
+}
+.port-candidates-list small { display: block; color: var(--color-text-sub); }
+.port-candidates-list > div { padding: 4px 8px; background: var(--ui-surface); border-radius: 4px; }
+@media(max-width: 840px) {
+    .port-setup.setup-screen { grid-template-columns: minmax(0,1fr); gap: 14px; max-width: 680px; }
+    .port-setup .setup-divider { margin: 12px 0; }
+    .port-setup .setup-base-row { margin: 10px 0; }
+    .port-roster { max-height: 56vh; }
+    .port-wallet button { margin-left: 0; }
+    .port-districts { grid-template-columns: repeat(3, minmax(0,1fr)); }
+}
+@media(max-width: 560px) {
+    .port-setup .setup-base-row { grid-template-columns: auto 1fr 3.5em 3.5em; }
+    .port-setup .setup-base-val { text-align: right; }
+    .port-setup .setup-bottom-box { padding-block: 9px; gap: 8px; }
+    .port-setup .setup-menu-option { font-size: .93em; padding-inline: 5px; }
+    .port-pools { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    .port-setup .port-ship { padding: 5px; gap: 5px; }
+    .port-ship img { width: 34px; height: 34px; }
+    .port-ship strong { font-size: .9em; }
+    .port-roster { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 5px; }
+    .port-roster-head input { width: 48%; }
+    .port-roster-head { gap: 6px; }
+    .port-panel { font-size: .94em; }
+    .port-top,.port-inline { gap: 5px 8px; }
+    .port-panel .port-btn { padding-inline: 7px; }
+    .port-top { padding-block: 8px; }
+    #port_nav { justify-content: space-between; gap: 3px; font-size: .91em; }
+}
+@media(max-width: 355px) {
+    .port-setup .port-ship { font-size: .9em; }
+    .port-ship img { width: 28px; height: 28px; }
+    .port-factions { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    #port_nav button::before, #port_nav button::after { display:none; }
+}

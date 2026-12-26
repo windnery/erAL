@@ -1,0 +1,58 @@
+{
+  "kind": "augment",
+  "id": 10420,
+  "group_id": 10420,
+  "name": "幽兰爪",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "幽兰爪T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E5%B9%BD%E5%85%B0%E7%88%AAT0",
+  "in_catalog": true,
+  "ship_types": [
+    "重巡"
+  ],
+  "exclusive_ship": "莉拉·德西亚斯",
+  "wiki_id": "10420",
+  "augment_stats": {
+    "炮击": {
+      "base": 12,
+      "max": 32,
+      "bonus": 0
+    },
+    "命中": {
+      "base": 5,
+      "max": 15,
+      "bonus": 0
+    }
+  },
+  "key": "augment_10420",
+  "notes": [],
+  "stats": {
+    "base": {
+      "炮击": 12,
+      "命中": 5
+    },
+    "max": {
+      "炮击": 32,
+      "命中": 15
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "重巡"
+  ],
+  "eligible_ships": [
+    "莉拉·德西亚斯"
+  ],
+  "retrofit_only_ships": []
+}

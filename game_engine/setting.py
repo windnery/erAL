@@ -84,10 +84,15 @@ class SettingManager:
         name: str | None = None,
         max_stamina: int | None = None,
         max_energy: int | None = None,
+        setup: dict | None = None,
     ) -> dict[str, Any]:
         """通过 API 调用的开局设置入口，直接应用至当前世界的玩家"""
         if self.world is None or getattr(self.world, 'player', None) is None:
             raise ValueError('World 或 Player 尚未初始化，无法应用开局设置')
+        if setup is not None:
+            started = self.world.port_manager.start_game(setup)
+            if not started['success']:
+                return started
         return self.validate_and_apply_initial_settings(
             player=self.world.player,
             name=name,

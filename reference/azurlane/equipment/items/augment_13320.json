@@ -1,0 +1,61 @@
+{
+  "kind": "augment",
+  "id": 13320,
+  "group_id": 13320,
+  "name": "传承的证明",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "传承的证明T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E4%BC%A0%E6%89%BF%E7%9A%84%E8%AF%81%E6%98%8ET0",
+  "in_catalog": true,
+  "ship_types": [
+    "重巡"
+  ],
+  "exclusive_ship": "埃克塞特",
+  "wiki_id": "13320",
+  "augment_stats": {
+    "炮击": {
+      "base": 13,
+      "max": 25,
+      "bonus": 10
+    },
+    "命中": {
+      "base": 10,
+      "max": 20,
+      "bonus": 5
+    }
+  },
+  "key": "augment_13320",
+  "notes": [
+    "改装可额外增加炮击 10。",
+    "改装可额外增加命中 5。"
+  ],
+  "stats": {
+    "base": {
+      "炮击": 13,
+      "命中": 10
+    },
+    "max": {
+      "炮击": 25,
+      "命中": 20
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "重巡"
+  ],
+  "eligible_ships": [
+    "埃克塞特"
+  ],
+  "retrofit_only_ships": []
+}

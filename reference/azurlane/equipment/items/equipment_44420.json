@@ -1,0 +1,88 @@
+{
+  "kind": "equipment",
+  "id": 44420,
+  "group_id": 44420,
+  "name": "试作型三联装283mm/54.5主炮",
+  "tech": 0,
+  "aliases": [],
+  "category": "大口径重巡炮",
+  "type_id": 11,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 5,
+  "faction": "郁金王国",
+  "nationality": 11,
+  "wiki_title": "试作型三联装283mm/54.5主炮T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E8%AF%95%E4%BD%9C%E5%9E%8B%E4%B8%89%E8%81%94%E8%A3%85283mm/54.5%E4%B8%BB%E7%82%AET0",
+  "in_catalog": true,
+  "ship_types": [
+    "重巡",
+    "超巡"
+  ],
+  "exclusive_ship": null,
+  "wiki_id": "44420",
+  "key": "equipment_44420",
+  "notes": [],
+  "stats": {
+    "base": {
+      "炮击": 45
+    },
+    "max": {
+      "炮击": 45
+    },
+    "max_level": 13
+  },
+  "forbidden_type_ids": [
+    22,
+    23,
+    24
+  ],
+  "main_type_ids": [
+    18
+  ],
+  "secondary_type_ids": [],
+  "weapon": {
+    "base": {
+      "弹种": "高爆弹",
+      "伤害": "40 × 3",
+      "伤害补正": "100%"
+    },
+    "max": {
+      "弹种": "高爆弹",
+      "伤害": "88 × 3",
+      "伤害补正": "118%"
+    },
+    "armor_modifiers": [
+      140.0,
+      95.0,
+      80.0
+    ]
+  },
+  "forbidden_ship_types": [
+    "风帆S",
+    "风帆V",
+    "风帆M"
+  ],
+  "wiki_ship_types": [
+    "超巡"
+  ],
+  "eligible_ships": [
+    "德意志",
+    "斯佩伯爵海军上将",
+    "海因里希亲王",
+    "阿达尔伯特亲王",
+    "喀琅施塔得",
+    "小斯佩",
+    "关岛",
+    "腓特烈·卡尔",
+    "小埃吉尔",
+    "莫里茨亲王",
+    "瑟堡",
+    "卡菈·伊迪亚斯",
+    "吾妻",
+    "埃吉尔",
+    "布雷斯特",
+    "金狮"
+  ],
+  "retrofit_only_ships": []
+}

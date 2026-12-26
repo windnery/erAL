@@ -1,0 +1,58 @@
+{
+  "kind": "augment",
+  "id": 10840,
+  "group_id": 10840,
+  "name": "鲜奶油泡芙",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "鲜奶油泡芙T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E9%B2%9C%E5%A5%B6%E6%B2%B9%E6%B3%A1%E8%8A%99T0",
+  "in_catalog": true,
+  "ship_types": [
+    "战列"
+  ],
+  "exclusive_ship": "穗香",
+  "wiki_id": "10840",
+  "augment_stats": {
+    "炮击": {
+      "base": 23,
+      "max": 35,
+      "bonus": 0
+    },
+    "装填": {
+      "base": 7,
+      "max": 12,
+      "bonus": 0
+    }
+  },
+  "key": "augment_10840",
+  "notes": [],
+  "stats": {
+    "base": {
+      "炮击": 23,
+      "装填": 7
+    },
+    "max": {
+      "炮击": 35,
+      "装填": 12
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "战列"
+  ],
+  "eligible_ships": [
+    "穗香"
+  ],
+  "retrofit_only_ships": []
+}

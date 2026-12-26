@@ -1,3 +1,5 @@
+from threading import RLock
+
 from game_engine.logging_config import (
     clear_runtime_context,
     report_crash,
@@ -9,9 +11,24 @@ from game_engine.setting import SettingManager
 from world import World
 
 
+# 只向界面开放有完整前置条件校验的操作，招募、解锁记录和读档内部方法不可绕过结算。
+_PUBLIC_OPERATIONS = {
+    'port_manager': {'get_setup', 'get_state', 'construct', 'claim', 'claim_supply', 'build'},
+    'codex_manager': {'get_state', 'unlock_slot'},
+    'research_manager': {'snapshot', 'execute'},
+}
+
+
 class Api:
+    # 旧指令仍通过 NpcManager 类读取当前名单，共用锁保证一条指令只接触一个世界。
+    _call_lock = RLock()
+
     def __init__(self):
         world = World()
+        world.codex_manager.enable_persistence()
+        self._bind(world)
+
+    def _bind(self, world):
         self.managers = {
             'world': world,
             'map_manager': world.map_manager,
@@ -24,9 +41,21 @@ class Api:
             'train_manager': world.train_manager,
             'event_manager': world.event_manager,
             'setting_manager': SettingManager(world),
+            'port_manager': world.port_manager,
+            'codex_manager': world.codex_manager,
+            'research_manager': world.research_manager,
         }
 
     def call(self, manager_name: str, func_name: str, *args, **kwargs):
+        # 桌面和 Web 请求可由不同线程送达。扣款、入港、读档、切换世界必须逐次完成。
+        with self._call_lock:
+            world = self.managers.get('world')
+            if world is not None:
+                world.codex_manager.sync_directory()
+                type(world.npc_manager).shipgirls = world.npc_manager.shipgirls
+            return self._dispatch(manager_name, func_name, *args, **kwargs)
+
+    def _dispatch(self, manager_name: str, func_name: str, *args, **kwargs):
         """Dispatch a webview call and report backend failures before re-raising."""
         set_runtime_context(
             api_manager=manager_name,
@@ -37,12 +66,17 @@ class Api:
             manager = self.managers.get(manager_name)
             if manager is None:
                 raise ValueError(f'{manager_name!r} not found')
+            if manager_name in _PUBLIC_OPERATIONS and func_name not in _PUBLIC_OPERATIONS[manager_name]:
+                raise ValueError(f'{func_name!r} not available on {manager_name!r}')
 
             func = getattr(manager, func_name, None)
             if func is None or not callable(func):
                 raise ValueError(f'{func_name!r} not found on {manager_name!r}')
 
-            return serialize_presentation(func(*args, **kwargs))
+            result = func(*args, **kwargs)
+            if manager_name == 'setting_manager' and self.managers['world'].port_manager is not self.managers['port_manager']:
+                self._bind(self.managers['world'])
+            return serialize_presentation(result)
         except Exception as error:
             report_crash(error, source='api.call')
             raise

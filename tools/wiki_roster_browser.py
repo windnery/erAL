@@ -8,11 +8,13 @@ from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parents[1]
 ROSTER = ROOT / 'reference/azurlane'
+RESEARCH = ROOT / 'data/research_projects.json'
 OUTPUT = ROOT / 'build/wiki-roster/舰娘资料.html'
 
 
 def build_page(roster=ROSTER, output=OUTPUT):
     index = json.loads((roster / 'index.json').read_text(encoding='utf-8'))
+    projects = {p['name']: p for p in json.loads(RESEARCH.read_text(encoding='utf-8'))}
     ships = []
     for item in index['ships']:
         path = (roster / item['file']).resolve()
@@ -23,6 +25,12 @@ def build_page(roster=ROSTER, output=OUTPUT):
             raise ValueError(f'索引和档案的舰娘信息不一致 {path}')
         if not ship['wiki_url'].startswith('https://wiki.biligame.com/blhx/'):
             raise ValueError(f'未知 Wiki 链接 {path}')
+        # 科研舰仅在查询页补充本地身份，保留参考档案的常规舰映射。
+        project = projects.get(ship['wiki_title'])
+        if project:
+            if ship['eral_id'] or ship['faction'] != project['faction']:
+                raise ValueError(f'科研舰与参考档案不一致 {path}')
+            ship['research_id'] = project['id']
         # Windows 临时目录可能和仓库在不同盘符，此时不能计算相对路径。
         if path.drive.casefold() == output.parent.resolve().drive.casefold():
             ship['file'] = quote(Path(os.path.relpath(path, output.parent)).as_posix())

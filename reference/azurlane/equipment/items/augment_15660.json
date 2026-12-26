@@ -1,0 +1,61 @@
+{
+  "kind": "augment",
+  "id": 15660,
+  "group_id": 15660,
+  "name": "咕咕~咕咕~",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "咕咕~咕咕~T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E5%92%95%E5%92%95~%E5%92%95%E5%92%95~T0",
+  "in_catalog": true,
+  "ship_types": [
+    "驱逐"
+  ],
+  "exclusive_ship": "北风",
+  "wiki_id": "15660",
+  "augment_stats": {
+    "炮击": {
+      "base": 10,
+      "max": 20,
+      "bonus": 10
+    },
+    "耐久": {
+      "base": 130,
+      "max": 180,
+      "bonus": 20
+    }
+  },
+  "key": "augment_15660",
+  "notes": [
+    "改装可额外增加炮击 10。",
+    "改装可额外增加耐久 20。"
+  ],
+  "stats": {
+    "base": {
+      "炮击": 10,
+      "耐久": 130
+    },
+    "max": {
+      "炮击": 20,
+      "耐久": 180
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "驱逐"
+  ],
+  "eligible_ships": [
+    "北风"
+  ],
+  "retrofit_only_ships": []
+}

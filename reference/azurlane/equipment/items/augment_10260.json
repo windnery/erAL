@@ -1,0 +1,61 @@
+{
+  "kind": "augment",
+  "id": 10260,
+  "group_id": 10260,
+  "name": "大姐头的披风",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "大姐头的披风T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E5%A4%A7%E5%A7%90%E5%A4%B4%E7%9A%84%E6%8A%AB%E9%A3%8ET0",
+  "in_catalog": true,
+  "ship_types": [
+    "轻巡"
+  ],
+  "exclusive_ship": "蒙彼利埃",
+  "wiki_id": "10260",
+  "augment_stats": {
+    "炮击": {
+      "base": 11,
+      "max": 22,
+      "bonus": 10
+    },
+    "命中": {
+      "base": 8,
+      "max": 15,
+      "bonus": 5
+    }
+  },
+  "key": "augment_10260",
+  "notes": [
+    "改装可额外增加炮击 10。",
+    "改装可额外增加命中 5。"
+  ],
+  "stats": {
+    "base": {
+      "炮击": 11,
+      "命中": 8
+    },
+    "max": {
+      "炮击": 22,
+      "命中": 15
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "轻巡"
+  ],
+  "eligible_ships": [
+    "蒙彼利埃"
+  ],
+  "retrofit_only_ships": []
+}

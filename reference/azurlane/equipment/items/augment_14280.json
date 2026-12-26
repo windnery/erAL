@@ -1,0 +1,61 @@
+{
+  "kind": "augment",
+  "id": 14280,
+  "group_id": 14280,
+  "name": "千鹤唳",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "千鹤唳T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E5%8D%83%E9%B9%A4%E5%94%B3T0",
+  "in_catalog": true,
+  "ship_types": [
+    "航母"
+  ],
+  "exclusive_ship": "翔鹤",
+  "wiki_id": "14280",
+  "augment_stats": {
+    "航空": {
+      "base": 22,
+      "max": 30,
+      "bonus": 10
+    },
+    "装填": {
+      "base": 6,
+      "max": 15,
+      "bonus": 5
+    }
+  },
+  "key": "augment_14280",
+  "notes": [
+    "改装可额外增加航空 10。",
+    "改装可额外增加装填 5。"
+  ],
+  "stats": {
+    "base": {
+      "航空": 22,
+      "装填": 6
+    },
+    "max": {
+      "航空": 30,
+      "装填": 15
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "航母"
+  ],
+  "eligible_ships": [
+    "翔鹤"
+  ],
+  "retrofit_only_ships": []
+}

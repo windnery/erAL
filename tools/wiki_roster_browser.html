@@ -106,7 +106,8 @@ tbody tr:hover{background:#f3f9f8}
     <select id="ship_type" aria-label="舰种"><option value="">全部舰种</option></select>
     <select id="rarity" aria-label="原生稀有度"><option value="">原生稀有度</option></select>
     <select id="installed" aria-label="erAL 实装状态">
-      <option value="">全部实装状态</option><option value="yes">erAL 已实装</option><option value="no">erAL 未实装</option>
+      <option value="">全部实装状态</option><option value="yes">erAL 已实装</option>
+      <option value="regular">常规舰</option><option value="research">科研舰</option><option value="no">erAL 未实装</option>
     </select>
   </form>
   <div class="bar"><span id="count" role="status"></span><button id="clear">重置筛选</button></div>
@@ -153,12 +154,16 @@ function normalize(text) {
   return text.normalize('NFKC').toLowerCase().replace(/\s/g, '');
 }
 const searchText = new Map(ships.map(s => [s, normalize([
-  s.name, s.wiki_title, ...s.aliases, s.catalog_id, s.ship_id, s.eral_id, s.details?.hull?.english_name,
+  s.name, s.wiki_title, ...s.aliases, s.catalog_id, s.ship_id, s.eral_id, s.research_id, s.details?.hull?.english_name,
   s.retrofit?.name, ...(s.retrofit?.aliases || []), ...s.tags, s.faction, s.ship_type
 ].join('|'))]));
 
-$('summary').textContent = ships.length + ' 名舰娘　·　erAL 已实装 ' +
-  ships.filter(s => s.eral_id).length + ' 名　·　' + date;
+function statusOf(s) {
+  return s.eral_id ? 'regular' : s.research_id ? 'research' : 'no';
+}
+const regular = ships.filter(s => statusOf(s) === 'regular').length;
+const research = ships.filter(s => statusOf(s) === 'research').length;
+$('summary').textContent = `${ships.length} 名舰娘　·　erAL 已实装 ${regular + research} 名（常规 ${regular} / 科研 ${research}）　·　${date}`;
 for (const key of categories) {
   for (const value of new Set(ships.map(s => s[key]))) $(key).add(new Option(value, value));
 }
@@ -168,7 +173,7 @@ function renderResults() {
   const installed = $('installed').value;
   filtered = ships.filter(s => searchText.get(s).includes(keyword) &&
     categories.every(k => !$(k).value || s[k] === $(k).value) &&
-    (!installed || Boolean(s.eral_id) === (installed === 'yes')));
+    (!installed || (installed === 'yes' ? statusOf(s) !== 'no' : statusOf(s) === installed)));
   $('count').textContent = '找到 ' + filtered.length + ' 名舰娘';
   results.replaceChildren(...filtered.map(s => {
     const row = element('button', '', 'choice');
@@ -184,7 +189,7 @@ function renderResults() {
     results.append(element('p','没有符合条件的舰娘','empty'));
     return;
   }
-  const exact = keyword && filtered.find(s => [s.name, ...s.aliases, s.catalog_id, s.eral_id]
+  const exact = keyword && filtered.find(s => [s.name, ...s.aliases, s.catalog_id, s.eral_id, s.research_id]
     .some(t => t && normalize(t) === keyword));
   selectShip(filtered.indexOf(exact || (filtered.includes(current) && current) || filtered[0]));
 }
@@ -223,10 +228,10 @@ function showProfile(s) {
   $('facts').replaceChildren();
   const facts = {阵营:s.faction, 舰种:s.ship_type, 原生稀有度:s.rarity, 装甲:hull?.armor,
     编队:s.formation, 初始星级:hull?.stars && hull.stars + ' 星', 建造时间:build?.duration_hms,
-    erAL:s.eral_id ? '已实装' : '未实装'};
+    erAL:{regular:'已实装 · 常规舰',research:'已实装 · 科研舰',no:'未实装'}[statusOf(s)]};
   for (const [key, value] of Object.entries(facts)) {
     const group = element('div','');
-    group.append(element('dt',key),element('dd',value || '未收录',key === 'erAL' && s.eral_id ? 'live' : ''));
+    group.append(element('dt',key),element('dd',value || '未收录',key === 'erAL' && statusOf(s) !== 'no' ? 'live' : ''));
     $('facts').append(group);
   }
   $('notes').replaceChildren();
@@ -235,7 +240,7 @@ function showProfile(s) {
     line.append(element('b',label),element('span',text));
     $('notes').append(line);
   }
-  if (s.eral_id) note('erAL ID',s.eral_id);
+  if (s.eral_id || s.research_id) note('erAL ID',s.eral_id || s.research_id);
   if (s.tags.length) note('图鉴标签',s.tags.join('、'));
   if (!s.in_catalog) note('历史联动','当前图鉴未列，资料来自 Wiki 数值表和舰娘数据模块的注释。');
   note('改造',refit ? [refit.name, ...refit.aliases, refit.ship_type, refit.rarity].join(' · ') : '未收录改造形态');

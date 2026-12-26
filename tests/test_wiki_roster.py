@@ -138,11 +138,19 @@ def test_refresh_prevents_stale_records(roster, tmp_path):
         export.add_hulls([ship], {})
 
 
-def test_offline_browser(tmp_path):
+def test_offline_browser(tmp_path, roster):
     page = tmp_path / '资料.html'
     assert build_page(ROOT, page) == 915
     data = page.read_text(encoding='utf-8').split('id="data">', 1)[1].split('</script>', 1)[0]
     ships = json.loads(data)['ships']
+    projects = read(ROOT.parents[1] / 'data/research_projects.json')
+    research = {s['wiki_title']: s['research_id'] for s in ships if s.get('research_id')}
+    assert research == {p['name']: p['id'] for p in projects}
+    assert len(research) == 35
+    assert sum(bool(s['eral_id']) for s in ships) == 114
+    assert sum(bool(s['eral_id'] or s.get('research_id')) for s in ships) == 149
+    assert all(s['eral_id'] == roster[s['wiki_title']]['eral_id'] for s in ships)
+    assert '路易九世' not in research
     entries = {s['wiki_title']: s['file'] for s in read(ROOT / 'index.json')['ships']}
     for ship in ships:
         if ship['file'].startswith('file:'):

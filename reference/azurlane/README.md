@@ -6,7 +6,9 @@
 python tools/wiki_roster_browser.py
 ```
 
-[总索引](index.json)列出 915 人，每名舰娘一份 UTF-8 JSON，见 [Z23](ships/Z23.json)、[企业](ships/企业.json)、[山城](ships/山城.json)、[腓特烈大帝](ships/腓特烈大帝.json)。这批是查表用的角色档案，放在游戏资源目录之外，不会生成 NPC、加入建造池或改写存档。当前 114 名可玩角色均有对应关系。其余 801 人仍需另配 erAL 的生活属性、住所、行为、角色资源等。未收录立绘、台词、技能原文或剧情。
+[总索引](index.json)列出 915 人，每名舰娘一份 UTF-8 JSON，见 [Z23](ships/Z23.json)、[企业](ships/企业.json)、[山城](ships/山城.json)、[腓特烈大帝](ships/腓特烈大帝.json)。这批是查表用的角色档案，放在游戏资源目录之外，不会生成 NPC、加入建造池或改写存档。未收录立绘、台词、技能原文或剧情。
+
+查询页按实装状态可筛出全部 915 名舰娘、erAL 已实装 149 名（常规 114 名、科研 35 名）或尚未实装 766 名。常规舰娘直接关联 `eral_id`。网页生成时按[科研项目](../../data/research_projects.json)的舰名匹配 `wiki_title` 并核对阵营，另加可检索的 `research_id`。例如海王星的图鉴编号为 `Plan001`，游戏编号为 `research_001`。原资料索引和单人 JSON 保留原字段。装备与舰种适配另见[装备资料](equipment/README.md)。
 
 ## 本次快照的范围
 
@@ -20,7 +22,7 @@ python tools/wiki_roster_browser.py
 | --- | --- |
 | `wiki_title` / `wiki_url` | Wiki 的完整标题和对应页面。不可仅用显示名或别名合并同名舰。 |
 | `catalog_id` / `ship_id` | 图鉴编号用字符串保留前导零和分类前缀。后者保留 Wiki 模块中的原值。 |
-| `eral_id` / `in_catalog` | 项目可玩角色编号，未实装为 null。后者表示当前 Wiki 图鉴是否列出该舰，与项目是否实装无关。 |
+| `eral_id` / `in_catalog` | 前者为直接关联的常规舰娘编号，科研舰和未关联记录均为 null。后者表示当前 Wiki 图鉴是否列出该舰，与项目是否实装无关。 |
 | `name` / `aliases` / `tags` | 显示名、图鉴别名及筛选标签。图鉴标签不能直接当成游戏内素质。 |
 | `faction` / `faction_filters` / `formation` | 主阵营、Wiki 可筛选阵营、编队位置。历史联动资料未注明编队时留空。 |
 | `ship_type` / `rarity` / `retrofit` | 原生舰种与稀有度，另列改造后的资料。没有改造条目时为 null。科研舰沿用「最高方案」「决战方案」。 |

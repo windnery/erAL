@@ -188,7 +188,8 @@ function canteenLayout() {
 
 // 大厅及各宿舍分区共用上下两排房间、中央走廊的布局模板。
 function dormPanel(view, centerId, destinations, title, isLobby) {
-    const columns = Math.ceil(destinations.length / 2);
+    // 空宿舍也要为走廊、出口和盆栽保留一列空间，不补出空房间。
+    const columns = Math.max(1, Math.ceil(destinations.length / 2));
     const roomWidth = 18;
     const roomHeight = 13;
     const corridorY = roomHeight + 1;

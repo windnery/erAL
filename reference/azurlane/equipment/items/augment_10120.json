@@ -1,0 +1,61 @@
+{
+  "kind": "augment",
+  "id": 10120,
+  "group_id": 10120,
+  "name": "准时的怀表",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "准时的怀表T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E5%87%86%E6%97%B6%E7%9A%84%E6%80%80%E8%A1%A8T0",
+  "in_catalog": true,
+  "ship_types": [
+    "航母"
+  ],
+  "exclusive_ship": "光荣",
+  "wiki_id": "10120",
+  "augment_stats": {
+    "航空": {
+      "base": 17,
+      "max": 25,
+      "bonus": 10
+    },
+    "防空": {
+      "base": 11,
+      "max": 17,
+      "bonus": 5
+    }
+  },
+  "key": "augment_10120",
+  "notes": [
+    "改装可额外增加航空 10。",
+    "改装可额外增加防空 5。"
+  ],
+  "stats": {
+    "base": {
+      "航空": 17,
+      "防空": 11
+    },
+    "max": {
+      "航空": 25,
+      "防空": 17
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "航母"
+  ],
+  "eligible_ships": [
+    "光荣"
+  ],
+  "retrofit_only_ships": []
+}

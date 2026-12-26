@@ -1,0 +1,61 @@
+{
+  "kind": "augment",
+  "id": 14060,
+  "group_id": 14060,
+  "name": "扫除用道具",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "扫除用道具T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E6%89%AB%E9%99%A4%E7%94%A8%E9%81%93%E5%85%B7T0",
+  "in_catalog": true,
+  "ship_types": [
+    "轻巡"
+  ],
+  "exclusive_ship": "谢菲尔德",
+  "wiki_id": "14060",
+  "augment_stats": {
+    "炮击": {
+      "base": 13,
+      "max": 25,
+      "bonus": 10
+    },
+    "装填": {
+      "base": 6,
+      "max": 15,
+      "bonus": 5
+    }
+  },
+  "key": "augment_14060",
+  "notes": [
+    "改装可额外增加炮击 10。",
+    "改装可额外增加装填 5。"
+  ],
+  "stats": {
+    "base": {
+      "炮击": 13,
+      "装填": 6
+    },
+    "max": {
+      "炮击": 25,
+      "装填": 15
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "轻巡"
+  ],
+  "eligible_ships": [
+    "谢菲尔德"
+  ],
+  "retrofit_only_ships": []
+}

@@ -1,0 +1,879 @@
+{
+  "sources": {
+    "directory": "https://azurlane.mrlar.dev/db/skins",
+    "ship_metadata": "https://azurlane.mrlar.dev/db/static/json/ships.json",
+    "skin_metadata": "https://azurlane.mrlar.dev/db/static/json/skins.json"
+  },
+  "audit_date": "2026-12-26",
+  "counts": {
+    "standard_ships": 114,
+    "existing_local_skins": 435,
+    "missing_configured_files": 0,
+    "research_ships": 35,
+    "missing_default_pairs": 35,
+    "listed_skin_ids": 87,
+    "named_skins": 84
+  },
+  "notes": [
+    "本目录只记录游戏内缺少本地默认素材的舰娘，未下载第三方图片。",
+    "站点的换装编号与原生舰娘编号含义不同。只按站点舰船与换装表交叉索引，未取得名称的换装仅保留编号。",
+    "local_avatar 与 local_portrait 是各自独立的用户自备图片路径。放入有使用权的 WebP 后重启客户端。缺失时使用舰锚占位图。"
+  ],
+  "ships": [
+    {
+      "eral_id": "research_001",
+      "name": "海王星",
+      "wiki_catalog_id": "Plan001",
+      "site_id": 20001,
+      "group_id": 29901,
+      "directory_url": "https://azurlane.mrlar.dev/db/ships/id/20001",
+      "local_avatar": "frontend/assets/avatars/海王星/research_001_default.webp",
+      "local_portrait": "frontend/assets/portraits/海王星/research_001_default.webp",
+      "skins": [
+        {
+          "id": 299011,
+          "name": "Princess of the Reindeers",
+          "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20001?skin=299011"
+        },
+        {
+          "id": 299012,
+          "name": "Nereid's Invitation",
+          "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20001?skin=299012"
+        },
+        {
+          "id": 299013,
+          "name": "Officer Bunneptune Is on the Case!",
+          "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20001?skin=299013"
+        }
+      ]
+    },
+    {
+      "eral_id": "research_002",
+      "name": "君主",
+      "wiki_catalog_id": "Plan002",
+      "site_id": 20002,
+      "group_id": 29902,
+      "directory_url": "https://azurlane.mrlar.dev/db/ships/id/20002",
+      "local_avatar": "frontend/assets/avatars/君主/research_002_default.webp",
+      "local_portrait": "frontend/assets/portraits/君主/research_002_default.webp",
+      "skins": [
+        {
+          "id": 299021,
+          "name": "White Warrick",
+          "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20002?skin=299021"
+        },
+        {
+          "id": 299022,
+          "name": "Black Gerard",
+          "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20002?skin=299022"
+        },
+        {
+          "id": 299023,
+          "name": "Detective Arriving on the Scene",
+          "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20002?skin=299023"
+        },
+        {
+          "id": 299024,
+          "name": "Sovereign of the Beach",
+          "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20002?skin=299024"
+        }
+      ]
+    },
+    {
+      "eral_id": "research_003",
+      "name": "伊吹",
+      "wiki_catalog_id": "Plan003",
+      "site_id": 20003,
+      "group_id": 39901,
+      "directory_url": "https://azurlane.mrlar.dev/db/ships/id/20003",
+      "local_avatar": "frontend/assets/avatars/伊吹/research_003_default.webp",
+      "local_portrait": "frontend/assets/portraits/伊吹/research_003_default.webp",
+      "skins": [
+        {
+          "id": 399011,
+          "name": "Winter Sylph's Reverie",
+          "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20003?skin=399011"
+        },
+        {
+          "id": 399012,
+          "name": "Snow on the Wind",
+          "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20003?skin=399012"
+        },
+        {
+          "id": 399013,
+          "name": "Arrival of Spring",
+          "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20003?skin=399013"
+        },
+        {
+          "id": 399014,
+          "name": "Tranquil Sunya",
+          "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20003?skin=399014"
+        },
+        {
+          "id": 399015,
+          "name": "Traces of Summery Love",
+          "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20003?skin=399015"
+        }
+      ]
+    },
+    {
+      "eral_id": "research_004",
+      "name": "出云",
+      "wiki_catalog_id": "Plan004",
+      "site_id": 20004,
+      "group_id": 39902,
+      "directory_url": "https://azurlane.mrlar.dev/db/ships/id/20004",
+      "local_avatar": "frontend/assets/avatars/出云/research_004_default.webp",
+      "local_portrait": "frontend/assets/portraits/出云/research_004_default.webp",
+      "skins": [
+        {
+          "id": 399021,
+          "name": "Izumo's Thousand Cherry Trees",
+          "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20004?skin=399021"
+        },
+        {
+          "id": 399022,
+          "name": "Tail-Stirred Cocktail",
+          "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20004?skin=399022"
+        }
+      ]
+    },
+    {
+      "eral_id": "research_005",
+      "name": "罗恩",
+      "wiki_catalog_id": "Plan005",
+      "site_id": 20005,
+      "group_id": 49901,
+      "directory_url": "https://azurlane.mrlar.dev/db/ships/id/20005",
+      "local_avatar": "frontend/assets/avatars/罗恩/research_005_default.webp",
+      "local_portrait": "frontend/assets/portraits/罗恩/research_005_default.webp",
+      "skins": [
+        {
+          "id": 499011,
+          "name": "Dark Red Grin",
+          "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20005?skin=499011"
+        },
+        {
+          "id": 499012,
+          "name": "Viridescent Lullaby",
+          "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20005?skin=499012"
+        },
+        {
+          "id": 499013,
+          "name": "Enticement in the Indigo Darkness",
+          "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20005?skin=499013"
+        },
+        {
+          "id": 499018,
+          "name": "The Abyssal Embrace",
+          "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20005?skin=499018"
+        }
+      ]
+    },
+    {
+      "eral_id": "research_007",
+      "name": "西雅图",
+      "wiki_catalog_id": "Plan007",
+      "site_id": 20007,
+      "group_id": 19901,
+      "directory_url": "https://azurlane.mrlar.dev/db/ships/id/20007",
+      "local_avatar": "frontend/assets/avatars/西雅图/research_007_default.webp",
+      "local_portrait": "frontend/assets/portraits/西雅图/research_007_default.webp",
+      "skins": [
+        {
+          "id": 199011,
+          "name": "Gorgeous Party",
+          "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20007?skin=199011"
+        },
+        {
+          "id": 199012,
+          "name": "Christmas Party Prep!",
+          "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20007?skin=199012"
+        },
+        {
+          "id": 199013,
+          "name": "Sunfish Spell!",
+          "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20007?skin=199013"
+        }
+      ]
+    },
+    {
+      "eral_id": "research_008",
+      "name": "佐治亚",
+      "wiki_catalog_id": "Plan008",
+      "site_id": 20008,
+      "group_id": 19902,
+      "directory_url": "https://azurlane.mrlar.dev/db/ships/id/20008",
+      "local_avatar": "frontend/assets/avatars/佐治亚/research_008_default.webp",
+      "local_portrait": "frontend/assets/portraits/佐治亚/research_008_default.webp",
+      "skins": [
+        {
+          "id": 199021,
+          "name": "South Town Pearl",
+          "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20008?skin=199021"
+        },
+        {
+          "id": 199022,
+          "name": "Lanier Swan",
+          "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20008?skin=199022"
+        },
+        {
+          "id": 199023,
+          "name": "Exalted Vibrance",
+          "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20008?skin=199023"
+        }
+      ]
+    },
+    {
+      "eral_id": "research_009",
+      "name": "北风",
+      "wiki_catalog_id": "Plan009",
+      "site_id": 20009,
+      "group_id": 39903,
+      "directory_url": "https://azurlane.mrlar.dev/db/ships/id/20009",
+      "local_avatar": "frontend/assets/avatars/北风/research_009_default.webp",
+      "local_portrait": "frontend/assets/portraits/北风/research_009_default.webp",
+      "skins": [
+        {
+          "id": 399031,
+          "name": "Celebration Conquest!",
+          "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20009?skin=399031"
+        },
+        {
+          "id": 399033,
+          "name": "Night of Doves and Magic",
+          "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20009?skin=399033"
+        }
+      ]
+    },
+    {
+      "eral_id": "research_010",
+      "name": "吾妻",
+      "wiki_catalog_id": "Plan010",
+      "site_id": 20010,
+      "group_id": 39904,
+      "directory_url": "https://azurlane.mrlar.dev/db/ships/id/20010",
+      "local_avatar": "frontend/assets/avatars/吾妻/research_010_default.webp",
+      "local_portrait": "frontend/assets/portraits/吾妻/research_010_default.webp",
+      "skins": [
+        {
+          "id": 399041,
+          "name": "Soft Voice of Spring",
+          "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20010?skin=399041"
+        },
+        {
+          "id": 399042,
+          "name": "Career Counseling for the Groom",
+          "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20010?skin=399042"
+        },
+        {
+          "id": 399048,
+          "name": "Lily-White Longing",
+          "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20010?skin=399048"
+        }
+      ]
+    },
+    {
+      "eral_id": "research_011",
+      "name": "腓特烈大帝",
+      "wiki_catalog_id": "Plan011",
+      "site_id": 20011,
+      "group_id": 49902,
+      "directory_url": "https://azurlane.mrlar.dev/db/ships/id/20011",
+      "local_avatar": "frontend/assets/avatars/腓特烈大帝/research_011_default.webp",
+      "local_portrait": "frontend/assets/portraits/腓特烈大帝/research_011_default.webp",
+      "skins": [
+        {
+          "id": 499021,
+          "name": "Dark Raiments of Gagaku",
+          "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20011?skin=499021"
+        },
+        {
+          "id": 499022,
+          "name": "One Summer Night's Intimacy",
+          "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20011?skin=499022"
+        },
+        {
+          "id": 499023,
+          "name": "Boudoir's Lingering Flame (L2D Form)",
+          "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20011?skin=499023"
+        },
+        {
+          "id": 499024,
+          "name": "Boudoir's Lingering Flame (Dynamic Form)",
+          "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20011?skin=499024"
+        },
+        {
+          "id": 499028,
+          "name": "Zeremonie of the Cradle",
+          "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20011?skin=499028"
+        }
+      ]
+    },
+    {
+      "eral_id": "research_013",
+      "name": "柴郡",
+      "wiki_catalog_id": "Plan013",
+      "site_id": 20013,
+      "group_id": 29903,
+      "directory_url": "https://azurlane.mrlar.dev/db/ships/id/20013",
+      "local_avatar": "frontend/assets/avatars/柴郡/research_013_default.webp",
+      "local_portrait": "frontend/assets/portraits/柴郡/research_013_default.webp",
+      "skins": [
+        {
+          "id": 299031,
+          "name": "Summery Date!",
+          "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20013?skin=299031"
+        },
+        {
+          "id": 299032,
+          "name": "Cait Sith Crooner",
+          "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20013?skin=299032"
+        },
+        {
+          "id": 299033,
+          "name": "The Cat and the White Steed",
+          "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20013?skin=299033"
+        },
+        {
+          "id": 299034,
+          "name": "The Cat in the Magic Hat",
+          "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20013?skin=299034"
+        },
+        {
+          "id": 299035,
+          "name": "Cheshire Cat's Fairytale Maze",
+          "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20013?skin=299035"
+        },
+        {
+          "id": 299038,
+          "name": "White Seaside Melody",
+          "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20013?skin=299038"
+        }
+      ]
+    },
+    {
+      "eral_id": "research_014",
+      "name": "德雷克",
+      "wiki_catalog_id": "Plan014",
+      "site_id": 20014,
+      "group_id": 29904,
+      "directory_url": "https://azurlane.mrlar.dev/db/ships/id/20014",
+      "local_avatar": "frontend/assets/avatars/德雷克/research_014_default.webp",
+      "local_portrait": "frontend/assets/portraits/德雷克/research_014_default.webp",
+      "skins": [
+        {
+          "id": 299041,
+          "name": "The Golden Hind's Respite",
+          "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20014?skin=299041"
+        }
+      ]
+    },
+    {
+      "eral_id": "research_015",
+      "name": "美因茨",
+      "wiki_catalog_id": "Plan015",
+      "site_id": 20015,
+      "group_id": 49903,
+      "directory_url": "https://azurlane.mrlar.dev/db/ships/id/20015",
+      "local_avatar": "frontend/assets/avatars/美因茨/research_015_default.webp",
+      "local_portrait": "frontend/assets/portraits/美因茨/research_015_default.webp",
+      "skins": [
+        {
+          "id": 499032,
+          "name": "The Silkiest Brew",
+          "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20015?skin=499032"
+        },
+        {
+          "id": 499033,
+          "name": "A Blend of Serenity",
+          "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20015?skin=499033"
+        }
+      ]
+    },
+    {
+      "eral_id": "research_016",
+      "name": "奥丁",
+      "wiki_catalog_id": "Plan016",
+      "site_id": 20016,
+      "group_id": 49904,
+      "directory_url": "https://azurlane.mrlar.dev/db/ships/id/20016",
+      "local_avatar": "frontend/assets/avatars/奥丁/research_016_default.webp",
+      "local_portrait": "frontend/assets/portraits/奥丁/research_016_default.webp",
+      "skins": [
+        {
+          "id": 499041,
+          "name": "Black Strokes upon Blank Snow",
+          "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20016?skin=499041"
+        }
+      ]
+    },
+    {
+      "eral_id": "research_018",
+      "name": "安克雷奇",
+      "wiki_catalog_id": "Plan018",
+      "site_id": 20018,
+      "group_id": 19903,
+      "directory_url": "https://azurlane.mrlar.dev/db/ships/id/20018",
+      "local_avatar": "frontend/assets/avatars/安克雷奇/research_018_default.webp",
+      "local_portrait": "frontend/assets/portraits/安克雷奇/research_018_default.webp",
+      "skins": [
+        {
+          "id": 199031,
+          "name": "Dolphins and Swim Lessons",
+          "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20018?skin=199031"
+        },
+        {
+          "id": 199032,
+          "name": "Moonlit Boat Ride",
+          "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20018?skin=199032"
+        },
+        {
+          "id": 199033,
+          "name": "Sweet Evening Milk",
+          "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20018?skin=199033"
+        },
+        {
+          "id": 199038,
+          "name": "Oath of Sunsets and Fireworks",
+          "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20018?skin=199038"
+        }
+      ]
+    },
+    {
+      "eral_id": "research_019",
+      "name": "白龙",
+      "wiki_catalog_id": "Plan019",
+      "site_id": 20019,
+      "group_id": 39905,
+      "directory_url": "https://azurlane.mrlar.dev/db/ships/id/20019",
+      "local_avatar": "frontend/assets/avatars/白龙/research_019_default.webp",
+      "local_portrait": "frontend/assets/portraits/白龙/research_019_default.webp",
+      "skins": [
+        {
+          "id": 399051,
+          "name": "Slice, Dice, and Serve",
+          "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20019?skin=399051"
+        },
+        {
+          "id": 399052,
+          "name": "Flash of Silk and Strings",
+          "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20019?skin=399052"
+        },
+        {
+          "id": 399053,
+          "name": "Folded Over a Thousand Times",
+          "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20019?skin=399053"
+        },
+        {
+          "id": 399054,
+          "name": "Four Fine Layers",
+          "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20019?skin=399054"
+        }
+      ]
+    },
+    {
+      "eral_id": "research_020",
+      "name": "埃吉尔",
+      "wiki_catalog_id": "Plan020",
+      "site_id": 20020,
+      "group_id": 49905,
+      "directory_url": "https://azurlane.mrlar.dev/db/ships/id/20020",
+      "local_avatar": "frontend/assets/avatars/埃吉尔/research_020_default.webp",
+      "local_portrait": "frontend/assets/portraits/埃吉尔/research_020_default.webp",
+      "skins": [
+        {
+          "id": 499051,
+          "name": "Iron Blood's Dragon Maid",
+          "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20020?skin=499051"
+        },
+        {
+          "id": 499052,
+          "name": "Golden Dragon Among Auspicious Clouds",
+          "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20020?skin=499052"
+        },
+        {
+          "id": 499053,
+          "name": "One-on-One Leisure Time",
+          "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20020?skin=499053"
+        }
+      ]
+    },
+    {
+      "eral_id": "research_021",
+      "name": "奥古斯特·冯·帕塞瓦尔",
+      "wiki_catalog_id": "Plan021",
+      "site_id": 20021,
+      "group_id": 49906,
+      "directory_url": "https://azurlane.mrlar.dev/db/ships/id/20021",
+      "local_avatar": "frontend/assets/avatars/奥古斯特·冯·帕塞瓦尔/research_021_default.webp",
+      "local_portrait": "frontend/assets/portraits/奥古斯特·冯·帕塞瓦尔/research_021_default.webp",
+      "skins": [
+        {
+          "id": 499061,
+          "name": "The Conquered Unhulde",
+          "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20021?skin=499061"
+        },
+        {
+          "id": 499062,
+          "name": "The Unhulde's Midday Respite",
+          "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20021?skin=499062"
+        },
+        {
+          "id": 499063,
+          "name": "Night Rendezvous with the Unhulde",
+          "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20021?skin=499063"
+        }
+      ]
+    },
+    {
+      "eral_id": "research_023",
+      "name": "普利茅斯",
+      "wiki_catalog_id": "Plan023",
+      "site_id": 20023,
+      "group_id": 29905,
+      "directory_url": "https://azurlane.mrlar.dev/db/ships/id/20023",
+      "local_avatar": "frontend/assets/avatars/普利茅斯/research_023_default.webp",
+      "local_portrait": "frontend/assets/portraits/普利茅斯/research_023_default.webp",
+      "skins": [
+        {
+          "id": 299051,
+          "name": "Heart-Throbbing Refreshment",
+          "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20023?skin=299051"
+        },
+        {
+          "id": 299052,
+          "name": "An Angelic Physical",
+          "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20023?skin=299052"
+        }
+      ]
+    },
+    {
+      "eral_id": "research_024",
+      "name": "鲁普雷希特亲王",
+      "wiki_catalog_id": "Plan024",
+      "site_id": 20024,
+      "group_id": 49907,
+      "directory_url": "https://azurlane.mrlar.dev/db/ships/id/20024",
+      "local_avatar": "frontend/assets/avatars/鲁普雷希特亲王/research_024_default.webp",
+      "local_portrait": "frontend/assets/portraits/鲁普雷希特亲王/research_024_default.webp",
+      "skins": [
+        {
+          "id": 499071,
+          "name": "The Gate Dragon's Advent",
+          "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20024?skin=499071"
+        },
+        {
+          "id": 499072,
+          "name": "Midnight Pearl",
+          "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20024?skin=499072"
+        }
+      ]
+    },
+    {
+      "eral_id": "research_025",
+      "name": "哈尔滨",
+      "wiki_catalog_id": "Plan025",
+      "site_id": 20025,
+      "group_id": 59901,
+      "directory_url": "https://azurlane.mrlar.dev/db/ships/id/20025",
+      "local_avatar": "frontend/assets/avatars/哈尔滨/research_025_default.webp",
+      "local_portrait": "frontend/assets/portraits/哈尔滨/research_025_default.webp",
+      "skins": [
+        {
+          "id": 599011,
+          "name": "Union Between Sea and Sky",
+          "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20025?skin=599011"
+        },
+        {
+          "id": 599012,
+          "name": "Set Sail for Summer Treasure",
+          "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20025?skin=599012"
+        },
+        {
+          "id": 599018,
+          "name": "Red Paeonia",
+          "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20025?skin=599018"
+        }
+      ]
+    },
+    {
+      "eral_id": "research_026",
+      "name": "契卡洛夫",
+      "wiki_catalog_id": "Plan026",
+      "site_id": 20026,
+      "group_id": 79901,
+      "directory_url": "https://azurlane.mrlar.dev/db/ships/id/20026",
+      "local_avatar": "frontend/assets/avatars/契卡洛夫/research_026_default.webp",
+      "local_portrait": "frontend/assets/portraits/契卡洛夫/research_026_default.webp",
+      "skins": [
+        {
+          "id": 799011,
+          "name": "Seaside Sunset",
+          "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20026?skin=799011"
+        }
+      ]
+    },
+    {
+      "eral_id": "research_028",
+      "name": "奇尔沙治",
+      "wiki_catalog_id": "Plan028",
+      "site_id": 20028,
+      "group_id": 19904,
+      "directory_url": "https://azurlane.mrlar.dev/db/ships/id/20028",
+      "local_avatar": "frontend/assets/avatars/奇尔沙治/research_028_default.webp",
+      "local_portrait": "frontend/assets/portraits/奇尔沙治/research_028_default.webp",
+      "skins": [
+        {
+          "id": 199041,
+          "name": "All-Night Charge",
+          "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20028?skin=199041"
+        },
+        {
+          "id": 199042,
+          "name": "Springtime Monitoring",
+          "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20028?skin=199042"
+        },
+        {
+          "id": 199048,
+          "name": "Code: OATH",
+          "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20028?skin=199048"
+        }
+      ]
+    },
+    {
+      "eral_id": "research_029",
+      "name": "四万十",
+      "wiki_catalog_id": "Plan029",
+      "site_id": 20029,
+      "group_id": 39906,
+      "directory_url": "https://azurlane.mrlar.dev/db/ships/id/20029",
+      "local_avatar": "frontend/assets/avatars/四万十/research_029_default.webp",
+      "local_portrait": "frontend/assets/portraits/四万十/research_029_default.webp",
+      "skins": [
+        {
+          "id": 399061,
+          "name": "The Comfy Dragon God",
+          "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20029?skin=399061"
+        },
+        {
+          "id": 399062,
+          "name": "The Relaxing Dragon God (L2D Form)",
+          "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20029?skin=399062"
+        },
+        {
+          "id": 399063,
+          "name": "The Relaxing Dragon God (Dynamic Form)",
+          "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20029?skin=399063"
+        }
+      ]
+    },
+    {
+      "eral_id": "research_030",
+      "name": "菲利克斯·舒尔茨",
+      "wiki_catalog_id": "Plan030",
+      "site_id": 20030,
+      "group_id": 49908,
+      "directory_url": "https://azurlane.mrlar.dev/db/ships/id/20030",
+      "local_avatar": "frontend/assets/avatars/菲利克斯·舒尔茨/research_030_default.webp",
+      "local_portrait": "frontend/assets/portraits/菲利克斯·舒尔茨/research_030_default.webp",
+      "skins": [
+        {
+          "id": 499081,
+          "name": "Sweet, Sleepy \"Revenge\"",
+          "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20030?skin=499081"
+        }
+      ]
+    },
+    {
+      "eral_id": "research_031",
+      "name": "兴登堡",
+      "wiki_catalog_id": "Plan031",
+      "site_id": 20031,
+      "group_id": 49909,
+      "directory_url": "https://azurlane.mrlar.dev/db/ships/id/20031",
+      "local_avatar": "frontend/assets/avatars/兴登堡/research_031_default.webp",
+      "local_portrait": "frontend/assets/portraits/兴登堡/research_031_default.webp",
+      "skins": [
+        {
+          "id": 499091,
+          "name": "Delirious Duel",
+          "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20031?skin=499091"
+        },
+        {
+          "id": 499092,
+          "name": "Dancer of the Deep Chamber",
+          "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20031?skin=499092"
+        }
+      ]
+    },
+    {
+      "eral_id": "research_033",
+      "name": "哈尔福德",
+      "wiki_catalog_id": "Plan033",
+      "site_id": 20033,
+      "group_id": 19905,
+      "directory_url": "https://azurlane.mrlar.dev/db/ships/id/20033",
+      "local_avatar": "frontend/assets/avatars/哈尔福德/research_033_default.webp",
+      "local_portrait": "frontend/assets/portraits/哈尔福德/research_033_default.webp",
+      "skins": [
+        {
+          "id": 199051,
+          "name": "A Special Day with the Bunny Lord",
+          "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20033?skin=199051"
+        }
+      ]
+    },
+    {
+      "eral_id": "research_034",
+      "name": "大山",
+      "wiki_catalog_id": "Plan034",
+      "site_id": 20034,
+      "group_id": 39907,
+      "directory_url": "https://azurlane.mrlar.dev/db/ships/id/20034",
+      "local_avatar": "frontend/assets/avatars/大山/research_034_default.webp",
+      "local_portrait": "frontend/assets/portraits/大山/research_034_default.webp",
+      "skins": [
+        {
+          "id": 399071,
+          "name": "Bunny Priestess in Prayer",
+          "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20034?skin=399071"
+        },
+        {
+          "id": 399072,
+          "name": "Angel in the Devil's Mirror?",
+          "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20034?skin=399072"
+        }
+      ]
+    },
+    {
+      "eral_id": "research_036",
+      "name": "纳希莫夫海军上将",
+      "wiki_catalog_id": "Plan036",
+      "site_id": 20036,
+      "group_id": 79902,
+      "directory_url": "https://azurlane.mrlar.dev/db/ships/id/20036",
+      "local_avatar": "frontend/assets/avatars/纳希莫夫海军上将/research_036_default.webp",
+      "local_portrait": "frontend/assets/portraits/纳希莫夫海军上将/research_036_default.webp",
+      "skins": [
+        {
+          "id": 799021,
+          "name": "First Time in the Limelight",
+          "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20036?skin=799021"
+        },
+        {
+          "id": 799022,
+          "name": "A Fresh, Green Day",
+          "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20036?skin=799022"
+        },
+        {
+          "id": 799023,
+          "name": "Cheerleading Mechanic?",
+          "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20036?skin=799023"
+        }
+      ]
+    },
+    {
+      "eral_id": "research_038",
+      "name": "堪萨斯",
+      "wiki_catalog_id": "Plan038",
+      "site_id": 20038,
+      "group_id": 19906,
+      "directory_url": "https://azurlane.mrlar.dev/db/ships/id/20038",
+      "local_avatar": "frontend/assets/avatars/堪萨斯/research_038_default.webp",
+      "local_portrait": "frontend/assets/portraits/堪萨斯/research_038_default.webp",
+      "skins": [
+        {
+          "id": 199061,
+          "name": "Late-Night Leisure",
+          "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20038?skin=199061"
+        }
+      ]
+    },
+    {
+      "eral_id": "research_039",
+      "name": "梅克伦堡",
+      "wiki_catalog_id": "Plan039",
+      "site_id": 20039,
+      "group_id": 49910,
+      "directory_url": "https://azurlane.mrlar.dev/db/ships/id/20039",
+      "local_avatar": "frontend/assets/avatars/梅克伦堡/research_039_default.webp",
+      "local_portrait": "frontend/assets/portraits/梅克伦堡/research_039_default.webp",
+      "skins": [
+        {
+          "id": 499101,
+          "name": "Branding Witchcraft",
+          "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20039?skin=499101"
+        }
+      ]
+    },
+    {
+      "eral_id": "research_041",
+      "name": "迪米特里·顿斯科伊",
+      "wiki_catalog_id": "Plan041",
+      "site_id": 20041,
+      "group_id": 79903,
+      "directory_url": "https://azurlane.mrlar.dev/db/ships/id/20041",
+      "local_avatar": "frontend/assets/avatars/迪米特里·顿斯科伊/research_041_default.webp",
+      "local_portrait": "frontend/assets/portraits/迪米特里·顿斯科伊/research_041_default.webp",
+      "skins": [
+        {
+          "id": 799031,
+          "name": "Bedside Bunny",
+          "catalog_url": "https://azurlane.mrlar.dev/db/ships/id/20041?skin=799031"
+        }
+      ]
+    },
+    {
+      "eral_id": "research_043",
+      "name": "邓肯",
+      "wiki_catalog_id": "Plan043",
+      "site_id": 20043,
+      "group_id": 29906,
+      "directory_url": "https://azurlane.mrlar.dev/db/ships/id/20043",
+      "local_avatar": "frontend/assets/avatars/邓肯/research_043_default.webp",
+      "local_portrait": "frontend/assets/portraits/邓肯/research_043_default.webp",
+      "skins": [
+        {
+          "id": 299061,
+          "name": null,
+          "catalog_url": null
+        }
+      ]
+    },
+    {
+      "eral_id": "research_044",
+      "name": "高梁",
+      "wiki_catalog_id": "Plan044",
+      "site_id": 20044,
+      "group_id": 39908,
+      "directory_url": "https://azurlane.mrlar.dev/db/ships/id/20044",
+      "local_avatar": "frontend/assets/avatars/高梁/research_044_default.webp",
+      "local_portrait": "frontend/assets/portraits/高梁/research_044_default.webp",
+      "skins": [
+        {
+          "id": 399081,
+          "name": null,
+          "catalog_url": null
+        }
+      ]
+    },
+    {
+      "eral_id": "research_045",
+      "name": "马克斯·殷麦曼",
+      "wiki_catalog_id": "Plan045",
+      "site_id": 20045,
+      "group_id": 49911,
+      "directory_url": "https://azurlane.mrlar.dev/db/ships/id/20045",
+      "local_avatar": "frontend/assets/avatars/马克斯·殷麦曼/research_045_default.webp",
+      "local_portrait": "frontend/assets/portraits/马克斯·殷麦曼/research_045_default.webp",
+      "skins": [
+        {
+          "id": 499111,
+          "name": null,
+          "catalog_url": null
+        }
+      ]
+    }
+  ]
+}

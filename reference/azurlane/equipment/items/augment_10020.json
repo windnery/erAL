@@ -1,0 +1,61 @@
+{
+  "kind": "augment",
+  "id": 10020,
+  "group_id": 10020,
+  "name": "波涛与优雅的午后",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "波涛与优雅的午后T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E6%B3%A2%E6%B6%9B%E4%B8%8E%E4%BC%98%E9%9B%85%E7%9A%84%E5%8D%88%E5%90%8ET0",
+  "in_catalog": true,
+  "ship_types": [
+    "轻巡"
+  ],
+  "exclusive_ship": "贝尔法斯特",
+  "wiki_id": "10020",
+  "augment_stats": {
+    "炮击": {
+      "base": 11,
+      "max": 22,
+      "bonus": 10
+    },
+    "装填": {
+      "base": 8,
+      "max": 15,
+      "bonus": 5
+    }
+  },
+  "key": "augment_10020",
+  "notes": [
+    "改装可额外增加炮击 10。",
+    "改装可额外增加装填 5。"
+  ],
+  "stats": {
+    "base": {
+      "炮击": 11,
+      "装填": 8
+    },
+    "max": {
+      "炮击": 22,
+      "装填": 15
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "轻巡"
+  ],
+  "eligible_ships": [
+    "贝尔法斯特"
+  ],
+  "retrofit_only_ships": []
+}

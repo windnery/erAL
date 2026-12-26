@@ -1,0 +1,61 @@
+{
+  "kind": "augment",
+  "id": 10080,
+  "group_id": 10080,
+  "name": "探测平衡装置",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "探测平衡装置T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E6%8E%A2%E6%B5%8B%E5%B9%B3%E8%A1%A1%E8%A3%85%E7%BD%AET0",
+  "in_catalog": true,
+  "ship_types": [
+    "潜艇"
+  ],
+  "exclusive_ship": "伊58",
+  "wiki_id": "10080",
+  "augment_stats": {
+    "雷击": {
+      "base": 11,
+      "max": 22,
+      "bonus": 10
+    },
+    "装填": {
+      "base": 2,
+      "max": 7,
+      "bonus": 5
+    }
+  },
+  "key": "augment_10080",
+  "notes": [
+    "改装可额外增加雷击 10。",
+    "改装可额外增加装填 5。"
+  ],
+  "stats": {
+    "base": {
+      "雷击": 11,
+      "装填": 2
+    },
+    "max": {
+      "雷击": 22,
+      "装填": 7
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "潜艇"
+  ],
+  "eligible_ships": [
+    "伊58"
+  ],
+  "retrofit_only_ships": []
+}

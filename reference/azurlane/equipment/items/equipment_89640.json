@@ -1,0 +1,93 @@
+{
+  "kind": "equipment",
+  "id": 89640,
+  "group_id": 89640,
+  "name": "帝王蟹（附带小票）",
+  "tech": 0,
+  "aliases": [],
+  "category": "货物",
+  "type_id": 18,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 5,
+  "faction": "SSSS",
+  "nationality": 108,
+  "wiki_title": "帝王蟹（附带小票）T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E5%B8%9D%E7%8E%8B%E8%9F%B9%EF%BC%88%E9%99%84%E5%B8%A6%E5%B0%8F%E7%A5%A8%EF%BC%89T0",
+  "in_catalog": true,
+  "ship_types": [
+    "运输"
+  ],
+  "exclusive_ship": null,
+  "wiki_id": "89640",
+  "key": "equipment_89640",
+  "notes": [],
+  "stats": {
+    "base": {
+      "耐久": 450
+    },
+    "max": {
+      "耐久": 840
+    },
+    "max_level": 13
+  },
+  "forbidden_type_ids": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    17,
+    18,
+    20,
+    21,
+    22,
+    23,
+    24
+  ],
+  "main_type_ids": [
+    19
+  ],
+  "secondary_type_ids": [
+    19
+  ],
+  "weapon": null,
+  "forbidden_ship_types": [
+    "驱逐",
+    "轻巡",
+    "重巡",
+    "战巡",
+    "战列",
+    "轻航",
+    "航母",
+    "潜艇",
+    "航战",
+    "维修",
+    "重炮",
+    "潜母",
+    "超巡",
+    "导驱先锋",
+    "导驱主力",
+    "风帆S",
+    "风帆V",
+    "风帆M"
+  ],
+  "wiki_ship_types": [
+    "运输"
+  ],
+  "eligible_ships": [
+    "樫野",
+    "定安",
+    "秋月律子",
+    "公主"
+  ],
+  "retrofit_only_ships": []
+}

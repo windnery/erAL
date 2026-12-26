@@ -1,0 +1,58 @@
+{
+  "kind": "augment",
+  "id": 14860,
+  "group_id": 14860,
+  "name": "飓风骑士",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "飓风骑士T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E9%A3%93%E9%A3%8E%E9%AA%91%E5%A3%ABT0",
+  "in_catalog": true,
+  "ship_types": [
+    "轻巡"
+  ],
+  "exclusive_ship": "八舞耶倶矢·八舞夕弦",
+  "wiki_id": "14860",
+  "augment_stats": {
+    "炮击": {
+      "base": 25,
+      "max": 35,
+      "bonus": 0
+    },
+    "命中": {
+      "base": 5,
+      "max": 15,
+      "bonus": 0
+    }
+  },
+  "key": "augment_14860",
+  "notes": [],
+  "stats": {
+    "base": {
+      "炮击": 25,
+      "命中": 5
+    },
+    "max": {
+      "炮击": 35,
+      "命中": 15
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "轻巡"
+  ],
+  "eligible_ships": [
+    "八舞耶倶矢·八舞夕弦"
+  ],
+  "retrofit_only_ships": []
+}

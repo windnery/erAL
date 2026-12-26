@@ -1,0 +1,61 @@
+{
+  "kind": "augment",
+  "id": 14620,
+  "group_id": 14620,
+  "name": "暗夜蔷薇",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "暗夜蔷薇T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E6%9A%97%E5%A4%9C%E8%94%B7%E8%96%87T0",
+  "in_catalog": true,
+  "ship_types": [
+    "风帆M"
+  ],
+  "exclusive_ship": "安妮女王复仇号",
+  "wiki_id": "14620",
+  "augment_stats": {
+    "炮击": {
+      "base": 13,
+      "max": 25,
+      "bonus": 10
+    },
+    "命中": {
+      "base": 1,
+      "max": 10,
+      "bonus": 5
+    }
+  },
+  "key": "augment_14620",
+  "notes": [
+    "改装可额外增加炮击 10。",
+    "改装可额外增加命中 5。"
+  ],
+  "stats": {
+    "base": {
+      "炮击": 13,
+      "命中": 1
+    },
+    "max": {
+      "炮击": 25,
+      "命中": 10
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "风帆M"
+  ],
+  "eligible_ships": [
+    "安妮女王复仇号"
+  ],
+  "retrofit_only_ships": []
+}

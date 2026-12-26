@@ -1,0 +1,58 @@
+{
+  "kind": "augment",
+  "id": 10380,
+  "group_id": 10380,
+  "name": "暗夜星矢",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "暗夜星矢T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E6%9A%97%E5%A4%9C%E6%98%9F%E7%9F%A2T0",
+  "in_catalog": true,
+  "ship_types": [
+    "轻航"
+  ],
+  "exclusive_ship": "科洛蒂娅·巴兰茨",
+  "wiki_id": "10380",
+  "augment_stats": {
+    "航空": {
+      "base": 32,
+      "max": 40,
+      "bonus": 0
+    },
+    "装填": {
+      "base": 9,
+      "max": 15,
+      "bonus": 0
+    }
+  },
+  "key": "augment_10380",
+  "notes": [],
+  "stats": {
+    "base": {
+      "航空": 32,
+      "装填": 9
+    },
+    "max": {
+      "航空": 40,
+      "装填": 15
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "轻航"
+  ],
+  "eligible_ships": [
+    "科洛蒂娅·巴兰茨"
+  ],
+  "retrofit_only_ships": []
+}

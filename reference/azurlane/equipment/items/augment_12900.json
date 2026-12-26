@@ -1,0 +1,61 @@
+{
+  "kind": "augment",
+  "id": 12900,
+  "group_id": 12900,
+  "name": "值得夸赞的武器",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "值得夸赞的武器T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E5%80%BC%E5%BE%97%E5%A4%B8%E8%B5%9E%E7%9A%84%E6%AD%A6%E5%99%A8T0",
+  "in_catalog": true,
+  "ship_types": [
+    "潜艇"
+  ],
+  "exclusive_ship": "伊19",
+  "wiki_id": "12900",
+  "augment_stats": {
+    "雷击": {
+      "base": 15,
+      "max": 25,
+      "bonus": 10
+    },
+    "命中": {
+      "base": 1,
+      "max": 10,
+      "bonus": 5
+    }
+  },
+  "key": "augment_12900",
+  "notes": [
+    "改装可额外增加雷击 10。",
+    "改装可额外增加命中 5。"
+  ],
+  "stats": {
+    "base": {
+      "雷击": 15,
+      "命中": 1
+    },
+    "max": {
+      "雷击": 25,
+      "命中": 10
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "潜艇"
+  ],
+  "eligible_ships": [
+    "伊19"
+  ],
+  "retrofit_only_ships": []
+}

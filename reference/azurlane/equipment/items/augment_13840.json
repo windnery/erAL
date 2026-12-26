@@ -1,0 +1,61 @@
+{
+  "kind": "augment",
+  "id": 13840,
+  "group_id": 13840,
+  "name": "龙奇月轮",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "龙奇月轮T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E9%BE%99%E5%A5%87%E6%9C%88%E8%BD%AET0",
+  "in_catalog": true,
+  "ship_types": [
+    "重巡"
+  ],
+  "exclusive_ship": "爱宕",
+  "wiki_id": "13840",
+  "augment_stats": {
+    "机动": {
+      "base": 5,
+      "max": 15,
+      "bonus": 5
+    },
+    "炮击": {
+      "base": 15,
+      "max": 35,
+      "bonus": 10
+    }
+  },
+  "key": "augment_13840",
+  "notes": [
+    "改装可额外增加机动 5。",
+    "改装可额外增加炮击 10。"
+  ],
+  "stats": {
+    "base": {
+      "机动": 5,
+      "炮击": 15
+    },
+    "max": {
+      "机动": 15,
+      "炮击": 35
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "重巡"
+  ],
+  "eligible_ships": [
+    "爱宕"
+  ],
+  "retrofit_only_ships": []
+}

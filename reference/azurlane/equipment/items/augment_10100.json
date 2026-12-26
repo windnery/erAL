@@ -1,0 +1,61 @@
+{
+  "kind": "augment",
+  "id": 10100,
+  "group_id": 10100,
+  "name": "护教骑士战旗",
+  "tech": 0,
+  "aliases": [],
+  "category": "专属特殊兵装",
+  "type_id": 102,
+  "rarity": "超稀有",
+  "color": "金色",
+  "rarity_id": 4,
+  "faction": null,
+  "nationality": 999,
+  "wiki_title": "护教骑士战旗T0",
+  "wiki_url": "https://wiki.biligame.com/blhx/%E6%8A%A4%E6%95%99%E9%AA%91%E5%A3%AB%E6%88%98%E6%97%97T0",
+  "in_catalog": true,
+  "ship_types": [
+    "战列"
+  ],
+  "exclusive_ship": "让·巴尔",
+  "wiki_id": "10100",
+  "augment_stats": {
+    "炮击": {
+      "base": 13,
+      "max": 25,
+      "bonus": 10
+    },
+    "命中": {
+      "base": 4,
+      "max": 6,
+      "bonus": 5
+    }
+  },
+  "key": "augment_10100",
+  "notes": [
+    "改装可额外增加炮击 10。",
+    "改装可额外增加命中 5。"
+  ],
+  "stats": {
+    "base": {
+      "炮击": 13,
+      "命中": 4
+    },
+    "max": {
+      "炮击": 25,
+      "命中": 6
+    },
+    "max_level": 10
+  },
+  "weapon": null,
+  "forbidden_type_ids": [],
+  "forbidden_ship_types": [],
+  "wiki_ship_types": [
+    "战列"
+  ],
+  "eligible_ships": [
+    "让·巴尔"
+  ],
+  "retrofit_only_ships": []
+}
