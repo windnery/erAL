@@ -11,6 +11,7 @@
 import { call, getState } from '../api.js';
 import { parseColoredMessage } from './colored_text.js';
 import { renderCurrencies } from './status_bar.js';
+import { openTechBoxes } from './research.js';
 
 let shopItems = [];        // 商店在售道具列表
 let selectedItemId = null; // 当前选中的道具 id
@@ -232,6 +233,21 @@ function renderBottomBar(el) {
     totalSpan.className = 'daily-shop-total';
     totalSpan.textContent = entries.length > 0 ? `(总花费：¥${totalPrice})` : '';
     actionRow.appendChild(totalSpan);
+
+    // 礼品店与花店不展示超市的科技箱柜台。另行结算后保留当前购物车。
+    if (shopItems.some(item => !item.gift)) {
+        const boxes = document.createElement('button');
+        boxes.className = 'daily-shop-action';
+        boxes.textContent = '科技箱';
+        boxes.onclick = () => {
+            if (isBuying) return;
+            return openTechBoxes(async () => {
+                await syncPlayerMoney();
+                await loadShopItems(true);
+            }, '商店');
+        };
+        actionRow.appendChild(boxes);
+    }
 
     // 返回
     const backBtn = document.createElement('span');

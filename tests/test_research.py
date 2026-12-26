@@ -98,7 +98,9 @@ def test_inventory_and_two_step_research(world):
     assert not run(world, 'buy', 'steel_basic', count=-1)
     assert not run(world, 'buy', 'steel_basic', count=True)
     assert 'steel_basic' not in bag.get_shop_items()
-    for key, count in {'equip_11040': 1, 'steel_basic': 12, 'explosive_basic': 9, 'rubber_natural': 8}.items():
+    assert not run(world, 'buy', 'equip_11040', count=1)
+    bag.gain_items('equip_11040')
+    for key, count in {'steel_basic': 12, 'explosive_basic': 9, 'rubber_natural': 8}.items():
         assert run(world, 'buy', key, count=count)
     stock = dict(bag.items)
     cash = world.player.money
@@ -113,7 +115,7 @@ def test_inventory_and_two_step_research(world):
     assert run(world, 'buy', 'rubber_synthetic', count=15)
     assert run(world, 'craft', 'equip_11140')
     assert bag.items == {'equip_11140': 1}
-    assert world.player.money == 4000 - 100 - 30 * 3 - 48 * 6 - 450
+    assert world.player.money == 4000 - 30 * 3 - 48 * 6 - 450
     world.save_manager.save_game(1)
     bag.items.clear()
     assert world.save_manager.load_game(1) is None
@@ -125,9 +127,9 @@ def test_retrofit_preserves_identity_and_skin(world):
     ship = world.npc_manager.shipgirls['fusou']
     ship.favor = 456
     before = ship.location.copy()
-    world.player.money = 5400
+    world.player.money = 4800
     world.port_manager.cubes = 6
-    assert run(world, 'buy', 'part_fusou', count=3)
+    assert not run(world, 'buy', 'part_fusou', count=3)
     assert run(world, 'buy', 'gold_bulin', count=3)
     assert run(world, 'retrofit', 'fusou', step=1)
     assert not run(world, 'retrofit', 'fusou', step=1)
@@ -148,3 +150,68 @@ def test_retrofit_preserves_identity_and_skin(world):
     assert not world.npc_manager.shipgirls['fusou'].retrofitted
     assert world.npc_manager.shipgirls['fusou'].effective_rarity == 'R'
     assert 'fusou_retrofit' in world.skin_manager.unlocked_skins
+
+
+SPECIAL_ITEMS = {
+    'warspite': '战士的心得', 'san_diego': '闪耀的麦克风',
+    'yuudachi': '烤肉味香水', 'eldridge': '电气增幅装置',
+}
+
+
+def test_retrofit_materials_match_shop_and_preview(world):
+    lab = world.research_manager
+    state = lab.snapshot()
+    assert {v['ship']: v['name'] for v in state['items'].values() if v.get('ship')} == SPECIAL_ITEMS
+    for step in range(3):
+        lab.load({'retrofits': dict.fromkeys(RETROFITS, step)})
+        rows = {r['id']: r['refit'] for r in lab.snapshot()['members'] if r['refit']}
+        assert rows.keys() == RETROFITS.keys()
+        for key, refit in rows.items():
+            expected = {'gold_bulin': 1}
+            if key in SPECIAL_ITEMS and step == 2:
+                expected['part_' + key] = 1
+            assert refit['items'] == expected
+            assert refit.get('special_item') == SPECIAL_ITEMS.get(key)
+
+
+@pytest.mark.parametrize('key', SPECIAL_ITEMS)
+def test_special_item_only_required_for_final_retrofit(world, key):
+    world.player.money = 10000
+    world.port_manager.cubes = 15
+    assert run(world, 'buy', 'gold_bulin', count=3)
+    for step in (1, 2):
+        assert run(world, 'retrofit', key, step=step)
+    part = 'part_' + key
+    product = world.research_manager.snapshot()['items'][part]
+    assert product['ship_name'] == world.npc_manager.shipgirls[key].name
+    assert product['price'] == 200 and product['name'] == SPECIAL_ITEMS[key]
+    # 其他舰娘的专属道具不可替用，篡改预览材料也不能绕过服务端校验。
+    wrong_part = 'part_' + next(other for other in SPECIAL_ITEMS if other != key)
+    assert run(world, 'buy', wrong_part, count=1)
+    assert not run(world, 'retrofit', key, step=3, items={'gold_bulin': 1})
+    assert world.item_manager.items == {'gold_bulin': 1, wrong_part: 1}
+    assert world.player.money == 3000 and world.port_manager.cubes == 5
+    assert world.research_manager.retrofits[key] == 2
+    assert run(world, 'buy', part, count=1)
+    assert run(world, 'retrofit', key, step=3)
+    assert not run(world, 'retrofit', key, step=3)
+    assert world.item_manager.items == {wrong_part: 1}
+    assert world.player.money == 300 and world.port_manager.cubes == 0
+    assert world.research_manager.is_retrofitted(key)
+
+
+def test_legacy_retrofit_inventory_and_progress(world):
+    world.player.money = 3500
+    world.port_manager.cubes = 7
+    world.item_manager.items = {'part_warspite': 2, 'part_fusou': 3, 'gold_bulin': 2}
+    world.research_manager.load({'retrofits': {'warspite': 2, 'fusou': 2}})
+    world.save_manager.save_game(1)
+    world.item_manager.items.clear()
+    assert world.save_manager.load_game(1) is None
+    assert '旧版组件' in world.item_manager.get_state()['part_fusou']['desc']
+    assert 'part_fusou' not in world.research_manager.snapshot()['items']
+    assert world.item_manager.get_state()['part_warspite']['name'] == '战士的心得'
+    assert run(world, 'retrofit', 'warspite', step=3)
+    assert run(world, 'retrofit', 'fusou', step=3)
+    assert world.item_manager.items == {'part_warspite': 1, 'part_fusou': 3}
+    assert world.player.money == world.port_manager.cubes == 0

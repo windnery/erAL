@@ -1,10 +1,12 @@
 """用真实接口覆盖采购、研发、安装、改造、存读档和越权操作。"""
 
 from concurrent.futures import ThreadPoolExecutor
+from unittest.mock import patch
 
 import pytest
 
 from api import Api
+from game_engine.gear_boxes import BOXES, BOX_SOURCES
 from game_engine.managers.ResearchManager import RETROFITS, WORKSHOP
 from game_engine.ship_gear import GEAR
 from tools.build_ship_gear import build
@@ -44,14 +46,26 @@ def buy(api, key, count=1):
     assert execute(api, 'buy', key, count=count)['ok']
 
 
+def unbox(api, key):
+    """按原有测试需要固定抽中一件，但仍走真实箱池、购买、开箱和结算。"""
+    grade = GEAR['items'][key]['rarity']
+    box_id, box = next((k, b) for k, b in BOXES.items() if key in b['pools'].get(grade, []))
+    buy(api, box_id)
+    roll = 0 if box['rarity'] == grade else 99
+    with patch('game_engine.gear_boxes.randrange', return_value=roll), \
+            patch('game_engine.gear_boxes.choice', side_effect=lambda pool: pool[pool.index(key)]):
+        result = execute(api, 'open_box', box_id, count=1)
+    assert result['ok'] and result['drops'] == {key: 1}
+
+
 def test_gear_generated_from_wiki_and_all_slots_covered(api):
     assert build() == GEAR
     research = api.managers['research_manager']
     assert set(GEAR['ships']) == set(api.managers['world'].npc_manager.shipgirls) | set(research.projects)
     assert {key for key, ship in GEAR['ships'].items() if 'retrofit' in ship} == set(RETROFITS)
-    assert len(GEAR['ships']) == 149 and len(GEAR['items']) == 21
-    assert set(GEAR['items']) == set(WORKSHOP['gear_prices']) | set(WORKSHOP['recipes'])
-    assert len({item['type_id'] for item in GEAR['items'].values()}) == 16
+    assert len(GEAR['ships']) == 149 and len(GEAR['items']) > 21
+    assert set(GEAR['items']) == set(BOX_SOURCES) | set(WORKSHOP['recipes'])
+    assert len({item['type_id'] for item in GEAR['items'].values()}) >= 16
     for ship in GEAR['ships'].values():
         for profile in ship.values():
             assert len(profile['slots']) == 5
@@ -60,18 +74,134 @@ def test_gear_generated_from_wiki_and_all_slots_covered(api):
                            for item in GEAR['items'].values())
 
 
+def test_box_shop_catalog_matches_usable_items(api):
+    state = snapshot(api)
+    boxes = {key: row for key, row in state['items'].items() if row.get('is_tech_box')}
+    brands = {'克洛希德': '白鹰', '威斯克': '皇家', '藏王重工': '重樱', '伯鲁克': '铁血'}
+    assert len(boxes) == 16
+    assert {(box['brand'], box['tier']) for box in boxes.values()} == {
+        (b, t) for b in brands for t in range(1, 5)}
+    assert not set(api.managers['item_manager'].get_shop_items()) & (boxes.keys() | GEAR['items'].keys())
+    profiles = [p for ship in GEAR['ships'].values() for p in ship.values()]
+    for box in boxes.values():
+        assert box['box_faction'] == brands[box['brand']]
+        assert box['pools'].keys() == box['rates'].keys()
+        for grade, pool in box['pools'].items():
+            assert pool and len(pool) == len(set(pool))
+            for key in pool:
+                item = state['items'][key]
+                assert item['rarity'] == grade
+                assert item['box_faction'] in ('通用', box['box_faction'])
+                assert box['name'] in item['boxes']
+    for key, item in GEAR['items'].items():
+        assert 'price' not in state['items'][key]
+        assert state['items'][key]['researchable'] == (key in state['recipes'])
+        assert any(p['type'] not in item['forbidden'] and any(item['type_id'] in slot for slot in p['slots'])
+                   for p in profiles)
+    assert not BOX_SOURCES.keys() & {EARLY, FINAL, 'equip_16460'}
+    assert snapshot(api, 'Z23')['items'][BASE]['boxes'] == state['items'][BASE]['boxes']
+
+
+@pytest.mark.parametrize(('tier', 'price', 'rates'), [
+    (1, 8, {'普通': 100}),
+    (2, 40, {'稀有': 40, '普通': 60}),
+    (3, 200, {'精锐': 25, '稀有': 75}),
+    (4, 500, {'超稀有': 15, '精锐': 85}),
+])
+def test_open_boxes_all_percentiles_and_roundtrip(api, tier, price, rates):
+    game = api.managers['world']
+    key = f'box_uss_t{tier}'
+    setup = {'mode': 'new', 'faction': '北方联合', 'ship_ids': []}
+    assert api.call('setting_manager', 'apply_initial_settings', '测试指挥官', 2150, 2200, setup)['success']
+    assert not game.port_manager.is_open('白鹰')
+    game.player.money = price * 100
+    now = game.time_manager.get_total_minutes()
+    buy(api, key, 99)
+    buy(api, key)
+    assert game.player.money == 0 and game.item_manager.items == {key: 100}
+    assert game.item_manager.get_state()[key]['is_tech_box']
+    assert not api.call('item_manager', 'buy_items', key, 1)[0]
+    assert not api.call('item_manager', 'use_items', key, 1)[0]
+    api.call('save_manager', 'save_game', 1)
+    game.item_manager.items.clear()
+    assert api.call('save_manager', 'load_game', 1) is None
+    box = snapshot(api)['items'][key]
+    assert box['rates'] == rates and box['owned'] == 100 and box['price'] == price
+    # 穷举所有百分位，兼顾单开、批量、重复装备叠放及不足时整批拒绝。
+    with patch('game_engine.gear_boxes.randrange', side_effect=range(100)), \
+            patch('game_engine.gear_boxes.choice', side_effect=lambda pool: pool[0]):
+        first = execute(api, 'open_box', key, count=1)
+        assert first['ok'] and first['state']['items'][key]['owned'] == 99
+        rest = execute(api, 'open_box', key, count=99)
+        assert rest['ok'] and sum(rest['drops'].values()) == 99
+    assert not execute(api, 'open_box', key, count=1)['ok']
+    assert game.item_manager.items == {box['pools'][grade][0]: n for grade, n in rates.items()}
+    assert game.player.money == 0 and game.time_manager.get_total_minutes() == now
+
+
+def test_box_invalid_requests_and_concurrent_open(api):
+    game = api.managers['world']
+    key = 'box_kms_t4'
+    game.player.money = 999
+    assert not execute(api, 'buy', key, count=2)['ok']
+    buy(api, key)
+    for action in ['buy', 'open_box']:
+        for count in [0, -1, 100, '1', 1.0, True, None]:
+            assert not execute(api, action, key, count=count)['ok']
+        for invalid in ['box_kms_t5', BASE, []]:
+            assert not execute(api, action, invalid, count=1)['ok']
+    assert not execute(api, 'open_box', key, count=2)['ok']
+    assert game.player.money == 499 and game.item_manager.items == {key: 1}
+    with ThreadPoolExecutor(2) as pool:
+        results = list(pool.map(lambda _: execute(api, 'open_box', key, count=1), range(2)))
+    assert sum(r['ok'] for r in results) == 1
+    drop = next(r['drops'] for r in results if r['ok'])
+    assert sum(drop.values()) == 1 and game.item_manager.items == drop
+    assert next(iter(drop)) in set().union(*BOXES[key]['pools'].values())
+
+
+def test_alternate_recipe_is_checked_for_purchase_and_crafting(api):
+    game = api.managers['world']
+    key, primary = next((k, r) for k, r in WORKSHOP['recipes'].items() if r.get('alternatives'))
+    variant = primary['alternatives'][0]
+    inputs = variant['inputs']
+    gear = {k: n for k, n in inputs.items() if k in GEAR['items']}
+    missing = {k: n for k, n in inputs.items() if k not in gear}
+    assert gear and missing and any(k not in gear for k in primary['inputs'] if k in GEAR['items'])
+    cost = sum(WORKSHOP['supplies'][k]['price'] * n for k, n in missing.items()) + variant['money']
+    game.player.money = cost
+    for item, count in gear.items():
+        game.item_manager.gain_items(item, count)
+    invalid = [0, -1, len(primary['alternatives']) + 1, '1', 1.0, True, None]
+    for option in invalid:
+        assert not execute(api, 'buy_missing', key, missing=missing, variant=option)['ok']
+    assert game.item_manager.items == gear and game.player.money == cost
+    assert execute(api, 'buy_missing', key, missing=missing, variant=1)['ok']
+    for option in invalid:
+        assert not execute(api, 'craft', key, variant=option)['ok']
+    assert game.item_manager.items == inputs and game.player.money == variant['money']
+    assert execute(api, 'craft', key, variant=1)['ok']
+    assert game.item_manager.items == {key: 1} and game.player.money == 0
+
+
 def test_tree_crafting_equipped_inputs_and_roundtrip(api):
     game = api.managers['world']
     bag = game.item_manager.items
     start = game.time_manager.get_total_minutes()
-    game.player.money = 928
-    missing = {BASE: 1, 'steel_basic': 12, 'explosive_basic': 9, 'rubber_natural': 9}
+    game.player.money = 868
+    missing = {'steel_basic': 12, 'explosive_basic': 9, 'rubber_natural': 9}
+    assert not execute(api, 'buy_missing', EARLY, missing={**missing, BASE: 1})['ok']
+    assert not execute(api, 'buy_missing', EARLY, missing=missing)['ok']
+    assert not execute(api, 'buy', BASE, count=1)['ok']
+    assert not execute(api, 'buy', EARLY, count=1)['ok'] and not bag
+    assert game.player.money == 868
+    unbox(api, BASE)
+    assert bag == {BASE: 1} and game.player.money == 828
     assert not execute(api, 'buy_missing', EARLY, missing={**missing, BASE: True})['ok']
     assert not execute(api, 'buy_missing', EARLY, missing={BASE: 1})['ok']
-    assert not execute(api, 'buy', EARLY, count=1)['ok'] and not bag
     assert execute(api, 'buy_missing', EARLY, missing=missing)['ok']
     assert not execute(api, 'buy_missing', EARLY, missing=missing)['ok']
-    assert bag == missing and game.player.money == 738
+    assert bag == {BASE: 1, **missing} and game.player.money == 738
     assert execute(api, 'craft', EARLY)['ok']
     assert change(api, 0, EARLY)
     assert snapshot(api, 'Z23')['bonus'] == {'炮击': 12}
@@ -105,9 +235,9 @@ def test_no_bypass_stale_requests_or_wrong_type(api):
             api.call('item_manager', method, *args)
     assert not api.call('item_manager', 'buy_items', FINAL, 1)[0]
     assert not change(api, 0, BASE)
-    buy(api, BASE)
-    buy(api, 'equip_12000')
-    buy(api, 'equip_3220')
+    unbox(api, BASE)
+    unbox(api, 'equip_12000')
+    unbox(api, 'equip_3220')
     before = dict(game.item_manager.items)
     assert not change(api, 0, BASE, ship='research_001')
     assert not change(api, 0, BASE, ship='enterprise')
@@ -130,7 +260,7 @@ def test_no_bypass_stale_requests_or_wrong_type(api):
 
 
 def test_single_copy_shared_by_two_ships(api):
-    buy(api, 'equip_1700')
+    unbox(api, 'equip_1700')
     with ThreadPoolExecutor(2) as pool:
         results = list(pool.map(lambda key: change(api, 3, 'equip_1700', ship=key), ('Z23', 'enterprise')))
     assert sum(results) == 1
@@ -141,10 +271,9 @@ def test_single_copy_shared_by_two_ships(api):
 def test_retrofit_returns_only_newly_incompatible_gear(api):
     game = api.managers['world']
     game.port_manager.cubes = 6
-    buy(api, 'part_fusou', 3)
     buy(api, 'gold_bulin', 3)
-    buy(api, 'equip_3220')
-    buy(api, BASE)
+    unbox(api, 'equip_3220')
+    unbox(api, BASE)
     assert change(api, 1, BASE, ship='fusou')
     assert change(api, 3, 'equip_3220', ship='fusou')
     for step in (1, 2):
@@ -162,13 +291,13 @@ def test_retrofit_returns_only_newly_incompatible_gear(api):
     assert state['slots'][3]['item'] == 'equip_3220' and game.item_manager.items == {BASE: 1}
     assert not change(api, 1, BASE, ship='fusou')
     assert 'equip_18000' not in state['slots'][1]['choices']
-    buy(api, 'equip_39200')
+    unbox(api, 'equip_39200')
     assert change(api, 1, 'equip_39200', ship='fusou')
 
 
 def test_old_save_and_malformed_slots(api):
     save = api.managers['save_manager']
-    buy(api, BASE)
+    api.managers['item_manager'].gain_items(BASE)
     old = save.serialize_world()
     del old['data']['research']['loadouts']
     assert change(api, 0, BASE)

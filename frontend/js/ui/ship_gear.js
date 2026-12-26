@@ -8,6 +8,18 @@ export async function renderShipGearTab(content, npc, onChanged) {
     const head = node('header', 'gear-head'), message = node('div', 'gear-message');
     const layout = node('div', 'gear-layout'), slots = node('div', 'gear-slots');
     const choices = node('section', 'gear-choices');
+    const search = node('input'), stock = node('input');
+    search.type = 'search';
+    search.placeholder = '搜索装备名称';
+    search.setAttribute('aria-label', search.placeholder);
+    stock.type = 'checkbox';
+    const filter = node('div', 'gear-filter'), label = node('label');
+    label.append(stock, node('span', '', '只看库存'));
+    filter.append(search, label);
+    const title = node('div', 'gear-choice-head'), results = node('div', 'gear-results');
+    choices.append(title, filter, results, node('p', 'gear-muted',
+        '只列出本栏可装的型号。当前装备始终置顶，替换或卸下后退回背包。'));
+    search.oninput = stock.onchange = renderChoices;
     message.setAttribute('role', 'status');
     layout.append(slots, choices);
     pane.append(head, layout, message);
@@ -31,6 +43,7 @@ export async function renderShipGearTab(content, npc, onChanged) {
             node('span', 'gear-bonus', bonus.length ? bonus.join('　') : '暂无属性加成'));
         slots.replaceChildren(...state.slots.map((row, i) => {
             const button = action('', () => {
+                if (active !== i) search.value = '';
                 active = i;
                 message.textContent = '';
                 for (const slot of slots.children) slot.setAttribute('aria-pressed', String(slot === button));
@@ -46,13 +59,17 @@ export async function renderShipGearTab(content, npc, onChanged) {
     }
 
     function renderChoices() {
+        if (!state) return;
         const row = state.slots[active];
-        const title = node('div', 'gear-choice-head');
-        title.append(node('strong', '', (active + 1) + ' 号位 · ' + row.types.join(' / ')),
-            node('span', 'gear-muted', '适配 ' + row.choices.length + ' 款'));
-        choices.replaceChildren(title);
+        const text = search.value.trim().toLowerCase();
         const rank = key => key === row.item ? 0 : state.items[key].owned ? 1 : 2;
-        const keys = [...row.choices].sort((a, b) => rank(a) - rank(b));
+        const keys = row.choices.filter(key => key === row.item || ((!stock.checked || state.items[key].owned)
+            && state.items[key].name.toLowerCase().includes(text))).sort((a, b) => rank(a) - rank(b));
+        title.replaceChildren(node('strong', '', (active + 1) + ' 号位 · ' + row.types.join(' / ')),
+            node('span', 'gear-muted', '显示 ' + keys.length + ' / ' + row.choices.length + ' 款'));
+        results.replaceChildren();
+        results.scrollTop = 0;
+        if (!keys.length) results.append(node('p', 'gear-muted', '没有符合条件的装备。'));
         for (const key of keys) {
             const item = state.items[key], current = key === row.item;
             const block = node('article', 'gear-option' + (current ? ' gear-current' : ''));
@@ -66,17 +83,24 @@ export async function renderShipGearTab(content, npc, onChanged) {
             } else if (item.owned) {
                 controls.append(action(row.item ? '替换' : '装上', () => equip(key), 'port-btn port-primary'));
             } else {
-                const label = item.price ? '去购买 · ' + item.price + ' 资金' : '去研发';
-                controls.append(action(label, () => openResearch(async () => {
+                const visit = page => openResearch(async () => {
                     await reload();
                     await onChanged?.(npc.id, true);
-                }, null, key)));
-                info.append(node('div', 'gear-muted', item.price ? '科研区 · 材料商店' : '科研区 · 武器研发'));
+                }, null, key, page);
+                if (item.researchable) controls.append(action('去研发', () => visit('weapons')));
+                if (item.boxes?.length) {
+                    controls.append(action('找科技箱', () => visit('boxes')));
+                    const sources = item.box_faction === '通用'
+                        ? '四个品牌均可开出 · ' + [...new Set(item.boxes.map(name => name.slice(-2)))].join(' / ')
+                        : item.boxes.join('、');
+                    info.append(node('div', 'gear-muted', '随机获取 · ' + sources));
+                } else if (!item.researchable) {
+                    info.append(node('div', 'gear-muted', '暂未开放获取途径'));
+                }
             }
             block.append(info, controls);
-            choices.append(block);
+            results.append(block);
         }
-        choices.append(node('p', 'gear-muted', '只列出本栏可装的型号。替换会把原件放回背包，已装舰装需卸下才能用于研发。'));
     }
 
     async function equip(item) {

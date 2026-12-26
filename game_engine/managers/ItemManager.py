@@ -41,7 +41,8 @@ class ItemManager:
                 'desc': self.items_db[item_id]['desc'],
                 'is_consumable': self.items_db[item_id]['is_consumable'],
                 'is_usable': self.items_db[item_id]['is_usable'],
-                'price': self.items_db[item_id]['price']
+                'price': self.items_db[item_id]['price'],
+                **({'is_tech_box': True} if self.items_db[item_id].get('is_tech_box') else {}),
             } for item_id, count in self.items.items() if count > 0
         }
 

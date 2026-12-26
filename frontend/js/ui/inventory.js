@@ -9,6 +9,7 @@
 
 import { call } from '../api.js';
 import { showToast } from './daily_shop.js';
+import { openTechBoxes } from './research.js';
 
 let inventoryItems = [];   // [{item_id, name, num, desc, is_consumable, is_usable, price}]
 let selectedItemId = null; // 当前选中的道具 id
@@ -49,6 +50,7 @@ async function loadInventory() {
             name: info.name,
             num: info.num,
             desc: info.desc,
+            is_tech_box: !!info.is_tech_box,
             is_consumable: !!info.is_consumable,
             is_usable: !!info.is_usable,
             price: info.price,
@@ -162,11 +164,17 @@ function renderBottomBar(el) {
         ? invCallbacks.getSelectedTarget() : null;
 
     // 使用：对自己使用，仅选中、is_usable=true 且数量 > 0 可点
-    const useBtn = document.createElement('span');
+    const useBtn = document.createElement('button');
     const canUse = selected && selected.is_usable && selected.num > 0;
-    useBtn.className = 'inv-action' + (canUse ? '' : ' disabled');
-    useBtn.textContent = '使用';
-    if (canUse) {
+    useBtn.disabled = !canUse && !selected?.is_tech_box;
+    useBtn.className = 'inv-action' + (useBtn.disabled ? ' disabled' : '');
+    useBtn.textContent = selected?.is_tech_box ? '开箱' : '使用';
+    if (selected?.is_tech_box) {
+        useBtn.onclick = () => openTechBoxes(async () => {
+            await loadInventory();
+            await invCallbacks?.refresh?.();
+        }, '背包', selected.item_id);
+    } else if (canUse) {
         useBtn.onclick = async function () {
             await doUse(selected, null);
         };

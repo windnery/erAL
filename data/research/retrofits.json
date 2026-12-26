@@ -45,7 +45,8 @@
     "name": "埃尔德里奇",
     "faction": "白鹰",
     "ship_type": "驱逐",
-    "rarity": "UR"
+    "rarity": "UR",
+    "special_item": "电气增幅装置"
   },
   "helena": {
     "name": "海伦娜",
@@ -63,7 +64,8 @@
     "name": "圣地亚哥",
     "faction": "白鹰",
     "ship_type": "轻巡",
-    "rarity": "UR"
+    "rarity": "UR",
+    "special_item": "闪耀的麦克风"
   },
   "portland": {
     "name": "波特兰",
@@ -213,7 +215,8 @@
     "name": "厌战",
     "faction": "皇家",
     "ship_type": "战列",
-    "rarity": "UR"
+    "rarity": "UR",
+    "special_item": "战士的心得"
   },
   "nelson": {
     "name": "纳尔逊",
@@ -255,7 +258,8 @@
     "name": "夕立",
     "faction": "重樱",
     "ship_type": "驱逐",
-    "rarity": "UR"
+    "rarity": "UR",
+    "special_item": "烤肉味香水"
   },
   "shigure": {
     "name": "时雨",

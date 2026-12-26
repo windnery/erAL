@@ -7,6 +7,7 @@ from functools import lru_cache
 
 from config.attr_defs import ATTR_DEFS
 from data.data_loader import DATA_DIR, load_shipgirls
+from game_engine.gear_boxes import BOXES, BOX_SOURCES, open_boxes
 from game_engine.research_ships import research_projects
 from game_engine.ship_gear import GEAR, ShipGear
 
@@ -23,7 +24,18 @@ def _read(filename):
 
 
 WORKSHOP = _read('workshop.json')
+# 专属道具按舰配置，不能从稀有度推断。参见 https://wiki.biligame.com/blhx/改造#资源汇总
 RETROFITS = _read('retrofits.json')
+
+
+def _retrofit_cost(key, rarity, step):
+    """预览与扣费共用下一步的材料清单，只有近代化改造才可能需要专属道具。"""
+    if step > len(RETROFIT_STEPS):
+        return {'money': 0, 'cubes': 0, 'items': {}}
+    items = {'gold_bulin': 1}
+    if step == len(RETROFIT_STEPS) and RETROFITS[key].get('special_item'):
+        items['part_' + key] = 1
+    return {**WORKSHOP['retrofit_costs'][rarity], 'items': items}
 
 
 @lru_cache(maxsize=1)
@@ -48,29 +60,58 @@ def _balances(values, ships, limit):
             if key in ships and type(value) is int and 0 < value <= limit}
 
 
+def _recipe(key, variant):
+    """同一成品可由不同前置装备研发，补齐与研发都按玩家选中的路线核算。"""
+    base = WORKSHOP['recipes'].get(key)
+    if not base or type(variant) is not int or variant < 0:
+        return None
+    if not variant:
+        return base
+    alternatives = base.get('alternatives', [])
+    return alternatives[variant - 1] if variant <= len(alternatives) else None
+
+
 class ResearchManager:
     def __init__(self, world):
         self.world = world
         self.projects = {p['id']: p for p in research_projects()}
         self.products = deepcopy(WORKSHOP['supplies'])
+        self.products.update(BOXES)
         self.gear = ShipGear(self)
         for key, info in GEAR['items'].items():
-            self.products[key] = dict(info)
-            if key in WORKSHOP['gear_prices']:
-                self.products[key]['price'] = WORKSHOP['gear_prices'][key]
-        for key, row in RETROFITS.items():
-            self.products['part_' + key] = {
-                'name': row['name'] + '专用改造组件', 'faction': row['faction'],
-                'price': WORKSHOP['retrofit_supply_price'], 'ship': key,
-            }
+            self.products[key] = {**info, 'boxes': BOX_SOURCES.get(key, []),
+                                  'researchable': key in WORKSHOP['recipes']}
         for item, info in self.products.items():
+            desc = '在科研区用于研发或改造。'
+            if item in GEAR['items']:
+                desc = info['category'] + '，在角色信息的「舰装」页安装。'
+            elif item in BOXES:
+                desc = f"在科研区开启，随机获得一件{info['box_faction']}或通用舰装。"
             world.item_manager.items_db[item] = {
                 'name': info['name'], 'price': info.get('price', 0), 'is_usable': False,
                 'is_consumable': False, 'research_only': True,
-                'desc': (info['category'] + '，在角色信息的「舰装」页安装。'
-                         if item in GEAR['items'] else '在科研区用于研发或改造。'),
+                'desc': desc, 'is_tech_box': item in BOXES,
             }
+        self._register_retrofit_items()
         self.load({})
+
+    def _register_retrofit_items(self):
+        """沿用旧组件编号识别已购道具。停用的组件只保留背包说明，不再上架。"""
+        for key, row in RETROFITS.items():
+            item = 'part_' + key
+            ship_name, special = row['name'], row.get('special_item')
+            price = WORKSHOP['retrofit_supply_price'] if special else 0
+            if special:
+                self.products[item] = {
+                    'name': special, 'faction': row['faction'], 'price': price,
+                    'ship': key, 'ship_name': ship_name,
+                }
+            self.world.item_manager.items_db[item] = {
+                'name': special or ship_name + '专用改造组件', 'price': price, 'is_usable': False,
+                'is_consumable': False, 'research_only': True,
+                'desc': (f'{ship_name}的近代化改造需要一件。' if special
+                         else '旧版组件，改造已无需此物，保留原有库存。'),
+            }
 
     @property
     def _ships(self):
@@ -181,13 +222,14 @@ class ResearchManager:
         members = []
         for key, ship in self._ships.items():
             refit = RETROFITS.get(key)
+            step = self.retrofits.get(key, 0)
             members.append({
                 'id': key, 'name': ship.name, 'faction': port.faction_of(key),
                 'level': self.combat_level.get(key, 1), 'ship_type': self.effective_ship_type(key),
-                'rarity': self.effective_rarity(key), 'step': self.retrofits.get(key, 0),
-                'refit': {**refit, **WORKSHOP['retrofit_costs'][ship.rarity]} if refit else None,
+                'rarity': self.effective_rarity(key), 'step': step,
+                'refit': {**refit, **_retrofit_cost(key, ship.rarity, step + 1)} if refit else None,
                 'returns': [self.products[item]['name'] for item in self.gear.conflicts(key).values()]
-                if refit and self.retrofits.get(key) == len(RETROFIT_STEPS) - 1 else [],
+                if refit and step == len(RETROFIT_STEPS) - 1 else [],
             })
         strength = self._strength()
         return {
@@ -246,6 +288,8 @@ class ResearchManager:
 
     def _buy(self, key, count):
         info = self.products.get(key)
+        if key in GEAR['items']:
+            return False, '成品舰装不能直接购买，请通过开箱或研发获得'
         if not info or 'price' not in info or type(count) is not int or not 1 <= count <= 99:
             return False, '请选择有效商品及数量'
         if info.get('faction') and not self.world.port_manager.is_open(info['faction']):
@@ -257,14 +301,15 @@ class ResearchManager:
         self.world.item_manager.gain_items(key, count)
         return True, f"购入{info['name']} × {count}，消耗 {money} 资金"
 
-    def _buy_missing(self, key, expected):
+    def _buy_missing(self, key, expected, variant):
         """只按当前配方与背包补齐公共商店的缺口，不代替玩家研发前置装备。"""
-        recipe = WORKSHOP['recipes'].get(key)
+        recipe = _recipe(key, variant)
         if not recipe:
             return False, '请选择有效配方'
         bag = self.world.item_manager
         missing = {k: n - bag.items.get(k, 0) for k, n in recipe['inputs'].items() if bag.items.get(k, 0) < n}
-        if not missing or any(not self.products[k].get('price') or self.products[k].get('faction') for k in missing):
+        if not missing or any(k not in WORKSHOP['supplies'] or not self.products[k].get('price')
+                              or self.products[k].get('faction') for k in missing):
             return False, '材料已备齐或缺少无法购买的前置装备'
         if not isinstance(expected, dict) or any(type(n) is not int for n in expected.values()) or expected != missing:
             return False, '材料缺口已变化，请重新确认'
@@ -285,8 +330,8 @@ class ResearchManager:
         self.world.port_manager.cubes -= cubes
         return True
 
-    def _craft(self, key):
-        recipe = WORKSHOP['recipes'].get(key)
+    def _craft(self, key, variant):
+        recipe = _recipe(key, variant)
         if not recipe:
             return False, '请选择有效配方'
         if not self._pay(recipe['money'], recipe['inputs']):
@@ -301,8 +346,8 @@ class ResearchManager:
             return False, '改造进度已变化，请重新确认'
         if not self.world.port_manager.is_open(RETROFITS[key]['faction']):
             return False, '对应阵营港区尚未开放'
-        cost = WORKSHOP['retrofit_costs'][self._ships[key].rarity]
-        if not self._pay(cost['money'], {'gold_bulin': 1, 'part_' + key: 1}, cost['cubes']):
+        cost = _retrofit_cost(key, self._ships[key].rarity, step)
+        if not self._pay(cost['money'], cost['items'], cost['cubes']):
             return False, '资金、魔方或改造材料不足'
         self.retrofits[key] = step
         self.sync_ship(key)
@@ -327,13 +372,16 @@ class ResearchManager:
                 result = self._train(key, payload.get('count'))
             elif action == 'buy':
                 result = self._buy(key, payload.get('count'))
+            elif action == 'open_box':
+                ok, message, drops = open_boxes(self.world.item_manager, key, payload.get('count'))
+                return {'ok': ok, 'message': message, 'drops': drops, 'state': self.snapshot()}
             elif action == 'buy_missing':
-                result = self._buy_missing(key, payload.get('missing'))
+                result = self._buy_missing(key, payload.get('missing'), payload.get('variant', 0))
             elif action == 'change_gear':
                 ok, message = self.gear.change(key, payload)
                 return {'ok': ok, 'message': message, 'state': self.gear.snapshot(key)}
             elif action == 'craft':
-                result = self._craft(key)
+                result = self._craft(key, payload.get('variant', 0))
             elif action == 'retrofit':
                 result = self._retrofit(key, payload.get('step'))
             else:

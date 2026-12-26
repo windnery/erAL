@@ -18,7 +18,13 @@
 .gear-option { padding:9px 0; border-bottom:1px dashed var(--color-border-divider); }
 .gear-option > div:first-child { flex:1 1 210px; }
 .gear-stock { margin-left:12px; color:var(--color-text-sub); }
-.gear-controls { margin-left:auto; }
+.gear-controls { margin-left:auto; display:flex; gap:6px; flex-wrap:wrap; }
+.gear-filter, .gear-filter label { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+.gear-filter { gap:8px 14px; padding:8px 0; }
+.gear-filter input[type=search] { flex:1 1 130px; min-width:0; padding:6px 8px; font:inherit; color:inherit;
+    background:var(--ui-surface); border:1px solid var(--ui-button-border); border-radius:4px; }
+.gear-filter input[type=checkbox] { width:1em; height:1em; accent-color:var(--ui-accent); cursor:default; }
+.gear-results { max-height:clamp(205px,47vh,610px); overflow:auto; padding-right:6px; }
 .gear-message, .gear-installed, .gear-current strong { color:var(--color-active-green); }
 .gear-message { min-height:1.8em; padding-top:4px; }
 .gear-error { color:var(--color-hover); }
