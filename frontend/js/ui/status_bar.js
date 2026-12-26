@@ -1,17 +1,21 @@
 import { renderCalendarButton } from './calendar.js';
 
+export function renderCurrencies(player) {
+    document.getElementById('money').textContent = `资金 ${player.money ?? 0}`;
+    document.getElementById('diamonds').textContent = `钻石 ${player.diamonds ?? 0}`;
+}
+
 export function renderStatusBar(location, time, player, cflagDefs) {
     const dayElement = document.getElementById('day');
     const timeElement = document.getElementById('time');
     const periodElement = document.getElementById('period');
     const locElement = document.getElementById('loc');
-    const moneyElement = document.getElementById('money');
 
     renderCalendarButton(dayElement, time);
     timeElement.textContent = `${String(time.hour).padStart(2, '0')}:${String(time.minute).padStart(2, '0')}`;
     periodElement.textContent = time.period.name;
     locElement.textContent = `${location}`;
-    moneyElement.textContent = `资金 ${player.money}`;
+    renderCurrencies(player);
 
     // 玩家名字
     document.getElementById('player_state').textContent = `[${player.name}]`;

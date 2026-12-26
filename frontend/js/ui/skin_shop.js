@@ -8,6 +8,7 @@
 
 import { call, getState } from '../api.js';
 import { showToast } from './daily_shop.js';
+import { renderCurrencies } from './status_bar.js';
 
 const SHOP_PAGE_SIZE = 18; // 每页展示皮肤数（每日随机上架18个）
 
@@ -40,11 +41,12 @@ export async function openSkinShop(onClose) {
     await loadShopSkins();
 }
 
-// 拉取当前资金（用于购买禁用判断）
+// 开店和购买后同步两种余额，购买判断只使用资金。
 async function loadPlayerMoney() {
     try {
         const state = await getState(null);
-        playerMoney = (state && state.player && state.player.money) || 0;
+        playerMoney = state?.player?.money ?? 0;
+        if (state?.player) renderCurrencies(state.player);
     } catch (e) {
         console.error('获取资金失败:', e);
         playerMoney = 0;
@@ -187,7 +189,7 @@ function renderBottomBar(el) {
             // result: [ok, msg]
             if (result && result[0]) {
                 // 成功：留在商店刷新（已购皮肤移除）+ 同步状态栏金钱
-                await refreshMoneyDisplay();
+                await loadPlayerMoney();
                 loadShopSkins();
             } else {
                 // 失败：轻提示原因，留在商店
@@ -245,20 +247,4 @@ function closeSkinShop() {
     el.innerHTML = '';
     selectedSkinId = null;
     if (shopOnClose) shopOnClose();
-}
-
-// 购买成功后同步状态栏金钱显示（拉最新 player.money 只更新 money 元素 + 更新本地资金变量）
-async function refreshMoneyDisplay() {
-    try {
-        const state = await getState(null);
-        const moneyEl = document.getElementById('money');
-        if (state && state.player) {
-            playerMoney = state.player.money;
-            if (moneyEl) {
-                moneyEl.textContent = `资金: ${playerMoney}`;
-            }
-        }
-    } catch (e) {
-        console.error('刷新金钱失败:', e);
-    }
 }

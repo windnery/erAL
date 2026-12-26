@@ -1,4 +1,4 @@
-/* 日历、时刻、地点和资金按同一阅读顺序换行。 */
+/* 日历、时刻、地点和货币按同一阅读顺序换行。 */
 .status-context,
 .status-resources {
     display: flex;
@@ -47,7 +47,25 @@
 .status-location { margin-left: auto; }
 .status-location svg { color: var(--color-text-dim); }
 #loc { font-weight: bold; }
+
+.status-wallet {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 4px 16px;
+    font-variant-numeric: tabular-nums;
+}
+
+.status-currency {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+}
+
+.status-currency svg { width: 1.18em; height: 1.18em; }
 #money { color: var(--color-gold); }
+#diamonds { color: #ff8192; }
 
 .status-resources {
     padding: 14px 0;
@@ -106,10 +124,16 @@
     }
 }
 
+/* 余额较长、需要单独换行时，仍与右边缘对齐。 */
+@media (min-width: 726px) {
+    .status-context { justify-content: flex-end; }
+    .status-clock { margin-right: auto; }
+}
+
 @media (max-width: 725px) {
     #day { flex: 1 1 205px; }
     .status-location { margin-left: 0; }
-    #money { margin-left: auto; }
+    .status-wallet { margin-left: auto; }
     .status-resources {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));

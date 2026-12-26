@@ -10,6 +10,7 @@
 
 import { call, getState } from '../api.js';
 import { parseColoredMessage } from './colored_text.js';
+import { renderCurrencies } from './status_bar.js';
 
 let shopItems = [];        // 商店在售道具列表
 let selectedItemId = null; // 当前选中的道具 id
@@ -46,8 +47,7 @@ async function syncPlayerMoney() {
         const state = await getState(null);
         if (state && state.player) {
             playerMoney = state.player.money || 0;
-            const moneyEl = document.getElementById('money');
-            if (moneyEl) moneyEl.textContent = `资金: ${state.player.money}`;
+            renderCurrencies(state.player);
         } else {
             playerMoney = 0;
         }

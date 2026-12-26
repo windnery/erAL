@@ -88,6 +88,7 @@ class SaveManager:
                     'location': player.location,
                     'base': player.base,
                     'money': player.money,
+                    'diamonds': player.diamonds,
                     'wake_time': player.wake_time,
                     'abl': player.abl,
                     'exp': player.exp,
@@ -188,6 +189,9 @@ class SaveManager:
             player_base.setdefault('vitality', player_base['max_vitality'])
             self.world.player.base = player_base
             self.world.player.money = p['money']
+            # 读取旧档时清空上一份存档的钻石余额，保留本档原有资金。
+            diamonds = p.get('diamonds', 0)
+            self.world.player.set_diamonds(diamonds if type(diamonds) is int else 0)
             self.world.player.wake_time = p['wake_time']
             _restore_skills(self.world.player, p)
             self.world.player.juel = p['juel']
