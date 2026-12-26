@@ -1,0 +1,135 @@
+{
+  "wiki_title": "天城CV",
+  "catalog_id": "660",
+  "ship_id": 307151,
+  "eral_id": null,
+  "in_catalog": true,
+  "name": "天城CV",
+  "aliases": [
+    "鳐"
+  ],
+  "formation": "后排主力",
+  "ship_type": "航母",
+  "rarity": "海上传奇",
+  "faction": "重樱",
+  "faction_filters": [
+    "重樱"
+  ],
+  "tags": [
+    "誓约"
+  ],
+  "wiki_url": "https://wiki.biligame.com/blhx/%E5%A4%A9%E5%9F%8ECV",
+  "retrofit": null,
+  "stats": {
+    "base": {
+      "耐久": 1267,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 61,
+      "航空": 85,
+      "装填": 49,
+      "射程": 0,
+      "命中": 34,
+      "机动": 12,
+      "航速": 31.5,
+      "幸运": 23,
+      "反潜": 0
+    },
+    "growth_per_1000": {
+      "耐久": 34016,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 1292,
+      "航空": 1033,
+      "装填": 344,
+      "射程": 0,
+      "命中": 502,
+      "机动": 304,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "extra_growth_after_100_per_1000": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "enhancement": {
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 84,
+      "装填": 37
+    },
+    "retrofit_bonus": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0,
+      "综合性能": 0
+    },
+    "oil": {
+      "初始": 1,
+      "最终": 15
+    },
+    "stage_overrides": {
+      "1": {
+        "base": {
+          "耐久": 1576,
+          "防空": 76,
+          "航空": 106
+        }
+      },
+      "2": {
+        "base": {
+          "耐久": 2194,
+          "防空": 106,
+          "航空": 148
+        }
+      },
+      "3": {
+        "base": {
+          "耐久": 3121,
+          "防空": 150,
+          "航空": 211
+        }
+      }
+    }
+  },
+  "details": {
+    "construction": {
+      "duration_hms": "04:40:00",
+      "duration_seconds": 16800,
+      "availability": "限定",
+      "pools": [],
+      "collaboration": false,
+      "unlock_note": null,
+      "source_url": "https://wiki.biligame.com/blhx/建造时间#天城CV",
+      "source_revision": 427897
+    },
+    "hull": {
+      "armor": "中甲",
+      "english_name": "IJN Amagi",
+      "stars": 3,
+      "source_id": 307151,
+      "source": "ship_data_statistics.json"
+    }
+  }
+}

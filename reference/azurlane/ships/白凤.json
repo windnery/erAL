@@ -1,0 +1,133 @@
+{
+  "wiki_title": "白凤",
+  "catalog_id": "703",
+  "ship_id": 307161,
+  "eral_id": null,
+  "in_catalog": true,
+  "name": "白凤",
+  "aliases": [
+    "䳆"
+  ],
+  "formation": "后排主力",
+  "ship_type": "航母",
+  "rarity": "海上传奇",
+  "faction": "重樱",
+  "faction_filters": [
+    "重樱"
+  ],
+  "tags": [],
+  "wiki_url": "https://wiki.biligame.com/blhx/%E7%99%BD%E5%87%A4",
+  "retrofit": null,
+  "stats": {
+    "base": {
+      "耐久": 1335,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 63,
+      "航空": 91,
+      "装填": 46,
+      "射程": 0,
+      "命中": 28,
+      "机动": 13,
+      "航速": 32,
+      "幸运": 36,
+      "反潜": 0
+    },
+    "growth_per_1000": {
+      "耐久": 35854,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 1329,
+      "航空": 1091,
+      "装填": 322,
+      "射程": 0,
+      "命中": 421,
+      "机动": 322,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "extra_growth_after_100_per_1000": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "enhancement": {
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 90,
+      "装填": 35
+    },
+    "retrofit_bonus": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0,
+      "综合性能": 0
+    },
+    "oil": {
+      "初始": 1,
+      "最终": 15
+    },
+    "stage_overrides": {
+      "1": {
+        "base": {
+          "耐久": 1661,
+          "防空": 78,
+          "航空": 114
+        }
+      },
+      "2": {
+        "base": {
+          "耐久": 2312,
+          "防空": 109,
+          "航空": 159
+        }
+      },
+      "3": {
+        "base": {
+          "耐久": 3289,
+          "防空": 155,
+          "航空": 226
+        }
+      }
+    }
+  },
+  "details": {
+    "construction": {
+      "duration_hms": "05:00:00",
+      "duration_seconds": 18000,
+      "availability": "限定",
+      "pools": [],
+      "collaboration": false,
+      "unlock_note": null,
+      "source_url": "https://wiki.biligame.com/blhx/建造时间#白凤",
+      "source_revision": 427897
+    },
+    "hull": {
+      "armor": "重甲",
+      "english_name": "IJN Hakuhou",
+      "stars": 3,
+      "source_id": 307161,
+      "source": "ship_data_statistics.json"
+    }
+  }
+}

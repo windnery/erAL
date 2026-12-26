@@ -1,0 +1,136 @@
+{
+  "wiki_title": "比叡·META",
+  "catalog_id": "META038",
+  "ship_id": 9704051,
+  "eral_id": null,
+  "in_catalog": true,
+  "name": "比叡·META",
+  "aliases": [
+    "鲟·META"
+  ],
+  "formation": "后排主力",
+  "ship_type": "战巡",
+  "rarity": "超稀有",
+  "faction": "META",
+  "faction_filters": [
+    "META-???",
+    "其他"
+  ],
+  "tags": [
+    "META"
+  ],
+  "wiki_url": "https://wiki.biligame.com/blhx/%E6%AF%94%E5%8F%A1%C2%B7META",
+  "retrofit": null,
+  "stats": {
+    "base": {
+      "耐久": 1176,
+      "炮击": 72,
+      "雷击": 0,
+      "防空": 55,
+      "航空": 0,
+      "装填": 61,
+      "射程": 0,
+      "命中": 16,
+      "机动": 6,
+      "航速": 30,
+      "幸运": 37,
+      "反潜": 0
+    },
+    "growth_per_1000": {
+      "耐久": 22275,
+      "炮击": 922,
+      "雷击": 0,
+      "防空": 733,
+      "航空": 0,
+      "装填": 423,
+      "射程": 0,
+      "命中": 283,
+      "机动": 216,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "extra_growth_after_100_per_1000": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "enhancement": {
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0
+    },
+    "meta_bonus": {
+      "耐久": 1148,
+      "炮击": 76,
+      "雷击": 0,
+      "防空": 54,
+      "航空": 0,
+      "装填": 46,
+      "射程": 0,
+      "命中": 16,
+      "机动": 6,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0,
+      "综合性能": 0
+    },
+    "oil": {
+      "初始": 1,
+      "最终": 15
+    },
+    "stage_overrides": {
+      "1": {
+        "base": {
+          "耐久": 1463,
+          "炮击": 90,
+          "防空": 69
+        }
+      },
+      "2": {
+        "base": {
+          "耐久": 2037,
+          "炮击": 126,
+          "防空": 96
+        }
+      },
+      "3": {
+        "base": {
+          "耐久": 2897,
+          "炮击": 180,
+          "防空": 137
+        }
+      }
+    }
+  },
+  "details": {
+    "construction": {
+      "duration_hms": "04:10:00",
+      "duration_seconds": 15000,
+      "availability": "限定",
+      "pools": [],
+      "collaboration": false,
+      "unlock_note": null,
+      "source_url": "https://wiki.biligame.com/blhx/建造时间#比叡·META",
+      "source_revision": 427897
+    },
+    "hull": {
+      "armor": "中甲",
+      "english_name": "Hiei.META",
+      "stars": 3,
+      "source_id": 9704051,
+      "source": "ship_data_statistics.json"
+    }
+  }
+}

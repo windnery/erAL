@@ -1,0 +1,143 @@
+{
+  "wiki_title": "赛莉·古劳斯",
+  "catalog_id": "Collab095",
+  "ship_id": 10900051,
+  "eral_id": null,
+  "in_catalog": true,
+  "name": "赛莉·古劳斯",
+  "aliases": [],
+  "formation": "后排主力",
+  "ship_type": "航母",
+  "rarity": "精锐",
+  "faction": "Atelier Ryza",
+  "faction_filters": [
+    "Atelier Ryza"
+  ],
+  "tags": [
+    "联动",
+    "专属兵装"
+  ],
+  "wiki_url": "https://wiki.biligame.com/blhx/%E8%B5%9B%E8%8E%89%C2%B7%E5%8F%A4%E5%8A%B3%E6%96%AF",
+  "retrofit": null,
+  "stats": {
+    "base": {
+      "耐久": 1097,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 56,
+      "航空": 75,
+      "装填": 51,
+      "射程": 0,
+      "命中": 35,
+      "机动": 11,
+      "航速": 28,
+      "幸运": 40,
+      "反潜": 0
+    },
+    "growth_per_1000": {
+      "耐久": 29463,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 1202,
+      "航空": 942,
+      "装填": 353,
+      "射程": 0,
+      "命中": 505,
+      "机动": 295,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "extra_growth_after_100_per_1000": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "enhancement": {
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 74,
+      "装填": 38
+    },
+    "retrofit_bonus": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0,
+      "综合性能": 0
+    },
+    "oil": {
+      "初始": 1,
+      "最终": 6
+    },
+    "stage_overrides": {
+      "1": {
+        "base": {
+          "耐久": 1365,
+          "防空": 70,
+          "航空": 94
+        },
+        "oil": {
+          "最终": 8
+        }
+      },
+      "2": {
+        "base": {
+          "耐久": 1900,
+          "防空": 97,
+          "航空": 131
+        },
+        "oil": {
+          "最终": 10
+        }
+      },
+      "3": {
+        "base": {
+          "耐久": 2703,
+          "防空": 139,
+          "航空": 186
+        },
+        "oil": {
+          "最终": 12
+        }
+      }
+    }
+  },
+  "details": {
+    "construction": {
+      "duration_hms": "04:20:00",
+      "duration_seconds": 15600,
+      "availability": "限定",
+      "pools": [],
+      "collaboration": true,
+      "unlock_note": null,
+      "source_url": "https://wiki.biligame.com/blhx/建造时间#赛莉·古劳斯",
+      "source_revision": 427897
+    },
+    "hull": {
+      "armor": "中甲",
+      "english_name": "Serri Glaus",
+      "stars": 2,
+      "source_id": 10900051,
+      "source": "ship_data_statistics.json"
+    }
+  }
+}

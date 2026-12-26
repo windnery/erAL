@@ -1,0 +1,140 @@
+{
+  "wiki_title": "水星纪念·META",
+  "catalog_id": "META030",
+  "ship_id": 9702071,
+  "eral_id": null,
+  "in_catalog": true,
+  "name": "水星纪念·META",
+  "aliases": [],
+  "formation": "前排先锋",
+  "ship_type": "轻巡",
+  "rarity": "超稀有",
+  "faction": "META",
+  "faction_filters": [
+    "META-???",
+    "其他"
+  ],
+  "tags": [
+    "META"
+  ],
+  "wiki_url": "https://wiki.biligame.com/blhx/%E6%B0%B4%E6%98%9F%E7%BA%AA%E5%BF%B5%C2%B7META",
+  "retrofit": null,
+  "stats": {
+    "base": {
+      "耐久": 611,
+      "炮击": 26,
+      "雷击": 36,
+      "防空": 40,
+      "航空": 0,
+      "装填": 53,
+      "射程": 0,
+      "命中": 38,
+      "机动": 25,
+      "航速": 23,
+      "幸运": 88,
+      "反潜": 14
+    },
+    "growth_per_1000": {
+      "耐久": 10274,
+      "炮击": 357,
+      "雷击": 495,
+      "防空": 544,
+      "航空": 0,
+      "装填": 368,
+      "射程": 0,
+      "命中": 537,
+      "机动": 419,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 170
+    },
+    "extra_growth_after_100_per_1000": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "enhancement": {
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0
+    },
+    "meta_bonus": {
+      "耐久": 596,
+      "炮击": 26,
+      "雷击": 35,
+      "防空": 39,
+      "航空": 0,
+      "装填": 40,
+      "射程": 0,
+      "命中": 38,
+      "机动": 24,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0,
+      "综合性能": 0
+    },
+    "oil": {
+      "初始": 1,
+      "最终": 12
+    },
+    "stage_overrides": {
+      "1": {
+        "base": {
+          "耐久": 760,
+          "炮击": 32,
+          "雷击": 45,
+          "防空": 50,
+          "反潜": 17
+        }
+      },
+      "2": {
+        "base": {
+          "耐久": 1058,
+          "炮击": 45,
+          "雷击": 63,
+          "防空": 69,
+          "反潜": 24
+        }
+      },
+      "3": {
+        "base": {
+          "耐久": 1506,
+          "炮击": 64,
+          "雷击": 89,
+          "防空": 99,
+          "反潜": 34
+        }
+      }
+    }
+  },
+  "details": {
+    "construction": {
+      "duration_hms": "01:17:00",
+      "duration_seconds": 4620,
+      "availability": "限定",
+      "pools": [],
+      "collaboration": false,
+      "unlock_note": null,
+      "source_url": "https://wiki.biligame.com/blhx/建造时间#水星纪念·META",
+      "source_revision": 427897
+    },
+    "hull": {
+      "armor": "中甲",
+      "english_name": "Pamiat' Merkuria.META",
+      "stars": 3,
+      "source_id": 9702071,
+      "source": "ship_data_statistics.json"
+    }
+  }
+}

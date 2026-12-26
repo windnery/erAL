@@ -1,0 +1,135 @@
+{
+  "wiki_title": "安土",
+  "catalog_id": "755",
+  "ship_id": 304091,
+  "eral_id": null,
+  "in_catalog": true,
+  "name": "安土",
+  "aliases": [
+    "鮟"
+  ],
+  "formation": "后排主力",
+  "ship_type": "战巡",
+  "rarity": "海上传奇",
+  "faction": "重樱",
+  "faction_filters": [
+    "重樱"
+  ],
+  "tags": [],
+  "wiki_url": "https://wiki.biligame.com/blhx/%E5%AE%89%E5%9C%9F",
+  "retrofit": null,
+  "stats": {
+    "base": {
+      "耐久": 1330,
+      "炮击": 88,
+      "雷击": 69,
+      "防空": 50,
+      "航空": 0,
+      "装填": 65,
+      "射程": 0,
+      "命中": 26,
+      "机动": 8,
+      "航速": 30,
+      "幸运": 50,
+      "反潜": 0
+    },
+    "growth_per_1000": {
+      "耐久": 37898,
+      "炮击": 1060,
+      "雷击": 884,
+      "防空": 1091,
+      "航空": 0,
+      "装填": 450,
+      "射程": 0,
+      "命中": 379,
+      "机动": 246,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "extra_growth_after_100_per_1000": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "enhancement": {
+      "炮击": 87,
+      "雷击": 68,
+      "防空": 0,
+      "航空": 0,
+      "装填": 48
+    },
+    "retrofit_bonus": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0,
+      "综合性能": 0
+    },
+    "oil": {
+      "初始": 1,
+      "最终": 17
+    },
+    "stage_overrides": {
+      "1": {
+        "base": {
+          "耐久": 1654,
+          "炮击": 110,
+          "雷击": 86,
+          "防空": 62
+        }
+      },
+      "2": {
+        "base": {
+          "耐久": 2303,
+          "炮击": 153,
+          "雷击": 120,
+          "防空": 87
+        }
+      },
+      "3": {
+        "base": {
+          "耐久": 3277,
+          "炮击": 219,
+          "雷击": 171,
+          "防空": 124
+        }
+      }
+    }
+  },
+  "details": {
+    "construction": {
+      "duration_hms": "04:40:00",
+      "duration_seconds": 16800,
+      "availability": "限定",
+      "pools": [],
+      "collaboration": false,
+      "unlock_note": null,
+      "source_url": "https://wiki.biligame.com/blhx/建造时间#安土",
+      "source_revision": 427897
+    },
+    "hull": {
+      "armor": "重甲",
+      "source_url": "https://wiki.biligame.com/blhx/%E5%AE%89%E5%9C%9F",
+      "english_name": "IJN Azuchi",
+      "stars": 3
+    }
+  }
+}

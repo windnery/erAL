@@ -1,0 +1,153 @@
+{
+  "wiki_title": "长岛",
+  "catalog_id": "070",
+  "ship_id": 106011,
+  "eral_id": "long_island",
+  "in_catalog": true,
+  "name": "长岛",
+  "aliases": [],
+  "formation": "后排主力",
+  "ship_type": "轻航",
+  "rarity": "稀有",
+  "faction": "白鹰",
+  "faction_filters": [
+    "白鹰"
+  ],
+  "tags": [
+    "专属兵装"
+  ],
+  "wiki_url": "https://wiki.biligame.com/blhx/%E9%95%BF%E5%B2%9B",
+  "retrofit": {
+    "name": "长岛.改",
+    "aliases": [],
+    "formation": "后排主力",
+    "ship_type": "轻航",
+    "rarity": "精锐"
+  },
+  "stats": {
+    "base": {
+      "耐久": 782,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 48,
+      "航空": 52,
+      "装填": 67,
+      "射程": 0,
+      "命中": 28,
+      "机动": 15,
+      "航速": 16.5,
+      "幸运": 68,
+      "反潜": 24
+    },
+    "growth_per_1000": {
+      "耐久": 20999,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 1044,
+      "航空": 707,
+      "装填": 465,
+      "射程": 0,
+      "命中": 447,
+      "机动": 400,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 295
+    },
+    "extra_growth_after_100_per_1000": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "enhancement": {
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 52,
+      "装填": 50
+    },
+    "retrofit_bonus": {
+      "耐久": 210,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 35,
+      "航空": 60,
+      "装填": 5,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0,
+      "综合性能": 250
+    },
+    "oil": {
+      "初始": 1,
+      "最终": 4
+    },
+    "stage_overrides": {
+      "1": {
+        "base": {
+          "耐久": 973,
+          "防空": 60,
+          "航空": 65,
+          "反潜": 30
+        },
+        "oil": {
+          "最终": 6
+        }
+      },
+      "2": {
+        "base": {
+          "耐久": 1354,
+          "防空": 83,
+          "航空": 91,
+          "反潜": 42
+        },
+        "oil": {
+          "最终": 8
+        }
+      },
+      "3": {
+        "base": {
+          "耐久": 1927,
+          "防空": 119,
+          "航空": 129,
+          "反潜": 60
+        },
+        "oil": {
+          "最终": 10
+        }
+      }
+    }
+  },
+  "details": {
+    "construction": {
+      "duration_hms": "02:15:00",
+      "duration_seconds": 8100,
+      "availability": "常驻",
+      "pools": [
+        "特型"
+      ],
+      "collaboration": false,
+      "unlock_note": null,
+      "source_url": "https://wiki.biligame.com/blhx/建造时间#长岛",
+      "source_revision": 427897
+    },
+    "hull": {
+      "armor": "中甲",
+      "english_name": "USS Long Island",
+      "stars": 2,
+      "source_id": 106011,
+      "source": "ship_data_statistics.json"
+    }
+  }
+}

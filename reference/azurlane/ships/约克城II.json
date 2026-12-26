@@ -1,0 +1,136 @@
+{
+  "wiki_title": "约克城II",
+  "catalog_id": "574",
+  "ship_id": 107101,
+  "eral_id": null,
+  "in_catalog": true,
+  "name": "约克城II",
+  "aliases": [],
+  "formation": "后排主力",
+  "ship_type": "航母",
+  "rarity": "海上传奇",
+  "faction": "白鹰",
+  "faction_filters": [
+    "白鹰"
+  ],
+  "tags": [
+    "II型"
+  ],
+  "wiki_url": "https://wiki.biligame.com/blhx/%E7%BA%A6%E5%85%8B%E5%9F%8EII",
+  "retrofit": null,
+  "stats": {
+    "base": {
+      "耐久": 1248,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 69,
+      "航空": 87,
+      "装填": 50,
+      "射程": 0,
+      "命中": 32,
+      "机动": 13,
+      "航速": 33,
+      "幸运": 70,
+      "反潜": 0
+    },
+    "growth_per_1000": {
+      "耐久": 33505,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 1449,
+      "航空": 1052,
+      "装填": 347,
+      "射程": 0,
+      "命中": 480,
+      "机动": 327,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "extra_growth_after_100_per_1000": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "enhancement": {
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 86,
+      "装填": 37
+    },
+    "retrofit_bonus": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0,
+      "综合性能": 0
+    },
+    "oil": {
+      "初始": 1,
+      "最终": 15
+    },
+    "stage_overrides": {
+      "1": {
+        "base": {
+          "耐久": 1552,
+          "防空": 86,
+          "航空": 109
+        }
+      },
+      "2": {
+        "base": {
+          "耐久": 2161,
+          "防空": 120,
+          "航空": 152
+        }
+      },
+      "3": {
+        "base": {
+          "耐久": 3074,
+          "防空": 171,
+          "航空": 216
+        }
+      }
+    }
+  },
+  "details": {
+    "construction": {
+      "duration_hms": "04:25:00",
+      "duration_seconds": 15900,
+      "availability": "常驻",
+      "pools": [
+        "重型",
+        "特型"
+      ],
+      "collaboration": false,
+      "unlock_note": null,
+      "source_url": "https://wiki.biligame.com/blhx/建造时间#约克城II",
+      "source_revision": 427897
+    },
+    "hull": {
+      "armor": "中甲",
+      "english_name": "USS Yorktown II",
+      "stars": 3,
+      "source_id": 107101,
+      "source": "ship_data_statistics.json"
+    }
+  }
+}

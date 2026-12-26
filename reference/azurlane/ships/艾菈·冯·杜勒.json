@@ -1,0 +1,149 @@
+{
+  "wiki_title": "艾菈·冯·杜勒",
+  "catalog_id": "Collab132",
+  "ship_id": 11300021,
+  "eral_id": null,
+  "in_catalog": true,
+  "name": "艾菈·冯·杜勒",
+  "aliases": [],
+  "formation": "前排先锋",
+  "ship_type": "轻巡",
+  "rarity": "超稀有",
+  "faction": "Atelier Yumia",
+  "faction_filters": [
+    "Atelier Yumia"
+  ],
+  "tags": [
+    "联动",
+    "专属兵装"
+  ],
+  "wiki_url": "https://wiki.biligame.com/blhx/%E8%89%BE%E8%8F%88%C2%B7%E5%86%AF%C2%B7%E6%9D%9C%E5%8B%92",
+  "retrofit": null,
+  "stats": {
+    "base": {
+      "耐久": 738,
+      "炮击": 34,
+      "雷击": 64,
+      "防空": 68,
+      "航空": 0,
+      "装填": 71,
+      "射程": 0,
+      "命中": 56,
+      "机动": 35,
+      "航速": 32,
+      "幸运": 65,
+      "反潜": 36
+    },
+    "growth_per_1000": {
+      "耐久": 21014,
+      "炮击": 465,
+      "雷击": 841,
+      "防空": 1431,
+      "航空": 0,
+      "装填": 492,
+      "射程": 0,
+      "命中": 810,
+      "机动": 662,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 426
+    },
+    "extra_growth_after_100_per_1000": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "enhancement": {
+      "炮击": 33,
+      "雷击": 64,
+      "防空": 0,
+      "航空": 0,
+      "装填": 53
+    },
+    "retrofit_bonus": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0,
+      "综合性能": 0
+    },
+    "oil": {
+      "初始": 1,
+      "最终": 5
+    },
+    "stage_overrides": {
+      "1": {
+        "base": {
+          "耐久": 918,
+          "炮击": 42,
+          "雷击": 80,
+          "防空": 85,
+          "反潜": 45
+        },
+        "oil": {
+          "最终": 7
+        }
+      },
+      "2": {
+        "base": {
+          "耐久": 1278,
+          "炮击": 59,
+          "雷击": 112,
+          "防空": 118,
+          "反潜": 63
+        },
+        "oil": {
+          "最终": 9
+        }
+      },
+      "3": {
+        "base": {
+          "耐久": 1817,
+          "炮击": 84,
+          "雷击": 160,
+          "防空": 169,
+          "反潜": 89
+        },
+        "oil": {
+          "最终": 11
+        }
+      }
+    }
+  },
+  "details": {
+    "construction": {
+      "duration_hms": "01:16:00",
+      "duration_seconds": 4560,
+      "availability": "限定",
+      "pools": [],
+      "collaboration": true,
+      "unlock_note": null,
+      "source_url": "https://wiki.biligame.com/blhx/建造时间#艾菈·冯·杜勒",
+      "source_revision": 427897
+    },
+    "hull": {
+      "armor": "轻甲",
+      "english_name": "Isla von Duerer",
+      "stars": 3,
+      "source_id": 11300021,
+      "source": "ship_data_statistics.json"
+    }
+  }
+}

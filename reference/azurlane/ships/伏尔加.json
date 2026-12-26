@@ -1,0 +1,142 @@
+{
+  "wiki_title": "伏尔加",
+  "catalog_id": "538",
+  "ship_id": 707011,
+  "eral_id": null,
+  "in_catalog": true,
+  "name": "伏尔加",
+  "aliases": [],
+  "formation": "后排主力",
+  "ship_type": "航母",
+  "rarity": "超稀有",
+  "faction": "北方联合",
+  "faction_filters": [
+    "北方联合"
+  ],
+  "tags": [],
+  "wiki_url": "https://wiki.biligame.com/blhx/%E4%BC%8F%E5%B0%94%E5%8A%A0",
+  "retrofit": null,
+  "stats": {
+    "base": {
+      "耐久": 1194,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 69,
+      "航空": 75,
+      "装填": 45,
+      "射程": 0,
+      "命中": 35,
+      "机动": 12,
+      "航速": 30,
+      "幸运": 50,
+      "反潜": 0
+    },
+    "growth_per_1000": {
+      "耐久": 29120,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 1446,
+      "航空": 947,
+      "装填": 314,
+      "射程": 0,
+      "命中": 513,
+      "机动": 259,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "extra_growth_after_100_per_1000": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "enhancement": {
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 74,
+      "装填": 34
+    },
+    "retrofit_bonus": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0,
+      "综合性能": 0
+    },
+    "oil": {
+      "初始": 1,
+      "最终": 7
+    },
+    "stage_overrides": {
+      "1": {
+        "base": {
+          "耐久": 1485,
+          "防空": 86,
+          "航空": 94
+        },
+        "oil": {
+          "最终": 9
+        }
+      },
+      "2": {
+        "base": {
+          "耐久": 2068,
+          "防空": 120,
+          "航空": 131
+        },
+        "oil": {
+          "最终": 11
+        }
+      },
+      "3": {
+        "base": {
+          "耐久": 2941,
+          "防空": 171,
+          "航空": 187
+        },
+        "oil": {
+          "最终": 13
+        }
+      }
+    }
+  },
+  "details": {
+    "construction": {
+      "duration_hms": "04:47:53",
+      "duration_seconds": 17273,
+      "availability": "常驻",
+      "pools": [
+        "特型"
+      ],
+      "collaboration": false,
+      "unlock_note": null,
+      "source_url": "https://wiki.biligame.com/blhx/建造时间#伏尔加",
+      "source_revision": 427897
+    },
+    "hull": {
+      "armor": "中甲",
+      "english_name": "SN Volga",
+      "stars": 3,
+      "source_id": 707011,
+      "source": "ship_data_statistics.json"
+    }
+  }
+}

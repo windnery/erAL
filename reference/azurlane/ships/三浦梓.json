@@ -1,0 +1,142 @@
+{
+  "wiki_title": "三浦梓",
+  "catalog_id": "Collab074",
+  "ship_id": 10700041,
+  "eral_id": null,
+  "in_catalog": true,
+  "name": "三浦梓",
+  "aliases": [],
+  "formation": "前排先锋",
+  "ship_type": "重巡",
+  "rarity": "超稀有",
+  "faction": "偶像大师",
+  "faction_filters": [
+    "偶像大师"
+  ],
+  "tags": [
+    "联动"
+  ],
+  "wiki_url": "https://wiki.biligame.com/blhx/%E4%B8%89%E6%B5%A6%E6%A2%93",
+  "retrofit": null,
+  "stats": {
+    "base": {
+      "耐久": 873,
+      "炮击": 44,
+      "雷击": 0,
+      "防空": 39,
+      "航空": 0,
+      "装填": 64,
+      "射程": 0,
+      "命中": 45,
+      "机动": 17,
+      "航速": 26.4,
+      "幸运": 91,
+      "反潜": 0
+    },
+    "growth_per_1000": {
+      "耐久": 23446,
+      "炮击": 614,
+      "雷击": 0,
+      "防空": 858,
+      "航空": 0,
+      "装填": 446,
+      "射程": 0,
+      "命中": 664,
+      "机动": 379,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "extra_growth_after_100_per_1000": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "enhancement": {
+      "炮击": 44,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 48
+    },
+    "retrofit_bonus": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0,
+      "综合性能": 0
+    },
+    "oil": {
+      "初始": 1,
+      "最终": 6
+    },
+    "stage_overrides": {
+      "1": {
+        "base": {
+          "耐久": 1086,
+          "炮击": 55,
+          "防空": 49
+        },
+        "oil": {
+          "最终": 8
+        }
+      },
+      "2": {
+        "base": {
+          "耐久": 1512,
+          "炮击": 77,
+          "防空": 68
+        },
+        "oil": {
+          "最终": 10
+        }
+      },
+      "3": {
+        "base": {
+          "耐久": 2151,
+          "炮击": 110,
+          "防空": 97
+        },
+        "oil": {
+          "最终": 12
+        }
+      }
+    }
+  },
+  "details": {
+    "construction": {
+      "duration_hms": "01:59:50",
+      "duration_seconds": 7190,
+      "availability": "限定",
+      "pools": [],
+      "collaboration": true,
+      "unlock_note": null,
+      "source_url": "https://wiki.biligame.com/blhx/建造时间#三浦梓",
+      "source_revision": 427897
+    },
+    "hull": {
+      "armor": "中甲",
+      "english_name": "Miura Azusa",
+      "stars": 3,
+      "source_id": 10700041,
+      "source": "ship_data_statistics.json"
+    }
+  }
+}

@@ -1,0 +1,144 @@
+{
+  "wiki_title": "伊25",
+  "catalog_id": "396",
+  "ship_id": 308041,
+  "eral_id": null,
+  "in_catalog": true,
+  "name": "伊25",
+  "aliases": [
+    "双叶檎"
+  ],
+  "formation": "潜艇",
+  "ship_type": "潜艇",
+  "rarity": "精锐",
+  "faction": "重樱",
+  "faction_filters": [
+    "重樱"
+  ],
+  "tags": [],
+  "wiki_url": "https://wiki.biligame.com/blhx/%E4%BC%8A25",
+  "retrofit": null,
+  "stats": {
+    "base": {
+      "耐久": 314,
+      "炮击": 12,
+      "雷击": 99,
+      "防空": 0,
+      "航空": 0,
+      "装填": 26,
+      "射程": 0,
+      "命中": 61,
+      "机动": 10,
+      "航速": 18.8,
+      "幸运": 25,
+      "反潜": 0
+    },
+    "growth_per_1000": {
+      "耐久": 8936,
+      "炮击": 170,
+      "雷击": 1186,
+      "防空": 0,
+      "航空": 0,
+      "装填": 179,
+      "射程": 0,
+      "命中": 899,
+      "机动": 275,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "extra_growth_after_100_per_1000": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "enhancement": {
+      "炮击": 12,
+      "雷击": 98,
+      "防空": 0,
+      "航空": 0,
+      "装填": 19
+    },
+    "retrofit_bonus": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0,
+      "综合性能": 0
+    },
+    "oil": {
+      "初始": 0,
+      "最终": 4
+    },
+    "stage_overrides": {
+      "1": {
+        "base": {
+          "耐久": 391,
+          "炮击": 15,
+          "雷击": 124
+        },
+        "oil": {
+          "最终": 5
+        }
+      },
+      "2": {
+        "base": {
+          "耐久": 544,
+          "炮击": 21,
+          "雷击": 173
+        },
+        "oil": {
+          "最终": 6
+        }
+      },
+      "3": {
+        "base": {
+          "耐久": 773,
+          "炮击": 30,
+          "雷击": 246
+        },
+        "oil": {
+          "最终": 7
+        }
+      }
+    }
+  },
+  "details": {
+    "construction": {
+      "duration_hms": "00:30:00",
+      "duration_seconds": 1800,
+      "availability": "常驻",
+      "pools": [
+        "特型"
+      ],
+      "collaboration": false,
+      "unlock_note": null,
+      "source_url": "https://wiki.biligame.com/blhx/建造时间#伊25",
+      "source_revision": 427897
+    },
+    "hull": {
+      "armor": "轻甲",
+      "english_name": "IJN I25",
+      "stars": 2,
+      "source_id": 308041,
+      "source": "ship_data_statistics.json"
+    }
+  }
+}

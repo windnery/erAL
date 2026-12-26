@@ -1,0 +1,144 @@
+{
+  "wiki_title": "提康德罗加",
+  "catalog_id": "511",
+  "ship_id": 107141,
+  "eral_id": null,
+  "in_catalog": true,
+  "name": "提康德罗加",
+  "aliases": [
+    "卡莉永"
+  ],
+  "formation": "后排主力",
+  "ship_type": "航母",
+  "rarity": "超稀有",
+  "faction": "白鹰",
+  "faction_filters": [
+    "白鹰"
+  ],
+  "tags": [],
+  "wiki_url": "https://wiki.biligame.com/blhx/%E6%8F%90%E5%BA%B7%E5%BE%B7%E7%BD%97%E5%8A%A0",
+  "retrofit": null,
+  "stats": {
+    "base": {
+      "耐久": 1104,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 63,
+      "航空": 83,
+      "装填": 48,
+      "射程": 0,
+      "命中": 30,
+      "机动": 13,
+      "航速": 33,
+      "幸运": 72,
+      "反潜": 0
+    },
+    "growth_per_1000": {
+      "耐久": 29646,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 1329,
+      "航空": 1015,
+      "装填": 333,
+      "射程": 0,
+      "命中": 445,
+      "机动": 327,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "extra_growth_after_100_per_1000": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "enhancement": {
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 82,
+      "装填": 36
+    },
+    "retrofit_bonus": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0,
+      "综合性能": 0
+    },
+    "oil": {
+      "初始": 1,
+      "最终": 7
+    },
+    "stage_overrides": {
+      "1": {
+        "base": {
+          "耐久": 1373,
+          "防空": 78,
+          "航空": 103
+        },
+        "oil": {
+          "最终": 9
+        }
+      },
+      "2": {
+        "base": {
+          "耐久": 1912,
+          "防空": 109,
+          "航空": 144
+        },
+        "oil": {
+          "最终": 11
+        }
+      },
+      "3": {
+        "base": {
+          "耐久": 2720,
+          "防空": 155,
+          "航空": 206
+        },
+        "oil": {
+          "最终": 13
+        }
+      }
+    }
+  },
+  "details": {
+    "construction": {
+      "duration_hms": "04:25:00",
+      "duration_seconds": 15900,
+      "availability": "常驻",
+      "pools": [
+        "特型"
+      ],
+      "collaboration": false,
+      "unlock_note": null,
+      "source_url": "https://wiki.biligame.com/blhx/建造时间#提康德罗加",
+      "source_revision": 427897
+    },
+    "hull": {
+      "armor": "中甲",
+      "english_name": "USS Ticonderoga",
+      "stars": 3,
+      "source_id": 107141,
+      "source": "ship_data_statistics.json"
+    }
+  }
+}

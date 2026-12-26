@@ -1,0 +1,149 @@
+{
+  "wiki_title": "莱莎琳·斯托特",
+  "catalog_id": "Collab091",
+  "ship_id": 10900011,
+  "eral_id": null,
+  "in_catalog": true,
+  "name": "莱莎琳·斯托特",
+  "aliases": [],
+  "formation": "前排先锋",
+  "ship_type": "轻巡",
+  "rarity": "超稀有",
+  "faction": "Atelier Ryza",
+  "faction_filters": [
+    "Atelier Ryza"
+  ],
+  "tags": [
+    "联动",
+    "专属兵装"
+  ],
+  "wiki_url": "https://wiki.biligame.com/blhx/%E8%8E%B1%E8%8E%8E%E7%90%B3%C2%B7%E6%96%AF%E6%89%98%E7%89%B9",
+  "retrofit": null,
+  "stats": {
+    "base": {
+      "耐久": 740,
+      "炮击": 27,
+      "雷击": 71,
+      "防空": 72,
+      "航空": 0,
+      "装填": 73,
+      "射程": 0,
+      "命中": 56,
+      "机动": 30,
+      "航速": 35,
+      "幸运": 66,
+      "反潜": 40
+    },
+    "growth_per_1000": {
+      "耐久": 19858,
+      "炮击": 362,
+      "雷击": 900,
+      "防空": 1496,
+      "航空": 0,
+      "装填": 505,
+      "射程": 0,
+      "命中": 816,
+      "机动": 681,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 463
+    },
+    "extra_growth_after_100_per_1000": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "enhancement": {
+      "炮击": 26,
+      "雷击": 70,
+      "防空": 0,
+      "航空": 0,
+      "装填": 55
+    },
+    "retrofit_bonus": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0,
+      "综合性能": 0
+    },
+    "oil": {
+      "初始": 1,
+      "最终": 5
+    },
+    "stage_overrides": {
+      "1": {
+        "base": {
+          "耐久": 920,
+          "炮击": 34,
+          "雷击": 89,
+          "防空": 90,
+          "反潜": 50
+        },
+        "oil": {
+          "最终": 7
+        }
+      },
+      "2": {
+        "base": {
+          "耐久": 1281,
+          "炮击": 47,
+          "雷击": 124,
+          "防空": 125,
+          "反潜": 70
+        },
+        "oil": {
+          "最终": 9
+        }
+      },
+      "3": {
+        "base": {
+          "耐久": 1823,
+          "炮击": 67,
+          "雷击": 177,
+          "防空": 179,
+          "反潜": 99
+        },
+        "oil": {
+          "最终": 11
+        }
+      }
+    }
+  },
+  "details": {
+    "construction": {
+      "duration_hms": "01:16:00",
+      "duration_seconds": 4560,
+      "availability": "限定",
+      "pools": [],
+      "collaboration": true,
+      "unlock_note": null,
+      "source_url": "https://wiki.biligame.com/blhx/建造时间#莱莎琳·斯托特",
+      "source_revision": 427897
+    },
+    "hull": {
+      "armor": "轻甲",
+      "english_name": "Reisalin Stout",
+      "stars": 3,
+      "source_id": 10900011,
+      "source": "ship_data_statistics.json"
+    }
+  }
+}

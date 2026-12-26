@@ -1,0 +1,141 @@
+{
+  "wiki_title": "圣马丁号",
+  "catalog_id": "613",
+  "ship_id": 9600021,
+  "eral_id": null,
+  "in_catalog": true,
+  "name": "圣马丁号",
+  "aliases": [],
+  "formation": "后排主力",
+  "ship_type": "风帆M",
+  "rarity": "超稀有",
+  "faction": "飓风",
+  "faction_filters": [
+    "飓风"
+  ],
+  "tags": [
+    "专属兵装"
+  ],
+  "wiki_url": "https://wiki.biligame.com/blhx/%E5%9C%A3%E9%A9%AC%E4%B8%81%E5%8F%B7",
+  "retrofit": null,
+  "stats": {
+    "base": {
+      "耐久": 1005,
+      "炮击": 81,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 62,
+      "射程": 0,
+      "命中": 21,
+      "机动": 6,
+      "航速": 26,
+      "幸运": 59,
+      "反潜": 0
+    },
+    "growth_per_1000": {
+      "耐久": 26967,
+      "炮击": 1000,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 429,
+      "射程": 0,
+      "命中": 303,
+      "机动": 227,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "extra_growth_after_100_per_1000": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "enhancement": {
+      "炮击": 80,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 46
+    },
+    "retrofit_bonus": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0,
+      "综合性能": 0
+    },
+    "oil": {
+      "初始": 1,
+      "最终": 8
+    },
+    "stage_overrides": {
+      "1": {
+        "base": {
+          "耐久": 1250,
+          "炮击": 101
+        },
+        "oil": {
+          "最终": 10
+        }
+      },
+      "2": {
+        "base": {
+          "耐久": 1740,
+          "炮击": 141
+        },
+        "oil": {
+          "最终": 12
+        }
+      },
+      "3": {
+        "base": {
+          "耐久": 2475,
+          "炮击": 202
+        },
+        "oil": {
+          "最终": 14
+        }
+      }
+    }
+  },
+  "details": {
+    "construction": {
+      "duration_hms": "04:26:21",
+      "duration_seconds": 15981,
+      "availability": "常驻",
+      "pools": [
+        "重型"
+      ],
+      "collaboration": false,
+      "unlock_note": null,
+      "source_url": "https://wiki.biligame.com/blhx/建造时间#圣马丁号",
+      "source_revision": 427897
+    },
+    "hull": {
+      "armor": "轻甲",
+      "english_name": "MOT São Martinho",
+      "stars": 3,
+      "source_id": 9600021,
+      "source": "ship_data_statistics.json"
+    }
+  }
+}

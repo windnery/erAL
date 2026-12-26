@@ -1,0 +1,143 @@
+{
+  "wiki_title": "飞鸟川千濑",
+  "catalog_id": "Collab086",
+  "ship_id": 10800061,
+  "eral_id": null,
+  "in_catalog": true,
+  "name": "飞鸟川千濑",
+  "aliases": [],
+  "formation": "后排主力",
+  "ship_type": "航母",
+  "rarity": "超稀有",
+  "faction": "SSSS",
+  "faction_filters": [
+    "SSSS"
+  ],
+  "tags": [
+    "联动",
+    "专属兵装"
+  ],
+  "wiki_url": "https://wiki.biligame.com/blhx/%E9%A3%9E%E9%B8%9F%E5%B7%9D%E5%8D%83%E6%BF%91",
+  "retrofit": null,
+  "stats": {
+    "base": {
+      "耐久": 1169,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 58,
+      "航空": 77,
+      "装填": 53,
+      "射程": 0,
+      "命中": 30,
+      "机动": 11,
+      "航速": 28,
+      "幸运": 55,
+      "反潜": 0
+    },
+    "growth_per_1000": {
+      "耐久": 31370,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 1244,
+      "航空": 958,
+      "装填": 362,
+      "射程": 0,
+      "命中": 446,
+      "机动": 295,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "extra_growth_after_100_per_1000": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "enhancement": {
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 76,
+      "装填": 40
+    },
+    "retrofit_bonus": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0,
+      "综合性能": 0
+    },
+    "oil": {
+      "初始": 1,
+      "最终": 7
+    },
+    "stage_overrides": {
+      "1": {
+        "base": {
+          "耐久": 1454,
+          "防空": 72,
+          "航空": 96
+        },
+        "oil": {
+          "最终": 9
+        }
+      },
+      "2": {
+        "base": {
+          "耐久": 2024,
+          "防空": 101,
+          "航空": 134
+        },
+        "oil": {
+          "最终": 11
+        }
+      },
+      "3": {
+        "base": {
+          "耐久": 2879,
+          "防空": 144,
+          "航空": 191
+        },
+        "oil": {
+          "最终": 13
+        }
+      }
+    }
+  },
+  "details": {
+    "construction": {
+      "duration_hms": "01:37:42",
+      "duration_seconds": 5862,
+      "availability": "限定",
+      "pools": [],
+      "collaboration": true,
+      "unlock_note": null,
+      "source_url": "https://wiki.biligame.com/blhx/建造时间#飞鸟川千濑",
+      "source_revision": 427897
+    },
+    "hull": {
+      "armor": "中甲",
+      "english_name": "Asukagawa Chise",
+      "stars": 3,
+      "source_id": 10800061,
+      "source": "ship_data_statistics.json"
+    }
+  }
+}

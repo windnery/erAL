@@ -1,0 +1,141 @@
+{
+  "wiki_title": "安妮女王复仇号",
+  "catalog_id": "709",
+  "ship_id": 9600121,
+  "eral_id": null,
+  "in_catalog": true,
+  "name": "安妮女王复仇号",
+  "aliases": [],
+  "formation": "后排主力",
+  "ship_type": "风帆M",
+  "rarity": "超稀有",
+  "faction": "飓风",
+  "faction_filters": [
+    "飓风"
+  ],
+  "tags": [
+    "专属兵装"
+  ],
+  "wiki_url": "https://wiki.biligame.com/blhx/%E5%AE%89%E5%A6%AE%E5%A5%B3%E7%8E%8B%E5%A4%8D%E4%BB%87%E5%8F%B7",
+  "retrofit": null,
+  "stats": {
+    "base": {
+      "耐久": 962,
+      "炮击": 87,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 71,
+      "射程": 0,
+      "命中": 20,
+      "机动": 15,
+      "航速": 18,
+      "幸运": 70,
+      "反潜": 0
+    },
+    "growth_per_1000": {
+      "耐久": 27403,
+      "炮击": 1050,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 492,
+      "射程": 0,
+      "命中": 291,
+      "机动": 356,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "extra_growth_after_100_per_1000": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "enhancement": {
+      "炮击": 86,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 53
+    },
+    "retrofit_bonus": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0,
+      "综合性能": 0
+    },
+    "oil": {
+      "初始": 1,
+      "最终": 8
+    },
+    "stage_overrides": {
+      "1": {
+        "base": {
+          "耐久": 1197,
+          "炮击": 108
+        },
+        "oil": {
+          "最终": 10
+        }
+      },
+      "2": {
+        "base": {
+          "耐久": 1666,
+          "炮击": 151
+        },
+        "oil": {
+          "最终": 12
+        }
+      },
+      "3": {
+        "base": {
+          "耐久": 2370,
+          "炮击": 216
+        },
+        "oil": {
+          "最终": 14
+        }
+      }
+    }
+  },
+  "details": {
+    "construction": {
+      "duration_hms": "04:46:10",
+      "duration_seconds": 17170,
+      "availability": "常驻",
+      "pools": [
+        "重型"
+      ],
+      "collaboration": false,
+      "unlock_note": null,
+      "source_url": "https://wiki.biligame.com/blhx/建造时间#安妮女王复仇号",
+      "source_revision": 427897
+    },
+    "hull": {
+      "armor": "轻甲",
+      "english_name": "MOT Queen Anne's Revenge",
+      "stars": 3,
+      "source_id": 9600121,
+      "source": "ship_data_statistics.json"
+    }
+  }
+}

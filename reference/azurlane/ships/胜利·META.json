@@ -1,0 +1,133 @@
+{
+  "wiki_title": "胜利·META",
+  "catalog_id": "META065",
+  "ship_id": 9707091,
+  "eral_id": null,
+  "in_catalog": true,
+  "name": "胜利·META",
+  "aliases": [],
+  "formation": "后排主力",
+  "ship_type": "航母",
+  "rarity": "超稀有",
+  "faction": "META",
+  "faction_filters": [
+    "META-???",
+    "其他"
+  ],
+  "tags": [
+    "META"
+  ],
+  "wiki_url": "https://wiki.biligame.com/blhx/%E8%83%9C%E5%88%A9%C2%B7META",
+  "retrofit": null,
+  "stats": {
+    "base": {
+      "耐久": 1086,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 58,
+      "航空": 83,
+      "装填": 40,
+      "射程": 0,
+      "命中": 24,
+      "机动": 10,
+      "航速": 31,
+      "幸运": 82,
+      "反潜": 0
+    },
+    "growth_per_1000": {
+      "耐久": 19815,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 763,
+      "航空": 1014,
+      "装填": 276,
+      "射程": 0,
+      "命中": 343,
+      "机动": 274,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "extra_growth_after_100_per_1000": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "enhancement": {
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0
+    },
+    "meta_bonus": {
+      "耐久": 1060,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 57,
+      "航空": 82,
+      "装填": 30,
+      "射程": 0,
+      "命中": 24,
+      "机动": 10,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0,
+      "综合性能": 0
+    },
+    "oil": {
+      "初始": 1,
+      "最终": 14
+    },
+    "stage_overrides": {
+      "1": {
+        "base": {
+          "耐久": 1351,
+          "防空": 72,
+          "航空": 103
+        }
+      },
+      "2": {
+        "base": {
+          "耐久": 1881,
+          "防空": 101,
+          "航空": 144
+        }
+      },
+      "3": {
+        "base": {
+          "耐久": 2676,
+          "防空": 144,
+          "航空": 206
+        }
+      }
+    }
+  },
+  "details": {
+    "construction": {
+      "duration_hms": "04:30:00",
+      "duration_seconds": 16200,
+      "availability": "限定",
+      "pools": [],
+      "collaboration": false,
+      "unlock_note": null,
+      "source_url": "https://wiki.biligame.com/blhx/建造时间#胜利·META",
+      "source_revision": 427897
+    },
+    "hull": {
+      "armor": "重甲",
+      "source_url": "https://wiki.biligame.com/blhx/%E8%83%9C%E5%88%A9%C2%B7META",
+      "english_name": "Victorious META",
+      "stars": 3
+    }
+  }
+}

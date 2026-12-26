@@ -1,0 +1,142 @@
+{
+  "wiki_title": "阿贝克隆比",
+  "catalog_id": "336",
+  "ship_id": 213041,
+  "eral_id": null,
+  "in_catalog": true,
+  "name": "阿贝克隆比",
+  "aliases": [],
+  "formation": "后排主力",
+  "ship_type": "重炮",
+  "rarity": "精锐",
+  "faction": "皇家",
+  "faction_filters": [
+    "皇家"
+  ],
+  "tags": [],
+  "wiki_url": "https://wiki.biligame.com/blhx/%E9%98%BF%E8%B4%9D%E5%85%8B%E9%9A%86%E6%AF%94",
+  "retrofit": null,
+  "stats": {
+    "base": {
+      "耐久": 609,
+      "炮击": 53,
+      "雷击": 0,
+      "防空": 34,
+      "航空": 0,
+      "装填": 54,
+      "射程": 0,
+      "命中": 28,
+      "机动": 11,
+      "航速": 12.5,
+      "幸运": 38,
+      "反潜": 0
+    },
+    "growth_per_1000": {
+      "耐久": 17346,
+      "炮击": 718,
+      "雷击": 0,
+      "防空": 741,
+      "航空": 0,
+      "装填": 378,
+      "射程": 0,
+      "命中": 413,
+      "机动": 398,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "extra_growth_after_100_per_1000": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "enhancement": {
+      "炮击": 53,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 41
+    },
+    "retrofit_bonus": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0,
+      "综合性能": 0
+    },
+    "oil": {
+      "初始": 1,
+      "最终": 4
+    },
+    "stage_overrides": {
+      "1": {
+        "base": {
+          "耐久": 758,
+          "炮击": 66,
+          "防空": 42
+        },
+        "oil": {
+          "最终": 6
+        }
+      },
+      "2": {
+        "base": {
+          "耐久": 1055,
+          "炮击": 92,
+          "防空": 59
+        },
+        "oil": {
+          "最终": 8
+        }
+      },
+      "3": {
+        "base": {
+          "耐久": 1500,
+          "炮击": 132,
+          "防空": 84
+        },
+        "oil": {
+          "最终": 10
+        }
+      }
+    }
+  },
+  "details": {
+    "construction": {
+      "duration_hms": "01:05:00",
+      "duration_seconds": 3900,
+      "availability": "常驻",
+      "pools": [
+        "重型"
+      ],
+      "collaboration": false,
+      "unlock_note": null,
+      "source_url": "https://wiki.biligame.com/blhx/建造时间#阿贝克隆比",
+      "source_revision": 427897
+    },
+    "hull": {
+      "armor": "轻甲",
+      "english_name": "HMS Abercrombie",
+      "stars": 2,
+      "source_id": 213041,
+      "source": "ship_data_statistics.json"
+    }
+  }
+}

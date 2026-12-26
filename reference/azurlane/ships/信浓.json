@@ -1,0 +1,138 @@
+{
+  "wiki_title": "信浓",
+  "catalog_id": "231",
+  "ship_id": 307081,
+  "eral_id": null,
+  "in_catalog": true,
+  "name": "信浓",
+  "aliases": [
+    "鵗"
+  ],
+  "formation": "后排主力",
+  "ship_type": "航母",
+  "rarity": "海上传奇",
+  "faction": "重樱",
+  "faction_filters": [
+    "重樱"
+  ],
+  "tags": [
+    "誓约"
+  ],
+  "wiki_url": "https://wiki.biligame.com/blhx/%E4%BF%A1%E6%B5%93",
+  "retrofit": null,
+  "stats": {
+    "base": {
+      "耐久": 1462,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 60,
+      "航空": 84,
+      "装填": 46,
+      "射程": 0,
+      "命中": 27,
+      "机动": 11,
+      "航速": 28,
+      "幸运": 32,
+      "反潜": 0
+    },
+    "growth_per_1000": {
+      "耐久": 38052,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 1276,
+      "航空": 1024,
+      "装填": 322,
+      "射程": 0,
+      "命中": 398,
+      "机动": 297,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "extra_growth_after_100_per_1000": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "enhancement": {
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 83,
+      "装填": 35
+    },
+    "retrofit_bonus": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0,
+      "综合性能": 0
+    },
+    "oil": {
+      "初始": 1,
+      "最终": 15
+    },
+    "stage_overrides": {
+      "1": {
+        "base": {
+          "耐久": 1819,
+          "防空": 75,
+          "航空": 105
+        }
+      },
+      "2": {
+        "base": {
+          "耐久": 2532,
+          "防空": 104,
+          "航空": 146
+        }
+      },
+      "3": {
+        "base": {
+          "耐久": 3601,
+          "防空": 148,
+          "航空": 208
+        }
+      }
+    }
+  },
+  "details": {
+    "construction": {
+      "duration_hms": "05:15:00",
+      "duration_seconds": 18900,
+      "availability": "常驻",
+      "pools": [
+        "重型",
+        "特型"
+      ],
+      "collaboration": false,
+      "unlock_note": null,
+      "source_url": "https://wiki.biligame.com/blhx/建造时间#信浓",
+      "source_revision": 427897
+    },
+    "hull": {
+      "armor": "重甲",
+      "english_name": "IJN Shinano",
+      "stars": 3,
+      "source_id": 307081,
+      "source": "ship_data_statistics.json"
+    }
+  }
+}

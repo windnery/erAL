@@ -1,0 +1,143 @@
+{
+  "wiki_title": "南梦芽",
+  "catalog_id": "Collab085",
+  "ship_id": 10800051,
+  "eral_id": null,
+  "in_catalog": true,
+  "name": "南梦芽",
+  "aliases": [],
+  "formation": "前排先锋",
+  "ship_type": "重巡",
+  "rarity": "超稀有",
+  "faction": "SSSS",
+  "faction_filters": [
+    "SSSS"
+  ],
+  "tags": [
+    "联动",
+    "专属兵装"
+  ],
+  "wiki_url": "https://wiki.biligame.com/blhx/%E5%8D%97%E6%A2%A6%E8%8A%BD",
+  "retrofit": null,
+  "stats": {
+    "base": {
+      "耐久": 873,
+      "炮击": 46,
+      "雷击": 0,
+      "防空": 46,
+      "航空": 0,
+      "装填": 69,
+      "射程": 0,
+      "命中": 52,
+      "机动": 20,
+      "航速": 25.6,
+      "幸运": 55,
+      "反潜": 0
+    },
+    "growth_per_1000": {
+      "耐久": 23446,
+      "炮击": 631,
+      "雷击": 0,
+      "防空": 1000,
+      "航空": 0,
+      "装填": 471,
+      "射程": 0,
+      "命中": 757,
+      "机动": 421,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "extra_growth_after_100_per_1000": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "enhancement": {
+      "炮击": 45,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 51
+    },
+    "retrofit_bonus": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0,
+      "综合性能": 0
+    },
+    "oil": {
+      "初始": 1,
+      "最终": 6
+    },
+    "stage_overrides": {
+      "1": {
+        "base": {
+          "耐久": 1086,
+          "炮击": 57,
+          "防空": 57
+        },
+        "oil": {
+          "最终": 8
+        }
+      },
+      "2": {
+        "base": {
+          "耐久": 1512,
+          "炮击": 80,
+          "防空": 80
+        },
+        "oil": {
+          "最终": 10
+        }
+      },
+      "3": {
+        "base": {
+          "耐久": 2151,
+          "炮击": 114,
+          "防空": 114
+        },
+        "oil": {
+          "最终": 12
+        }
+      }
+    }
+  },
+  "details": {
+    "construction": {
+      "duration_hms": "01:04:11",
+      "duration_seconds": 3851,
+      "availability": "限定",
+      "pools": [],
+      "collaboration": true,
+      "unlock_note": null,
+      "source_url": "https://wiki.biligame.com/blhx/建造时间#南梦芽",
+      "source_revision": 427897
+    },
+    "hull": {
+      "armor": "中甲",
+      "english_name": "Minami Yume",
+      "stars": 3,
+      "source_id": 10800051,
+      "source": "ship_data_statistics.json"
+    }
+  }
+}

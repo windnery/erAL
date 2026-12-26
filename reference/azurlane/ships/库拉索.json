@@ -1,0 +1,151 @@
+{
+  "wiki_title": "库拉索",
+  "catalog_id": "372",
+  "ship_id": 202211,
+  "eral_id": null,
+  "in_catalog": true,
+  "name": "库拉索",
+  "aliases": [],
+  "formation": "前排先锋",
+  "ship_type": "轻巡",
+  "rarity": "稀有",
+  "faction": "皇家",
+  "faction_filters": [
+    "皇家"
+  ],
+  "tags": [],
+  "wiki_url": "https://wiki.biligame.com/blhx/%E5%BA%93%E6%8B%89%E7%B4%A2",
+  "retrofit": {
+    "name": "库拉索.改",
+    "aliases": [],
+    "formation": "前排先锋",
+    "ship_type": "轻巡",
+    "rarity": "精锐"
+  },
+  "stats": {
+    "base": {
+      "耐久": 510,
+      "炮击": 25,
+      "雷击": 0,
+      "防空": 29,
+      "航空": 0,
+      "装填": 67,
+      "射程": 0,
+      "命中": 58,
+      "机动": 26,
+      "航速": 29,
+      "幸运": 24,
+      "反潜": 13
+    },
+    "growth_per_1000": {
+      "耐久": 13073,
+      "炮击": 342,
+      "雷击": 0,
+      "防空": 629,
+      "航空": 0,
+      "装填": 467,
+      "射程": 0,
+      "命中": 851,
+      "机动": 622,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 159
+    },
+    "extra_growth_after_100_per_1000": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "enhancement": {
+      "炮击": 24,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 50
+    },
+    "retrofit_bonus": {
+      "耐久": 240,
+      "炮击": 40,
+      "雷击": 0,
+      "防空": 45,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 5,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0,
+      "综合性能": 250
+    },
+    "oil": {
+      "初始": 1,
+      "最终": 3
+    },
+    "stage_overrides": {
+      "1": {
+        "base": {
+          "耐久": 634,
+          "炮击": 31,
+          "防空": 36,
+          "反潜": 16
+        },
+        "oil": {
+          "最终": 5
+        }
+      },
+      "2": {
+        "base": {
+          "耐久": 883,
+          "炮击": 43,
+          "防空": 50,
+          "反潜": 22
+        },
+        "oil": {
+          "最终": 7
+        }
+      },
+      "3": {
+        "base": {
+          "耐久": 1257,
+          "炮击": 62,
+          "防空": 71,
+          "反潜": 32
+        },
+        "oil": {
+          "最终": 9
+        }
+      }
+    }
+  },
+  "details": {
+    "construction": {
+      "duration_hms": "01:07:00",
+      "duration_seconds": 4020,
+      "availability": "常驻",
+      "pools": [
+        "轻型"
+      ],
+      "collaboration": false,
+      "unlock_note": null,
+      "source_url": "https://wiki.biligame.com/blhx/建造时间#库拉索",
+      "source_revision": 427897
+    },
+    "hull": {
+      "armor": "轻甲",
+      "english_name": "HMS Curacoa",
+      "stars": 2,
+      "source_id": 202211,
+      "source": "ship_data_statistics.json"
+    }
+  }
+}

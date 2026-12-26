@@ -1,0 +1,144 @@
+{
+  "wiki_title": "絮库夫",
+  "catalog_id": "350",
+  "ship_id": 808011,
+  "eral_id": null,
+  "in_catalog": true,
+  "name": "絮库夫",
+  "aliases": [],
+  "formation": "潜艇",
+  "ship_type": "潜艇",
+  "rarity": "精锐",
+  "faction": "自由鸢尾",
+  "faction_filters": [
+    "自由鸢尾"
+  ],
+  "tags": [
+    "专属兵装"
+  ],
+  "wiki_url": "https://wiki.biligame.com/blhx/%E7%B5%AE%E5%BA%93%E5%A4%AB",
+  "retrofit": null,
+  "stats": {
+    "base": {
+      "耐久": 454,
+      "炮击": 26,
+      "雷击": 98,
+      "防空": 0,
+      "航空": 0,
+      "装填": 28,
+      "射程": 0,
+      "命中": 57,
+      "机动": 8,
+      "航速": 14.8,
+      "幸运": 60,
+      "反潜": 0
+    },
+    "growth_per_1000": {
+      "耐久": 12947,
+      "炮击": 356,
+      "雷击": 1175,
+      "防空": 0,
+      "航空": 0,
+      "装填": 195,
+      "射程": 0,
+      "命中": 846,
+      "机动": 111,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "extra_growth_after_100_per_1000": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "enhancement": {
+      "炮击": 25,
+      "雷击": 97,
+      "防空": 0,
+      "航空": 0,
+      "装填": 21
+    },
+    "retrofit_bonus": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0,
+      "综合性能": 0
+    },
+    "oil": {
+      "初始": 0,
+      "最终": 4
+    },
+    "stage_overrides": {
+      "1": {
+        "base": {
+          "耐久": 565,
+          "炮击": 32,
+          "雷击": 122
+        },
+        "oil": {
+          "最终": 5
+        }
+      },
+      "2": {
+        "base": {
+          "耐久": 787,
+          "炮击": 45,
+          "雷击": 171
+        },
+        "oil": {
+          "最终": 6
+        }
+      },
+      "3": {
+        "base": {
+          "耐久": 1119,
+          "炮击": 64,
+          "雷击": 244
+        },
+        "oil": {
+          "最终": 7
+        }
+      }
+    }
+  },
+  "details": {
+    "construction": {
+      "duration_hms": "00:35:00",
+      "duration_seconds": 2100,
+      "availability": "常驻",
+      "pools": [
+        "特型"
+      ],
+      "collaboration": false,
+      "unlock_note": null,
+      "source_url": "https://wiki.biligame.com/blhx/建造时间#絮库夫",
+      "source_revision": 427897
+    },
+    "hull": {
+      "armor": "轻甲",
+      "english_name": "FFNF Surcouf",
+      "stars": 2,
+      "source_id": 808011,
+      "source": "ship_data_statistics.json"
+    }
+  }
+}

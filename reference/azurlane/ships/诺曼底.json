@@ -1,0 +1,130 @@
+{
+  "wiki_title": "诺曼底",
+  "catalog_id": "769",
+  "ship_id": 805041,
+  "eral_id": null,
+  "in_catalog": true,
+  "name": "诺曼底",
+  "aliases": [],
+  "formation": "后排主力",
+  "ship_type": "战列",
+  "rarity": "海上传奇",
+  "faction": "自由鸢尾",
+  "faction_filters": [
+    "自由鸢尾"
+  ],
+  "tags": [],
+  "wiki_url": "https://wiki.biligame.com/blhx/%E8%AF%BA%E6%9B%BC%E5%BA%95",
+  "retrofit": null,
+  "stats": {
+    "base": {
+      "耐久": 1510,
+      "炮击": 86,
+      "雷击": 0,
+      "防空": 55,
+      "航空": 0,
+      "装填": 66,
+      "射程": 0,
+      "命中": 26,
+      "机动": 9,
+      "航速": 32,
+      "幸运": 66,
+      "反潜": 0
+    },
+    "growth_per_1000": {
+      "耐久": 40843,
+      "炮击": 1045,
+      "雷击": 0,
+      "防空": 1183,
+      "航空": 0,
+      "装填": 457,
+      "射程": 0,
+      "命中": 379,
+      "机动": 263,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "extra_growth_after_100_per_1000": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "enhancement": {
+      "炮击": 85,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 49
+    },
+    "retrofit_bonus": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0,
+      "综合性能": 0
+    },
+    "oil": {
+      "初始": 1,
+      "最终": 17
+    },
+    "stage_overrides": {
+      "1": {
+        "base": {
+          "耐久": 1878,
+          "炮击": 107,
+          "防空": 69
+        }
+      },
+      "2": {
+        "base": {
+          "耐久": 2615,
+          "炮击": 150,
+          "防空": 96
+        }
+      },
+      "3": {
+        "base": {
+          "耐久": 3719,
+          "炮击": 214,
+          "防空": 136
+        }
+      }
+    }
+  },
+  "details": {
+    "construction": {
+      "duration_hms": "06:12:20",
+      "duration_seconds": 22340,
+      "availability": "限定",
+      "pools": [],
+      "collaboration": false,
+      "unlock_note": null,
+      "source_url": "https://wiki.biligame.com/blhx/建造时间#诺曼底",
+      "source_revision": 427897
+    },
+    "hull": {
+      "armor": "重甲",
+      "source_url": "https://wiki.biligame.com/blhx/%E8%AF%BA%E6%9B%BC%E5%BA%95",
+      "english_name": "FFNF Normandie",
+      "stars": 3
+    }
+  }
+}

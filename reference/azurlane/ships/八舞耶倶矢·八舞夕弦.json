@@ -1,0 +1,149 @@
+{
+  "wiki_title": "八舞耶倶矢·八舞夕弦",
+  "catalog_id": "Collab156",
+  "ship_id": 11500061,
+  "eral_id": null,
+  "in_catalog": true,
+  "name": "八舞耶倶矢·八舞夕弦",
+  "aliases": [],
+  "formation": "前排先锋",
+  "ship_type": "轻巡",
+  "rarity": "超稀有",
+  "faction": "DateALiveV",
+  "faction_filters": [
+    "DateALiveV"
+  ],
+  "tags": [
+    "联动",
+    "专属兵装"
+  ],
+  "wiki_url": "https://wiki.biligame.com/blhx/%E5%85%AB%E8%88%9E%E8%80%B6%E5%80%B6%E7%9F%A2%C2%B7%E5%85%AB%E8%88%9E%E5%A4%95%E5%BC%A6",
+  "retrofit": null,
+  "stats": {
+    "base": {
+      "耐久": 744,
+      "炮击": 35,
+      "雷击": 64,
+      "防空": 65,
+      "航空": 0,
+      "装填": 80,
+      "射程": 0,
+      "命中": 57,
+      "机动": 37,
+      "航速": 35,
+      "幸运": 80,
+      "反潜": 38
+    },
+    "growth_per_1000": {
+      "耐久": 21199,
+      "炮击": 490,
+      "雷击": 833,
+      "防空": 1375,
+      "航空": 0,
+      "装填": 554,
+      "射程": 0,
+      "命中": 817,
+      "机动": 699,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 447
+    },
+    "extra_growth_after_100_per_1000": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "enhancement": {
+      "炮击": 35,
+      "雷击": 63,
+      "防空": 0,
+      "航空": 0,
+      "装填": 59
+    },
+    "retrofit_bonus": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0,
+      "综合性能": 0
+    },
+    "oil": {
+      "初始": 1,
+      "最终": 5
+    },
+    "stage_overrides": {
+      "1": {
+        "base": {
+          "耐久": 926,
+          "炮击": 44,
+          "雷击": 80,
+          "防空": 81,
+          "反潜": 47
+        },
+        "oil": {
+          "最终": 7
+        }
+      },
+      "2": {
+        "base": {
+          "耐久": 1289,
+          "炮击": 61,
+          "雷击": 111,
+          "防空": 113,
+          "反潜": 66
+        },
+        "oil": {
+          "最终": 9
+        }
+      },
+      "3": {
+        "base": {
+          "耐久": 1833,
+          "炮击": 88,
+          "雷击": 159,
+          "防空": 161,
+          "反潜": 94
+        },
+        "oil": {
+          "最终": 11
+        }
+      }
+    }
+  },
+  "details": {
+    "construction": {
+      "duration_hms": "02:50:40",
+      "duration_seconds": 10240,
+      "availability": "限定",
+      "pools": [],
+      "collaboration": true,
+      "unlock_note": null,
+      "source_url": "https://wiki.biligame.com/blhx/建造时间#八舞耶倶矢·八舞夕弦",
+      "source_revision": 427897
+    },
+    "hull": {
+      "armor": "轻甲",
+      "english_name": "Kaguya Yamai·Yuzuru Yamai",
+      "stars": 3,
+      "source_id": 11500061,
+      "source": "ship_data_statistics.json"
+    }
+  }
+}

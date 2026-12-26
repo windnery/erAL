@@ -1,0 +1,144 @@
+{
+  "wiki_title": "金鹿号",
+  "catalog_id": "610",
+  "ship_id": 9600031,
+  "eral_id": null,
+  "in_catalog": true,
+  "name": "金鹿号",
+  "aliases": [],
+  "formation": "前排先锋",
+  "ship_type": "风帆V",
+  "rarity": "超稀有",
+  "faction": "飓风",
+  "faction_filters": [
+    "飓风"
+  ],
+  "tags": [
+    "专属兵装"
+  ],
+  "wiki_url": "https://wiki.biligame.com/blhx/%E9%87%91%E9%B9%BF%E5%8F%B7",
+  "retrofit": null,
+  "stats": {
+    "base": {
+      "耐久": 544,
+      "炮击": 32,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 62,
+      "射程": 0,
+      "命中": 57,
+      "机动": 26,
+      "航速": 8,
+      "幸运": 78,
+      "反潜": 0
+    },
+    "growth_per_1000": {
+      "耐久": 13483,
+      "炮击": 447,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 431,
+      "射程": 0,
+      "命中": 841,
+      "机动": 519,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "extra_growth_after_100_per_1000": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "enhancement": {
+      "炮击": 32,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 46
+    },
+    "retrofit_bonus": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0,
+      "综合性能": 0
+    },
+    "oil": {
+      "初始": 1,
+      "最终": 4
+    },
+    "stage_overrides": {
+      "1": {
+        "base": {
+          "耐久": 677,
+          "炮击": 40,
+          "航速": 16
+        },
+        "oil": {
+          "最终": 6
+        }
+      },
+      "2": {
+        "base": {
+          "耐久": 942,
+          "炮击": 56,
+          "航速": 24
+        },
+        "oil": {
+          "最终": 8
+        }
+      },
+      "3": {
+        "base": {
+          "耐久": 1340,
+          "炮击": 80,
+          "航速": 32
+        },
+        "oil": {
+          "最终": 10
+        }
+      }
+    }
+  },
+  "details": {
+    "construction": {
+      "duration_hms": "01:26:18",
+      "duration_seconds": 5178,
+      "availability": "常驻",
+      "pools": [
+        "轻型"
+      ],
+      "collaboration": false,
+      "unlock_note": null,
+      "source_url": "https://wiki.biligame.com/blhx/建造时间#金鹿号",
+      "source_revision": 427897
+    },
+    "hull": {
+      "armor": "轻甲",
+      "english_name": "MOT Golden Hind",
+      "stars": 3,
+      "source_id": 9600031,
+      "source": "ship_data_statistics.json"
+    }
+  }
+}

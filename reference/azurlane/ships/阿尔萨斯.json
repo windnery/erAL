@@ -1,0 +1,131 @@
+{
+  "wiki_title": "阿尔萨斯",
+  "catalog_id": "641",
+  "ship_id": 805031,
+  "eral_id": null,
+  "in_catalog": true,
+  "name": "阿尔萨斯",
+  "aliases": [],
+  "formation": "后排主力",
+  "ship_type": "战列",
+  "rarity": "海上传奇",
+  "faction": "自由鸢尾",
+  "faction_filters": [
+    "自由鸢尾"
+  ],
+  "tags": [],
+  "wiki_url": "https://wiki.biligame.com/blhx/%E9%98%BF%E5%B0%94%E8%90%A8%E6%96%AF",
+  "retrofit": null,
+  "stats": {
+    "base": {
+      "耐久": 1520,
+      "炮击": 86,
+      "雷击": 0,
+      "防空": 58,
+      "航空": 0,
+      "装填": 64,
+      "射程": 0,
+      "命中": 24,
+      "机动": 9,
+      "航速": 32,
+      "幸运": 34,
+      "反潜": 0
+    },
+    "growth_per_1000": {
+      "耐久": 41119,
+      "炮击": 1048,
+      "雷击": 0,
+      "防空": 1242,
+      "航空": 0,
+      "装填": 445,
+      "射程": 0,
+      "命中": 350,
+      "机动": 263,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "extra_growth_after_100_per_1000": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "enhancement": {
+      "炮击": 86,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 48
+    },
+    "retrofit_bonus": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0,
+      "综合性能": 0
+    },
+    "oil": {
+      "初始": 1,
+      "最终": 17
+    },
+    "stage_overrides": {
+      "1": {
+        "base": {
+          "耐久": 1891,
+          "炮击": 107,
+          "防空": 72
+        }
+      },
+      "2": {
+        "base": {
+          "耐久": 2632,
+          "炮击": 150,
+          "防空": 101
+        }
+      },
+      "3": {
+        "base": {
+          "耐久": 3744,
+          "炮击": 214,
+          "防空": 144
+        }
+      }
+    }
+  },
+  "details": {
+    "construction": {
+      "duration_hms": "06:12:20",
+      "duration_seconds": 22340,
+      "availability": "限定",
+      "pools": [],
+      "collaboration": false,
+      "unlock_note": null,
+      "source_url": "https://wiki.biligame.com/blhx/建造时间#阿尔萨斯",
+      "source_revision": 427897
+    },
+    "hull": {
+      "armor": "重甲",
+      "english_name": "FFNF Alsace",
+      "stars": 3,
+      "source_id": 805031,
+      "source": "ship_data_statistics.json"
+    }
+  }
+}

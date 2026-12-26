@@ -1,0 +1,142 @@
+{
+  "wiki_title": "大青花鱼",
+  "catalog_id": "358",
+  "ship_id": 108021,
+  "eral_id": null,
+  "in_catalog": true,
+  "name": "大青花鱼",
+  "aliases": [],
+  "formation": "潜艇",
+  "ship_type": "潜艇",
+  "rarity": "超稀有",
+  "faction": "白鹰",
+  "faction_filters": [
+    "白鹰"
+  ],
+  "tags": [
+    "专属兵装"
+  ],
+  "wiki_url": "https://wiki.biligame.com/blhx/%E5%A4%A7%E9%9D%92%E8%8A%B1%E9%B1%BC",
+  "retrofit": null,
+  "stats": {
+    "base": {
+      "耐久": 310,
+      "炮击": 11,
+      "雷击": 101,
+      "防空": 0,
+      "航空": 0,
+      "装填": 35,
+      "射程": 0,
+      "命中": 66,
+      "机动": 9,
+      "航速": 16.8,
+      "幸运": 79,
+      "反潜": 0
+    },
+    "growth_per_1000": {
+      "耐久": 8835,
+      "炮击": 157,
+      "雷击": 1215,
+      "防空": 0,
+      "航空": 0,
+      "装填": 244,
+      "射程": 0,
+      "命中": 978,
+      "机动": 257,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "extra_growth_after_100_per_1000": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "enhancement": {
+      "炮击": 11,
+      "雷击": 100,
+      "防空": 0,
+      "航空": 0,
+      "装填": 26
+    },
+    "retrofit_bonus": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0,
+      "综合性能": 0
+    },
+    "oil": {
+      "初始": 0,
+      "最终": 5
+    },
+    "stage_overrides": {
+      "1": {
+        "base": {
+          "耐久": 386,
+          "炮击": 14,
+          "雷击": 126
+        },
+        "oil": {
+          "最终": 6
+        }
+      },
+      "2": {
+        "base": {
+          "耐久": 537,
+          "炮击": 19,
+          "雷击": 176
+        },
+        "oil": {
+          "最终": 7
+        }
+      },
+      "3": {
+        "base": {
+          "耐久": 764,
+          "炮击": 28,
+          "雷击": 252
+        },
+        "oil": {
+          "最终": 8
+        }
+      }
+    }
+  },
+  "details": {
+    "construction": {
+      "duration_hms": "00:24:00",
+      "duration_seconds": 1440,
+      "availability": "限定",
+      "pools": [],
+      "collaboration": false,
+      "unlock_note": null,
+      "source_url": "https://wiki.biligame.com/blhx/建造时间#大青花鱼",
+      "source_revision": 427897
+    },
+    "hull": {
+      "armor": "轻甲",
+      "english_name": "USS Albacore",
+      "stars": 3,
+      "source_id": 108021,
+      "source": "ship_data_statistics.json"
+    }
+  }
+}

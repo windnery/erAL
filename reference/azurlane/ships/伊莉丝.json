@@ -1,0 +1,143 @@
+{
+  "wiki_title": "伊莉丝",
+  "catalog_id": "Collab990",
+  "ship_id": 10600101,
+  "eral_id": null,
+  "in_catalog": true,
+  "name": "伊莉丝",
+  "aliases": [],
+  "formation": "后排主力",
+  "ship_type": "航母",
+  "rarity": "超稀有",
+  "faction": "维纳斯假期",
+  "faction_filters": [
+    "维纳斯假期"
+  ],
+  "tags": [
+    "联动",
+    "专属兵装"
+  ],
+  "wiki_url": "https://wiki.biligame.com/blhx/%E4%BC%8A%E8%8E%89%E4%B8%9D",
+  "retrofit": null,
+  "stats": {
+    "base": {
+      "耐久": 1193,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 57,
+      "航空": 76,
+      "装填": 47,
+      "射程": 0,
+      "命中": 33,
+      "机动": 11,
+      "航速": 28,
+      "幸运": 94,
+      "反潜": 0
+    },
+    "growth_per_1000": {
+      "耐久": 33995,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 1226,
+      "航空": 951,
+      "装填": 328,
+      "射程": 0,
+      "命中": 478,
+      "机动": 205,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "extra_growth_after_100_per_1000": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "enhancement": {
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 75,
+      "装填": 35
+    },
+    "retrofit_bonus": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0,
+      "综合性能": 0
+    },
+    "oil": {
+      "初始": 1,
+      "最终": 7
+    },
+    "stage_overrides": {
+      "1": {
+        "base": {
+          "耐久": 1484,
+          "防空": 71,
+          "航空": 95
+        },
+        "oil": {
+          "最终": 9
+        }
+      },
+      "2": {
+        "base": {
+          "耐久": 2066,
+          "防空": 99,
+          "航空": 132
+        },
+        "oil": {
+          "最终": 11
+        }
+      },
+      "3": {
+        "base": {
+          "耐久": 2939,
+          "防空": 141,
+          "航空": 188
+        },
+        "oil": {
+          "最终": 13
+        }
+      }
+    }
+  },
+  "details": {
+    "construction": {
+      "duration_hms": "02:45:00",
+      "duration_seconds": 9900,
+      "availability": "限定",
+      "pools": [],
+      "collaboration": true,
+      "unlock_note": null,
+      "source_url": "https://wiki.biligame.com/blhx/建造时间#伊莉丝",
+      "source_revision": 427897
+    },
+    "hull": {
+      "armor": "中甲",
+      "english_name": "Elise",
+      "stars": 3,
+      "source_id": 10600101,
+      "source": "ship_data_statistics.json"
+    }
+  }
+}

@@ -1,0 +1,138 @@
+{
+  "wiki_title": "U-556·META",
+  "catalog_id": "META021",
+  "ship_id": 9708011,
+  "eral_id": null,
+  "in_catalog": true,
+  "name": "U-556·META",
+  "aliases": [
+    "优可可洛·META"
+  ],
+  "formation": "潜艇",
+  "ship_type": "潜艇",
+  "rarity": "超稀有",
+  "faction": "META",
+  "faction_filters": [
+    "META-???",
+    "其他"
+  ],
+  "tags": [
+    "META"
+  ],
+  "wiki_url": "https://wiki.biligame.com/blhx/U-556%C2%B7META",
+  "retrofit": null,
+  "stats": {
+    "base": {
+      "耐久": 293,
+      "炮击": 10,
+      "雷击": 107,
+      "防空": 0,
+      "航空": 0,
+      "装填": 41,
+      "射程": 0,
+      "命中": 46,
+      "机动": 6,
+      "航速": 18,
+      "幸运": 45,
+      "反潜": 0
+    },
+    "growth_per_1000": {
+      "耐久": 5043,
+      "炮击": 126,
+      "雷击": 1276,
+      "防空": 0,
+      "航空": 0,
+      "装填": 283,
+      "射程": 0,
+      "命中": 648,
+      "机动": 159,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "extra_growth_after_100_per_1000": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "enhancement": {
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0
+    },
+    "meta_bonus": {
+      "耐久": 286,
+      "炮击": 19,
+      "雷击": 106,
+      "防空": 0,
+      "航空": 0,
+      "装填": 34,
+      "射程": 0,
+      "命中": 45,
+      "机动": 5,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0,
+      "综合性能": 0
+    },
+    "oil": {
+      "初始": 0,
+      "最终": 9
+    },
+    "stage_overrides": {
+      "1": {
+        "base": {
+          "耐久": 364,
+          "炮击": 13,
+          "雷击": 133
+        }
+      },
+      "2": {
+        "base": {
+          "耐久": 507,
+          "炮击": 18,
+          "雷击": 186
+        }
+      },
+      "3": {
+        "base": {
+          "耐久": 722,
+          "炮击": 25,
+          "雷击": 265
+        }
+      }
+    }
+  },
+  "details": {
+    "construction": {
+      "duration_hms": "00:13:00",
+      "duration_seconds": 780,
+      "availability": "常驻",
+      "pools": [
+        "特型"
+      ],
+      "collaboration": false,
+      "unlock_note": null,
+      "source_url": "https://wiki.biligame.com/blhx/建造时间#U-556·META",
+      "source_revision": 427897
+    },
+    "hull": {
+      "armor": "轻甲",
+      "english_name": "U-556.META",
+      "stars": 3,
+      "source_id": 9708011,
+      "source": "ship_data_statistics.json"
+    }
+  }
+}

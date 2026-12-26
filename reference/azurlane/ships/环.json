@@ -1,0 +1,143 @@
+{
+  "wiki_title": "环",
+  "catalog_id": "Collab069",
+  "ship_id": 10600091,
+  "eral_id": null,
+  "in_catalog": true,
+  "name": "环",
+  "aliases": [],
+  "formation": "后排主力",
+  "ship_type": "战巡",
+  "rarity": "超稀有",
+  "faction": "维纳斯假期",
+  "faction_filters": [
+    "维纳斯假期"
+  ],
+  "tags": [
+    "联动",
+    "专属兵装"
+  ],
+  "wiki_url": "https://wiki.biligame.com/blhx/%E7%8E%AF",
+  "retrofit": null,
+  "stats": {
+    "base": {
+      "耐久": 1353,
+      "炮击": 77,
+      "雷击": 0,
+      "防空": 58,
+      "航空": 0,
+      "装填": 63,
+      "射程": 0,
+      "命中": 23,
+      "机动": 9,
+      "航速": 33,
+      "幸运": 87,
+      "反潜": 0
+    },
+    "growth_per_1000": {
+      "耐久": 37160,
+      "炮击": 967,
+      "雷击": 0,
+      "防空": 1244,
+      "航空": 0,
+      "装填": 437,
+      "射程": 0,
+      "命中": 387,
+      "机动": 244,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "extra_growth_after_100_per_1000": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "enhancement": {
+      "炮击": 77,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 47
+    },
+    "retrofit_bonus": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0,
+      "综合性能": 0
+    },
+    "oil": {
+      "初始": 1,
+      "最终": 8
+    },
+    "stage_overrides": {
+      "1": {
+        "base": {
+          "耐久": 1683,
+          "炮击": 96,
+          "防空": 72
+        },
+        "oil": {
+          "最终": 10
+        }
+      },
+      "2": {
+        "base": {
+          "耐久": 2343,
+          "炮击": 134,
+          "防空": 101
+        },
+        "oil": {
+          "最终": 12
+        }
+      },
+      "3": {
+        "base": {
+          "耐久": 3333,
+          "炮击": 192,
+          "防空": 144
+        },
+        "oil": {
+          "最终": 14
+        }
+      }
+    }
+  },
+  "details": {
+    "construction": {
+      "duration_hms": "02:44:00",
+      "duration_seconds": 9840,
+      "availability": "限定",
+      "pools": [],
+      "collaboration": true,
+      "unlock_note": null,
+      "source_url": "https://wiki.biligame.com/blhx/建造时间#环",
+      "source_revision": 427897
+    },
+    "hull": {
+      "armor": "重甲",
+      "english_name": "Tamaki",
+      "stars": 3,
+      "source_id": 10600091,
+      "source": "ship_data_statistics.json"
+    }
+  }
+}

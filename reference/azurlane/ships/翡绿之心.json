@@ -1,0 +1,142 @@
+{
+  "wiki_title": "翡绿之心",
+  "catalog_id": "Collab008",
+  "ship_id": 10100081,
+  "eral_id": null,
+  "in_catalog": true,
+  "name": "翡绿之心",
+  "aliases": [],
+  "formation": "后排主力",
+  "ship_type": "航母",
+  "rarity": "超稀有",
+  "faction": "海王星",
+  "faction_filters": [
+    "海王星"
+  ],
+  "tags": [
+    "联动"
+  ],
+  "wiki_url": "https://wiki.biligame.com/blhx/%E7%BF%A1%E7%BB%BF%E4%B9%8B%E5%BF%83",
+  "retrofit": null,
+  "stats": {
+    "base": {
+      "耐久": 972,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 56,
+      "航空": 75,
+      "装填": 42,
+      "射程": 0,
+      "命中": 30,
+      "机动": 14,
+      "航速": 28,
+      "幸运": 95,
+      "反潜": 0
+    },
+    "growth_per_1000": {
+      "耐久": 25706,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 1202,
+      "航空": 942,
+      "装填": 286,
+      "射程": 0,
+      "命中": 454,
+      "机动": 320,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "extra_growth_after_100_per_1000": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "enhancement": {
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 74,
+      "装填": 32
+    },
+    "retrofit_bonus": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0,
+      "综合性能": 0
+    },
+    "oil": {
+      "初始": 1,
+      "最终": 7
+    },
+    "stage_overrides": {
+      "1": {
+        "base": {
+          "耐久": 1209,
+          "防空": 70,
+          "航空": 94
+        },
+        "oil": {
+          "最终": 9
+        }
+      },
+      "2": {
+        "base": {
+          "耐久": 1683,
+          "防空": 97,
+          "航空": 131
+        },
+        "oil": {
+          "最终": 11
+        }
+      },
+      "3": {
+        "base": {
+          "耐久": 2395,
+          "防空": 139,
+          "航空": 187
+        },
+        "oil": {
+          "最终": 13
+        }
+      }
+    }
+  },
+  "details": {
+    "construction": {
+      "duration_hms": "02:47:00",
+      "duration_seconds": 10020,
+      "availability": "限定",
+      "pools": [],
+      "collaboration": true,
+      "unlock_note": null,
+      "source_url": "https://wiki.biligame.com/blhx/建造时间#翡绿之心",
+      "source_revision": 427897
+    },
+    "hull": {
+      "armor": "中甲",
+      "english_name": "HDN Green Heart",
+      "stars": 3,
+      "source_id": 10100081,
+      "source": "ship_data_statistics.json"
+    }
+  }
+}

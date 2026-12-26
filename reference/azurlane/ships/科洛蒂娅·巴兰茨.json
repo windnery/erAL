@@ -1,0 +1,146 @@
+{
+  "wiki_title": "科洛蒂娅·巴兰茨",
+  "catalog_id": "Collab092",
+  "ship_id": 10900021,
+  "eral_id": null,
+  "in_catalog": true,
+  "name": "科洛蒂娅·巴兰茨",
+  "aliases": [],
+  "formation": "后排主力",
+  "ship_type": "轻航",
+  "rarity": "超稀有",
+  "faction": "Atelier Ryza",
+  "faction_filters": [
+    "Atelier Ryza"
+  ],
+  "tags": [
+    "联动",
+    "专属兵装"
+  ],
+  "wiki_url": "https://wiki.biligame.com/blhx/%E7%A7%91%E6%B4%9B%E8%92%82%E5%A8%85%C2%B7%E5%B7%B4%E5%85%B0%E8%8C%A8",
+  "retrofit": null,
+  "stats": {
+    "base": {
+      "耐久": 1008,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 49,
+      "航空": 77,
+      "装填": 71,
+      "射程": 0,
+      "命中": 32,
+      "机动": 19,
+      "航速": 28,
+      "幸运": 54,
+      "反潜": 20
+    },
+    "growth_per_1000": {
+      "耐久": 27068,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 1068,
+      "航空": 958,
+      "装填": 488,
+      "射程": 0,
+      "命中": 471,
+      "机动": 412,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 244
+    },
+    "extra_growth_after_100_per_1000": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "enhancement": {
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 76,
+      "装填": 53
+    },
+    "retrofit_bonus": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0,
+      "综合性能": 0
+    },
+    "oil": {
+      "初始": 1,
+      "最终": 6
+    },
+    "stage_overrides": {
+      "1": {
+        "base": {
+          "耐久": 1254,
+          "防空": 61,
+          "航空": 96,
+          "反潜": 25
+        },
+        "oil": {
+          "最终": 8
+        }
+      },
+      "2": {
+        "base": {
+          "耐久": 1746,
+          "防空": 85,
+          "航空": 134,
+          "反潜": 35
+        },
+        "oil": {
+          "最终": 10
+        }
+      },
+      "3": {
+        "base": {
+          "耐久": 2484,
+          "防空": 122,
+          "航空": 191,
+          "反潜": 50
+        },
+        "oil": {
+          "最终": 12
+        }
+      }
+    }
+  },
+  "details": {
+    "construction": {
+      "duration_hms": "02:23:00",
+      "duration_seconds": 8580,
+      "availability": "限定",
+      "pools": [],
+      "collaboration": true,
+      "unlock_note": null,
+      "source_url": "https://wiki.biligame.com/blhx/建造时间#科洛蒂娅·巴兰茨",
+      "source_revision": 427897
+    },
+    "hull": {
+      "armor": "中甲",
+      "english_name": "Klaudia Valentz",
+      "stars": 3,
+      "source_id": 10900021,
+      "source": "ship_data_statistics.json"
+    }
+  }
+}

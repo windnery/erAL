@@ -1,0 +1,144 @@
+{
+  "wiki_title": "旧金山",
+  "catalog_id": "512",
+  "ship_id": 103141,
+  "eral_id": null,
+  "in_catalog": true,
+  "name": "旧金山",
+  "aliases": [
+    "雾城"
+  ],
+  "formation": "前排先锋",
+  "ship_type": "重巡",
+  "rarity": "超稀有",
+  "faction": "白鹰",
+  "faction_filters": [
+    "白鹰"
+  ],
+  "tags": [],
+  "wiki_url": "https://wiki.biligame.com/blhx/%E6%97%A7%E9%87%91%E5%B1%B1",
+  "retrofit": null,
+  "stats": {
+    "base": {
+      "耐久": 834,
+      "炮击": 47,
+      "雷击": 0,
+      "防空": 42,
+      "航空": 0,
+      "装填": 66,
+      "射程": 0,
+      "命中": 45,
+      "机动": 13,
+      "航速": 26.16,
+      "幸运": 75,
+      "反潜": 0
+    },
+    "growth_per_1000": {
+      "耐久": 21034,
+      "炮击": 650,
+      "雷击": 0,
+      "防空": 923,
+      "航空": 0,
+      "装填": 459,
+      "射程": 0,
+      "命中": 701,
+      "机动": 436,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "extra_growth_after_100_per_1000": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "enhancement": {
+      "炮击": 47,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 49
+    },
+    "retrofit_bonus": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0,
+      "综合性能": 0
+    },
+    "oil": {
+      "初始": 1,
+      "最终": 6
+    },
+    "stage_overrides": {
+      "1": {
+        "base": {
+          "耐久": 1038,
+          "炮击": 59,
+          "防空": 52
+        },
+        "oil": {
+          "最终": 8
+        }
+      },
+      "2": {
+        "base": {
+          "耐久": 1445,
+          "炮击": 82,
+          "防空": 73
+        },
+        "oil": {
+          "最终": 10
+        }
+      },
+      "3": {
+        "base": {
+          "耐久": 2055,
+          "炮击": 117,
+          "防空": 104
+        },
+        "oil": {
+          "最终": 12
+        }
+      }
+    }
+  },
+  "details": {
+    "construction": {
+      "duration_hms": "01:56:00",
+      "duration_seconds": 6960,
+      "availability": "常驻",
+      "pools": [
+        "重型"
+      ],
+      "collaboration": false,
+      "unlock_note": null,
+      "source_url": "https://wiki.biligame.com/blhx/建造时间#旧金山",
+      "source_revision": 427897
+    },
+    "hull": {
+      "armor": "中甲",
+      "english_name": "USS San Francisco",
+      "stars": 3,
+      "source_id": 103141,
+      "source": "ship_data_statistics.json"
+    }
+  }
+}

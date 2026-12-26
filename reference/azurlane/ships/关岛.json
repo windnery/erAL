@@ -1,0 +1,131 @@
+{
+  "wiki_title": "关岛",
+  "catalog_id": "616",
+  "ship_id": 118021,
+  "eral_id": null,
+  "in_catalog": true,
+  "name": "关岛",
+  "aliases": [],
+  "formation": "前排先锋",
+  "ship_type": "超巡",
+  "rarity": "海上传奇",
+  "faction": "白鹰",
+  "faction_filters": [
+    "白鹰"
+  ],
+  "tags": [],
+  "wiki_url": "https://wiki.biligame.com/blhx/%E5%85%B3%E5%B2%9B",
+  "retrofit": null,
+  "stats": {
+    "base": {
+      "耐久": 1233,
+      "炮击": 55,
+      "雷击": 0,
+      "防空": 87,
+      "航空": 0,
+      "装填": 62,
+      "射程": 0,
+      "命中": 47,
+      "机动": 13,
+      "航速": 26.72,
+      "幸运": 51,
+      "反潜": 0
+    },
+    "growth_per_1000": {
+      "耐久": 35134,
+      "炮击": 743,
+      "雷击": 0,
+      "防空": 1754,
+      "航空": 0,
+      "装填": 434,
+      "射程": 0,
+      "命中": 699,
+      "机动": 316,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "extra_growth_after_100_per_1000": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "enhancement": {
+      "炮击": 55,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 47
+    },
+    "retrofit_bonus": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0,
+      "综合性能": 0
+    },
+    "oil": {
+      "初始": 1,
+      "最终": 15
+    },
+    "stage_overrides": {
+      "1": {
+        "base": {
+          "耐久": 1534,
+          "炮击": 69,
+          "防空": 108
+        }
+      },
+      "2": {
+        "base": {
+          "耐久": 2135,
+          "炮击": 96,
+          "防空": 151
+        }
+      },
+      "3": {
+        "base": {
+          "耐久": 3038,
+          "炮击": 137,
+          "防空": 215
+        }
+      }
+    }
+  },
+  "details": {
+    "construction": {
+      "duration_hms": "04:11:40",
+      "duration_seconds": 15100,
+      "availability": "限定",
+      "pools": [],
+      "collaboration": false,
+      "unlock_note": null,
+      "source_url": "https://wiki.biligame.com/blhx/建造时间#关岛",
+      "source_revision": 427897
+    },
+    "hull": {
+      "armor": "中甲",
+      "english_name": "USS Guam",
+      "stars": 3,
+      "source_id": 118021,
+      "source": "ship_data_statistics.json"
+    }
+  }
+}

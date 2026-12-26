@@ -1,0 +1,144 @@
+{
+  "wiki_title": "声望",
+  "catalog_id": "127",
+  "ship_id": 204011,
+  "eral_id": "renown",
+  "in_catalog": true,
+  "name": "声望",
+  "aliases": [],
+  "formation": "后排主力",
+  "ship_type": "战巡",
+  "rarity": "精锐",
+  "faction": "皇家",
+  "faction_filters": [
+    "皇家"
+  ],
+  "tags": [
+    "专属兵装"
+  ],
+  "wiki_url": "https://wiki.biligame.com/blhx/%E5%A3%B0%E6%9C%9B",
+  "retrofit": null,
+  "stats": {
+    "base": {
+      "耐久": 1022,
+      "炮击": 71,
+      "雷击": 0,
+      "防空": 52,
+      "航空": 0,
+      "装填": 57,
+      "射程": 0,
+      "命中": 23,
+      "机动": 9,
+      "航速": 32.58,
+      "幸运": 85,
+      "反潜": 0
+    },
+    "growth_per_1000": {
+      "耐久": 28062,
+      "炮击": 908,
+      "雷击": 0,
+      "防空": 1116,
+      "航空": 0,
+      "装填": 400,
+      "射程": 0,
+      "命中": 382,
+      "机动": 224,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "extra_growth_after_100_per_1000": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "enhancement": {
+      "炮击": 70,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 43
+    },
+    "retrofit_bonus": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0,
+      "综合性能": 0
+    },
+    "oil": {
+      "初始": 1,
+      "最终": 7
+    },
+    "stage_overrides": {
+      "1": {
+        "base": {
+          "耐久": 1271,
+          "炮击": 89,
+          "防空": 65
+        },
+        "oil": {
+          "最终": 9
+        }
+      },
+      "2": {
+        "base": {
+          "耐久": 1770,
+          "炮击": 124,
+          "防空": 90
+        },
+        "oil": {
+          "最终": 11
+        }
+      },
+      "3": {
+        "base": {
+          "耐久": 2517,
+          "炮击": 177,
+          "防空": 128
+        },
+        "oil": {
+          "最终": 13
+        }
+      }
+    }
+  },
+  "details": {
+    "construction": {
+      "duration_hms": "04:10:00",
+      "duration_seconds": 15000,
+      "availability": "常驻",
+      "pools": [
+        "重型"
+      ],
+      "collaboration": false,
+      "unlock_note": null,
+      "source_url": "https://wiki.biligame.com/blhx/建造时间#声望",
+      "source_revision": 427897
+    },
+    "hull": {
+      "armor": "中甲",
+      "english_name": "HMS Renown",
+      "stars": 2,
+      "source_id": 204011,
+      "source": "ship_data_statistics.json"
+    }
+  }
+}

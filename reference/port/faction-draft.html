@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>erAL · 阵营港区建设预览</title>
+<style>
+:root{color-scheme:dark;--ink:#e6ebf2;--sub:#b0bbc7;--thin:#333d47;--blue:#8cc6fc;--gold:#f5d372;--good:#9acd9d;--accent:#8ec4ec}
+*{box-sizing:border-box}
+body{margin:0;background:#080a0d;color:var(--ink);font:16px/1.6 "Sarasa Mono SC","Microsoft YaHei","PingFang SC",monospace}
+main{max-width:1280px;margin:0 auto;padding:clamp(12px,2vw,30px)}
+h1,h2,p{margin:0}
+button{font:inherit;background:none;color:var(--blue);border:none;cursor:default;white-space:nowrap;padding:3px 4px}
+button:hover,button:focus-visible{color:#ffed7f}
+button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+header,.modes,nav,.subhead,.tagline,.row,footer,.note,.controls{display:flex;align-items:center}
+header,.subhead,.row,footer{justify-content:space-between}
+header{gap:16px;padding:0 0 13px;border-bottom:3px double #526171}
+.tagline{gap:14px;flex-wrap:wrap}
+h1{font-size:23px;letter-spacing:.08em;font-weight:500}
+.logo{font:bold 23px Consolas,monospace;color:var(--accent);letter-spacing:.03em;border-right:1px solid #4d5865;padding-right:14px}
+.subtle{color:var(--sub);font-size:14px}
+.modes{gap:9px}
+.modes button[aria-pressed=true]{color:var(--gold)}
+nav{justify-content:space-between;gap:6px;margin:12px 0 0}
+nav button{flex:1;display:flex;align-items:center;justify-content:center;gap:12px;color:#bdc8d4;border-bottom:2px solid #303a43;padding:8px 4px 10px}
+nav button[aria-pressed=true]{background:#121920;color:var(--accent);border-color:var(--accent)}
+nav button svg{width:30px;height:26px;opacity:.9}
+.note{gap:10px;color:var(--sub);font-size:14px;margin:13px 0}
+.note::before{content:"";border:4px solid var(--accent);transform:rotate(45deg);margin:0 3px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 279px;gap:24px;align-items:start}
+#atlas{position:relative;background:#0e202d;border:1px solid #475866;overflow:auto;scrollbar-width:thin;scrollbar-color:#516578 #16232a}
+#atlas svg{display:block;width:100%;min-width:635px;user-select:none}
+.site{outline:none;cursor:default}
+.site .name{fill:#f2f6fb;font-weight:500;font-size:18px;text-anchor:middle;paint-order:stroke;stroke:#101821;stroke-width:5;stroke-linejoin:round}
+.site[data-empty=true] .name{fill:#e6cda7}
+.site .corners{stroke:var(--gold);stroke-width:2.5;fill:none;opacity:0}
+.site[aria-pressed=true] .name,.site:hover .name,.site:focus-visible .name{fill:#ffdf74}
+.site[aria-pressed=true] .corners,.site:focus-visible .corners,.site:hover .corners{opacity:1}
+.site:focus-visible .corners{stroke:white;stroke-width:4}
+.sealabel{font-size:14px;font-weight:500;fill:#8bb5c7;letter-spacing:7px;text-anchor:middle}
+.landlabel{font-size:14px;fill:#c4cfb9;letter-spacing:4px;text-anchor:middle;paint-order:stroke;stroke:#20332e;stroke-width:3;stroke-linejoin:round}
+aside{display:flex;flex-direction:column}
+.subhead{border-bottom:1px solid #45515e;padding-bottom:7px}
+h2{color:var(--accent);font-size:22px;font-weight:500;letter-spacing:.06em}
+#index{font:15px Consolas,monospace;color:#a2b4c7}
+#terrain{color:#c5ccd6;font-size:15px;padding:12px 0 14px;line-height:1.7}
+#places{border-block:1px dashed #3c4853;padding-block:6px}
+.row{gap:5px;border-left:2px solid transparent;width:100%;padding:8px 4px 8px 7px;color:#ccd5e0}
+.row[aria-pressed=true]{border-color:var(--gold);background:#191912;color:var(--gold)}
+.num{font:15px Consolas,monospace;color:var(--sub);margin-right:4px}
+.row[aria-pressed=true] .num{color:inherit}
+.state{color:var(--good);font-size:14px;margin-left:auto}
+.empty{color:#d4b88c}
+#details{font-size:15px;color:#c8d3dd;min-height:86px;padding-top:12px}
+#details strong{color:var(--gold);font-weight:500;display:block;margin-bottom:4px}
+.controls{margin-top:10px;gap:10px;flex-wrap:wrap}
+#toggle{padding:5px 9px;border:1px solid #476888;background:#0e1a24}
+#toggle:hover{border-color:currentColor}
+#toggle[hidden]{display:none}
+footer{border-top:1px solid #34404c;margin-top:17px;padding-top:11px;gap:10px;flex-wrap:wrap}
+#reset{padding:0 4px}
+.mobile{display:none}
+.grid>div,aside{min-width:0}
+@media(min-width:1051px) and (max-height:800px){
+ main{padding-block:14px}header{padding-bottom:9px}nav{margin-top:6px}nav button{padding-block:6px 8px}
+ .note{margin:9px 0}footer{margin-top:10px;padding-top:7px}
+}
+@media(max-width:1050px){main{padding:16px}.grid{gap:16px;grid-template-columns:minmax(0,1fr) 252px}.row{padding:6px 3px;font-size:15px}#terrain{padding:9px 0}.tagline{gap:10px}.subtle{font-size:13px}h1{font-size:21px}}
+@media(max-width:935px){.grid{grid-template-columns:1fr;gap:14px}aside{display:grid;grid-template-columns:1fr 1fr;column-gap:22px;align-items:start}#places{grid-row:1/5;grid-column:2}.subhead,#terrain,#details,.controls{grid-column:1}#details{min-height:0;padding-top:5px}.controls{margin:8px 0}.tagline .subtle{display:none}#atlas svg{min-width:0}.row{padding:8px}nav button{gap:6px}}
+@media(max-width:680px){main{padding:12px}header{flex-wrap:wrap;gap:6px;padding-bottom:7px}.modes{font-size:15px}.modes button{padding:4px 0}.logo,h1,h2{font-size:19px}nav{display:grid;grid-template-columns:repeat(3,1fr);margin-top:8px;gap:3px}nav button{font-size:15px;padding:5px 0}nav button svg{width:25px;height:22px}.note{font-size:13px;margin:9px 0}.mobile{display:block;font-size:12px;color:var(--sub);margin-top:5px}#atlas svg{min-width:660px}aside{display:flex;gap:0;align-items:stretch}#terrain{font-size:14px}#places{display:grid;grid-template-columns:1fr 1fr;gap:4px}.row{gap:2px;font-size:14px;padding:7px 2px}.num{display:none}.state{font-size:12px}#details{padding-top:10px}footer{margin-top:13px}.controls{margin-bottom:0}#reset{font-size:14px}}
+@media(max-width:380px){#places{grid-template-columns:1fr}.num{display:inline}.row{padding:6px}.tagline{gap:7px}.logo{padding-right:8px}}
+@media(max-width:935px){
+ .tagline .subtle{display:inline;font-size:12px}
+}
+@media(max-width:680px){
+ .tagline{gap:8px}.tagline .subtle{font-size:0}.tagline .subtle::before{content:"离线预览";font-size:12px}
+ .row{font-size:13px}.state{font-size:12px}
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="tagline"><span class="logo">erAL</span><h1>阵营港区建设</h1><span class="subtle">方案预览 · 未接入游戏</span></div>
+    <div class="modes" aria-label="开局方案"><button data-mode="new" aria-pressed="true">[ 新手开局 ]</button><button data-mode="old" aria-pressed="false">[ 老手开局 ]</button></div>
+  </header>
+  <nav id="tabs" aria-label="切换阵营地图"></nav>
+  <p id="mode-note" class="note"></p>
+  <div class="grid">
+    <div>
+      <div id="atlas" role="region" aria-label="阵营地图，可选择建筑"></div>
+      <span class="mobile">横向滑动查看全图，也可在下方选择建筑。</span>
+    </div>
+    <aside>
+      <div class="subhead"><h2 id="port"></h2><span id="index"></span></div>
+      <p id="terrain"></p>
+      <div id="places" aria-label="港区建筑"></div>
+      <div id="details" aria-live="polite"></div>
+      <div class="controls"><button id="toggle"></button><button id="reset">[ 恢复开局 ]</button></div>
+    </aside>
+  </div>
+  <footer class="subtle"><span>选择地图或清单里的建筑，预览功能房建成前后的样子。</span><span>离线方案预览 · 不扣费，不读写游戏存档</span></footer>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const seq = (n, fn) => Array.from({length:n}, (_,i) => fn(i)).join('');
+const number = i => String(i+1).padStart(2,'0');
+const use = (id,x,y,s=1,r=0) => `<use href="#${id}" transform="translate(${x} ${y}) rotate(${r}) scale(${s})"/>`;
+const path = (d,color,width=1,extra='') => `<path d="${d}" stroke="${color}" stroke-width="${width}" fill="none" ${extra}/>`;
+const rect = (x,y,w,h,fill,extras='') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" ${extras}/>`;
+const circle = (x,y,r,color) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${color}"/>`;
+const stamp = (id,points) => points.map(p=>use(id,...p)).join('');
+const label = (text,x,y,cls='landlabel') => `<text x="${x}" y="${y}" class="${cls}">${text}</text>`;
+const trees = (points,id='tree') => stamp(id,points);
+const road = (d,w=19,style='sand') => {
+    const [edge,fill,top] = {
+        sand:['#29342d','#726e56','#a59871'],stone:['#313a3a','#64645c','#928c7b'],
+        brick:['#483b36','#876958','#b78d72'],snow:['#354953','#8297a0','#bdcbd1'],
+        steel:['#232c32','#555f64','#808b8f']
+    }[style];
+    return `<g stroke-linejoin="round" stroke-linecap="round">${path(d,edge,w+5)}${path(d,fill,w+2)}${path(d,top,w-3,'opacity=".62"')}${path(d,edge,w-3,'opacity=".24" stroke-dasharray="1 10" stroke-linecap="butt"')}</g>`;
+};
+const grass = (d,base='#273f36',edge='#6a8170',island=true) => `<g stroke-linejoin="round">${island?path(d,'#214657',30)+path(d,'#306071',16)+path(d,'#5c8587',5):''}<path d="${d}" fill="${base}" stroke="${edge}" stroke-width="3"/><path d="${d}" fill="url(#grass)"/></g>`;
+const jetty = (x,y,length,angle=0,w=42) => `<g transform="translate(${x} ${y}) rotate(${angle})">
+    ${rect(-3,-w/2-3,length+6,w+8,'#17262b')}${rect(0,-w/2,length,w,'url(#planks)')}
+    ${seq(Math.floor(length/39)+1,i=>[-1,1].map(n=>circle(i*39,n*w/2,4.7,'#263034')+circle(i*39-1,n*w/2-1,3,'#9b9277')).join(''))}</g>`;
+const rowTrees = (x,y,n,dx,dy,tree='tree',s=1) => seq(n,i=>use(tree,x+i*dx,y+i*dy,s*(.91+.09*(i%3))));
+const clump = (x,y,s=1,tree='tree') => `<g transform="translate(${x} ${y}) scale(${s})">${trees([[-16,0,.9],[8,-5,1.04],[22,12,.8],[-5,19,.96]],tree)}</g>`;
+function definitions(){
+    return `<defs>
+    <pattern id="sea" width="103" height="67" patternUnits="userSpaceOnUse">
+      <path d="M5 15q6 3 12 0q6 3 12 0 M70 51h19 M41 30h10 M36 36h21 M2 61h5" fill="none" stroke="#7cbdcd" opacity=".19" stroke-width="1.5"/>
+    </pattern>
+    <pattern id="planks" width="10" height="37" patternUnits="userSpaceOnUse">
+      <rect width="10" height="37" fill="#79634c"/><path d="M1 0v37M5 6v8" stroke="#423d35" fill="none"/><path d="M3 0v37" stroke="#a98b62"/>
+    </pattern>
+    <pattern id="grass" width="63" height="51" patternUnits="userSpaceOnUse">
+      <path d="M5 13h4m15 14 2 3 2-5 M49 9l2 3 4-4 M18 43h3M54 41h3" fill="none" stroke="#d3dfba" stroke-width="1.5" opacity=".16"/>
+      <path d="M15 21h2 M37 40h5 M56 23l4-2" stroke="#131f22" opacity=".34" stroke-width="1.5"/>
+    </pattern>
+    <pattern id="survey" width="46" height="46" patternUnits="userSpaceOnUse">
+      <path d="M0 1H46 M1 0V46" stroke="#b0cddf" opacity=".037" stroke-width="1" fill="none"/>
+    </pattern>
+    <pattern id="lot" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(36)">
+      <path d="M0 0v10" stroke="#f3d891" stroke-width="2.3" opacity=".33"/>
+    </pattern>
+    <pattern id="works" width="38" height="38" patternUnits="userSpaceOnUse">
+      <path d="M0 1h38 M1 0v38" stroke="#252b31" fill="none"/><path d="M3 3h3M32 33h3" stroke="#a5abb1" opacity=".3" />
+    </pattern>
+    <g id="tree">
+      <ellipse cx="3" cy="10" rx="14" ry="8" fill="#112422" opacity=".63"/>
+      <path d="M0 0v13" stroke="#9c8b63" stroke-width="4"/>
+      <path d="M-14-4l4-8 8-5 11 2 6 8-1 10-8 6-11 1-9-6z" fill="#224335" stroke="#1c3229" stroke-width="2"/>
+      <path d="M-12-4l4-7 7-5 9 2 4 6-4 6-6 5-7-1z" fill="#416343"/>
+      <path d="M-8-7l6-6 6 1" fill="none" stroke="#688658" stroke-width="2"/>
+    </g>
+    <g id="pine">
+      <ellipse cx="2" cy="11" rx="14" ry="7" fill="#152b2e" opacity=".52"/>
+      <path d="M0 0v14" stroke="#9a866a" stroke-width="3"/>
+      <path d="M0-26L-13-4h5l-8 11L0 10 15 7 8-4h4z" fill="#193930" stroke="#132a28" stroke-width="1.5"/>
+      <path d="M0-26L-12-5h5L-14 6 0 2z" fill="#3d6551"/>
+      <path d="M-7-9l7-13 5 11-5-3z" fill="#658775"/>
+    </g>
+    <g id="fir">
+      <use href="#pine"/>
+      <path d="M0-27L-12-6l12-5 10 4z M-7-4l-7 10 13-5 12 4-7-9-5-3z" fill="#a8bfca"/>
+      <path d="M0-23l-7 12 7-3M-7-1l-3 4 9-5" fill="none" stroke="#d9e2e4" stroke-width="2"/>
+    </g>
+    <g id="cherry">
+      <ellipse cy="10" rx="17" ry="8" fill="#192624" opacity=".55"/>
+      <path d="M0 0v14" stroke="#977060" stroke-width="4"/>
+      <path d="M-15 2l-4-9 5-8 8-1 6-5 11 4 5 8 4 8-5 8-10 4-8-3-6 1z" fill="#875e6c" stroke="#563944" stroke-width="2"/>
+      <path d="M-15 0l-2-8 6-6h5l8-5 10 4 1 7 4 4-10 8H0l-7-3z" fill="#c59099"/>
+      <path d="M-11-7h4m5-6h8m-5 8h3" stroke="#f1bec0" stroke-width="3"/>
+    </g>
+    <g id="light">
+      <ellipse cy="7" rx="6" ry="3" fill="#18201f"/><path d="M0-12V7" stroke="#242c32" stroke-width="3"/>
+      <path d="M-4-16h8l-1 8h-6z" fill="#ffd181" stroke="#423d34" stroke-width="1.7"/>
+      <path d="M-5-16L0-20 5-16Z" fill="#172329"/>
+    </g>
+    <g id="boat">
+      <path d="M-42-13H18Q36-10 47 0 36 10 18 13H-42L-48 0Z" fill="#0c2636" stroke="#77a0a4" stroke-width="3"/>
+      <path d="M-40-10H18Q35-7 40 0 35 7 18 10H-40L-43 0Z" fill="#9ca9a6"/>
+      <path d="M-36-8H17L28 0 17 8H-36Z" fill="#586e74"/>
+      ${rect(-22,-8,27,16,'#243d4b')}${rect(-19,-7,21,12,'#c6c8b4')}${rect(5,-10,9,20,'#d1d2c1')}${rect(7,-7,4,14,'#53778b')}
+      <path d="M-39-7h6V7h-6Z" fill="#bf7257"/><circle cx="21" r="2.5" fill="#223841"/>
+    </g>
+    <g id="buoy">
+      <ellipse cy="6" rx="8" ry="2" fill="none" stroke="#6b9eac"/>
+      <path d="M-5 4l3-11h4L5 4z" fill="#c87257"/><path d="M-4 0h8" stroke="#eee0c0" stroke-width="3"/>
+    </g>
+    <g id="tower">
+      <ellipse cy="18" rx="25" ry="11" fill="#1e2b2b" opacity=".5"/>
+      <path d="M-10-34h20l7 51-17 4-17-4z" fill="#c7c8b7" stroke="#2d353a" stroke-width="2.5"/>
+      <path d="M-11-23h22l2 12h-26z M-15 1h30l2 13h-34z" fill="#b7634e"/>
+      <path d="M-15-35h30 M-13-37v-14h26v14" stroke="#22353e" stroke-width="4" fill="#efd487"/>
+      <path d="M-17-51L0-62 17-51Z" fill="#ae5a47" stroke="#27323a" stroke-width="2"/>
+      <path d="M0-60v-12M-4-48v10m8-10v10" stroke="#3a484d" stroke-width="2"/>
+    </g>
+    <g id="bird"><path d="M-8 0q4-4 8 1 4-5 8-2" fill="none" stroke="#a6c0c9" stroke-width="1.6"/></g>
+    <g id="lotus"><ellipse rx="8" ry="5" fill="#477464"/><path d="M2 0l6-3v5Z" fill="#214e55"/><circle cy="-3" r="3" fill="#df9c9f"/></g>
+    <g id="ice"><path d="M-18-4l14-6 15 3 8 9-10 6-20-1z" fill="#7796a6" stroke="#acc3cc" stroke-width="2"/><path d="M-16-4l14-4 12 3 5 6-13 1-11-2z" fill="#c2d3da"/></g>
+    <g id="torii">
+      <path d="M-17 12v-40M17 12v-40M-25-16h50M-29-27q27 6 58 0" fill="none" stroke="#482f29" stroke-width="8"/>
+      <path d="M-17 11v-38M17 11v-38M-25-16h50M-29-27q27 6 58 0" fill="none" stroke="#b8593d" stroke-width="5"/>
+      <path d="M-32-31q31 6 64 0" fill="none" stroke="#243337" stroke-width="4"/>
+    </g>
+    </defs>`;
+}
+
+// 六幅地图各自定义岸线、道路、地标和建筑位置。坐标为独立概念稿的绘图单位。
+const districts = [
+    {name:'白鹰', title:'滨海大道',accent:'#8dc5eb',roof:'#537b9b',wall:'#b6b9ac',sea:'#142f42',
+     text:'沿海岬铺开的滨海大道，向北通往宿舍和俱乐部，向东走上双栈桥。',
+     hall:'俱乐部活动室',event:'白鹰俱乐部交流会',sites:[[684,286],[221,113],[133,332],[503,114],[385,266]],
+     icon:'M3 20h25M5 16h20l3-5H4zm4-5V5h8v6m3 0V3m-2 2h7M9 23h16',
+     draw(){
+        const coast='M-22-20H684L699 45 788 89Q817 112 797 158L760 201 675 206 636 236 570 241 529 282 510 345 427 369 368 373 326 443 283 468 133 487 87 580H-22Z';
+        return grass(coast,'#253f36')+
+        `<path d="M-9 81Q164 12 320 57T652 74L646-10H-9Z" fill="#1a352f"/>
+        <path d="M-9 431Q168 425 252 384T402 340L385 266" stroke="#546251" stroke-width="20" fill="none"/>
+        <path d="M-9 431Q168 425 252 384T402 340L385 266" stroke="#828567" stroke-width="12" fill="none"/>
+        <path d="M530 277l43-50 71-2 30-25 83-3 37-41" fill="none" stroke="#777c70" stroke-width="12"/>
+        <path d="M530 277l43-50 71-2 30-25 83-3 37-41" fill="none" stroke="#b2a88a" stroke-width="2" stroke-dasharray="10 3"/>`+
+        jetty(545,285,297,0,48)+jetty(611,258,148)+jetty(804,296,110,90,32)+jetty(579,301,83,90,29)+
+        stamp('boat',[[688,221,.92],[839,365,.93,90],[607,359,.69,-91],[736,446,1.06,-28]])+
+        road('M-12 229H118Q185 229 222 195L222 146 M222 195H495L645 152 742 141M503 195V145M135 229V350M303 195L385 267H545',22)+
+        `<g fill="#606651" stroke="#88957c" stroke-width="2"><circle cx="222" cy="195" r="23"/><circle cx="386" cy="267" r="21"/></g>`+
+        rowTrees(61,30,18,33,0,'pine',.94)+rowTrees(26,277,4,0,39,'tree',1)+
+        rowTrees(282,216,4,39,0,'tree',.71)+rowTrees(68,461,6,34,-4,'tree',.92)+
+        clump(64,122,1.28)+clump(340,112,1.08)+clump(278,328,1.15)+clump(489,311,.82)+clump(641,76,1.08,'pine')+
+        use('tower',744,128,1.12)+
+        stamp('light',[[106,214],[165,248],[247,178],[473,176],[566,160],[426,241],[155,305],[544,247]])+
+        stamp('buoy',[[513,414],[668,386],[865,238],[333,513]])+
+        stamp('bird',[[413,458],[430,447,.8],[441,463,.7],[872,156]])+
+        label('滨海大道',354,200)+label('外 海',542,494,'sealabel');
+    }},
+    {name:'皇家', title:'蔷薇中庭',accent:'#d3bbe7',roof:'#746583',wall:'#c5b8a1',sea:'#182f3c',
+     text:'石径环绕喷泉，北面是宿舍，两侧花圃通往茶会室与厨房。南面的阶梯直达码头。',
+     hall:'茶会室',event:'皇家午后茶会',sites:[[460,448],[460,86],[181,165],[738,165],[219,345]],
+     icon:'M3 6l7 5 5-8 6 8 7-5-4 12H7zm4 16h17M8 15h15',
+     draw(){
+        const hedge=(x,y,w,h)=>rect(x,y,w,h,'#243f34','rx="7" stroke="#537144" stroke-width="5"')+
+        rect(x+8,y+8,w-16,h-16,'#314831','rx="4" stroke="#789054" stroke-width="1.7"')+
+        seq(Math.floor((w-28)/18)+1,i=>circle(x+15+i*18,y+h/2,4,i%2?'#ba747d':'#d5a7a4'));
+        return grass('M-25-20H950V422H770L735 395H589L556 368H364L331 395H185L150 422H-25Z','#243a31')+
+        `<path d="M-10 405H149L177 380H327L356 353H563L593 380H743L773 405H935" stroke="#9e9681" fill="none" stroke-width="15"/>
+        <path d="M-10 405H149L177 380H327L356 353H563L593 380H743L773 405H935" stroke="#464b44" fill="none" stroke-width="2" stroke-dasharray="3 15"/>`+
+        jetty(460,353,162,90,81)+jetty(351,508,218,0,25)+stamp('boat',[[383,460,.75,-90],[537,456,.75,-90]])+
+        road('M460-5V367 M-7 248H930 M181 165V248H219V345 M738 165V248H701V345',21,'stone')+
+        road('M460 155C607 155 607 338 460 338S313 155 460 155Z',16,'stone')+
+        road('M80 69H308V345H80Z M612 69H840V345H612Z',10,'stone')+
+        hedge(104,83,177,32)+hedge(638,83,177,32)+hedge(109,273,159,30)+hedge(655,273,159,30)+
+        hedge(29,91,26,129)+hedge(865,91,26,129)+hedge(29,277,26,90)+hedge(865,277,26,90)+hedge(107,12,190,30)+hedge(622,12,190,30)+
+        rowTrees(92,51,6,39,0,'tree',.75)+rowTrees(635,51,6,39,0,'tree',.75)+
+        rowTrees(91,323,3,0,25,'tree',.8)+rowTrees(829,314,3,0,25,'tree',.8)+
+        seq(2,i=>{const x=i?598:322;return rowTrees(x,71,5,0,31,'tree',.8)+rowTrees(x,280,3,0,32,'tree',.8)})+
+        `<g transform="translate(460 248)">
+          ${circle(0,0,59,'#384d3a')}${circle(0,0,49,'#a6a283')}${circle(0,0,44,'#4c8085')}${circle(0,0,34,'none').replace('fill="none"','fill="none" stroke="#76b4b5" stroke-width="2"')}
+          ${circle(0,0,17,'#556764')}${circle(0,-3,14,'#b7b6a5')}${circle(0,-6,6,'#717f79')}
+          ${seq(8,i=>`<path transform="rotate(${i*45})" d="M0-9q11-25 0-28" stroke="#b5d4ce" fill="none" stroke-width="2"/>`)}
+        </g>`+stamp('light',[[427,170],[493,170],[427,340],[493,340],[284,234],[636,234],[413,364],[507,364]])+
+        clump(686,344,.95)+clump(757,350,.87)+label('蔷薇中庭',720,253)+label('花 园 湾',193,488,'sealabel')+
+        stamp('bird',[[749,460],[774,471,.8],[740,479,.7]])+stamp('buoy',[[81,477],[637,500],[853,444]]);
+    }},
+    {name:'重樱', title:'山溪参道',accent:'#e4adb8',roof:'#844f50',wall:'#c6b6a4',sea:'#173644',
+     text:'溪水从山间绕过两层坡地。穿过朱门、走下石阶，再过木桥就到和室。',
+     hall:'和室',event:'重樱和室雅集',sites:[[709,425],[621,100],[230,110],[544,296],[184,356]],
+     icon:'M2 4q13 4 27 0M5 10h21M9 6L7 23M22 6l2 17M15 7v4',
+     draw(){
+        const stream='M374-30C296 66 521 137 401 218S266 359 353 401Q426 429 460 577';
+        return grass('M-10-10H941V265L878 296 841 358 780 376 725 363 652 393 622 419 522 437 459 481 328 454 241 515 106 474 25 524-25 536Z','#2c4438')+
+        `<path d="M-5 268Q148 275 199 249T437 247L548 199 797 172 926 128M-10 277Q148 284 199 258T437 256L548 208 797 181 926 137" fill="none" stroke="#64725a" stroke-width="4"/>
+        <path d="M-5 284Q148 291 199 265T437 263L548 215 797 188 926 144" fill="none" stroke="#354332" stroke-width="5"/>
+        ${path(stream,'#657363',63)}${path(stream,'#356260',51)}${path(stream,'#214856',39)}${path(stream,'#7fa0a0',2,'stroke-dasharray="9 21 19 13" opacity=".56"')}`+
+        jetty(637,424,190)+jetty(801,414,80,90,27)+use('boat',772,488,.82,92)+
+        road('M-30 200Q85 171 228 192L225 135M227 192L171 275 184 378M225 192L343 174 487 175 621 161V102 M620 163L681 219 631 272 552 298 644 417',17,'stone')+
+        road('M181 356L236 333 395 312 548 298',15,'stone')+
+        jetty(359,175,146,0,32)+jetty(259,330,133,-8,31)+
+        `<g transform="translate(264 329) rotate(-8)">${path('M0-16Q57-29 126-16M0 16Q57 3 126 16','#ad563b',4)}${seq(6,i=>rect(i*24,-23,4,9,'#ce7749')+rect(i*24,7,4,9,'#ce7749'))}</g>`+
+        rowTrees(45,25,8,40,0,'pine',1.2)+rowTrees(501,25,10,41,0,'pine',1.1)+clump(827,84,1.3,'pine')+
+        clump(80,123,1.04,'cherry')+clump(285,230,.9,'cherry')+clump(278,420,.86,'cherry')+clump(490,86,.92,'cherry')+
+        clump(784,258,1.29,'cherry')+clump(409,382,.9,'cherry')+clump(65,400,1.1,'pine')+clump(733,144,.95,'cherry')+
+        use('torii',170,276,1.08)+use('torii',659,216,.86)+stamp('light',[[125,293],[213,293],[530,202],[709,219],[583,389]])+
+        stamp('buoy',[[842,479],[575,497]])+stamp('bird',[[486,483],[503,473,.75]])+label('石阶参道',108,240)+label('入 江',662,520,'sealabel');
+    }},
+    {name:'铁血', title:'船坞支线',accent:'#e4a28d',roof:'#79554c',wall:'#969c9b',sea:'#162e3a',
+     text:'两道防波堤围住船坞。步行道沿旧轨道铺设，北侧宿舍和南侧厨房隔着货场相望。',
+     hall:'活动室',event:'铁血读书交流会',sites:[[222,270],[692,105],[703,380],[494,217]],
+     icon:'M4 21V10l7 4V9l7 4V4h6l2 17zM9 18h4m3 0h4',
+     draw(){
+        const quay='M-8-8H930V563H467V519H331V463H74V399H398V311H124V231H398V145H34V78H312V-8Z';
+        const crane=(x,y,angle)=>`<g transform="translate(${x} ${y}) scale(${angle} 1)">
+          ${rect(-15,-15,37,31,'#242d32','stroke="#777971" stroke-width="3"')}
+          ${path('M-14 6L4-38 18 6M-46-60 18-25 0-19Z M-45-59L-46-20','#292e30',8)}
+          ${path('M-14 6L4-38 18 6M-46-60 18-25 0-19Z M-45-59L-46-20','#b49150',4)}
+          ${rect(-49,-21,7,8,'#dbb060')}${rect(-6,-34,19,18,'#956640')}
+        </g>`;
+        const cargo=(x,y,count,cols)=>seq(count,i=>`<g transform="translate(${x+(i%cols)*46} ${y+Math.floor(i/cols)*24})">
+        ${rect(0,0,40,19,['#815449','#546a72','#806d46','#576069'][i%4],'stroke="#232f34" stroke-width="2"')}
+        ${seq(6,j=>path(`M${5+j*6} 2v15`,'#222b31',2,'opacity=".5"'))}</g>`);
+        return grass(quay,'#454e50','#7b8583')+`<path d="${quay}" fill="url(#works)"/>`+
+        path('M129 234H399V142H37 M129 306H402V401H81','#b49453',5,'stroke-dasharray="16 6"')+
+        path('M441-9V80L609 256V399L770 546H944','#262d33',28)+
+        path('M441-9V80L609 256V399L770 546H944','#6d685c',23,'stroke-dasharray="4 7"')+
+        path('M441-9V80L609 256V399L770 546H944','#919996',15)+path('M441-9V80L609 256V399L770 546H944','#303435',10)+
+        road('M222 268L272 286H400L430 267H538L574 211H688V127M686 211H812V313L710 313V381 M490 266V220 M535 266V361L458 439V572',19,'steel')+
+        road('M461 436H538L563 407 692 407',16,'steel')+
+        cargo(467,69,4,2)+cargo(808,63,6,2)+cargo(827,364,8,2)+cargo(452,472,8,4)+cargo(141,413,4,4)+
+        crane(110,119,-1)+crane(347,115,1)+crane(365,430,1)+crane(359,267,1)+
+        stamp('boat',[[236,193,1.53],[213,353,1.27,-2],[194,506,.96,16]])+
+        stamp('light',[[305,251],[431,289],[543,317],[730,296],[799,217],[673,462]])+
+        stamp('buoy',[[67,276],[47,372],[270,500]])+label('三号货场',756,265)+label('内 港',75,200,'sealabel');
+    }},
+    {name:'东煌', title:'水榭连桥',accent:'#7bcab8',roof:'#356963',wall:'#c8b997',sea:'#163c45',
+     text:'宿舍、茶室和厨房分处三座小岛。过石拱桥到水榭，沿曲廊就能到港口。',
+     hall:'茶室',event:'东煌品茶会',sites:[[771,409],[184,180],[733,123],[472,342]],
+     icon:'M2 10q9 1 13-7 7 9 14 7l-5 4H7zm6 4v7m15-7v7M4 22h23m-15-8v7m7-7v7',
+     draw(){
+        const bridge=(x,y,angle,len=147)=>`<g transform="translate(${x} ${y}) rotate(${angle})">
+            ${rect(0,-19,len,38,'#646d65','stroke="#304b4b" stroke-width="3"')}
+            ${rect(0,-15,len,30,'#a99d80')}${seq(Math.floor(len/9),i=>path(`M${i*9} -15v30`,'#797362',1.5))}
+            ${[-1,1].map(n=>path(`M0 ${n*18}Q${len/2} ${n*29} ${len} ${n*18}`,'#d4c5a0',4)+seq(8,i=>rect(i*len/7-3,n*(18+6*Math.sin(i*Math.PI/7))-3,6,6,'#bda988','stroke="#564d40"'))).join('')}</g>`;
+        const willow=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})">
+            ${use('tree',0,0,1.18)}${seq(7,i=>path(`M${-14+i*4} -9q-6 ${12+i%2*6} -3 ${18+(i%3)*4}`,'#83a775',2.2))}</g>`;
+        return grass('M-32-10H227Q281 8 256 62L303 137Q328 207 316 235L251 313Q203 352 110 341L44 384H-50Z','#304932')+
+        grass('M582-20Q526 54 594 121L568 163Q592 215 631 210L690 262 821 231Q831 174 943 216V-15Z','#294536')+
+        grass('M315 336Q306 275 386 250L475 217 557 254Q605 280 602 345L564 408 448 452Q353 448 315 336Z','#2f4a37')+
+        grass('M664 530L695 385Q740 343 811 345L927 309V568H648Z','#294438')+
+        road('M-20 249L180 249V200M180 249L274 238M360 280L472 343 547 353 588 343M539 285L634 191 734 192V123M738 192H894L931 147 M716 406H906',16,'sand')+
+        bridge(255,231,25,136)+bridge(535,287,-43,142)+
+        jetty(549,344,117)+jetty(652,344,65,90,29)+jetty(638,408,193)+jetty(782,387,114,90,26)+
+        use('boat',649,471,.75,105)+use('boat',405,120,.78,140)+use('boat',192,420,.88,21)+
+        clump(53,65,1.2)+clump(163,44,1.13,'pine')+clump(829,68,1,'pine')+clump(839,467,1.1)+clump(402,405,.74)+
+        willow(119,300,1.1)+willow(276,151,1.12)+willow(615,89,1.18)+willow(873,166,1.06)+willow(536,396,1.2)+willow(902,460,1.2)+
+        stamp('lotus',[[340,107],[331,122,.72],[353,130,.9],[502,123,1.2],[522,113,.8],[218,379],[237,376,.72],[253,390],[652,300,.82],[676,309],[675,290,.6],[354,452,1.34],[377,467,.78]])+
+        stamp('light',[[251,209],[383,271],[528,260],[612,162],[682,369]])+
+        label('临水曲廊',828,315,'sealabel')+label('荷 塘',416,66,'sealabel')+stamp('bird',[[170,499],[198,484,.77],[184,493,.68]]);
+    }},
+    {name:'北方联合', title:'松林冰湾',accent:'#abcde0',roof:'#556d7d',wall:'#8f7664',sea:'#173142',
+     text:'避风的港口藏在冰湾深处。上坡是宿舍，沿着带顶的暖廊向东，能到厨房和休闲室。',
+     hall:'休闲室',event:'北方联合见闻分享会',sites:[[209,390],[483,130],[743,265],[500,356]],
+     icon:'M15 1v23M4 7l22 12M4 19 26 7M11 4l4 4 4-4M11 22l4-4 4 4M5 11l5-1-1-5M21 21l-1-5 5-1',
+     draw(){
+        const shore='M86-30H952V571H602L557 520 481 497 392 523 300 477 348 429 292 380 252 316 353 267 313 225 201 214 173 141 100 104Z';
+        const passage='M478 143L555 218 695 218 743 270 M552 219L506 295V353';
+        return grass(shore,'#647d85','#a7b8be')+
+        `<path d="M108-17H951V540H673L531 469 416 476 332 452 381 422 324 339 389 272 363 196 251 172 180 77Z" fill="#95a9ad"/>
+        <path d="M153 0L245 101 375 153 419 263 364 330 405 410 507 449 697 492H946V-8Z" fill="#8c9fa5"/>
+        <path d="M291-3L384 69 619 32 776 102 931 92M717 476L705 405 866 345 927 357" stroke="#b7c6c8" stroke-width="5" stroke-dasharray="5 8" fill="none"/>`+
+        jetty(335,390,232,180,55)+jetty(128,334,119,90,30)+stamp('boat',[[92,392,.98,-90],[229,341,.89,177]])+
+        road('M311 389Q443 346 419 268T482 141M422 305L505 353Q589 397 685 360T745 265',23,'snow')+
+        path(passage,'#3d4c51',36,'stroke-linejoin="round"')+path(passage,'#5b727a',30,'stroke-linejoin="round"')+
+        path(passage,'#9fb5bc',23,'stroke-linejoin="round"')+path(passage,'#3f575b',23,'stroke-dasharray="3 16"')+
+        path(passage,'#cfdbd9',3)+
+        rowTrees(223,38,17,38,0,'fir',1.23)+rowTrees(735,94,4,39,0,'fir',1.28)+
+        clump(229,115,1.5,'fir')+clump(327,132,1.2,'fir')+clump(618,122,1.37,'fir')+
+        clump(866,194,1.14,'fir')+clump(715,454,1.45,'fir')+clump(399,424,1.07,'fir')+
+        clump(870,418,1.6,'fir')+clump(606,433,1.19,'fir')+clump(620,304,1,'fir')+
+        stamp('ice',[[49,81,1.15,26],[80,156,.61],[157,265,1.37,-24],[214,299,.42,16],[50,273,.6],[131,515,1.11],[280,494,.73,-22],[274,516,.5,16],[62,463,.4,30],[162,196,.51,10]])+
+        stamp('light',[[354,357],[407,287],[449,210],[564,249],[664,248],[661,342]])+
+        label('防风暖廊',637,197)+label('冰 湾',96,224,'sealabel');
+    }}
+];
+
+// 建筑都面向下方，入口、外墙、屋顶与使用中的灯光分层绘制。
+function house(k,role){
+    const d=districts[k], dorm=role===1, kitchen=role===2;
+    const roof=kitchen?['#986854','#92664e','#8a5846','#91624c','#7d6147','#755644'][k]:d.roof;
+    const h=dorm?46:31, r=dorm?72:role===4?44:53, top=-h+21;
+    const windows=(n,x,y)=>seq(n,i=>`<g transform="translate(${x+i*16} ${y})">
+        ${rect(-5,-6,10,13,'#253139','stroke="#3c4446" stroke-width="2"')}${rect(-3.6,-4.8,7.2,8.5,k===5?'#efb66b':'#8eacb6')}
+        ${path('M0-5V4M-4-1h8','#47585e',1.4)}</g>`);
+    const slats=seq(Math.floor(2*r/11)-1,i=>path(`M${-r+11+i*11} ${top-17}l-5 17`,'#182630',1.5,'opacity=".4"'));
+    const classic=`<path d="M${-r-6} ${top+2}l14-24H${r-8}l14 24Z" fill="${roof}" stroke="#222d32" stroke-width="3"/>
+        ${slats}${path(`M${-r+8} ${top-20}H${r-8}`,'#c5c5b5',2,'opacity=".65"')}`;
+    const pagoda=`<path d="M${-r-10} ${top-3}Q${-r+4} ${top+1} ${-r+18} ${top-21}H${r-18}Q${r-2} ${top+2} ${r+10} ${top-3}L${r-1} ${top+6}H${-r+1}Z" fill="${roof}" stroke="#1c2a30" stroke-width="3"/>
+        ${path(`M${-r+12} ${top-25}q6 5 12 5h${r*2-48}q6 0 12-5 M${-r-7} ${top-1}q16 5 ${r+7} 5t${r+7}-5`,k===2?'#d89169':'#8cb3a3',2)}
+        ${seq(2,i=>use('light',i?r-9:9-r,top+20,.75))}`;
+    const saw=`<path d="M${-r-4} ${top+2}v-7l${r-5}-18v18l${r-5}-18 13 25Z" fill="${roof}" stroke="#242c33" stroke-width="3"/>
+        ${path(`M${-r} ${top-4}l${r-12}-14M-5 ${top-4}l${r-12}-14`,'#bd9783',2)}`;
+    const gable=`${classic}${path(`M${-r-4} ${top-1}l13-21H${r-8}l12 21`,'#bcd0d6',5)}
+        <path d="M-25 ${top+3}L0 ${top-32} 25 ${top+3}V21H-25Z" fill="${d.wall}" stroke="#27303a" stroke-width="3"/>
+        ${path(`M-30 ${top+5}L0 ${top-34} 30 ${top+5}`,'#d4e3e5',5)}${circle(0,top-7,5,'#edb872')}`;
+    const royal=`${classic}<path d="M-27 ${top+3}L0 ${top-18} 27 ${top+3}Z" fill="#d2c3aa" stroke="#413d44" stroke-width="2"/>
+        ${circle(0,top-4,4,'#665771')} ${[-20,20].map(x=>rect(x-2,top+4,4,h-4,'#e1d2b8')).join('')}`;
+    const emblem=role===3?`<path d="M-10 2L0-5 10 2Z" fill="#dbbd81" stroke="#3b4143" stroke-width="2"/>`:'';
+    return `<g>
+        <ellipse cy="24" rx="${r+10}" ry="9" fill="#142126" opacity=".73"/>
+        ${rect(-r,top,2*r,h,d.wall,'stroke="#202a31" stroke-width="3"')}
+        ${rect(-r+1,18,2*r-2,5,'#535650')}${rect(-r+1,top+1,2*r-2,6,'#504840','opacity=".66"')}
+        ${[-1,1].map(i=>rect(i*(r-4)-1,top+3,3,h-6,k===2?'#803e36':'#5b5851')).join('')}
+        ${kitchen||k===3?rect(r-28,top-32,11,28,'#8e715c','stroke="#2d3437" stroke-width="2"')+rect(r-30,top-34,15,5,'#b89a80'):''}
+        ${dorm?windows(8,-56,-10):''}
+        ${[classic,royal,pagoda,saw,pagoda,gable][k]}
+        ${dorm && k===0?`${rect(-10,top-33,21,21,'#d1cbb4','stroke="#243541" stroke-width="2"')}${circle(0,top-23,6,'#526f7e')}${path(`M0 ${top-28}v5h4`,'#f4dfb3',1.5)}${rect(-14,top-36,29,5,roof)}`:''}
+        ${dorm && k===1?[-1,1].map(i=>`<g transform="translate(${i*62} ${top})">${rect(-9,-26,18,30,'#b3aa95','stroke="#393342" stroke-width="2"')}<path d="M-13-24L0-44 13-24Z" fill="#675976" stroke="#322e37" stroke-width="2"/>${windows(1,0,-12)}</g>`).join(''):''}
+        ${windows(dorm?3:1,-r+15,10)}${windows(dorm?3:1,dorm?r-47:r-15,10)}
+        ${rect(-10,1,20,22,'#383431')}${rect(-7,5,14,17,'#775846')}${path('M0 6v16','#493f37',1.5)}${emblem}
+        ${rect(-13,22,26,4,'#a9a38b','stroke="#373c3d"')}${rect(-17,26,34,4,'#817f73','stroke="#373c3d"')}
+    </g>`;
+}
+function portIcon(){
+    return `<g>
+    ${rect(-47,-6,74,26,'#bdaf90','stroke="#28343b" stroke-width="3"')}
+    <path d="M-52-5l8-16h68l9 16Z" fill="#496472" stroke="#1e2d34" stroke-width="3"/>
+    ${rect(-35,1,20,19,'#33423f')}${rect(-8,1,25,10,'#314a54')}${path('M4 1v10','#b9ad92',3)}
+    ${path('M38 20v-56M26-23h24','#1d2c34',5)}${path('M38 20v-56M26-23h24','#acafa0',2)}
+    <path d="M39-38l24 6-24 7Z" fill="#dc8a63" stroke="#402f2e" stroke-width="1.6"/>
+    ${rect(29,8,18,12,'#a57249','stroke="#3f332a" stroke-width="2"')}
+    </g>`;
+}
+function landPlot(){
+    return `<g>
+    ${rect(-56,-31,112,57,'#30312a','opacity=".85"')}${rect(-56,-31,112,57,'url(#lot)','stroke="#dfc38c" stroke-width="2" stroke-dasharray="9 5"')}
+    ${[-55,55].map(x=>[-31,26].map(y=>rect(x-2,y-5,5,9,'#ecd2a0','stroke="#554430"')).join('')).join('')}
+    ${rect(-25,-14,50,24,'#413e32')}<text fill="#f3d8a3" text-anchor="middle" y="4" font-size="16">空地</text>
+    </g>`;
+}
+let faction=0, mode='new', selected=3;
+const states = new Map();
+const key = () => mode+'-'+faction;
+function built(){
+    if(!states.has(key())) states.set(key(),[true,true,mode==='new',mode==='new',false]);
+    return states.get(key());
+}
+function names(){
+    return ['基础港区','舰娘宿舍','公共厨房',districts[faction].hall,'公共休息室'];
+}
+function facility(i){
+    const [x,y]=districts[faction].sites[i], open=built()[i], w=i===1?99:i===3&&faction===0?99:83;
+    const top=i===1?-76:i===0?-45:-53;
+    const name=names()[i], active=selected===i;
+    return `<g class="site" data-id="${i}" data-empty="${!open}" transform="translate(${x} ${y})" tabindex="0" role="button" aria-pressed="${active}" aria-label="${name}，${open?'已建成':'未建设'}">
+        ${rect(-w,top,2*w,59-top,'transparent')}
+        ${!open?landPlot():i===0?portIcon():house(faction,i)}
+        <text class="name" y="51">[${number(i)}] ${name}</text>
+        <path class="corners" d="M${-w} ${top+13}v-13h13 M${w-13} ${top}h13v13 M${-w} 46v13h13 M${w-13} 59h13v-13"/>
+    </g>`;
+}
+function draw(){
+    const d=districts[faction];
+    $('atlas').innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 552" aria-label="${d.name}港区 · ${d.title}">
+        ${definitions()}${rect(0,0,920,552,d.sea)}${rect(0,0,920,552,'url(#sea)')}
+        ${d.draw()}${rect(0,0,920,552,'url(#survey)')}
+        ${seq(d.sites.length,facility)}
+        <g transform="translate(871 45)" fill="#e1d9bc" pointer-events="none">
+            <circle r="19" fill="#14242b" opacity=".78" stroke="#b6c2bf" stroke-width="1.3"/>
+            <path d="M0-23L6 3 0 0-6 3Z" fill="#e5cd92"/><path d="M0 18L5 3 0 0-5 3Z" fill="#8ba4af"/>
+            <path d="M-22 0h12M22 0H10" stroke="#afc5c7" stroke-width="1.6"/><text y="-26" font-size="13" text-anchor="middle" stroke="#15232a" stroke-width="2" paint-order="stroke">北</text>
+        </g>
+        <g transform="translate(17 521)"><path d="M-1 0H128" stroke="#15222a" stroke-width="33"/>
+            <text x="6" y="6" font-size="16" fill="#d4dfdf" letter-spacing="3">${d.title}</text>
+            ${path('M103 0h15M110-7V7','#93a7ad',1.5)}
+        </g>
+    </svg>`;
+}
+function annotate(){
+    const d=districts[faction], list=names(), open=built()[selected];
+    document.querySelectorAll('[data-id]').forEach(el=>el.setAttribute('aria-pressed',String(Number(el.dataset.id)===selected)));
+    const hints=[
+      `港区与宿舍齐备后，可建造${d.name}舰娘。港口的${d.name}商店供应本阵营改造道具。${faction===2?'兽化药剂仍在讨论中。':''}经公共码头可前往科研区。`,
+      '为入港舰娘提供住所。睡觉、居家用餐和休养都能在自己的房间进行。',
+      '可以在这里做饭、泡茶或一起用餐。做饭和泡茶需要准备食材。',
+      `可在这里举行${d.event}，也可以演奏和旁听。${[1,4].includes(faction)?'这里还可以泡茶。':''}`,
+      '可以坐在沙发上休息或小睡，舰娘也能在这里小憩。'
+    ];
+    $('details').innerHTML=`<strong>${list[selected]}${open?'':' · 建成后'}</strong>${hints[selected]}`;
+    $('toggle').hidden=selected<2;
+    $('toggle').textContent=open?'[ 预览空地 ]':'[ 预览建成 ]';
+}
+function render(scroll=true){
+    const d=districts[faction];
+    document.documentElement.style.setProperty('--accent',d.accent);
+    document.querySelectorAll('[data-mode]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.mode===mode)));
+    document.querySelectorAll('[data-map]').forEach(el=>el.setAttribute('aria-pressed',String(Number(el.dataset.map)===faction)));
+    $('mode-note').textContent=mode==='new'?`新手只开放一个阵营。当前试选${d.name}，自带基础港区、宿舍、公共厨房和${d.hall}。`:'老手同时开放六个阵营，每区开局仅有基础港区和宿舍。';
+    $('port').textContent=d.name+'港区';
+    $('terrain').textContent=d.text;
+    $('index').textContent=number(faction)+' / 06';
+    $('places').innerHTML=d.sites.map((_,i)=>`<button class="row" data-id="${i}" aria-pressed="${i===selected}">
+      <span class="num">[${number(i)}]</span><span>${names()[i]}</span>
+      <span class="state ${built()[i]?'':'empty'}">${built()[i]?'已建成':'空地'}</span></button>`).join('');
+    draw();
+    annotate();
+    if(scroll) centerBuilding();
+}
+function centerBuilding(){
+    const atlas=$('atlas'), left=districts[faction].sites[selected][0]*atlas.scrollWidth/920;
+    if(atlas.scrollWidth>atlas.clientWidth) atlas.scrollLeft=left-atlas.clientWidth/2;
+}
+$('tabs').innerHTML=districts.map((d,i)=>`<button data-map="${i}" aria-pressed="false">
+  <svg viewBox="0 0 30 26" aria-hidden="true"><path d="${d.icon}" stroke="currentColor" stroke-width="1.65" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>${d.name}</button>`).join('');
+$('tabs').addEventListener('click',e=>{
+    const el=e.target.closest('[data-map]'); if(!el)return;
+    faction=Number(el.dataset.map); selected=3; render();
+});
+document.querySelectorAll('[data-mode]').forEach(el=>el.addEventListener('click',()=>{
+    mode=el.dataset.mode;
+    if(selected>=districts[faction].sites.length)selected=3;
+    render();
+}));
+function choose(e){
+    const el=e.target.closest('[data-id]'); if(!el)return;
+    selected=Number(el.dataset.id);
+    annotate();centerBuilding();
+}
+$('places').addEventListener('click',choose);
+$('atlas').addEventListener('click',choose);
+$('atlas').addEventListener('keydown',e=>{
+    if(['Enter',' '].includes(e.key) && e.target.closest('[data-id]')){
+        e.preventDefault(); if(!e.repeat)choose(e);
+    }
+});
+$('toggle').addEventListener('click',()=>{
+    if(selected<2)return;
+    const state=built();
+    state[selected]=!state[selected];
+    render(false);
+});
+$('reset').addEventListener('click',()=>{states.delete(key());render();});
+render();
+</script>
+</body>
+</html>

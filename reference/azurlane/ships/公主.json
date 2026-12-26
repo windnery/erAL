@@ -1,0 +1,143 @@
+{
+  "wiki_title": "公主",
+  "catalog_id": "Collab089",
+  "ship_id": 10800091,
+  "eral_id": null,
+  "in_catalog": true,
+  "name": "公主",
+  "aliases": [],
+  "formation": "前排先锋",
+  "ship_type": "运输",
+  "rarity": "超稀有",
+  "faction": "SSSS",
+  "faction_filters": [
+    "SSSS"
+  ],
+  "tags": [
+    "联动",
+    "专属兵装"
+  ],
+  "wiki_url": "https://wiki.biligame.com/blhx/%E5%85%AC%E4%B8%BB",
+  "retrofit": null,
+  "stats": {
+    "base": {
+      "耐久": 873,
+      "炮击": 13,
+      "雷击": 0,
+      "防空": 24,
+      "航空": 0,
+      "装填": 80,
+      "射程": 0,
+      "命中": 73,
+      "机动": 18,
+      "航速": 30,
+      "幸运": 55,
+      "反潜": 0
+    },
+    "growth_per_1000": {
+      "耐久": 24160,
+      "炮击": 177,
+      "雷击": 0,
+      "防空": 513,
+      "航空": 0,
+      "装填": 547,
+      "射程": 0,
+      "命中": 1076,
+      "机动": 454,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "extra_growth_after_100_per_1000": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "enhancement": {
+      "炮击": 13,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 59
+    },
+    "retrofit_bonus": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0,
+      "综合性能": 0
+    },
+    "oil": {
+      "初始": 1,
+      "最终": 5
+    },
+    "stage_overrides": {
+      "1": {
+        "base": {
+          "耐久": 1086,
+          "炮击": 16,
+          "防空": 30
+        },
+        "oil": {
+          "最终": 7
+        }
+      },
+      "2": {
+        "base": {
+          "耐久": 1512,
+          "炮击": 23,
+          "防空": 41
+        },
+        "oil": {
+          "最终": 9
+        }
+      },
+      "3": {
+        "base": {
+          "耐久": 2151,
+          "炮击": 33,
+          "防空": 59
+        },
+        "oil": {
+          "最终": 11
+        }
+      }
+    }
+  },
+  "details": {
+    "construction": {
+      "duration_hms": "01:31:40",
+      "duration_seconds": 5500,
+      "availability": "限定",
+      "pools": [],
+      "collaboration": true,
+      "unlock_note": null,
+      "source_url": "https://wiki.biligame.com/blhx/建造时间#公主",
+      "source_revision": 427897
+    },
+    "hull": {
+      "armor": "轻甲",
+      "english_name": "Hime",
+      "stars": 3,
+      "source_id": 10800091,
+      "source": "ship_data_statistics.json"
+    }
+  }
+}

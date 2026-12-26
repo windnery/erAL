@@ -1,0 +1,141 @@
+{
+  "wiki_title": "和睦号",
+  "catalog_id": "666",
+  "ship_id": 9600091,
+  "eral_id": null,
+  "in_catalog": true,
+  "name": "和睦号",
+  "aliases": [],
+  "formation": "潜艇",
+  "ship_type": "风帆S",
+  "rarity": "超稀有",
+  "faction": "飓风",
+  "faction_filters": [
+    "飓风"
+  ],
+  "tags": [
+    "专属兵装"
+  ],
+  "wiki_url": "https://wiki.biligame.com/blhx/%E5%92%8C%E7%9D%A6%E5%8F%B7",
+  "retrofit": null,
+  "stats": {
+    "base": {
+      "耐久": 431,
+      "炮击": 36,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 58,
+      "射程": 0,
+      "命中": 54,
+      "机动": 19,
+      "航速": 18,
+      "幸运": 66,
+      "反潜": 0
+    },
+    "growth_per_1000": {
+      "耐久": 11555,
+      "炮击": 488,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 404,
+      "射程": 0,
+      "命中": 782,
+      "机动": 395,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "extra_growth_after_100_per_1000": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "enhancement": {
+      "炮击": 35,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 44
+    },
+    "retrofit_bonus": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0,
+      "综合性能": 0
+    },
+    "oil": {
+      "初始": 1,
+      "最终": 4
+    },
+    "stage_overrides": {
+      "1": {
+        "base": {
+          "耐久": 536,
+          "炮击": 45
+        },
+        "oil": {
+          "最终": 5
+        }
+      },
+      "2": {
+        "base": {
+          "耐久": 746,
+          "炮击": 62
+        },
+        "oil": {
+          "最终": 6
+        }
+      },
+      "3": {
+        "base": {
+          "耐久": 1061,
+          "炮击": 89
+        },
+        "oil": {
+          "最终": 7
+        }
+      }
+    }
+  },
+  "details": {
+    "construction": {
+      "duration_hms": "00:28:13",
+      "duration_seconds": 1693,
+      "availability": "常驻",
+      "pools": [
+        "特型"
+      ],
+      "collaboration": false,
+      "unlock_note": null,
+      "source_url": "https://wiki.biligame.com/blhx/建造时间#和睦号",
+      "source_revision": 427897
+    },
+    "hull": {
+      "armor": "轻甲",
+      "english_name": "MOT Amity",
+      "stars": 3,
+      "source_id": 9600091,
+      "source": "ship_data_statistics.json"
+    }
+  }
+}

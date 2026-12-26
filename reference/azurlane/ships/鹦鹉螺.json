@@ -1,0 +1,142 @@
+{
+  "wiki_title": "鹦鹉螺",
+  "catalog_id": "519",
+  "ship_id": 108071,
+  "eral_id": null,
+  "in_catalog": true,
+  "name": "鹦鹉螺",
+  "aliases": [],
+  "formation": "潜艇",
+  "ship_type": "潜艇",
+  "rarity": "精锐",
+  "faction": "白鹰",
+  "faction_filters": [
+    "白鹰"
+  ],
+  "tags": [],
+  "wiki_url": "https://wiki.biligame.com/blhx/%E9%B9%A6%E9%B9%89%E8%9E%BA",
+  "retrofit": null,
+  "stats": {
+    "base": {
+      "耐久": 396,
+      "炮击": 21,
+      "雷击": 96,
+      "防空": 0,
+      "航空": 0,
+      "装填": 34,
+      "射程": 0,
+      "命中": 66,
+      "机动": 7,
+      "航速": 13.9,
+      "幸运": 69,
+      "反潜": 0
+    },
+    "growth_per_1000": {
+      "耐久": 11288,
+      "炮击": 289,
+      "雷击": 1150,
+      "防空": 0,
+      "航空": 0,
+      "装填": 235,
+      "射程": 0,
+      "命中": 978,
+      "机动": 234,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "extra_growth_after_100_per_1000": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "enhancement": {
+      "炮击": 21,
+      "雷击": 95,
+      "防空": 0,
+      "航空": 0,
+      "装填": 25
+    },
+    "retrofit_bonus": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0,
+      "综合性能": 0
+    },
+    "oil": {
+      "初始": 0,
+      "最终": 4
+    },
+    "stage_overrides": {
+      "1": {
+        "base": {
+          "耐久": 493,
+          "炮击": 26,
+          "雷击": 120
+        },
+        "oil": {
+          "最终": 5
+        }
+      },
+      "2": {
+        "base": {
+          "耐久": 686,
+          "炮击": 36,
+          "雷击": 167
+        },
+        "oil": {
+          "最终": 6
+        }
+      },
+      "3": {
+        "base": {
+          "耐久": 976,
+          "炮击": 52,
+          "雷击": 239
+        },
+        "oil": {
+          "最终": 7
+        }
+      }
+    }
+  },
+  "details": {
+    "construction": {
+      "duration_hms": "00:23:00",
+      "duration_seconds": 1380,
+      "availability": "常驻",
+      "pools": [
+        "特型"
+      ],
+      "collaboration": false,
+      "unlock_note": null,
+      "source_url": "https://wiki.biligame.com/blhx/建造时间#鹦鹉螺",
+      "source_revision": 427897
+    },
+    "hull": {
+      "armor": "轻甲",
+      "english_name": "USS Nautilus",
+      "stars": 2,
+      "source_id": 108071,
+      "source": "ship_data_statistics.json"
+    }
+  }
+}

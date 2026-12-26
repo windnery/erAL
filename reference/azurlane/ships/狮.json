@@ -1,0 +1,131 @@
+{
+  "wiki_title": "狮",
+  "catalog_id": "138",
+  "ship_id": 205161,
+  "eral_id": null,
+  "in_catalog": true,
+  "name": "狮",
+  "aliases": [],
+  "formation": "后排主力",
+  "ship_type": "战列",
+  "rarity": "海上传奇",
+  "faction": "皇家",
+  "faction_filters": [
+    "皇家"
+  ],
+  "tags": [],
+  "wiki_url": "https://wiki.biligame.com/blhx/%E7%8B%AE",
+  "retrofit": null,
+  "stats": {
+    "base": {
+      "耐久": 1483,
+      "炮击": 88,
+      "雷击": 0,
+      "防空": 45,
+      "航空": 0,
+      "装填": 66,
+      "射程": 0,
+      "命中": 24,
+      "机动": 7,
+      "航速": 28.3,
+      "幸运": 50,
+      "反潜": 0
+    },
+    "growth_per_1000": {
+      "耐久": 36160,
+      "炮击": 1060,
+      "雷击": 0,
+      "防空": 982,
+      "航空": 0,
+      "装填": 457,
+      "射程": 0,
+      "命中": 339,
+      "机动": 390,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "extra_growth_after_100_per_1000": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "enhancement": {
+      "炮击": 87,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 49
+    },
+    "retrofit_bonus": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0,
+      "综合性能": 0
+    },
+    "oil": {
+      "初始": 1,
+      "最终": 17
+    },
+    "stage_overrides": {
+      "1": {
+        "base": {
+          "耐久": 1845,
+          "炮击": 110,
+          "防空": 56
+        }
+      },
+      "2": {
+        "base": {
+          "耐久": 2568,
+          "炮击": 153,
+          "防空": 78
+        }
+      },
+      "3": {
+        "base": {
+          "耐久": 3653,
+          "炮击": 219,
+          "防空": 111
+        }
+      }
+    }
+  },
+  "details": {
+    "construction": {
+      "duration_hms": "06:20:00",
+      "duration_seconds": 22800,
+      "availability": "限定",
+      "pools": [],
+      "collaboration": false,
+      "unlock_note": null,
+      "source_url": "https://wiki.biligame.com/blhx/建造时间#狮",
+      "source_revision": 427897
+    },
+    "hull": {
+      "armor": "重甲",
+      "english_name": "HMS Lion",
+      "stars": 3,
+      "source_id": 205161,
+      "source": "ship_data_statistics.json"
+    }
+  }
+}

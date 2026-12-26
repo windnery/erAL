@@ -1,0 +1,138 @@
+{
+  "wiki_title": "塞利米耶号",
+  "catalog_id": "764",
+  "ship_id": 9600191,
+  "eral_id": null,
+  "in_catalog": true,
+  "name": "塞利米耶号",
+  "aliases": [],
+  "formation": "后排主力",
+  "ship_type": "风帆M",
+  "rarity": "超稀有",
+  "faction": "飓风",
+  "faction_filters": [
+    "飓风"
+  ],
+  "tags": [
+    "专属兵装"
+  ],
+  "wiki_url": "https://wiki.biligame.com/blhx/%E5%A1%9E%E5%88%A9%E7%B1%B3%E8%80%B6%E5%8F%B7",
+  "retrofit": null,
+  "stats": {
+    "base": {
+      "耐久": 982,
+      "炮击": 89,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 73,
+      "射程": 0,
+      "命中": 20,
+      "机动": 6,
+      "航速": 26,
+      "幸运": 50,
+      "反潜": 0
+    },
+    "growth_per_1000": {
+      "耐久": 27987,
+      "炮击": 1069,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 510,
+      "射程": 0,
+      "命中": 291,
+      "机动": 227,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "extra_growth_after_100_per_1000": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "enhancement": {
+      "炮击": 88,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 55
+    },
+    "retrofit_bonus": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0,
+      "综合性能": 0
+    },
+    "oil": {
+      "初始": 1,
+      "最终": 8
+    },
+    "stage_overrides": {
+      "1": {
+        "base": {
+          "耐久": 1222,
+          "炮击": 111
+        },
+        "oil": {
+          "最终": 10
+        }
+      },
+      "2": {
+        "base": {
+          "耐久": 1701,
+          "炮击": 155
+        },
+        "oil": {
+          "最终": 12
+        }
+      },
+      "3": {
+        "base": {
+          "耐久": 2420,
+          "炮击": 221
+        },
+        "oil": {
+          "最终": 14
+        }
+      }
+    }
+  },
+  "details": {
+    "construction": {
+      "duration_hms": "04:59:30",
+      "duration_seconds": 17970,
+      "availability": "限定",
+      "pools": [],
+      "collaboration": false,
+      "unlock_note": null,
+      "source_url": "https://wiki.biligame.com/blhx/建造时间#塞利米耶号",
+      "source_revision": 427897
+    },
+    "hull": {
+      "armor": "轻甲",
+      "source_url": "https://wiki.biligame.com/blhx/%E5%A1%9E%E5%88%A9%E7%B1%B3%E8%80%B6%E5%8F%B7",
+      "english_name": "MOT Selimiye",
+      "stars": 3
+    }
+  }
+}

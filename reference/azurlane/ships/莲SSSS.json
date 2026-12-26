@@ -1,0 +1,149 @@
+{
+  "wiki_title": "莲SSSS",
+  "catalog_id": "Collab083",
+  "ship_id": 10800031,
+  "eral_id": null,
+  "in_catalog": true,
+  "name": "莲SSSS",
+  "aliases": [],
+  "formation": "前排先锋",
+  "ship_type": "轻巡",
+  "rarity": "精锐",
+  "faction": "SSSS",
+  "faction_filters": [
+    "SSSS"
+  ],
+  "tags": [
+    "联动",
+    "专属兵装"
+  ],
+  "wiki_url": "https://wiki.biligame.com/blhx/%E8%8E%B2SSSS",
+  "retrofit": null,
+  "stats": {
+    "base": {
+      "耐久": 595,
+      "炮击": 26,
+      "雷击": 53,
+      "防空": 65,
+      "航空": 0,
+      "装填": 66,
+      "射程": 0,
+      "命中": 56,
+      "机动": 30,
+      "航速": 33,
+      "幸运": 55,
+      "反潜": 35
+    },
+    "growth_per_1000": {
+      "耐久": 15975,
+      "炮击": 353,
+      "雷击": 715,
+      "防空": 1362,
+      "航空": 0,
+      "装填": 454,
+      "射程": 0,
+      "命中": 816,
+      "机动": 673,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 404
+    },
+    "extra_growth_after_100_per_1000": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "enhancement": {
+      "炮击": 26,
+      "雷击": 53,
+      "防空": 0,
+      "航空": 0,
+      "装填": 49
+    },
+    "retrofit_bonus": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0,
+      "综合性能": 0
+    },
+    "oil": {
+      "初始": 1,
+      "最终": 4
+    },
+    "stage_overrides": {
+      "1": {
+        "base": {
+          "耐久": 740,
+          "炮击": 32,
+          "雷击": 66,
+          "防空": 81,
+          "反潜": 44
+        },
+        "oil": {
+          "最终": 6
+        }
+      },
+      "2": {
+        "base": {
+          "耐久": 1030,
+          "炮击": 45,
+          "雷击": 92,
+          "防空": 113,
+          "反潜": 61
+        },
+        "oil": {
+          "最终": 8
+        }
+      },
+      "3": {
+        "base": {
+          "耐久": 1466,
+          "炮击": 65,
+          "雷击": 132,
+          "防空": 160,
+          "反潜": 86
+        },
+        "oil": {
+          "最终": 10
+        }
+      }
+    }
+  },
+  "details": {
+    "construction": {
+      "duration_hms": "00:38:45",
+      "duration_seconds": 2325,
+      "availability": "限定",
+      "pools": [],
+      "collaboration": true,
+      "unlock_note": null,
+      "source_url": "https://wiki.biligame.com/blhx/建造时间#莲SSSS",
+      "source_revision": 427897
+    },
+    "hull": {
+      "armor": "轻甲",
+      "english_name": "Hass",
+      "stars": 2,
+      "source_id": 10800031,
+      "source": "ship_data_statistics.json"
+    }
+  }
+}

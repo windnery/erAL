@@ -1,0 +1,142 @@
+{
+  "wiki_title": "阿罗芒什",
+  "catalog_id": "744",
+  "ship_id": 806021,
+  "eral_id": null,
+  "in_catalog": true,
+  "name": "阿罗芒什",
+  "aliases": [],
+  "formation": "后排主力",
+  "ship_type": "轻航",
+  "rarity": "超稀有",
+  "faction": "自由鸢尾",
+  "faction_filters": [
+    "自由鸢尾"
+  ],
+  "tags": [],
+  "wiki_url": "https://wiki.biligame.com/blhx/%E9%98%BF%E7%BD%97%E8%8A%92%E4%BB%80",
+  "retrofit": null,
+  "stats": {
+    "base": {
+      "耐久": 755,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 48,
+      "航空": 70,
+      "装填": 65,
+      "射程": 0,
+      "命中": 28,
+      "机动": 17,
+      "航速": 25,
+      "幸运": 70,
+      "反潜": 29
+    },
+    "growth_per_1000": {
+      "耐久": 20571,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 1040,
+      "航空": 897,
+      "装填": 454,
+      "射程": 0,
+      "命中": 452,
+      "机动": 402,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 351
+    },
+    "extra_growth_after_100_per_1000": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "enhancement": {
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 69,
+      "装填": 49
+    },
+    "retrofit_bonus": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0,
+      "综合性能": 0
+    },
+    "oil": {
+      "初始": 1,
+      "最终": 6
+    },
+    "stage_overrides": {
+      "1": {
+        "base": {
+          "耐久": 939,
+          "防空": 60,
+          "航空": 87,
+          "反潜": 36
+        },
+        "oil": {
+          "最终": 8
+        }
+      },
+      "2": {
+        "base": {
+          "耐久": 1307,
+          "防空": 83,
+          "航空": 122,
+          "反潜": 50
+        },
+        "oil": {
+          "最终": 10
+        }
+      },
+      "3": {
+        "base": {
+          "耐久": 1859,
+          "防空": 118,
+          "航空": 174,
+          "反潜": 72
+        },
+        "oil": {
+          "最终": 12
+        }
+      }
+    }
+  },
+  "details": {
+    "construction": {
+      "duration_hms": "02:30:00",
+      "duration_seconds": 9000,
+      "availability": "限定",
+      "pools": [],
+      "collaboration": false,
+      "unlock_note": null,
+      "source_url": "https://wiki.biligame.com/blhx/建造时间#阿罗芒什",
+      "source_revision": 427897
+    },
+    "hull": {
+      "armor": "中甲",
+      "source_url": "https://wiki.biligame.com/blhx/%E9%98%BF%E7%BD%97%E8%8A%92%E4%BB%80",
+      "english_name": "FFNF Arromanches",
+      "stars": 3
+    }
+  }
+}

@@ -1,0 +1,142 @@
+{
+  "wiki_title": "女灶神",
+  "catalog_id": "080",
+  "ship_id": 112011,
+  "eral_id": "vestal",
+  "in_catalog": true,
+  "name": "女灶神",
+  "aliases": [],
+  "formation": "后排主力",
+  "ship_type": "维修",
+  "rarity": "精锐",
+  "faction": "白鹰",
+  "faction_filters": [
+    "白鹰"
+  ],
+  "tags": [],
+  "wiki_url": "https://wiki.biligame.com/blhx/%E5%A5%B3%E7%81%B6%E7%A5%9E",
+  "retrofit": null,
+  "stats": {
+    "base": {
+      "耐久": 771,
+      "炮击": 9,
+      "雷击": 0,
+      "防空": 28,
+      "航空": 0,
+      "装填": 62,
+      "射程": 0,
+      "命中": 37,
+      "机动": 6,
+      "航速": 16,
+      "幸运": 79,
+      "反潜": 0
+    },
+    "growth_per_1000": {
+      "耐久": 20701,
+      "炮击": 129,
+      "雷击": 0,
+      "防空": 621,
+      "航空": 0,
+      "装填": 431,
+      "射程": 0,
+      "命中": 552,
+      "机动": 295,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "extra_growth_after_100_per_1000": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "enhancement": {
+      "炮击": 9,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 46
+    },
+    "retrofit_bonus": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0,
+      "综合性能": 0
+    },
+    "oil": {
+      "初始": 1,
+      "最终": 4
+    },
+    "stage_overrides": {
+      "1": {
+        "base": {
+          "耐久": 959,
+          "炮击": 11,
+          "防空": 35
+        },
+        "oil": {
+          "最终": 6
+        }
+      },
+      "2": {
+        "base": {
+          "耐久": 1335,
+          "炮击": 16,
+          "防空": 49
+        },
+        "oil": {
+          "最终": 8
+        }
+      },
+      "3": {
+        "base": {
+          "耐久": 1899,
+          "炮击": 23,
+          "防空": 70
+        },
+        "oil": {
+          "最终": 10
+        }
+      }
+    }
+  },
+  "details": {
+    "construction": {
+      "duration_hms": "02:00:00",
+      "duration_seconds": 7200,
+      "availability": "常驻",
+      "pools": [
+        "特型"
+      ],
+      "collaboration": false,
+      "unlock_note": null,
+      "source_url": "https://wiki.biligame.com/blhx/建造时间#女灶神",
+      "source_revision": 427897
+    },
+    "hull": {
+      "armor": "轻甲",
+      "english_name": "USS Vestal",
+      "stars": 2,
+      "source_id": 112011,
+      "source": "ship_data_statistics.json"
+    }
+  }
+}

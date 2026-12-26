@@ -1,0 +1,134 @@
+{
+  "wiki_title": "甘古特·META",
+  "catalog_id": "META057",
+  "ship_id": 9705101,
+  "eral_id": null,
+  "in_catalog": true,
+  "name": "甘古特·META",
+  "aliases": [],
+  "formation": "后排主力",
+  "ship_type": "战列",
+  "rarity": "超稀有",
+  "faction": "META",
+  "faction_filters": [
+    "META-???",
+    "其他"
+  ],
+  "tags": [
+    "META"
+  ],
+  "wiki_url": "https://wiki.biligame.com/blhx/%E7%94%98%E5%8F%A4%E7%89%B9%C2%B7META",
+  "retrofit": null,
+  "stats": {
+    "base": {
+      "耐久": 1123,
+      "炮击": 71,
+      "雷击": 0,
+      "防空": 34,
+      "航空": 0,
+      "装填": 57,
+      "射程": 0,
+      "命中": 15,
+      "机动": 4,
+      "航速": 24,
+      "幸运": 85,
+      "反潜": 0
+    },
+    "growth_per_1000": {
+      "耐久": 21174,
+      "炮击": 857,
+      "雷击": 0,
+      "防空": 459,
+      "航空": 0,
+      "装填": 395,
+      "射程": 0,
+      "命中": 237,
+      "机动": 191,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "extra_growth_after_100_per_1000": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "enhancement": {
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0
+    },
+    "meta_bonus": {
+      "耐久": 1096,
+      "炮击": 70,
+      "雷击": 0,
+      "防空": 33,
+      "航空": 0,
+      "装填": 42,
+      "射程": 0,
+      "命中": 15,
+      "机动": 4,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0,
+      "综合性能": 0
+    },
+    "oil": {
+      "初始": 1,
+      "最终": 16
+    },
+    "stage_overrides": {
+      "1": {
+        "base": {
+          "耐久": 1397,
+          "炮击": 89,
+          "防空": 42
+        }
+      },
+      "2": {
+        "base": {
+          "耐久": 1945,
+          "炮击": 124,
+          "防空": 59
+        }
+      },
+      "3": {
+        "base": {
+          "耐久": 2766,
+          "炮击": 177,
+          "防空": 84
+        }
+      }
+    }
+  },
+  "details": {
+    "construction": {
+      "duration_hms": "04:10:00",
+      "duration_seconds": 15000,
+      "availability": "限定",
+      "pools": [],
+      "collaboration": false,
+      "unlock_note": null,
+      "source_url": "https://wiki.biligame.com/blhx/建造时间#甘古特·META",
+      "source_revision": 427897
+    },
+    "hull": {
+      "armor": "重甲",
+      "english_name": "Gangut.META",
+      "stars": 3,
+      "source_id": 9705101,
+      "source": "ship_data_statistics.json"
+    }
+  }
+}

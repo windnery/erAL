@@ -1,0 +1,142 @@
+{
+  "wiki_title": "绊爱·Anniversary",
+  "catalog_id": "Collab043",
+  "ship_id": 10400031,
+  "eral_id": null,
+  "in_catalog": true,
+  "name": "绊爱·Anniversary",
+  "aliases": [],
+  "formation": "后排主力",
+  "ship_type": "航母",
+  "rarity": "超稀有",
+  "faction": "KizunaAI",
+  "faction_filters": [
+    "KizunaAI"
+  ],
+  "tags": [
+    "联动"
+  ],
+  "wiki_url": "https://wiki.biligame.com/blhx/%E7%BB%8A%E7%88%B1%C2%B7Anniversary",
+  "retrofit": null,
+  "stats": {
+    "base": {
+      "耐久": 1068,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 61,
+      "航空": 78,
+      "装填": 44,
+      "射程": 0,
+      "命中": 30,
+      "机动": 13,
+      "航速": 32.5,
+      "幸运": 66,
+      "反潜": 0
+    },
+    "growth_per_1000": {
+      "耐久": 30421,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 1295,
+      "航空": 967,
+      "装填": 303,
+      "射程": 0,
+      "命中": 446,
+      "机动": 202,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "extra_growth_after_100_per_1000": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "enhancement": {
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 77,
+      "装填": 33
+    },
+    "retrofit_bonus": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0,
+      "综合性能": 0
+    },
+    "oil": {
+      "初始": 1,
+      "最终": 7
+    },
+    "stage_overrides": {
+      "1": {
+        "base": {
+          "耐久": 1328,
+          "防空": 76,
+          "航空": 97
+        },
+        "oil": {
+          "最终": 9
+        }
+      },
+      "2": {
+        "base": {
+          "耐久": 1849,
+          "防空": 106,
+          "航空": 136
+        },
+        "oil": {
+          "最终": 11
+        }
+      },
+      "3": {
+        "base": {
+          "耐久": 2631,
+          "防空": 151,
+          "航空": 194
+        },
+        "oil": {
+          "最终": 13
+        }
+      }
+    }
+  },
+  "details": {
+    "construction": {
+      "duration_hms": "04:30:00",
+      "duration_seconds": 16200,
+      "availability": "限定",
+      "pools": [],
+      "collaboration": true,
+      "unlock_note": null,
+      "source_url": "https://wiki.biligame.com/blhx/建造时间#绊爱·Anniversary",
+      "source_revision": 427897
+    },
+    "hull": {
+      "armor": "中甲",
+      "english_name": "KizunaAI·Anniversary",
+      "stars": 3,
+      "source_id": 10400031,
+      "source": "ship_data_statistics.json"
+    }
+  }
+}

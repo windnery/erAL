@@ -1,0 +1,143 @@
+{
+  "wiki_title": "帕萨迪纳",
+  "catalog_id": "719",
+  "ship_id": 102351,
+  "eral_id": null,
+  "in_catalog": true,
+  "name": "帕萨迪纳",
+  "aliases": [],
+  "formation": "前排先锋",
+  "ship_type": "轻巡",
+  "rarity": "精锐",
+  "faction": "白鹰",
+  "faction_filters": [
+    "白鹰"
+  ],
+  "tags": [],
+  "wiki_url": "https://wiki.biligame.com/blhx/%E5%B8%95%E8%90%A8%E8%BF%AA%E7%BA%B3",
+  "retrofit": null,
+  "stats": {
+    "base": {
+      "耐久": 751,
+      "炮击": 30,
+      "雷击": 0,
+      "防空": 61,
+      "航空": 0,
+      "装填": 70,
+      "射程": 0,
+      "命中": 56,
+      "机动": 30,
+      "航速": 32.5,
+      "幸运": 72,
+      "反潜": 24
+    },
+    "growth_per_1000": {
+      "耐久": 18613,
+      "炮击": 414,
+      "雷击": 0,
+      "防空": 1295,
+      "航空": 0,
+      "装填": 485,
+      "射程": 0,
+      "命中": 834,
+      "机动": 594,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 295
+    },
+    "extra_growth_after_100_per_1000": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "enhancement": {
+      "炮击": 30,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 52
+    },
+    "retrofit_bonus": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0,
+      "综合性能": 0
+    },
+    "oil": {
+      "初始": 1,
+      "最终": 4
+    },
+    "stage_overrides": {
+      "1": {
+        "base": {
+          "耐久": 934,
+          "炮击": 37,
+          "防空": 76,
+          "反潜": 30
+        },
+        "oil": {
+          "最终": 6
+        }
+      },
+      "2": {
+        "base": {
+          "耐久": 1300,
+          "炮击": 52,
+          "防空": 106,
+          "反潜": 42
+        },
+        "oil": {
+          "最终": 8
+        }
+      },
+      "3": {
+        "base": {
+          "耐久": 1849,
+          "炮击": 74,
+          "防空": 151,
+          "反潜": 60
+        },
+        "oil": {
+          "最终": 10
+        }
+      }
+    }
+  },
+  "details": {
+    "construction": {
+      "duration_hms": "01:25:00",
+      "duration_seconds": 5100,
+      "availability": "限定",
+      "pools": [],
+      "collaboration": false,
+      "unlock_note": null,
+      "source_url": "https://wiki.biligame.com/blhx/建造时间#帕萨迪纳",
+      "source_revision": 427897
+    },
+    "hull": {
+      "armor": "轻甲",
+      "english_name": "USS Pasadena",
+      "stars": 2,
+      "source_id": 102351,
+      "source": "ship_data_statistics.json"
+    }
+  }
+}

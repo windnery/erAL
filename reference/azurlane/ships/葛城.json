@@ -1,0 +1,144 @@
+{
+  "wiki_title": "葛城",
+  "catalog_id": "520",
+  "ship_id": 307121,
+  "eral_id": null,
+  "in_catalog": true,
+  "name": "葛城",
+  "aliases": [
+    "鹖"
+  ],
+  "formation": "后排主力",
+  "ship_type": "航母",
+  "rarity": "超稀有",
+  "faction": "重樱",
+  "faction_filters": [
+    "重樱"
+  ],
+  "tags": [],
+  "wiki_url": "https://wiki.biligame.com/blhx/%E8%91%9B%E5%9F%8E",
+  "retrofit": null,
+  "stats": {
+    "base": {
+      "耐久": 1014,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 58,
+      "航空": 80,
+      "装填": 44,
+      "射程": 0,
+      "命中": 32,
+      "机动": 13,
+      "航速": 32,
+      "幸运": 75,
+      "反潜": 0
+    },
+    "growth_per_1000": {
+      "耐久": 27213,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 1245,
+      "航空": 991,
+      "装填": 307,
+      "射程": 0,
+      "命中": 479,
+      "机动": 322,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "extra_growth_after_100_per_1000": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "enhancement": {
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 79,
+      "装填": 33
+    },
+    "retrofit_bonus": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0,
+      "综合性能": 0
+    },
+    "oil": {
+      "初始": 1,
+      "最终": 7
+    },
+    "stage_overrides": {
+      "1": {
+        "base": {
+          "耐久": 1261,
+          "防空": 72,
+          "航空": 100
+        },
+        "oil": {
+          "最终": 9
+        }
+      },
+      "2": {
+        "base": {
+          "耐久": 1756,
+          "防空": 101,
+          "航空": 139
+        },
+        "oil": {
+          "最终": 11
+        }
+      },
+      "3": {
+        "base": {
+          "耐久": 2497,
+          "防空": 144,
+          "航空": 199
+        },
+        "oil": {
+          "最终": 13
+        }
+      }
+    }
+  },
+  "details": {
+    "construction": {
+      "duration_hms": "04:20:00",
+      "duration_seconds": 15600,
+      "availability": "常驻",
+      "pools": [
+        "特型"
+      ],
+      "collaboration": false,
+      "unlock_note": null,
+      "source_url": "https://wiki.biligame.com/blhx/建造时间#葛城",
+      "source_revision": 427897
+    },
+    "hull": {
+      "armor": "中甲",
+      "english_name": "IJN Katsuragi",
+      "stars": 3,
+      "source_id": 307121,
+      "source": "ship_data_statistics.json"
+    }
+  }
+}

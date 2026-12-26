@@ -1,0 +1,146 @@
+{
+  "wiki_title": "霞DOA",
+  "catalog_id": "Collab063",
+  "ship_id": 10600031,
+  "eral_id": null,
+  "in_catalog": true,
+  "name": "霞DOA",
+  "aliases": [],
+  "formation": "前排先锋",
+  "ship_type": "重巡",
+  "rarity": "超稀有",
+  "faction": "维纳斯假期",
+  "faction_filters": [
+    "维纳斯假期"
+  ],
+  "tags": [
+    "联动",
+    "专属兵装"
+  ],
+  "wiki_url": "https://wiki.biligame.com/blhx/%E9%9C%9EDOA",
+  "retrofit": null,
+  "stats": {
+    "base": {
+      "耐久": 781,
+      "炮击": 49,
+      "雷击": 40,
+      "防空": 42,
+      "航空": 0,
+      "装填": 64,
+      "射程": 0,
+      "命中": 46,
+      "机动": 18,
+      "航速": 28,
+      "幸运": 85,
+      "反潜": 0
+    },
+    "growth_per_1000": {
+      "耐久": 22253,
+      "炮击": 664,
+      "雷击": 547,
+      "防空": 908,
+      "航空": 0,
+      "装填": 446,
+      "射程": 0,
+      "命中": 673,
+      "机动": 597,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "extra_growth_after_100_per_1000": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "enhancement": {
+      "炮击": 48,
+      "雷击": 40,
+      "防空": 0,
+      "航空": 0,
+      "装填": 48
+    },
+    "retrofit_bonus": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0,
+      "综合性能": 0
+    },
+    "oil": {
+      "初始": 1,
+      "最终": 6
+    },
+    "stage_overrides": {
+      "1": {
+        "base": {
+          "耐久": 972,
+          "炮击": 61,
+          "雷击": 50,
+          "防空": 52
+        },
+        "oil": {
+          "最终": 8
+        }
+      },
+      "2": {
+        "base": {
+          "耐久": 1353,
+          "炮击": 85,
+          "雷击": 70,
+          "防空": 73
+        },
+        "oil": {
+          "最终": 10
+        }
+      },
+      "3": {
+        "base": {
+          "耐久": 1924,
+          "炮击": 122,
+          "雷击": 99,
+          "防空": 104
+        },
+        "oil": {
+          "最终": 12
+        }
+      }
+    }
+  },
+  "details": {
+    "construction": {
+      "duration_hms": "02:33:43",
+      "duration_seconds": 9223,
+      "availability": "限定",
+      "pools": [],
+      "collaboration": true,
+      "unlock_note": null,
+      "source_url": "https://wiki.biligame.com/blhx/建造时间#霞DOA",
+      "source_revision": 427897
+    },
+    "hull": {
+      "armor": "中甲",
+      "english_name": "Kasumi",
+      "stars": 3,
+      "source_id": 10600031,
+      "source": "ship_data_statistics.json"
+    }
+  }
+}

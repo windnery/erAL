@@ -1,0 +1,145 @@
+{
+  "wiki_title": "布莱默顿",
+  "catalog_id": "443",
+  "ship_id": 103241,
+  "eral_id": null,
+  "in_catalog": true,
+  "name": "布莱默顿",
+  "aliases": [],
+  "formation": "前排先锋",
+  "ship_type": "重巡",
+  "rarity": "超稀有",
+  "faction": "白鹰",
+  "faction_filters": [
+    "白鹰"
+  ],
+  "tags": [
+    "专属兵装",
+    "誓约"
+  ],
+  "wiki_url": "https://wiki.biligame.com/blhx/%E5%B8%83%E8%8E%B1%E9%BB%98%E9%A1%BF",
+  "retrofit": null,
+  "stats": {
+    "base": {
+      "耐久": 834,
+      "炮击": 49,
+      "雷击": 0,
+      "防空": 50,
+      "航空": 0,
+      "装填": 68,
+      "射程": 0,
+      "命中": 45,
+      "机动": 9,
+      "航速": 26.4,
+      "幸运": 55,
+      "反潜": 0
+    },
+    "growth_per_1000": {
+      "耐久": 21019,
+      "炮击": 676,
+      "雷击": 0,
+      "防空": 1080,
+      "航空": 0,
+      "装填": 470,
+      "射程": 0,
+      "命中": 701,
+      "机动": 377,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "extra_growth_after_100_per_1000": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "enhancement": {
+      "炮击": 49,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 50
+    },
+    "retrofit_bonus": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0,
+      "综合性能": 0
+    },
+    "oil": {
+      "初始": 1,
+      "最终": 6
+    },
+    "stage_overrides": {
+      "1": {
+        "base": {
+          "耐久": 1037,
+          "炮击": 61,
+          "防空": 62
+        },
+        "oil": {
+          "最终": 8
+        }
+      },
+      "2": {
+        "base": {
+          "耐久": 1444,
+          "炮击": 86,
+          "防空": 87
+        },
+        "oil": {
+          "最终": 10
+        }
+      },
+      "3": {
+        "base": {
+          "耐久": 2054,
+          "炮击": 123,
+          "防空": 123
+        },
+        "oil": {
+          "最终": 12
+        }
+      }
+    }
+  },
+  "details": {
+    "construction": {
+      "duration_hms": "02:00:00",
+      "duration_seconds": 7200,
+      "availability": "常驻",
+      "pools": [
+        "重型"
+      ],
+      "collaboration": false,
+      "unlock_note": null,
+      "source_url": "https://wiki.biligame.com/blhx/建造时间#布莱默顿",
+      "source_revision": 427897
+    },
+    "hull": {
+      "armor": "中甲",
+      "english_name": "USS Bremerton",
+      "stars": 3,
+      "source_id": 103241,
+      "source": "ship_data_statistics.json"
+    }
+  }
+}

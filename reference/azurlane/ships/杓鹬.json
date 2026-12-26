@@ -1,0 +1,151 @@
+{
+  "wiki_title": "杓鹬",
+  "catalog_id": "373",
+  "ship_id": 202221,
+  "eral_id": null,
+  "in_catalog": true,
+  "name": "杓鹬",
+  "aliases": [],
+  "formation": "前排先锋",
+  "ship_type": "轻巡",
+  "rarity": "稀有",
+  "faction": "皇家",
+  "faction_filters": [
+    "皇家"
+  ],
+  "tags": [],
+  "wiki_url": "https://wiki.biligame.com/blhx/%E6%9D%93%E9%B9%AC",
+  "retrofit": {
+    "name": "杓鹬.改",
+    "aliases": [],
+    "formation": "前排先锋",
+    "ship_type": "轻巡",
+    "rarity": "精锐"
+  },
+  "stats": {
+    "base": {
+      "耐久": 477,
+      "炮击": 24,
+      "雷击": 0,
+      "防空": 33,
+      "航空": 0,
+      "装填": 70,
+      "射程": 0,
+      "命中": 57,
+      "机动": 26,
+      "航速": 29,
+      "幸运": 45,
+      "反潜": 13
+    },
+    "growth_per_1000": {
+      "耐久": 12232,
+      "炮击": 328,
+      "雷击": 0,
+      "防空": 730,
+      "航空": 0,
+      "装填": 485,
+      "射程": 0,
+      "命中": 840,
+      "机动": 622,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 159
+    },
+    "extra_growth_after_100_per_1000": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "enhancement": {
+      "炮击": 23,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 52
+    },
+    "retrofit_bonus": {
+      "耐久": 240,
+      "炮击": 40,
+      "雷击": 0,
+      "防空": 45,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 5,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0,
+      "综合性能": 250
+    },
+    "oil": {
+      "初始": 1,
+      "最终": 3
+    },
+    "stage_overrides": {
+      "1": {
+        "base": {
+          "耐久": 593,
+          "炮击": 30,
+          "防空": 41,
+          "反潜": 16
+        },
+        "oil": {
+          "最终": 5
+        }
+      },
+      "2": {
+        "base": {
+          "耐久": 826,
+          "炮击": 42,
+          "防空": 58,
+          "反潜": 22
+        },
+        "oil": {
+          "最终": 7
+        }
+      },
+      "3": {
+        "base": {
+          "耐久": 1176,
+          "炮击": 59,
+          "防空": 82,
+          "反潜": 32
+        },
+        "oil": {
+          "最终": 9
+        }
+      }
+    }
+  },
+  "details": {
+    "construction": {
+      "duration_hms": "01:07:00",
+      "duration_seconds": 4020,
+      "availability": "常驻",
+      "pools": [
+        "轻型"
+      ],
+      "collaboration": false,
+      "unlock_note": null,
+      "source_url": "https://wiki.biligame.com/blhx/建造时间#杓鹬",
+      "source_revision": 427897
+    },
+    "hull": {
+      "armor": "轻甲",
+      "english_name": "HMS Curlew",
+      "stars": 2,
+      "source_id": 202221,
+      "source": "ship_data_statistics.json"
+    }
+  }
+}

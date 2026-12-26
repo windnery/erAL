@@ -1,0 +1,136 @@
+{
+  "wiki_title": "云仙",
+  "catalog_id": "605",
+  "ship_id": 303191,
+  "eral_id": null,
+  "in_catalog": true,
+  "name": "云仙",
+  "aliases": [
+    "猃"
+  ],
+  "formation": "前排先锋",
+  "ship_type": "重巡",
+  "rarity": "海上传奇",
+  "faction": "重樱",
+  "faction_filters": [
+    "重樱"
+  ],
+  "tags": [],
+  "wiki_url": "https://wiki.biligame.com/blhx/%E4%BA%91%E4%BB%99",
+  "retrofit": null,
+  "stats": {
+    "base": {
+      "耐久": 805,
+      "炮击": 55,
+      "雷击": 55,
+      "防空": 42,
+      "航空": 0,
+      "装填": 70,
+      "射程": 0,
+      "命中": 49,
+      "机动": 13,
+      "航速": 24.8,
+      "幸运": 70,
+      "反潜": 0
+    },
+    "growth_per_1000": {
+      "耐久": 20465,
+      "炮击": 738,
+      "雷击": 743,
+      "防空": 919,
+      "航空": 0,
+      "装填": 485,
+      "射程": 0,
+      "命中": 719,
+      "机动": 523,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "extra_growth_after_100_per_1000": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "enhancement": {
+      "炮击": 54,
+      "雷击": 55,
+      "防空": 0,
+      "航空": 0,
+      "装填": 52
+    },
+    "retrofit_bonus": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0,
+      "综合性能": 0
+    },
+    "oil": {
+      "初始": 1,
+      "最终": 14
+    },
+    "stage_overrides": {
+      "1": {
+        "base": {
+          "耐久": 1001,
+          "炮击": 69,
+          "雷击": 69,
+          "防空": 52
+        }
+      },
+      "2": {
+        "base": {
+          "耐久": 1394,
+          "炮击": 96,
+          "雷击": 96,
+          "防空": 73
+        }
+      },
+      "3": {
+        "base": {
+          "耐久": 1983,
+          "炮击": 137,
+          "雷击": 137,
+          "防空": 104
+        }
+      }
+    }
+  },
+  "details": {
+    "construction": {
+      "duration_hms": "02:11:00",
+      "duration_seconds": 7860,
+      "availability": "限定",
+      "pools": [],
+      "collaboration": false,
+      "unlock_note": null,
+      "source_url": "https://wiki.biligame.com/blhx/建造时间#云仙",
+      "source_revision": 427897
+    },
+    "hull": {
+      "armor": "中甲",
+      "english_name": "IJN Unzen",
+      "stars": 3,
+      "source_id": 303191,
+      "source": "ship_data_statistics.json"
+    }
+  }
+}

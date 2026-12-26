@@ -1,0 +1,141 @@
+{
+  "wiki_title": "玛丽·西莱斯特号",
+  "catalog_id": "611",
+  "ship_id": 9600041,
+  "eral_id": null,
+  "in_catalog": true,
+  "name": "玛丽·西莱斯特号",
+  "aliases": [],
+  "formation": "潜艇",
+  "ship_type": "风帆S",
+  "rarity": "超稀有",
+  "faction": "飓风",
+  "faction_filters": [
+    "飓风"
+  ],
+  "tags": [
+    "专属兵装"
+  ],
+  "wiki_url": "https://wiki.biligame.com/blhx/%E7%8E%9B%E4%B8%BD%C2%B7%E8%A5%BF%E8%8E%B1%E6%96%AF%E7%89%B9%E5%8F%B7",
+  "retrofit": null,
+  "stats": {
+    "base": {
+      "耐久": 403,
+      "炮击": 35,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 57,
+      "射程": 0,
+      "命中": 53,
+      "机动": 21,
+      "航速": 18,
+      "幸运": 81,
+      "反潜": 0
+    },
+    "growth_per_1000": {
+      "耐久": 11493,
+      "炮击": 478,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 400,
+      "射程": 0,
+      "命中": 784,
+      "机动": 584,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "extra_growth_after_100_per_1000": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "enhancement": {
+      "炮击": 34,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 43
+    },
+    "retrofit_bonus": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0,
+      "综合性能": 0
+    },
+    "oil": {
+      "初始": 1,
+      "最终": 4
+    },
+    "stage_overrides": {
+      "1": {
+        "base": {
+          "耐久": 501,
+          "炮击": 44
+        },
+        "oil": {
+          "最终": 5
+        }
+      },
+      "2": {
+        "base": {
+          "耐久": 698,
+          "炮击": 61
+        },
+        "oil": {
+          "最终": 6
+        }
+      },
+      "3": {
+        "base": {
+          "耐久": 993,
+          "炮击": 86
+        },
+        "oil": {
+          "最终": 7
+        }
+      }
+    }
+  },
+  "details": {
+    "construction": {
+      "duration_hms": "00:31:01",
+      "duration_seconds": 1861,
+      "availability": "常驻",
+      "pools": [
+        "特型"
+      ],
+      "collaboration": false,
+      "unlock_note": null,
+      "source_url": "https://wiki.biligame.com/blhx/建造时间#玛丽·西莱斯特号",
+      "source_revision": 427897
+    },
+    "hull": {
+      "armor": "轻甲",
+      "english_name": "MOT Mary Celeste",
+      "stars": 3,
+      "source_id": 9600041,
+      "source": "ship_data_statistics.json"
+    }
+  }
+}

@@ -1,0 +1,148 @@
+{
+  "wiki_title": "俄克拉荷马",
+  "catalog_id": "053",
+  "ship_id": 105021,
+  "eral_id": "oklahoma",
+  "in_catalog": true,
+  "name": "俄克拉荷马",
+  "aliases": [],
+  "formation": "后排主力",
+  "ship_type": "战列",
+  "rarity": "普通",
+  "faction": "白鹰",
+  "faction_filters": [
+    "白鹰"
+  ],
+  "tags": [],
+  "wiki_url": "https://wiki.biligame.com/blhx/%E4%BF%84%E5%85%8B%E6%8B%89%E8%8D%B7%E9%A9%AC",
+  "retrofit": {
+    "name": "俄克拉荷马.改",
+    "aliases": [],
+    "formation": "后排主力",
+    "ship_type": "战列",
+    "rarity": "稀有"
+  },
+  "stats": {
+    "base": {
+      "耐久": 1153,
+      "炮击": 72,
+      "雷击": 0,
+      "防空": 38,
+      "航空": 0,
+      "装填": 49,
+      "射程": 0,
+      "命中": 20,
+      "机动": 4,
+      "航速": 20.5,
+      "幸运": 38,
+      "反潜": 0
+    },
+    "growth_per_1000": {
+      "耐久": 31281,
+      "炮击": 912,
+      "雷击": 0,
+      "防空": 821,
+      "航空": 0,
+      "装填": 338,
+      "射程": 0,
+      "命中": 375,
+      "机动": 173,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "extra_growth_after_100_per_1000": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "enhancement": {
+      "炮击": 71,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 36
+    },
+    "retrofit_bonus": {
+      "耐久": 240,
+      "炮击": 10,
+      "雷击": 0,
+      "防空": 45,
+      "航空": 0,
+      "装填": 20,
+      "射程": 0,
+      "命中": 10,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0,
+      "综合性能": 250
+    },
+    "oil": {
+      "初始": 1,
+      "最终": 6
+    },
+    "stage_overrides": {
+      "1": {
+        "base": {
+          "耐久": 1434,
+          "炮击": 90,
+          "防空": 47
+        },
+        "oil": {
+          "最终": 8
+        }
+      },
+      "2": {
+        "base": {
+          "耐久": 1996,
+          "炮击": 125,
+          "防空": 66
+        },
+        "oil": {
+          "最终": 10
+        }
+      },
+      "3": {
+        "base": {
+          "耐久": 2840,
+          "炮击": 178,
+          "防空": 93
+        },
+        "oil": {
+          "最终": 12
+        }
+      }
+    }
+  },
+  "details": {
+    "construction": {
+      "duration_hms": "04:00:00",
+      "duration_seconds": 14400,
+      "availability": "常驻",
+      "pools": [
+        "重型"
+      ],
+      "collaboration": false,
+      "unlock_note": null,
+      "source_url": "https://wiki.biligame.com/blhx/建造时间#俄克拉荷马",
+      "source_revision": 427897
+    },
+    "hull": {
+      "armor": "重甲",
+      "english_name": "USS Oklahoma",
+      "stars": 1,
+      "source_id": 105021,
+      "source": "ship_data_statistics.json"
+    }
+  }
+}

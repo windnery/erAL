@@ -1,0 +1,146 @@
+{
+  "wiki_title": "莉拉·德西亚斯",
+  "catalog_id": "Collab094",
+  "ship_id": 10900041,
+  "eral_id": null,
+  "in_catalog": true,
+  "name": "莉拉·德西亚斯",
+  "aliases": [],
+  "formation": "前排先锋",
+  "ship_type": "重巡",
+  "rarity": "精锐",
+  "faction": "Atelier Ryza",
+  "faction_filters": [
+    "Atelier Ryza"
+  ],
+  "tags": [
+    "联动",
+    "专属兵装"
+  ],
+  "wiki_url": "https://wiki.biligame.com/blhx/%E8%8E%89%E6%8B%89%C2%B7%E5%BE%B7%E8%A5%BF%E4%BA%9A%E6%96%AF",
+  "retrofit": null,
+  "stats": {
+    "base": {
+      "耐久": 701,
+      "炮击": 51,
+      "雷击": 47,
+      "防空": 39,
+      "航空": 0,
+      "装填": 66,
+      "射程": 0,
+      "命中": 43,
+      "机动": 19,
+      "航速": 24,
+      "幸运": 46,
+      "反潜": 0
+    },
+    "growth_per_1000": {
+      "耐久": 18807,
+      "炮击": 681,
+      "雷击": 639,
+      "防空": 841,
+      "航空": 0,
+      "装填": 454,
+      "射程": 0,
+      "命中": 622,
+      "机动": 412,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "extra_growth_after_100_per_1000": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "enhancement": {
+      "炮击": 50,
+      "雷击": 46,
+      "防空": 0,
+      "航空": 0,
+      "装填": 49
+    },
+    "retrofit_bonus": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0,
+      "综合性能": 0
+    },
+    "oil": {
+      "初始": 1,
+      "最终": 5
+    },
+    "stage_overrides": {
+      "1": {
+        "base": {
+          "耐久": 872,
+          "炮击": 64,
+          "雷击": 59,
+          "防空": 49
+        },
+        "oil": {
+          "最终": 7
+        }
+      },
+      "2": {
+        "base": {
+          "耐久": 1214,
+          "炮击": 89,
+          "雷击": 82,
+          "防空": 68
+        },
+        "oil": {
+          "最终": 9
+        }
+      },
+      "3": {
+        "base": {
+          "耐久": 1726,
+          "炮击": 126,
+          "雷击": 117,
+          "防空": 96
+        },
+        "oil": {
+          "最终": 11
+        }
+      }
+    }
+  },
+  "details": {
+    "construction": {
+      "duration_hms": "01:30:00",
+      "duration_seconds": 5400,
+      "availability": "限定",
+      "pools": [],
+      "collaboration": true,
+      "unlock_note": null,
+      "source_url": "https://wiki.biligame.com/blhx/建造时间#莉拉·德西亚斯",
+      "source_revision": 427897
+    },
+    "hull": {
+      "armor": "中甲",
+      "english_name": "Lila Decyrus",
+      "stars": 2,
+      "source_id": 10900041,
+      "source": "ship_data_statistics.json"
+    }
+  }
+}

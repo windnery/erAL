@@ -1,0 +1,142 @@
+{
+  "wiki_title": "可畏(μ兵装)",
+  "catalog_id": "633",
+  "ship_id": 207141,
+  "eral_id": null,
+  "in_catalog": true,
+  "name": "可畏(μ兵装)",
+  "aliases": [],
+  "formation": "后排主力",
+  "ship_type": "航母",
+  "rarity": "超稀有",
+  "faction": "皇家",
+  "faction_filters": [
+    "皇家"
+  ],
+  "tags": [
+    "特殊"
+  ],
+  "wiki_url": "https://wiki.biligame.com/blhx/%E5%8F%AF%E7%95%8F(%CE%BC%E5%85%B5%E8%A3%85)",
+  "retrofit": null,
+  "stats": {
+    "base": {
+      "耐久": 1082,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 54,
+      "航空": 80,
+      "装填": 43,
+      "射程": 0,
+      "命中": 31,
+      "机动": 12,
+      "航速": 30,
+      "幸运": 75,
+      "反潜": 0
+    },
+    "growth_per_1000": {
+      "耐久": 27721,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 1159,
+      "航空": 991,
+      "装填": 301,
+      "射程": 0,
+      "命中": 458,
+      "机动": 309,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "extra_growth_after_100_per_1000": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "enhancement": {
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 79,
+      "装填": 32
+    },
+    "retrofit_bonus": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0,
+      "综合性能": 0
+    },
+    "oil": {
+      "初始": 1,
+      "最终": 7
+    },
+    "stage_overrides": {
+      "1": {
+        "base": {
+          "耐久": 1346,
+          "防空": 67,
+          "航空": 100
+        },
+        "oil": {
+          "最终": 9
+        }
+      },
+      "2": {
+        "base": {
+          "耐久": 1874,
+          "防空": 94,
+          "航空": 139
+        },
+        "oil": {
+          "最终": 11
+        }
+      },
+      "3": {
+        "base": {
+          "耐久": 2665,
+          "防空": 133,
+          "航空": 199
+        },
+        "oil": {
+          "最终": 13
+        }
+      }
+    }
+  },
+  "details": {
+    "construction": {
+      "duration_hms": "04:30:00",
+      "duration_seconds": 16200,
+      "availability": "限定",
+      "pools": [],
+      "collaboration": false,
+      "unlock_note": null,
+      "source_url": "https://wiki.biligame.com/blhx/建造时间#可畏(μ兵装)",
+      "source_revision": 427897
+    },
+    "hull": {
+      "armor": "重甲",
+      "english_name": "HMS Formidable",
+      "stars": 3,
+      "source_id": 207141,
+      "source": "ship_data_statistics.json"
+    }
+  }
+}

@@ -1,0 +1,134 @@
+{
+  "wiki_title": "喀琅施塔得",
+  "catalog_id": "539",
+  "ship_id": 718011,
+  "eral_id": null,
+  "in_catalog": true,
+  "name": "喀琅施塔得",
+  "aliases": [],
+  "formation": "前排先锋",
+  "ship_type": "超巡",
+  "rarity": "海上传奇",
+  "faction": "北方联合",
+  "faction_filters": [
+    "北方联合"
+  ],
+  "tags": [],
+  "wiki_url": "https://wiki.biligame.com/blhx/%E5%96%80%E7%90%85%E6%96%BD%E5%A1%94%E5%BE%97",
+  "retrofit": null,
+  "stats": {
+    "base": {
+      "耐久": 1247,
+      "炮击": 54,
+      "雷击": 0,
+      "防空": 42,
+      "航空": 0,
+      "装填": 62,
+      "射程": 0,
+      "命中": 43,
+      "机动": 11,
+      "航速": 24.8,
+      "幸运": 50,
+      "反潜": 0
+    },
+    "growth_per_1000": {
+      "耐久": 31949,
+      "炮击": 729,
+      "雷击": 0,
+      "防空": 919,
+      "航空": 0,
+      "装填": 434,
+      "射程": 0,
+      "命中": 618,
+      "机动": 211,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "extra_growth_after_100_per_1000": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "enhancement": {
+      "炮击": 57,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 47
+    },
+    "retrofit_bonus": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0,
+      "综合性能": 0
+    },
+    "oil": {
+      "初始": 1,
+      "最终": 15
+    },
+    "stage_overrides": {
+      "1": {
+        "base": {
+          "耐久": 1551,
+          "炮击": 67,
+          "防空": 52
+        }
+      },
+      "2": {
+        "base": {
+          "耐久": 2159,
+          "炮击": 94,
+          "防空": 73
+        }
+      },
+      "3": {
+        "base": {
+          "耐久": 3072,
+          "炮击": 134,
+          "防空": 104
+        }
+      }
+    }
+  },
+  "details": {
+    "construction": {
+      "duration_hms": "04:42:50",
+      "duration_seconds": 16970,
+      "availability": "常驻",
+      "pools": [
+        "重型",
+        "特型"
+      ],
+      "collaboration": false,
+      "unlock_note": null,
+      "source_url": "https://wiki.biligame.com/blhx/建造时间#喀琅施塔得",
+      "source_revision": 427897
+    },
+    "hull": {
+      "armor": "中甲",
+      "english_name": "SN Kronshtadt",
+      "stars": 3,
+      "source_id": 718011,
+      "source": "ship_data_statistics.json"
+    }
+  }
+}

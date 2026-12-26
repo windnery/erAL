@@ -1,0 +1,151 @@
+{
+  "wiki_title": "竞技神",
+  "catalog_id": "140",
+  "ship_id": 206011,
+  "eral_id": "hermes",
+  "in_catalog": true,
+  "name": "竞技神",
+  "aliases": [],
+  "formation": "后排主力",
+  "ship_type": "轻航",
+  "rarity": "普通",
+  "faction": "皇家",
+  "faction_filters": [
+    "皇家"
+  ],
+  "tags": [],
+  "wiki_url": "https://wiki.biligame.com/blhx/%E7%AB%9E%E6%8A%80%E7%A5%9E",
+  "retrofit": {
+    "name": "竞技神.改",
+    "aliases": [],
+    "formation": "后排主力",
+    "ship_type": "轻航",
+    "rarity": "稀有"
+  },
+  "stats": {
+    "base": {
+      "耐久": 687,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 46,
+      "航空": 52,
+      "装填": 64,
+      "射程": 0,
+      "命中": 26,
+      "机动": 18,
+      "航速": 25,
+      "幸运": 41,
+      "反潜": 25
+    },
+    "growth_per_1000": {
+      "耐久": 18737,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 1007,
+      "航空": 707,
+      "装填": 442,
+      "射程": 0,
+      "命中": 429,
+      "机动": 380,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 305
+    },
+    "extra_growth_after_100_per_1000": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "enhancement": {
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 52,
+      "装填": 47
+    },
+    "retrofit_bonus": {
+      "耐久": 210,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 50,
+      "航空": 20,
+      "装填": 20,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0,
+      "综合性能": 250
+    },
+    "oil": {
+      "初始": 1,
+      "最终": 3
+    },
+    "stage_overrides": {
+      "1": {
+        "base": {
+          "耐久": 855,
+          "防空": 57,
+          "航空": 65,
+          "反潜": 31
+        },
+        "oil": {
+          "最终": 5
+        }
+      },
+      "2": {
+        "base": {
+          "耐久": 1190,
+          "防空": 80,
+          "航空": 91,
+          "反潜": 43
+        },
+        "oil": {
+          "最终": 7
+        }
+      },
+      "3": {
+        "base": {
+          "耐久": 1693,
+          "防空": 114,
+          "航空": 129,
+          "反潜": 62
+        },
+        "oil": {
+          "最终": 9
+        }
+      }
+    }
+  },
+  "details": {
+    "construction": {
+      "duration_hms": "02:10:00",
+      "duration_seconds": 7800,
+      "availability": "常驻",
+      "pools": [
+        "特型"
+      ],
+      "collaboration": false,
+      "unlock_note": null,
+      "source_url": "https://wiki.biligame.com/blhx/建造时间#竞技神",
+      "source_revision": 427897
+    },
+    "hull": {
+      "armor": "中甲",
+      "english_name": "HMS Hermes",
+      "stars": 1,
+      "source_id": 206011,
+      "source": "ship_data_statistics.json"
+    }
+  }
+}

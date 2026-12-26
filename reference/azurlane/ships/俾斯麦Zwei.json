@@ -1,0 +1,136 @@
+{
+  "wiki_title": "俾斯麦Zwei",
+  "catalog_id": "593",
+  "ship_id": 405051,
+  "eral_id": null,
+  "in_catalog": true,
+  "name": "俾斯麦Zwei",
+  "aliases": [
+    "奥德莉亚Zwei"
+  ],
+  "formation": "后排主力",
+  "ship_type": "战列",
+  "rarity": "海上传奇",
+  "faction": "铁血",
+  "faction_filters": [
+    "铁血"
+  ],
+  "tags": [],
+  "wiki_url": "https://wiki.biligame.com/blhx/%E4%BF%BE%E6%96%AF%E9%BA%A6Zwei",
+  "retrofit": null,
+  "stats": {
+    "base": {
+      "耐久": 1522,
+      "炮击": 85,
+      "雷击": 0,
+      "防空": 51,
+      "航空": 0,
+      "装填": 62,
+      "射程": 0,
+      "命中": 24,
+      "机动": 8,
+      "航速": 30,
+      "幸运": 32,
+      "反潜": 0
+    },
+    "growth_per_1000": {
+      "耐久": 41498,
+      "炮击": 1034,
+      "雷击": 0,
+      "防空": 1108,
+      "航空": 0,
+      "装填": 429,
+      "射程": 0,
+      "命中": 383,
+      "机动": 150,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "extra_growth_after_100_per_1000": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "enhancement": {
+      "炮击": 84,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 46
+    },
+    "retrofit_bonus": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0,
+      "综合性能": 0
+    },
+    "oil": {
+      "初始": 1,
+      "最终": 17
+    },
+    "stage_overrides": {
+      "1": {
+        "base": {
+          "耐久": 1893,
+          "炮击": 106,
+          "防空": 64
+        }
+      },
+      "2": {
+        "base": {
+          "耐久": 2636,
+          "炮击": 148,
+          "防空": 89
+        }
+      },
+      "3": {
+        "base": {
+          "耐久": 3750,
+          "炮击": 211,
+          "防空": 126
+        }
+      }
+    }
+  },
+  "details": {
+    "construction": {
+      "duration_hms": "06:00:00",
+      "duration_seconds": 21600,
+      "availability": "常驻",
+      "pools": [
+        "重型",
+        "特型"
+      ],
+      "collaboration": false,
+      "unlock_note": null,
+      "source_url": "https://wiki.biligame.com/blhx/建造时间#俾斯麦Zwei",
+      "source_revision": 427897
+    },
+    "hull": {
+      "armor": "重甲",
+      "english_name": "KMS Bismarck Zwei",
+      "stars": 3,
+      "source_id": 405051,
+      "source": "ship_data_statistics.json"
+    }
+  }
+}

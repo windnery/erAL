@@ -1,0 +1,142 @@
+{
+  "wiki_title": "斯特拉斯堡",
+  "catalog_id": "652",
+  "ship_id": 904021,
+  "eral_id": null,
+  "in_catalog": true,
+  "name": "斯特拉斯堡",
+  "aliases": [],
+  "formation": "后排主力",
+  "ship_type": "战巡",
+  "rarity": "超稀有",
+  "faction": "维希教廷",
+  "faction_filters": [
+    "维希教廷"
+  ],
+  "tags": [],
+  "wiki_url": "https://wiki.biligame.com/blhx/%E6%96%AF%E7%89%B9%E6%8B%89%E6%96%AF%E5%A0%A1",
+  "retrofit": null,
+  "stats": {
+    "base": {
+      "耐久": 1170,
+      "炮击": 71,
+      "雷击": 0,
+      "防空": 44,
+      "航空": 0,
+      "装填": 62,
+      "射程": 0,
+      "命中": 24,
+      "机动": 9,
+      "航速": 31,
+      "幸运": 35,
+      "反潜": 0
+    },
+    "growth_per_1000": {
+      "耐久": 31642,
+      "炮击": 908,
+      "雷击": 0,
+      "防空": 964,
+      "航空": 0,
+      "装填": 434,
+      "射程": 0,
+      "命中": 365,
+      "机动": 257,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "extra_growth_after_100_per_1000": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "enhancement": {
+      "炮击": 70,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 47
+    },
+    "retrofit_bonus": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0,
+      "综合性能": 0
+    },
+    "oil": {
+      "初始": 1,
+      "最终": 8
+    },
+    "stage_overrides": {
+      "1": {
+        "base": {
+          "耐久": 1455,
+          "炮击": 89,
+          "防空": 55
+        },
+        "oil": {
+          "最终": 10
+        }
+      },
+      "2": {
+        "base": {
+          "耐久": 2026,
+          "炮击": 124,
+          "防空": 76
+        },
+        "oil": {
+          "最终": 12
+        }
+      },
+      "3": {
+        "base": {
+          "耐久": 2882,
+          "炮击": 177,
+          "防空": 109
+        },
+        "oil": {
+          "最终": 14
+        }
+      }
+    }
+  },
+  "details": {
+    "construction": {
+      "duration_hms": "04:05:00",
+      "duration_seconds": 14700,
+      "availability": "常驻",
+      "pools": [
+        "重型"
+      ],
+      "collaboration": false,
+      "unlock_note": null,
+      "source_url": "https://wiki.biligame.com/blhx/建造时间#斯特拉斯堡",
+      "source_revision": 427897
+    },
+    "hull": {
+      "armor": "中甲",
+      "english_name": "MNF Strasbourg",
+      "stars": 3,
+      "source_id": 904021,
+      "source": "ship_data_statistics.json"
+    }
+  }
+}

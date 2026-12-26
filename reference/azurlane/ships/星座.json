@@ -1,0 +1,143 @@
+{
+  "wiki_title": "星座",
+  "catalog_id": "617",
+  "ship_id": 104011,
+  "eral_id": null,
+  "in_catalog": true,
+  "name": "星座",
+  "aliases": [],
+  "formation": "后排主力",
+  "ship_type": "战巡",
+  "rarity": "超稀有",
+  "faction": "白鹰",
+  "faction_filters": [
+    "白鹰"
+  ],
+  "tags": [],
+  "wiki_url": "https://wiki.biligame.com/blhx/%E6%98%9F%E5%BA%A7",
+  "retrofit": null,
+  "stats": {
+    "base": {
+      "耐久": 1385,
+      "炮击": 80,
+      "雷击": 33,
+      "防空": 81,
+      "航空": 0,
+      "装填": 62,
+      "射程": 0,
+      "命中": 20,
+      "机动": 9,
+      "航速": 33.25,
+      "幸运": 50,
+      "反潜": 0
+    },
+    "growth_per_1000": {
+      "耐久": 37749,
+      "炮击": 991,
+      "雷击": 462,
+      "防空": 1650,
+      "航空": 0,
+      "装填": 434,
+      "射程": 0,
+      "命中": 375,
+      "机动": 243,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "extra_growth_after_100_per_1000": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "enhancement": {
+      "炮击": 79,
+      "雷击": 33,
+      "防空": 0,
+      "航空": 0,
+      "装填": 47
+    },
+    "retrofit_bonus": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0,
+      "综合性能": 0
+    },
+    "oil": {
+      "初始": 1,
+      "最终": 9
+    },
+    "stage_overrides": {
+      "1": {
+        "base": {
+          "耐久": 1723,
+          "炮击": 100,
+          "雷击": 41,
+          "防空": 101
+        },
+        "oil": {
+          "最终": 11
+        }
+      },
+      "2": {
+        "base": {
+          "耐久": 2398,
+          "炮击": 139,
+          "雷击": 58,
+          "防空": 140
+        },
+        "oil": {
+          "最终": 13
+        }
+      },
+      "3": {
+        "base": {
+          "耐久": 3412,
+          "炮击": 199,
+          "雷击": 83,
+          "防空": 200
+        },
+        "oil": {
+          "最终": 15
+        }
+      }
+    }
+  },
+  "details": {
+    "construction": {
+      "duration_hms": "04:16:30",
+      "duration_seconds": 15390,
+      "availability": "限定",
+      "pools": [],
+      "collaboration": false,
+      "unlock_note": null,
+      "source_url": "https://wiki.biligame.com/blhx/建造时间#星座",
+      "source_revision": 427897
+    },
+    "hull": {
+      "armor": "中甲",
+      "english_name": "USS Constellation",
+      "stars": 3,
+      "source_id": 104011,
+      "source": "ship_data_statistics.json"
+    }
+  }
+}

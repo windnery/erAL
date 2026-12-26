@@ -1,0 +1,133 @@
+{
+  "wiki_title": "苏维埃同盟",
+  "catalog_id": "438",
+  "ship_id": 705021,
+  "eral_id": null,
+  "in_catalog": true,
+  "name": "苏维埃同盟",
+  "aliases": [
+    "苏维埃萨尤斯"
+  ],
+  "formation": "后排主力",
+  "ship_type": "战列",
+  "rarity": "海上传奇",
+  "faction": "北方联合",
+  "faction_filters": [
+    "北方联合"
+  ],
+  "tags": [],
+  "wiki_url": "https://wiki.biligame.com/blhx/%E8%8B%8F%E7%BB%B4%E5%9F%83%E5%90%8C%E7%9B%9F",
+  "retrofit": null,
+  "stats": {
+    "base": {
+      "耐久": 1657,
+      "炮击": 87,
+      "雷击": 0,
+      "防空": 47,
+      "航空": 0,
+      "装填": 60,
+      "射程": 0,
+      "命中": 20,
+      "机动": 8,
+      "航速": 28,
+      "幸运": 50,
+      "反潜": 0
+    },
+    "growth_per_1000": {
+      "耐久": 44825,
+      "炮击": 1053,
+      "雷击": 0,
+      "防空": 1024,
+      "航空": 0,
+      "装填": 419,
+      "射程": 0,
+      "命中": 325,
+      "机动": 217,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "extra_growth_after_100_per_1000": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "enhancement": {
+      "炮击": 86,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 45
+    },
+    "retrofit_bonus": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0,
+      "综合性能": 0
+    },
+    "oil": {
+      "初始": 1,
+      "最终": 17
+    },
+    "stage_overrides": {
+      "1": {
+        "base": {
+          "耐久": 2061,
+          "炮击": 109,
+          "防空": 59
+        }
+      },
+      "2": {
+        "base": {
+          "耐久": 2869,
+          "炮击": 152,
+          "防空": 82
+        }
+      },
+      "3": {
+        "base": {
+          "耐久": 4082,
+          "炮击": 216,
+          "防空": 116
+        }
+      }
+    }
+  },
+  "details": {
+    "construction": {
+      "duration_hms": "06:23:00",
+      "duration_seconds": 22980,
+      "availability": "限定",
+      "pools": [],
+      "collaboration": false,
+      "unlock_note": null,
+      "source_url": "https://wiki.biligame.com/blhx/建造时间#苏维埃同盟",
+      "source_revision": 427897
+    },
+    "hull": {
+      "armor": "重甲",
+      "english_name": "SN Sovetsky Soyuz",
+      "stars": 3,
+      "source_id": 705021,
+      "source": "ship_data_statistics.json"
+    }
+  }
+}

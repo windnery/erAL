@@ -1,0 +1,138 @@
+{
+  "wiki_title": "武藏",
+  "catalog_id": "217",
+  "ship_id": 305101,
+  "eral_id": null,
+  "in_catalog": true,
+  "name": "武藏",
+  "aliases": [
+    "鳄"
+  ],
+  "formation": "后排主力",
+  "ship_type": "战列",
+  "rarity": "海上传奇",
+  "faction": "重樱",
+  "faction_filters": [
+    "重樱"
+  ],
+  "tags": [
+    "誓约"
+  ],
+  "wiki_url": "https://wiki.biligame.com/blhx/%E6%AD%A6%E8%97%8F",
+  "retrofit": null,
+  "stats": {
+    "base": {
+      "耐久": 1819,
+      "炮击": 91,
+      "雷击": 0,
+      "防空": 43,
+      "航空": 0,
+      "装填": 57,
+      "射程": 0,
+      "命中": 22,
+      "机动": 7,
+      "航速": 26.5,
+      "幸运": 33,
+      "反潜": 0
+    },
+    "growth_per_1000": {
+      "耐久": 48455,
+      "炮击": 1091,
+      "雷击": 0,
+      "防空": 933,
+      "航空": 0,
+      "装填": 394,
+      "射程": 0,
+      "命中": 388,
+      "机动": 234,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "extra_growth_after_100_per_1000": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "enhancement": {
+      "炮击": 91,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 42
+    },
+    "retrofit_bonus": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0,
+      "综合性能": 0
+    },
+    "oil": {
+      "初始": 1,
+      "最终": 17
+    },
+    "stage_overrides": {
+      "1": {
+        "base": {
+          "耐久": 2263,
+          "炮击": 114,
+          "防空": 53
+        }
+      },
+      "2": {
+        "base": {
+          "耐久": 3150,
+          "炮击": 159,
+          "防空": 74
+        }
+      },
+      "3": {
+        "base": {
+          "耐久": 4480,
+          "炮击": 226,
+          "防空": 106
+        }
+      }
+    }
+  },
+  "details": {
+    "construction": {
+      "duration_hms": "05:15:00",
+      "duration_seconds": 18900,
+      "availability": "常驻",
+      "pools": [
+        "重型",
+        "特型"
+      ],
+      "collaboration": false,
+      "unlock_note": null,
+      "source_url": "https://wiki.biligame.com/blhx/建造时间#武藏",
+      "source_revision": 427897
+    },
+    "hull": {
+      "armor": "重甲",
+      "english_name": "IJN Musashi",
+      "stars": 3,
+      "source_id": 305101,
+      "source": "ship_data_statistics.json"
+    }
+  }
+}

@@ -1,0 +1,139 @@
+{
+  "wiki_title": "锡诺普",
+  "catalog_id": "766",
+  "ship_id": 705101,
+  "eral_id": null,
+  "in_catalog": true,
+  "name": "锡诺普",
+  "aliases": [],
+  "formation": "后排主力",
+  "ship_type": "战列",
+  "rarity": "超稀有",
+  "faction": "北方联合",
+  "faction_filters": [
+    "北方联合"
+  ],
+  "tags": [],
+  "wiki_url": "https://wiki.biligame.com/blhx/%E9%94%A1%E8%AF%BA%E6%99%AE",
+  "retrofit": null,
+  "stats": {
+    "base": {
+      "耐久": 1494,
+      "炮击": 80,
+      "雷击": 0,
+      "防空": 42,
+      "航空": 0,
+      "装填": 54,
+      "射程": 0,
+      "命中": 23,
+      "机动": 7,
+      "航速": 27,
+      "幸运": 29,
+      "反潜": 0
+    },
+    "growth_per_1000": {
+      "耐久": 42563,
+      "炮击": 995,
+      "雷击": 0,
+      "防空": 916,
+      "航空": 0,
+      "装填": 378,
+      "射程": 0,
+      "命中": 346,
+      "机动": 189,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "extra_growth_after_100_per_1000": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "enhancement": {
+      "炮击": 80,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 41
+    },
+    "retrofit_bonus": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0,
+      "综合性能": 0
+    },
+    "oil": {
+      "初始": 1,
+      "最终": 9
+    },
+    "stage_overrides": {
+      "1": {
+        "base": {
+          "耐久": 1858,
+          "炮击": 100,
+          "防空": 52
+        },
+        "oil": {
+          "最终": 11
+        }
+      },
+      "2": {
+        "base": {
+          "耐久": 2587,
+          "炮击": 140,
+          "防空": 73
+        },
+        "oil": {
+          "最终": 13
+        }
+      },
+      "3": {
+        "base": {
+          "耐久": 3680,
+          "炮击": 199,
+          "防空": 104
+        },
+        "oil": {
+          "最终": 15
+        }
+      }
+    }
+  },
+  "details": {
+    "construction": {
+      "duration_hms": "06:00:00",
+      "duration_seconds": 21600,
+      "availability": "限定",
+      "pools": [],
+      "collaboration": false,
+      "unlock_note": null,
+      "source_url": "https://wiki.biligame.com/blhx/建造时间#锡诺普",
+      "source_revision": 427897
+    },
+    "hull": {
+      "armor": "重甲",
+      "source_url": "https://wiki.biligame.com/blhx/%E9%94%A1%E8%AF%BA%E6%99%AE",
+      "english_name": "SN Sinop",
+      "stars": 3
+    }
+  }
+}

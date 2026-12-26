@@ -1,0 +1,131 @@
+{
+  "wiki_title": "莫斯科",
+  "catalog_id": "727",
+  "ship_id": 703031,
+  "eral_id": null,
+  "in_catalog": true,
+  "name": "莫斯科",
+  "aliases": [],
+  "formation": "前排先锋",
+  "ship_type": "重巡",
+  "rarity": "海上传奇",
+  "faction": "北方联合",
+  "faction_filters": [
+    "北方联合"
+  ],
+  "tags": [],
+  "wiki_url": "https://wiki.biligame.com/blhx/%E8%8E%AB%E6%96%AF%E7%A7%91",
+  "retrofit": null,
+  "stats": {
+    "base": {
+      "耐久": 1307,
+      "炮击": 54,
+      "雷击": 0,
+      "防空": 75,
+      "航空": 0,
+      "装填": 76,
+      "射程": 0,
+      "命中": 53,
+      "机动": 16,
+      "航速": 27.6,
+      "幸运": 66,
+      "反潜": 0
+    },
+    "growth_per_1000": {
+      "耐久": 33493,
+      "炮击": 726,
+      "雷击": 0,
+      "防空": 1551,
+      "航空": 0,
+      "装填": 531,
+      "射程": 0,
+      "命中": 784,
+      "机动": 485,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "extra_growth_after_100_per_1000": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "enhancement": {
+      "炮击": 53,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 57
+    },
+    "retrofit_bonus": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0,
+      "综合性能": 0
+    },
+    "oil": {
+      "初始": 1,
+      "最终": 14
+    },
+    "stage_overrides": {
+      "1": {
+        "base": {
+          "耐久": 1626,
+          "炮击": 67,
+          "防空": 93
+        }
+      },
+      "2": {
+        "base": {
+          "耐久": 2264,
+          "炮击": 94,
+          "防空": 130
+        }
+      },
+      "3": {
+        "base": {
+          "耐久": 3220,
+          "炮击": 134,
+          "防空": 185
+        }
+      }
+    }
+  },
+  "details": {
+    "construction": {
+      "duration_hms": "04:00:00",
+      "duration_seconds": 14400,
+      "availability": "限定",
+      "pools": [],
+      "collaboration": false,
+      "unlock_note": null,
+      "source_url": "https://wiki.biligame.com/blhx/建造时间#莫斯科",
+      "source_revision": 427897
+    },
+    "hull": {
+      "armor": "中甲",
+      "english_name": "SN Moskva",
+      "stars": 3,
+      "source_id": 703031,
+      "source": "ship_data_statistics.json"
+    }
+  }
+}

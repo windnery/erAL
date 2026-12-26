@@ -1,0 +1,146 @@
+{
+  "wiki_title": "优米雅·利斯菲尔德",
+  "catalog_id": "Collab131",
+  "ship_id": 11300011,
+  "eral_id": null,
+  "in_catalog": true,
+  "name": "优米雅·利斯菲尔德",
+  "aliases": [],
+  "formation": "后排主力",
+  "ship_type": "轻航",
+  "rarity": "超稀有",
+  "faction": "Atelier Yumia",
+  "faction_filters": [
+    "Atelier Yumia"
+  ],
+  "tags": [
+    "联动",
+    "专属兵装"
+  ],
+  "wiki_url": "https://wiki.biligame.com/blhx/%E4%BC%98%E7%B1%B3%E9%9B%85%C2%B7%E5%88%A9%E6%96%AF%E8%8F%B2%E5%B0%94%E5%BE%B7",
+  "retrofit": null,
+  "stats": {
+    "base": {
+      "耐久": 1029,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 51,
+      "航空": 82,
+      "装填": 67,
+      "射程": 0,
+      "命中": 29,
+      "机动": 17,
+      "航速": 21,
+      "幸运": 26,
+      "反潜": 25
+    },
+    "growth_per_1000": {
+      "耐久": 29306,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 1100,
+      "航空": 1006,
+      "装填": 467,
+      "射程": 0,
+      "命中": 415,
+      "机动": 223,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 309
+    },
+    "extra_growth_after_100_per_1000": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "enhancement": {
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 81,
+      "装填": 50
+    },
+    "retrofit_bonus": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0,
+      "综合性能": 0
+    },
+    "oil": {
+      "初始": 1,
+      "最终": 6
+    },
+    "stage_overrides": {
+      "1": {
+        "base": {
+          "耐久": 1280,
+          "防空": 63,
+          "航空": 102,
+          "反潜": 31
+        },
+        "oil": {
+          "最终": 8
+        }
+      },
+      "2": {
+        "base": {
+          "耐久": 1782,
+          "防空": 88,
+          "航空": 143,
+          "反潜": 44
+        },
+        "oil": {
+          "最终": 10
+        }
+      },
+      "3": {
+        "base": {
+          "耐久": 2534,
+          "防空": 126,
+          "航空": 203,
+          "反潜": 63
+        },
+        "oil": {
+          "最终": 12
+        }
+      }
+    }
+  },
+  "details": {
+    "construction": {
+      "duration_hms": "02:23:00",
+      "duration_seconds": 8580,
+      "availability": "限定",
+      "pools": [],
+      "collaboration": true,
+      "unlock_note": null,
+      "source_url": "https://wiki.biligame.com/blhx/建造时间#优米雅·利斯菲尔德",
+      "source_revision": 427897
+    },
+    "hull": {
+      "armor": "中甲",
+      "english_name": "Yumia Liessfeldt",
+      "stars": 3,
+      "source_id": 11300011,
+      "source": "ship_data_statistics.json"
+    }
+  }
+}

@@ -1,0 +1,149 @@
+{
+  "wiki_title": "蕾妮雅",
+  "catalog_id": "Collab134",
+  "ship_id": 11300041,
+  "eral_id": null,
+  "in_catalog": true,
+  "name": "蕾妮雅",
+  "aliases": [],
+  "formation": "前排先锋",
+  "ship_type": "驱逐",
+  "rarity": "超稀有",
+  "faction": "Atelier Yumia",
+  "faction_filters": [
+    "Atelier Yumia"
+  ],
+  "tags": [
+    "联动",
+    "专属兵装"
+  ],
+  "wiki_url": "https://wiki.biligame.com/blhx/%E8%95%BE%E5%A6%AE%E9%9B%85",
+  "retrofit": null,
+  "stats": {
+    "base": {
+      "耐久": 339,
+      "炮击": 18,
+      "雷击": 93,
+      "防空": 31,
+      "航空": 0,
+      "装填": 88,
+      "射程": 0,
+      "命中": 73,
+      "机动": 73,
+      "航速": 48,
+      "幸运": 75,
+      "反潜": 49
+    },
+    "growth_per_1000": {
+      "耐久": 9670,
+      "炮击": 251,
+      "雷击": 1114,
+      "防空": 686,
+      "航空": 0,
+      "装填": 615,
+      "射程": 0,
+      "命中": 1125,
+      "机动": 1428,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 560
+    },
+    "extra_growth_after_100_per_1000": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "enhancement": {
+      "炮击": 18,
+      "雷击": 92,
+      "防空": 0,
+      "航空": 0,
+      "装填": 66
+    },
+    "retrofit_bonus": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0,
+      "综合性能": 0
+    },
+    "oil": {
+      "初始": 1,
+      "最终": 4
+    },
+    "stage_overrides": {
+      "1": {
+        "base": {
+          "耐久": 422,
+          "炮击": 23,
+          "雷击": 116,
+          "防空": 39,
+          "反潜": 61
+        },
+        "oil": {
+          "最终": 6
+        }
+      },
+      "2": {
+        "base": {
+          "耐久": 587,
+          "炮击": 32,
+          "雷击": 162,
+          "防空": 54,
+          "反潜": 85
+        },
+        "oil": {
+          "最终": 8
+        }
+      },
+      "3": {
+        "base": {
+          "耐久": 836,
+          "炮击": 45,
+          "雷击": 231,
+          "防空": 77,
+          "反潜": 122
+        },
+        "oil": {
+          "最终": 10
+        }
+      }
+    }
+  },
+  "details": {
+    "construction": {
+      "duration_hms": "00:25:50",
+      "duration_seconds": 1550,
+      "availability": "限定",
+      "pools": [],
+      "collaboration": true,
+      "unlock_note": null,
+      "source_url": "https://wiki.biligame.com/blhx/建造时间#蕾妮雅",
+      "source_revision": 427897
+    },
+    "hull": {
+      "armor": "轻甲",
+      "english_name": "Lenja",
+      "stars": 3,
+      "source_id": 11300041,
+      "source": "ship_data_statistics.json"
+    }
+  }
+}

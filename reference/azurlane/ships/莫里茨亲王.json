@@ -1,0 +1,144 @@
+{
+  "wiki_title": "莫里茨亲王",
+  "catalog_id": "737",
+  "ship_id": 403171,
+  "eral_id": null,
+  "in_catalog": true,
+  "name": "莫里茨亲王",
+  "aliases": [
+    "莫琳亲王"
+  ],
+  "formation": "前排先锋",
+  "ship_type": "重巡",
+  "rarity": "超稀有",
+  "faction": "铁血",
+  "faction_filters": [
+    "铁血"
+  ],
+  "tags": [],
+  "wiki_url": "https://wiki.biligame.com/blhx/%E8%8E%AB%E9%87%8C%E8%8C%A8%E4%BA%B2%E7%8E%8B",
+  "retrofit": null,
+  "stats": {
+    "base": {
+      "耐久": 1024,
+      "炮击": 58,
+      "雷击": 50,
+      "防空": 47,
+      "航空": 0,
+      "装填": 67,
+      "射程": 0,
+      "命中": 46,
+      "机动": 11,
+      "航速": 26.4,
+      "幸运": 52,
+      "反潜": 0
+    },
+    "growth_per_1000": {
+      "耐久": 26035,
+      "炮击": 769,
+      "雷击": 680,
+      "防空": 1027,
+      "航空": 0,
+      "装填": 467,
+      "射程": 0,
+      "命中": 683,
+      "机动": 432,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "extra_growth_after_100_per_1000": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "enhancement": {
+      "炮击": 57,
+      "雷击": 49,
+      "防空": 0,
+      "航空": 0,
+      "装填": 50
+    },
+    "retrofit_bonus": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0,
+      "综合性能": 0
+    },
+    "oil": {
+      "初始": 1,
+      "最终": 6
+    },
+    "stage_overrides": {
+      "1": {
+        "base": {
+          "耐久": 1274,
+          "炮击": 72,
+          "雷击": 62,
+          "防空": 59
+        },
+        "oil": {
+          "最终": 8
+        }
+      },
+      "2": {
+        "base": {
+          "耐久": 1774,
+          "炮击": 101,
+          "雷击": 87,
+          "防空": 82
+        },
+        "oil": {
+          "最终": 10
+        }
+      },
+      "3": {
+        "base": {
+          "耐久": 2523,
+          "炮击": 144,
+          "雷击": 124,
+          "防空": 116
+        },
+        "oil": {
+          "最终": 12
+        }
+      }
+    }
+  },
+  "details": {
+    "construction": {
+      "duration_hms": "02:05:00",
+      "duration_seconds": 7500,
+      "availability": "限定",
+      "pools": [],
+      "collaboration": false,
+      "unlock_note": null,
+      "source_url": "https://wiki.biligame.com/blhx/建造时间#莫里茨亲王",
+      "source_revision": 427897
+    },
+    "hull": {
+      "armor": "中甲",
+      "source_url": "https://wiki.biligame.com/blhx/%E8%8E%AB%E9%87%8C%E8%8C%A8%E4%BA%B2%E7%8E%8B",
+      "english_name": "KMS Prinz Maurice",
+      "stars": 3
+    }
+  }
+}

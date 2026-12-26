@@ -1,0 +1,144 @@
+{
+  "wiki_title": "北安普敦II",
+  "catalog_id": "575",
+  "ship_id": 103261,
+  "eral_id": null,
+  "in_catalog": true,
+  "name": "北安普敦II",
+  "aliases": [],
+  "formation": "前排先锋",
+  "ship_type": "重巡",
+  "rarity": "超稀有",
+  "faction": "白鹰",
+  "faction_filters": [
+    "白鹰"
+  ],
+  "tags": [
+    "II型"
+  ],
+  "wiki_url": "https://wiki.biligame.com/blhx/%E5%8C%97%E5%AE%89%E6%99%AE%E6%95%A6II",
+  "retrofit": null,
+  "stats": {
+    "base": {
+      "耐久": 804,
+      "炮击": 47,
+      "雷击": 0,
+      "防空": 55,
+      "航空": 0,
+      "装填": 69,
+      "射程": 0,
+      "命中": 45,
+      "机动": 9,
+      "航速": 26.4,
+      "幸运": 80,
+      "反潜": 0
+    },
+    "growth_per_1000": {
+      "耐久": 20264,
+      "炮击": 649,
+      "雷击": 0,
+      "防空": 1183,
+      "航空": 0,
+      "装填": 478,
+      "射程": 0,
+      "命中": 701,
+      "机动": 377,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "extra_growth_after_100_per_1000": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "enhancement": {
+      "炮击": 47,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 51
+    },
+    "retrofit_bonus": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0,
+      "综合性能": 0
+    },
+    "oil": {
+      "初始": 1,
+      "最终": 6
+    },
+    "stage_overrides": {
+      "1": {
+        "base": {
+          "耐久": 1000,
+          "炮击": 59,
+          "防空": 69
+        },
+        "oil": {
+          "最终": 8
+        }
+      },
+      "2": {
+        "base": {
+          "耐久": 1392,
+          "炮击": 82,
+          "防空": 96
+        },
+        "oil": {
+          "最终": 10
+        }
+      },
+      "3": {
+        "base": {
+          "耐久": 1980,
+          "炮击": 117,
+          "防空": 136
+        },
+        "oil": {
+          "最终": 12
+        }
+      }
+    }
+  },
+  "details": {
+    "construction": {
+      "duration_hms": "02:00:00",
+      "duration_seconds": 7200,
+      "availability": "常驻",
+      "pools": [
+        "重型"
+      ],
+      "collaboration": false,
+      "unlock_note": null,
+      "source_url": "https://wiki.biligame.com/blhx/建造时间#北安普敦II",
+      "source_revision": 427897
+    },
+    "hull": {
+      "armor": "中甲",
+      "english_name": "USS Northampton II",
+      "stars": 3,
+      "source_id": 103261,
+      "source": "ship_data_statistics.json"
+    }
+  }
+}

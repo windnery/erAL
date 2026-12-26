@@ -1,0 +1,134 @@
+{
+  "wiki_title": "怨仇",
+  "catalog_id": "581",
+  "ship_id": 207071,
+  "eral_id": null,
+  "in_catalog": true,
+  "name": "怨仇",
+  "aliases": [],
+  "formation": "后排主力",
+  "ship_type": "航母",
+  "rarity": "海上传奇",
+  "faction": "皇家",
+  "faction_filters": [
+    "皇家"
+  ],
+  "tags": [],
+  "wiki_url": "https://wiki.biligame.com/blhx/%E6%80%A8%E4%BB%87",
+  "retrofit": null,
+  "stats": {
+    "base": {
+      "耐久": 1151,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 62,
+      "航空": 84,
+      "装填": 46,
+      "射程": 0,
+      "命中": 32,
+      "机动": 13,
+      "航速": 32.5,
+      "幸运": 79,
+      "反潜": 0
+    },
+    "growth_per_1000": {
+      "耐久": 30428,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 1314,
+      "航空": 1026,
+      "装填": 322,
+      "射程": 0,
+      "命中": 481,
+      "机动": 327,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "extra_growth_after_100_per_1000": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "enhancement": {
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 83,
+      "装填": 35
+    },
+    "retrofit_bonus": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0,
+      "综合性能": 0
+    },
+    "oil": {
+      "初始": 1,
+      "最终": 15
+    },
+    "stage_overrides": {
+      "1": {
+        "base": {
+          "耐久": 1432,
+          "防空": 77,
+          "航空": 105
+        }
+      },
+      "2": {
+        "base": {
+          "耐久": 1993,
+          "防空": 108,
+          "航空": 146
+        }
+      },
+      "3": {
+        "base": {
+          "耐久": 2835,
+          "防空": 153,
+          "航空": 209
+        }
+      }
+    }
+  },
+  "details": {
+    "construction": {
+      "duration_hms": "04:35:00",
+      "duration_seconds": 16500,
+      "availability": "常驻",
+      "pools": [
+        "重型",
+        "特型"
+      ],
+      "collaboration": false,
+      "unlock_note": null,
+      "source_url": "https://wiki.biligame.com/blhx/建造时间#怨仇",
+      "source_revision": 427897
+    },
+    "hull": {
+      "armor": "重甲",
+      "english_name": "HMS Implacable",
+      "stars": 3,
+      "source_id": 207071,
+      "source": "ship_data_statistics.json"
+    }
+  }
+}

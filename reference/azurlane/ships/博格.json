@@ -1,0 +1,153 @@
+{
+  "wiki_title": "博格",
+  "catalog_id": "071",
+  "ship_id": 106021,
+  "eral_id": "bogue",
+  "in_catalog": true,
+  "name": "博格",
+  "aliases": [],
+  "formation": "后排主力",
+  "ship_type": "轻航",
+  "rarity": "普通",
+  "faction": "白鹰",
+  "faction_filters": [
+    "白鹰"
+  ],
+  "tags": [
+    "专属兵装"
+  ],
+  "wiki_url": "https://wiki.biligame.com/blhx/%E5%8D%9A%E6%A0%BC",
+  "retrofit": {
+    "name": "博格.改",
+    "aliases": [],
+    "formation": "后排主力",
+    "ship_type": "轻航",
+    "rarity": "稀有"
+  },
+  "stats": {
+    "base": {
+      "耐久": 654,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 47,
+      "航空": 52,
+      "装填": 66,
+      "射程": 0,
+      "命中": 28,
+      "机动": 15,
+      "航速": 18,
+      "幸运": 78,
+      "反潜": 36
+    },
+    "growth_per_1000": {
+      "耐久": 17816,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 1024,
+      "航空": 700,
+      "装填": 457,
+      "射程": 0,
+      "命中": 447,
+      "机动": 406,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 427
+    },
+    "extra_growth_after_100_per_1000": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "enhancement": {
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 51,
+      "装填": 49
+    },
+    "retrofit_bonus": {
+      "耐久": 210,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 35,
+      "航空": 60,
+      "装填": 5,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0,
+      "综合性能": 250
+    },
+    "oil": {
+      "初始": 1,
+      "最终": 3
+    },
+    "stage_overrides": {
+      "1": {
+        "base": {
+          "耐久": 813,
+          "防空": 59,
+          "航空": 65,
+          "反潜": 45
+        },
+        "oil": {
+          "最终": 5
+        }
+      },
+      "2": {
+        "base": {
+          "耐久": 1132,
+          "防空": 82,
+          "航空": 90,
+          "反潜": 63
+        },
+        "oil": {
+          "最终": 7
+        }
+      },
+      "3": {
+        "base": {
+          "耐久": 1610,
+          "防空": 116,
+          "航空": 129,
+          "反潜": 89
+        },
+        "oil": {
+          "最终": 9
+        }
+      }
+    }
+  },
+  "details": {
+    "construction": {
+      "duration_hms": "02:20:00",
+      "duration_seconds": 8400,
+      "availability": "常驻",
+      "pools": [
+        "特型"
+      ],
+      "collaboration": false,
+      "unlock_note": null,
+      "source_url": "https://wiki.biligame.com/blhx/建造时间#博格",
+      "source_revision": 427897
+    },
+    "hull": {
+      "armor": "中甲",
+      "english_name": "USS Bogue",
+      "stars": 1,
+      "source_id": 106021,
+      "source": "ship_data_statistics.json"
+    }
+  }
+}

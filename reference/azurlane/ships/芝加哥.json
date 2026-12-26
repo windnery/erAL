@@ -1,0 +1,143 @@
+{
+  "wiki_title": "芝加哥",
+  "catalog_id": "042",
+  "ship_id": 103041,
+  "eral_id": "chicago",
+  "in_catalog": true,
+  "name": "芝加哥",
+  "aliases": [],
+  "formation": "前排先锋",
+  "ship_type": "重巡",
+  "rarity": "稀有",
+  "faction": "白鹰",
+  "faction_filters": [
+    "白鹰"
+  ],
+  "tags": [],
+  "wiki_url": "https://wiki.biligame.com/blhx/%E8%8A%9D%E5%8A%A0%E5%93%A5",
+  "retrofit": null,
+  "stats": {
+    "base": {
+      "耐久": 581,
+      "炮击": 44,
+      "雷击": 0,
+      "防空": 38,
+      "航空": 0,
+      "装填": 61,
+      "射程": 0,
+      "命中": 40,
+      "机动": 9,
+      "航速": 26.16,
+      "幸运": 32,
+      "反潜": 0
+    },
+    "growth_per_1000": {
+      "耐久": 14874,
+      "炮击": 613,
+      "雷击": 0,
+      "防空": 835,
+      "航空": 0,
+      "装填": 426,
+      "射程": 0,
+      "命中": 631,
+      "机动": 347,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "extra_growth_after_100_per_1000": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "enhancement": {
+      "炮击": 44,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 46
+    },
+    "retrofit_bonus": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0,
+      "综合性能": 0
+    },
+    "oil": {
+      "初始": 1,
+      "最终": 4
+    },
+    "stage_overrides": {
+      "1": {
+        "base": {
+          "耐久": 723,
+          "炮击": 55,
+          "防空": 47
+        },
+        "oil": {
+          "最终": 6
+        }
+      },
+      "2": {
+        "base": {
+          "耐久": 1006,
+          "炮击": 77,
+          "防空": 66
+        },
+        "oil": {
+          "最终": 8
+        }
+      },
+      "3": {
+        "base": {
+          "耐久": 1431,
+          "炮击": 110,
+          "防空": 94
+        },
+        "oil": {
+          "最终": 10
+        }
+      }
+    }
+  },
+  "details": {
+    "construction": {
+      "duration_hms": "01:40:00",
+      "duration_seconds": 6000,
+      "availability": "常驻",
+      "pools": [
+        "重型",
+        "特型"
+      ],
+      "collaboration": false,
+      "unlock_note": null,
+      "source_url": "https://wiki.biligame.com/blhx/建造时间#芝加哥",
+      "source_revision": 427897
+    },
+    "hull": {
+      "armor": "轻甲",
+      "english_name": "USS Chicago",
+      "stars": 2,
+      "source_id": 103041,
+      "source": "ship_data_statistics.json"
+    }
+  }
+}

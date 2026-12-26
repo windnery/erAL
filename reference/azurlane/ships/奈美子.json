@@ -1,0 +1,146 @@
+{
+  "wiki_title": "奈美子",
+  "catalog_id": "Collab084",
+  "ship_id": 10800041,
+  "eral_id": null,
+  "in_catalog": true,
+  "name": "奈美子",
+  "aliases": [],
+  "formation": "前排先锋",
+  "ship_type": "重巡",
+  "rarity": "精锐",
+  "faction": "SSSS",
+  "faction_filters": [
+    "SSSS"
+  ],
+  "tags": [
+    "联动",
+    "专属兵装"
+  ],
+  "wiki_url": "https://wiki.biligame.com/blhx/%E5%A5%88%E7%BE%8E%E5%AD%90",
+  "retrofit": null,
+  "stats": {
+    "base": {
+      "耐久": 670,
+      "炮击": 44,
+      "雷击": 40,
+      "防空": 39,
+      "航空": 0,
+      "装填": 66,
+      "射程": 0,
+      "命中": 44,
+      "机动": 8,
+      "航速": 24,
+      "幸运": 55,
+      "反潜": 0
+    },
+    "growth_per_1000": {
+      "耐久": 17975,
+      "炮击": 606,
+      "雷击": 547,
+      "防空": 849,
+      "航空": 0,
+      "装填": 454,
+      "射程": 0,
+      "命中": 648,
+      "机动": 244,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "extra_growth_after_100_per_1000": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "enhancement": {
+      "炮击": 43,
+      "雷击": 39,
+      "防空": 0,
+      "航空": 0,
+      "装填": 49
+    },
+    "retrofit_bonus": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0,
+      "综合性能": 0
+    },
+    "oil": {
+      "初始": 1,
+      "最终": 5
+    },
+    "stage_overrides": {
+      "1": {
+        "base": {
+          "耐久": 833,
+          "炮击": 55,
+          "雷击": 50,
+          "防空": 49
+        },
+        "oil": {
+          "最终": 7
+        }
+      },
+      "2": {
+        "base": {
+          "耐久": 1160,
+          "炮击": 77,
+          "雷击": 69,
+          "防空": 68
+        },
+        "oil": {
+          "最终": 9
+        }
+      },
+      "3": {
+        "base": {
+          "耐久": 1650,
+          "炮击": 109,
+          "雷击": 99,
+          "防空": 96
+        },
+        "oil": {
+          "最终": 11
+        }
+      }
+    }
+  },
+  "details": {
+    "construction": {
+      "duration_hms": "01:01:49",
+      "duration_seconds": 3709,
+      "availability": "限定",
+      "pools": [],
+      "collaboration": true,
+      "unlock_note": null,
+      "source_url": "https://wiki.biligame.com/blhx/建造时间#奈美子",
+      "source_revision": 427897
+    },
+    "hull": {
+      "armor": "中甲",
+      "english_name": "Namiko",
+      "stars": 2,
+      "source_id": 10800041,
+      "source": "ship_data_statistics.json"
+    }
+  }
+}

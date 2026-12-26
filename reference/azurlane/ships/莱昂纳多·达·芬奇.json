@@ -1,0 +1,142 @@
+{
+  "wiki_title": "莱昂纳多·达·芬奇",
+  "catalog_id": "558",
+  "ship_id": 608021,
+  "eral_id": null,
+  "in_catalog": true,
+  "name": "莱昂纳多·达·芬奇",
+  "aliases": [],
+  "formation": "潜艇",
+  "ship_type": "潜艇",
+  "rarity": "超稀有",
+  "faction": "撒丁帝国",
+  "faction_filters": [
+    "撒丁帝国"
+  ],
+  "tags": [],
+  "wiki_url": "https://wiki.biligame.com/blhx/%E8%8E%B1%E6%98%82%E7%BA%B3%E5%A4%9A%C2%B7%E8%BE%BE%C2%B7%E8%8A%AC%E5%A5%87",
+  "retrofit": null,
+  "stats": {
+    "base": {
+      "耐久": 275,
+      "炮击": 9,
+      "雷击": 104,
+      "防空": 0,
+      "航空": 0,
+      "装填": 37,
+      "射程": 0,
+      "命中": 66,
+      "机动": 7,
+      "航速": 18,
+      "幸运": 57,
+      "反潜": 0
+    },
+    "growth_per_1000": {
+      "耐久": 7838,
+      "炮击": 121,
+      "雷击": 1242,
+      "防空": 0,
+      "航空": 0,
+      "装填": 255,
+      "射程": 0,
+      "命中": 970,
+      "机动": 239,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "extra_growth_after_100_per_1000": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "enhancement": {
+      "炮击": 9,
+      "雷击": 103,
+      "防空": 0,
+      "航空": 0,
+      "装填": 27
+    },
+    "retrofit_bonus": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0,
+      "综合性能": 0
+    },
+    "oil": {
+      "初始": 0,
+      "最终": 5
+    },
+    "stage_overrides": {
+      "1": {
+        "base": {
+          "耐久": 342,
+          "炮击": 11,
+          "雷击": 130
+        },
+        "oil": {
+          "最终": 6
+        }
+      },
+      "2": {
+        "base": {
+          "耐久": 476,
+          "炮击": 15,
+          "雷击": 181
+        },
+        "oil": {
+          "最终": 7
+        }
+      },
+      "3": {
+        "base": {
+          "耐久": 678,
+          "炮击": 22,
+          "雷击": 258
+        },
+        "oil": {
+          "最终": 8
+        }
+      }
+    }
+  },
+  "details": {
+    "construction": {
+      "duration_hms": "00:12:00",
+      "duration_seconds": 720,
+      "availability": "常驻",
+      "pools": [
+        "特型"
+      ],
+      "collaboration": false,
+      "unlock_note": null,
+      "source_url": "https://wiki.biligame.com/blhx/建造时间#莱昂纳多·达·芬奇",
+      "source_revision": 427897
+    },
+    "hull": {
+      "armor": "轻甲",
+      "english_name": "RN Leonardo da Vinci",
+      "stars": 3,
+      "source_id": 608021,
+      "source": "ship_data_statistics.json"
+    }
+  }
+}

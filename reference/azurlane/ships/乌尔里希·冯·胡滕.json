@@ -1,0 +1,138 @@
+{
+  "wiki_title": "乌尔里希·冯·胡滕",
+  "catalog_id": "529",
+  "ship_id": 405031,
+  "eral_id": null,
+  "in_catalog": true,
+  "name": "乌尔里希·冯·胡滕",
+  "aliases": [
+    "乌尔里克·冯·胡贝尔"
+  ],
+  "formation": "后排主力",
+  "ship_type": "战列",
+  "rarity": "海上传奇",
+  "faction": "铁血",
+  "faction_filters": [
+    "铁血"
+  ],
+  "tags": [
+    "誓约"
+  ],
+  "wiki_url": "https://wiki.biligame.com/blhx/%E4%B9%8C%E5%B0%94%E9%87%8C%E5%B8%8C%C2%B7%E5%86%AF%C2%B7%E8%83%A1%E6%BB%95",
+  "retrofit": null,
+  "stats": {
+    "base": {
+      "耐久": 1573,
+      "炮击": 86,
+      "雷击": 0,
+      "防空": 47,
+      "航空": 0,
+      "装填": 65,
+      "射程": 0,
+      "命中": 23,
+      "机动": 8,
+      "航速": 30,
+      "幸运": 50,
+      "反潜": 0
+    },
+    "growth_per_1000": {
+      "耐久": 42868,
+      "炮击": 1046,
+      "雷击": 0,
+      "防空": 1024,
+      "航空": 0,
+      "装填": 454,
+      "射程": 0,
+      "命中": 345,
+      "机动": 150,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "extra_growth_after_100_per_1000": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "enhancement": {
+      "炮击": 85,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 49
+    },
+    "retrofit_bonus": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0,
+      "综合性能": 0
+    },
+    "oil": {
+      "初始": 1,
+      "最终": 17
+    },
+    "stage_overrides": {
+      "1": {
+        "base": {
+          "耐久": 1957,
+          "炮击": 107,
+          "防空": 59
+        }
+      },
+      "2": {
+        "base": {
+          "耐久": 2724,
+          "炮击": 150,
+          "防空": 82
+        }
+      },
+      "3": {
+        "base": {
+          "耐久": 3874,
+          "炮击": 214,
+          "防空": 116
+        }
+      }
+    }
+  },
+  "details": {
+    "construction": {
+      "duration_hms": "06:00:00",
+      "duration_seconds": 21600,
+      "availability": "常驻",
+      "pools": [
+        "重型",
+        "特型"
+      ],
+      "collaboration": false,
+      "unlock_note": null,
+      "source_url": "https://wiki.biligame.com/blhx/建造时间#乌尔里希·冯·胡滕",
+      "source_revision": 427897
+    },
+    "hull": {
+      "armor": "重甲",
+      "english_name": "KMS Ulrich von Hutten",
+      "stars": 3,
+      "source_id": 405031,
+      "source": "ship_data_statistics.json"
+    }
+  }
+}

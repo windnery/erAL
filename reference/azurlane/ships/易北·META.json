@@ -1,0 +1,138 @@
+{
+  "wiki_title": "易北·META",
+  "catalog_id": "META061",
+  "ship_id": 9706051,
+  "eral_id": null,
+  "in_catalog": true,
+  "name": "易北·META",
+  "aliases": [
+    "埃尔斯贝特·META"
+  ],
+  "formation": "后排主力",
+  "ship_type": "轻航",
+  "rarity": "超稀有",
+  "faction": "META",
+  "faction_filters": [
+    "META-???",
+    "其他"
+  ],
+  "tags": [
+    "META"
+  ],
+  "wiki_url": "https://wiki.biligame.com/blhx/%E6%98%93%E5%8C%97%C2%B7META",
+  "retrofit": null,
+  "stats": {
+    "base": {
+      "耐久": 854,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 52,
+      "航空": 64,
+      "装填": 71,
+      "射程": 0,
+      "命中": 21,
+      "机动": 13,
+      "航速": 21,
+      "幸运": 30,
+      "反潜": 18
+    },
+    "growth_per_1000": {
+      "耐久": 16275,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 694,
+      "航空": 836,
+      "装填": 491,
+      "射程": 0,
+      "命中": 315,
+      "机动": 287,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 255
+    },
+    "extra_growth_after_100_per_1000": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "enhancement": {
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0
+    },
+    "meta_bonus": {
+      "耐久": 833,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 51,
+      "航空": 63,
+      "装填": 53,
+      "射程": 0,
+      "命中": 20,
+      "机动": 12,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0,
+      "综合性能": 0
+    },
+    "oil": {
+      "初始": 1,
+      "最终": 13
+    },
+    "stage_overrides": {
+      "1": {
+        "base": {
+          "耐久": 1062,
+          "防空": 65,
+          "航空": 80,
+          "反潜": 22
+        }
+      },
+      "2": {
+        "base": {
+          "耐久": 1479,
+          "防空": 90,
+          "航空": 112,
+          "反潜": 31
+        }
+      },
+      "3": {
+        "base": {
+          "耐久": 2104,
+          "防空": 129,
+          "航空": 159,
+          "反潜": 44
+        }
+      }
+    }
+  },
+  "details": {
+    "construction": {
+      "duration_hms": "02:22:00",
+      "duration_seconds": 8520,
+      "availability": "限定",
+      "pools": [],
+      "collaboration": false,
+      "unlock_note": null,
+      "source_url": "https://wiki.biligame.com/blhx/建造时间#易北·META",
+      "source_revision": 427897
+    },
+    "hull": {
+      "armor": "中甲",
+      "source_url": "https://wiki.biligame.com/blhx/%E6%98%93%E5%8C%97%C2%B7META",
+      "english_name": "Elbe META",
+      "stars": 3
+    }
+  }
+}

@@ -1,0 +1,137 @@
+{
+  "wiki_title": "贝亚恩·META",
+  "catalog_id": "META033",
+  "ship_id": 9707041,
+  "eral_id": null,
+  "in_catalog": true,
+  "name": "贝亚恩·META",
+  "aliases": [],
+  "formation": "后排主力",
+  "ship_type": "航母",
+  "rarity": "超稀有",
+  "faction": "META",
+  "faction_filters": [
+    "META-???",
+    "其他"
+  ],
+  "tags": [
+    "META"
+  ],
+  "wiki_url": "https://wiki.biligame.com/blhx/%E8%B4%9D%E4%BA%9A%E6%81%A9%C2%B7META",
+  "retrofit": null,
+  "stats": {
+    "base": {
+      "耐久": 1070,
+      "炮击": 33,
+      "雷击": 0,
+      "防空": 61,
+      "航空": 81,
+      "装填": 42,
+      "射程": 0,
+      "命中": 21,
+      "机动": 7,
+      "航速": 22,
+      "幸运": 42,
+      "反潜": 0
+    },
+    "growth_per_1000": {
+      "耐久": 17320,
+      "炮击": 461,
+      "雷击": 0,
+      "防空": 788,
+      "航空": 996,
+      "装填": 292,
+      "射程": 0,
+      "命中": 290,
+      "机动": 91,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "extra_growth_after_100_per_1000": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "enhancement": {
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0
+    },
+    "meta_bonus": {
+      "耐久": 1044,
+      "炮击": 33,
+      "雷击": 0,
+      "防空": 59,
+      "航空": 71,
+      "装填": 32,
+      "射程": 0,
+      "命中": 21,
+      "机动": 7,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0,
+      "综合性能": 0
+    },
+    "oil": {
+      "初始": 1,
+      "最终": 14
+    },
+    "stage_overrides": {
+      "1": {
+        "base": {
+          "耐久": 1331,
+          "炮击": 41,
+          "防空": 76,
+          "航空": 101
+        }
+      },
+      "2": {
+        "base": {
+          "耐久": 1853,
+          "炮击": 58,
+          "防空": 106,
+          "航空": 141
+        }
+      },
+      "3": {
+        "base": {
+          "耐久": 2635,
+          "炮击": 83,
+          "防空": 150,
+          "航空": 201
+        }
+      }
+    }
+  },
+  "details": {
+    "construction": {
+      "duration_hms": "02:00:00",
+      "duration_seconds": 7200,
+      "availability": "限定",
+      "pools": [],
+      "collaboration": false,
+      "unlock_note": null,
+      "source_url": "https://wiki.biligame.com/blhx/建造时间#贝亚恩·META",
+      "source_revision": 427897
+    },
+    "hull": {
+      "armor": "中甲",
+      "english_name": "Béarn.META",
+      "stars": 3,
+      "source_id": 9707041,
+      "source": "ship_data_statistics.json"
+    }
+  }
+}

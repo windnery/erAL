@@ -1,0 +1,145 @@
+{
+  "wiki_title": "圣黑之心",
+  "catalog_id": "Collab006",
+  "ship_id": 10100061,
+  "eral_id": null,
+  "in_catalog": true,
+  "name": "圣黑之心",
+  "aliases": [],
+  "formation": "前排先锋",
+  "ship_type": "重巡",
+  "rarity": "超稀有",
+  "faction": "海王星",
+  "faction_filters": [
+    "海王星"
+  ],
+  "tags": [
+    "联动"
+  ],
+  "wiki_url": "https://wiki.biligame.com/blhx/%E5%9C%A3%E9%BB%91%E4%B9%8B%E5%BF%83",
+  "retrofit": null,
+  "stats": {
+    "base": {
+      "耐久": 698,
+      "炮击": 46,
+      "雷击": 40,
+      "防空": 36,
+      "航空": 0,
+      "装填": 62,
+      "射程": 0,
+      "命中": 44,
+      "机动": 13,
+      "航速": 27.2,
+      "幸运": 83,
+      "反潜": 0
+    },
+    "growth_per_1000": {
+      "耐久": 17748,
+      "炮击": 631,
+      "雷击": 555,
+      "防空": 782,
+      "航空": 0,
+      "装填": 429,
+      "射程": 0,
+      "命中": 648,
+      "机动": 429,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "extra_growth_after_100_per_1000": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "enhancement": {
+      "炮击": 46,
+      "雷击": 40,
+      "防空": 0,
+      "航空": 0,
+      "装填": 47
+    },
+    "retrofit_bonus": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0,
+      "综合性能": 0
+    },
+    "oil": {
+      "初始": 1,
+      "最终": 6
+    },
+    "stage_overrides": {
+      "1": {
+        "base": {
+          "耐久": 868,
+          "炮击": 57,
+          "雷击": 50,
+          "防空": 45
+        },
+        "oil": {
+          "最终": 8
+        }
+      },
+      "2": {
+        "base": {
+          "耐久": 1209,
+          "炮击": 80,
+          "雷击": 70,
+          "防空": 62
+        },
+        "oil": {
+          "最终": 10
+        }
+      },
+      "3": {
+        "base": {
+          "耐久": 1720,
+          "炮击": 115,
+          "雷击": 100,
+          "防空": 89
+        },
+        "oil": {
+          "最终": 12
+        }
+      }
+    }
+  },
+  "details": {
+    "construction": {
+      "duration_hms": "02:40:00",
+      "duration_seconds": 9600,
+      "availability": "限定",
+      "pools": [],
+      "collaboration": true,
+      "unlock_note": null,
+      "source_url": "https://wiki.biligame.com/blhx/建造时间#圣黑之心",
+      "source_revision": 427897
+    },
+    "hull": {
+      "armor": "中甲",
+      "english_name": "HDN Black Heart",
+      "stars": 3,
+      "source_id": 10100061,
+      "source": "ship_data_statistics.json"
+    }
+  }
+}

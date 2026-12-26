@@ -1,0 +1,134 @@
+{
+  "wiki_title": "光荣·META",
+  "catalog_id": "META048",
+  "ship_id": 9707071,
+  "eral_id": null,
+  "in_catalog": true,
+  "name": "光荣·META",
+  "aliases": [],
+  "formation": "后排主力",
+  "ship_type": "航母",
+  "rarity": "超稀有",
+  "faction": "META",
+  "faction_filters": [
+    "META-???",
+    "其他"
+  ],
+  "tags": [
+    "META"
+  ],
+  "wiki_url": "https://wiki.biligame.com/blhx/%E5%85%89%E8%8D%A3%C2%B7META",
+  "retrofit": null,
+  "stats": {
+    "base": {
+      "耐久": 1136,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 58,
+      "航空": 75,
+      "装填": 48,
+      "射程": 0,
+      "命中": 24,
+      "机动": 9,
+      "航速": 30,
+      "幸运": 32,
+      "反潜": 0
+    },
+    "growth_per_1000": {
+      "耐久": 20719,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 761,
+      "航空": 947,
+      "装填": 330,
+      "射程": 0,
+      "命中": 344,
+      "机动": 291,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "extra_growth_after_100_per_1000": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "enhancement": {
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0
+    },
+    "meta_bonus": {
+      "耐久": 1108,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 57,
+      "航空": 75,
+      "装填": 35,
+      "射程": 0,
+      "命中": 24,
+      "机动": 9,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0,
+      "综合性能": 0
+    },
+    "oil": {
+      "初始": 1,
+      "最终": 14
+    },
+    "stage_overrides": {
+      "1": {
+        "base": {
+          "耐久": 1413,
+          "防空": 72,
+          "航空": 94
+        }
+      },
+      "2": {
+        "base": {
+          "耐久": 1967,
+          "防空": 101,
+          "航空": 131
+        }
+      },
+      "3": {
+        "base": {
+          "耐久": 2798,
+          "防空": 144,
+          "航空": 187
+        }
+      }
+    }
+  },
+  "details": {
+    "construction": {
+      "duration_hms": "03:50:00",
+      "duration_seconds": 13800,
+      "availability": "限定",
+      "pools": [],
+      "collaboration": false,
+      "unlock_note": null,
+      "source_url": "https://wiki.biligame.com/blhx/建造时间#光荣·META",
+      "source_revision": 427897
+    },
+    "hull": {
+      "armor": "中甲",
+      "english_name": "Glorious.META",
+      "stars": 3,
+      "source_id": 9707071,
+      "source": "ship_data_statistics.json"
+    }
+  }
+}

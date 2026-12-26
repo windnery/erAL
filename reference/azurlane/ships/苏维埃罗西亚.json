@@ -1,0 +1,144 @@
+{
+  "wiki_title": "苏维埃罗西亚",
+  "catalog_id": "441",
+  "ship_id": 705051,
+  "eral_id": null,
+  "in_catalog": true,
+  "name": "苏维埃罗西亚",
+  "aliases": [],
+  "formation": "后排主力",
+  "ship_type": "战列",
+  "rarity": "超稀有",
+  "faction": "北方联合",
+  "faction_filters": [
+    "北方联合"
+  ],
+  "tags": [
+    "专属兵装"
+  ],
+  "wiki_url": "https://wiki.biligame.com/blhx/%E8%8B%8F%E7%BB%B4%E5%9F%83%E7%BD%97%E8%A5%BF%E4%BA%9A",
+  "retrofit": null,
+  "stats": {
+    "base": {
+      "耐久": 1382,
+      "炮击": 82,
+      "雷击": 0,
+      "防空": 46,
+      "航空": 0,
+      "装填": 51,
+      "射程": 0,
+      "命中": 19,
+      "机动": 8,
+      "航速": 28,
+      "幸运": 46,
+      "反潜": 0
+    },
+    "growth_per_1000": {
+      "耐久": 37387,
+      "炮击": 1006,
+      "雷击": 0,
+      "防空": 1007,
+      "航空": 0,
+      "装填": 356,
+      "射程": 0,
+      "命中": 307,
+      "机动": 212,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "extra_growth_after_100_per_1000": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "enhancement": {
+      "炮击": 81,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 38
+    },
+    "retrofit_bonus": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0,
+      "综合性能": 0
+    },
+    "oil": {
+      "初始": 1,
+      "最终": 9
+    },
+    "stage_overrides": {
+      "1": {
+        "base": {
+          "耐久": 1719,
+          "炮击": 102,
+          "防空": 57
+        },
+        "oil": {
+          "最终": 11
+        }
+      },
+      "2": {
+        "base": {
+          "耐久": 2393,
+          "炮击": 143,
+          "防空": 80
+        },
+        "oil": {
+          "最终": 13
+        }
+      },
+      "3": {
+        "base": {
+          "耐久": 3404,
+          "炮击": 203,
+          "防空": 114
+        },
+        "oil": {
+          "最终": 15
+        }
+      }
+    }
+  },
+  "details": {
+    "construction": {
+      "duration_hms": "06:23:00",
+      "duration_seconds": 22980,
+      "availability": "常驻",
+      "pools": [
+        "重型"
+      ],
+      "collaboration": false,
+      "unlock_note": null,
+      "source_url": "https://wiki.biligame.com/blhx/建造时间#苏维埃罗西亚",
+      "source_revision": 427897
+    },
+    "hull": {
+      "armor": "重甲",
+      "english_name": "SN Sovetskaya Rossiya",
+      "stars": 3,
+      "source_id": 705051,
+      "source": "ship_data_statistics.json"
+    }
+  }
+}

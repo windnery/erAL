@@ -1,0 +1,134 @@
+{
+  "wiki_title": "前卫",
+  "catalog_id": "137",
+  "ship_id": 205131,
+  "eral_id": null,
+  "in_catalog": true,
+  "name": "前卫",
+  "aliases": [],
+  "formation": "后排主力",
+  "ship_type": "战列",
+  "rarity": "海上传奇",
+  "faction": "皇家",
+  "faction_filters": [
+    "皇家"
+  ],
+  "tags": [],
+  "wiki_url": "https://wiki.biligame.com/blhx/%E5%89%8D%E5%8D%AB",
+  "retrofit": null,
+  "stats": {
+    "base": {
+      "耐久": 1585,
+      "炮击": 81,
+      "雷击": 0,
+      "防空": 82,
+      "航空": 0,
+      "装填": 65,
+      "射程": 0,
+      "命中": 25,
+      "机动": 8,
+      "航速": 30,
+      "幸运": 52,
+      "反潜": 0
+    },
+    "growth_per_1000": {
+      "耐久": 42234,
+      "炮击": 948,
+      "雷击": 0,
+      "防空": 1675,
+      "航空": 0,
+      "装填": 450,
+      "射程": 0,
+      "命中": 412,
+      "机动": 234,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "extra_growth_after_100_per_1000": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "enhancement": {
+      "炮击": 80,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 48
+    },
+    "retrofit_bonus": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0,
+      "综合性能": 0
+    },
+    "oil": {
+      "初始": 1,
+      "最终": 17
+    },
+    "stage_overrides": {
+      "1": {
+        "base": {
+          "耐久": 1972,
+          "炮击": 101,
+          "防空": 102
+        }
+      },
+      "2": {
+        "base": {
+          "耐久": 2745,
+          "炮击": 141,
+          "防空": 142
+        }
+      },
+      "3": {
+        "base": {
+          "耐久": 3905,
+          "炮击": 201,
+          "防空": 203
+        }
+      }
+    }
+  },
+  "details": {
+    "construction": {
+      "duration_hms": "05:20:00",
+      "duration_seconds": 19200,
+      "availability": "常驻",
+      "pools": [
+        "重型",
+        "特型"
+      ],
+      "collaboration": false,
+      "unlock_note": null,
+      "source_url": "https://wiki.biligame.com/blhx/建造时间#前卫",
+      "source_revision": 427897
+    },
+    "hull": {
+      "armor": "重甲",
+      "english_name": "HMS Vanguard",
+      "stars": 3,
+      "source_id": 205131,
+      "source": "ship_data_statistics.json"
+    }
+  }
+}

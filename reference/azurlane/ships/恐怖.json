@@ -1,0 +1,142 @@
+{
+  "wiki_title": "恐怖",
+  "catalog_id": "150",
+  "ship_id": 213021,
+  "eral_id": "terror",
+  "in_catalog": true,
+  "name": "恐怖",
+  "aliases": [],
+  "formation": "后排主力",
+  "ship_type": "重炮",
+  "rarity": "精锐",
+  "faction": "皇家",
+  "faction_filters": [
+    "皇家"
+  ],
+  "tags": [],
+  "wiki_url": "https://wiki.biligame.com/blhx/%E6%81%90%E6%80%96",
+  "retrofit": null,
+  "stats": {
+    "base": {
+      "耐久": 587,
+      "炮击": 52,
+      "雷击": 0,
+      "防空": 32,
+      "航空": 0,
+      "装填": 53,
+      "射程": 0,
+      "命中": 28,
+      "机动": 11,
+      "航速": 12,
+      "幸运": 19,
+      "反潜": 0
+    },
+    "growth_per_1000": {
+      "耐久": 16726,
+      "炮击": 709,
+      "雷击": 0,
+      "防空": 696,
+      "航空": 0,
+      "装填": 372,
+      "射程": 0,
+      "命中": 408,
+      "机动": 393,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "extra_growth_after_100_per_1000": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "enhancement": {
+      "炮击": 52,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 40
+    },
+    "retrofit_bonus": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0,
+      "综合性能": 0
+    },
+    "oil": {
+      "初始": 1,
+      "最终": 4
+    },
+    "stage_overrides": {
+      "1": {
+        "base": {
+          "耐久": 730,
+          "炮击": 65,
+          "防空": 40
+        },
+        "oil": {
+          "最终": 6
+        }
+      },
+      "2": {
+        "base": {
+          "耐久": 1017,
+          "炮击": 91,
+          "防空": 55
+        },
+        "oil": {
+          "最终": 8
+        }
+      },
+      "3": {
+        "base": {
+          "耐久": 1446,
+          "炮击": 130,
+          "防空": 79
+        },
+        "oil": {
+          "最终": 10
+        }
+      }
+    }
+  },
+  "details": {
+    "construction": {
+      "duration_hms": "01:00:00",
+      "duration_seconds": 3600,
+      "availability": "常驻",
+      "pools": [
+        "重型"
+      ],
+      "collaboration": false,
+      "unlock_note": null,
+      "source_url": "https://wiki.biligame.com/blhx/建造时间#恐怖",
+      "source_revision": 427897
+    },
+    "hull": {
+      "armor": "轻甲",
+      "english_name": "HMS Terror",
+      "stars": 2,
+      "source_id": 213021,
+      "source": "ship_data_statistics.json"
+    }
+  }
+}

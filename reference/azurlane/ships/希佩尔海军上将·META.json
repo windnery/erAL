@@ -1,0 +1,139 @@
+{
+  "wiki_title": "希佩尔海军上将·META",
+  "catalog_id": "META042",
+  "ship_id": 9703051,
+  "eral_id": null,
+  "in_catalog": true,
+  "name": "希佩尔海军上将·META",
+  "aliases": [
+    "芙兰希卡·META"
+  ],
+  "formation": "前排先锋",
+  "ship_type": "重巡",
+  "rarity": "超稀有",
+  "faction": "META",
+  "faction_filters": [
+    "META-???",
+    "其他"
+  ],
+  "tags": [
+    "META"
+  ],
+  "wiki_url": "https://wiki.biligame.com/blhx/%E5%B8%8C%E4%BD%A9%E5%B0%94%E6%B5%B7%E5%86%9B%E4%B8%8A%E5%B0%86%C2%B7META",
+  "retrofit": null,
+  "stats": {
+    "base": {
+      "耐久": 907,
+      "炮击": 48,
+      "雷击": 36,
+      "防空": 37,
+      "航空": 0,
+      "装填": 67,
+      "射程": 0,
+      "命中": 33,
+      "机动": 13,
+      "航速": 26,
+      "幸运": 66,
+      "反潜": 0
+    },
+    "growth_per_1000": {
+      "耐久": 17171,
+      "炮击": 661,
+      "雷击": 502,
+      "防空": 498,
+      "航空": 0,
+      "装填": 466,
+      "射程": 0,
+      "命中": 514,
+      "机动": 308,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "extra_growth_after_100_per_1000": {
+      "耐久": 0,
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0,
+      "射程": 0,
+      "命中": 0,
+      "机动": 0,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0
+    },
+    "enhancement": {
+      "炮击": 0,
+      "雷击": 0,
+      "防空": 0,
+      "航空": 0,
+      "装填": 0
+    },
+    "meta_bonus": {
+      "耐久": 885,
+      "炮击": 48,
+      "雷击": 36,
+      "防空": 36,
+      "航空": 0,
+      "装填": 50,
+      "射程": 0,
+      "命中": 32,
+      "机动": 13,
+      "航速": 0,
+      "幸运": 0,
+      "反潜": 0,
+      "综合性能": 0
+    },
+    "oil": {
+      "初始": 1,
+      "最终": 13
+    },
+    "stage_overrides": {
+      "1": {
+        "base": {
+          "耐久": 1128,
+          "炮击": 60,
+          "雷击": 45,
+          "防空": 46
+        }
+      },
+      "2": {
+        "base": {
+          "耐久": 1570,
+          "炮击": 84,
+          "雷击": 63,
+          "防空": 64
+        }
+      },
+      "3": {
+        "base": {
+          "耐久": 2234,
+          "炮击": 120,
+          "雷击": 90,
+          "防空": 91
+        }
+      }
+    }
+  },
+  "details": {
+    "construction": {
+      "duration_hms": "02:00:00",
+      "duration_seconds": 7200,
+      "availability": "限定",
+      "pools": [],
+      "collaboration": false,
+      "unlock_note": null,
+      "source_url": "https://wiki.biligame.com/blhx/建造时间#希佩尔海军上将·META",
+      "source_revision": 427897
+    },
+    "hull": {
+      "armor": "中甲",
+      "english_name": "Admiral Hipper.META",
+      "stars": 3,
+      "source_id": 9703051,
+      "source": "ship_data_statistics.json"
+    }
+  }
+}
