@@ -155,15 +155,23 @@ class CommandManager:
         elif command == 'leave':
             maps, loc = self.world.map_manager, self.world.player.location
             options = maps.get_available_regions(loc['region'])
+            umbrella = self.world.item_manager.has_item('umbrella')
             for option in options:
                 if option['key'] == 'return':
                     continue
                 dest = option['key']
                 option['time'] = maps.get_travel_time(
-                    loc['region'], loc['node'], dest, maps.regions[dest]['entry_node'],
-                    umbrella=self.world.item_manager.has_item('umbrella'))
+                    loc['region'], loc['node'], dest, maps.regions[dest]['entry_node'], umbrella=umbrella)
                 option['origin'] = loc['region']
                 option['origin_name'] = maps.get_region_name(loc['region'])
+                # 直达入口仍须从真实起点步行到房间，雨雪时按每段出发时间计算。
+                shortcut = {'shop_street': 'shop', 'harbor': 'berths'}.get(dest)
+                if dest.endswith('_dorm'):
+                    option['has_dorm'] = self.world.port_manager.has_dorm(dest)
+                    shortcut = 'faction_office'
+                if shortcut in maps.maps[dest]:
+                    option['shortcut_times'] = {shortcut: maps.get_travel_time(
+                        loc['region'], loc['node'], dest, shortcut, umbrella=umbrella)}
             return options
         elif command == 'set_wake_up_time':
             # 预设起床时间档位

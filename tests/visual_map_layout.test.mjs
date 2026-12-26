@@ -30,20 +30,20 @@ function sharedEdge(a, b) {
     return [];
 }
 
-// 各区域节点总数与宿舍页数：白鹰/皇家/重樱有分区，其余单页。
+// 六区各增设一间办公室。仅用静态地图时仍按物理走廊浏览，有房主资料时再按舰种细分。
 const DORM_REGIONS = [
-    ['eagle_union_dorm', 59, 7],
-    ['royal_dorm', 46, 6],
-    ['sakura_dorm', 25, 4],
-    ['ironblood_dorm', 10, 1],
-    ['dragon_empiry_dorm', 5, 1],
-    ['northern_parliament_dorm', 4, 1],
+    ['eagle_union_dorm', 60, 7],
+    ['royal_dorm', 47, 6],
+    ['sakura_dorm', 26, 4],
+    ['ironblood_dorm', 11, 1],
+    ['dragon_empiry_dorm', 6, 1],
+    ['northern_parliament_dorm', 5, 1],
 ];
 
 for (const [region, count] of [
     ['canteen', 11], ...DORM_REGIONS.map(([r, n]) => [r, n]),
     // 新增三个单页区域也纳入墙体与真实连接校验。
-    ['office', 3], ['library', 3], ['shop_street', 9],
+    ['office', 3], ['library', 3], ['shop_street', 9], ['research_base', 3], ['military_academy', 3],
     ['entertainment_center', 5], ['public_bath', 4], ['medical_center', 2],
     // 海滨休闲区、港区公园、港区码头与运动区是露景地图，另行按露景规则校验。
 ]) {
@@ -189,7 +189,7 @@ for (const [region] of DORM_REGIONS) {
 for (const residents of [0, 1]) {
     test(`每个阵营 ${residents} 人入住时，空宿舍及分区走廊仍能容纳花盆和出口`, () => {
         const { sizes } = readMapStyles();
-        for (const [region, , pageCount] of DORM_REGIONS) {
+        for (const [region] of DORM_REGIONS) {
             const nodes = loadNodes(region);
             const homes = Object.keys(nodes).filter(id => id.endsWith('_room')).slice(0, residents);
             for (const id of Object.keys(nodes)) {
@@ -199,7 +199,12 @@ for (const residents of [0, 1]) {
                 node.link_order = node.link_order.filter(id => Object.hasOwn(nodes, id));
             }
             const layout = getMapLayout({ region, nodes, current_node: homes[0] || 'corridor' });
-            assert.equal(layout.pages.length, pageCount);
+            const activeZones = nodes.corridor.link_order.filter(id => id.endsWith('_corridor')
+                && nodes[id].link_order.some(key => homes.includes(key)));
+            assert.deepEqual(layout.pages.map(p => p.id), ['corridor', ...activeZones]);
+            for (const id of Object.keys(nodes).filter(key => key.endsWith('_corridor'))) {
+                assert.ok(layout.pages[0].panels[0].rooms.some(room => room.node === id));
+            }
             for (const page of layout.pages) {
                 const panel = page.panels[0];
                 const center = panel.rooms.find(room => room.node === page.id);
@@ -218,8 +223,69 @@ for (const residents of [0, 1]) {
     });
 }
 
-// 新增三个单页区域：节点数、主题、面板尺寸与出口坐标。
+test('按实际舰种查看六阵营小地图，房号、门洞和默认页与后端走廊一致', () => {
+    const folder = new URL('../data/characters/', import.meta.url);
+    const types = JSON.parse(readFileSync(new URL('../data/attr_defs.json', import.meta.url), 'utf8')).talent.ship_type.value;
+    const roster = readdirSync(folder).filter(file => file.endsWith('.json') && !file.startsWith('_'))
+        .map(file => JSON.parse(readFileSync(new URL(file, folder), 'utf8')));
+    let count = 0;
+    for (const [region] of DORM_REGIONS) {
+        const nodes = loadNodes(region);
+        for (const ship of roster.filter(s => s.location?.region === region)) {
+            nodes[ship.location.node].ship_type = types[ship.talent.ship_type];
+        }
+        const view = { region, nodes, current_node: 'faction_office', has_dorm: true };
+        const layout = getMapLayout(view);
+        assert.equal(layout.defaultPage, 'corridor');
+        const lobby = layout.pages[0].panels[0];
+        assert.ok(lobby.rooms.some(r => r.node === 'faction_office' && r.decor.some(d => d.kind === 'desk')));
+        assert.ok(!lobby.rooms.some(r => r.node.endsWith('_room')));
+        const bedrooms = [];
+        for (const page of layout.pages.slice(1)) {
+            const panel = page.panels[0];
+            assert.equal(panel.rooms[0].node, page.entryNode);
+            const walls = new Set(getWallTiles(panel.rooms).map(tile => key(tile.x, tile.y)));
+            const typesHere = new Set();
+            for (const room of panel.rooms.slice(1)) {
+                const id = room.node;
+                bedrooms.push(id);
+                assert.ok(nodes[id].ship_type);
+                typesHere.add(nodes[id].ship_type);
+                assert.ok(page.title.startsWith(nodes[id].ship_type + '宿舍'));
+                assert.ok(nodes[id].links[page.entryNode]);
+                assert.equal(sharedEdge(panel.rooms[0], room).filter(cell => !walls.has(cell)).length, 5);
+                assert.equal(getMapLayout({ ...view, current_node: id }).defaultPage, page.id);
+            }
+            assert.equal(typesHere.size, 1);
+        }
+        assert.deepEqual(bedrooms.sort(), Object.keys(nodes).filter(id => id.endsWith('_room')).sort());
+        count += bedrooms.length;
+    }
+    assert.equal(count, 114);
+});
+
+test('员工房只在本局地图中出现并与茗的超市共用一道门', () => {
+    const nodes = loadNodes('shop_street');
+    const panel = () => getMapLayout({ region: 'shop_street', nodes }).pages[0].panels[0];
+    assert.ok(!panel().rooms.some(room => room.node === 'akashi_quarters'));
+    nodes.akashi_quarters = { name: '明石的房间', links: { shop: 1 }, link_order: ['shop'] };
+    const map = panel();
+    const walls = new Set(getWallTiles(map.rooms).map(tile => key(tile.x, tile.y)));
+    const staff = map.rooms.find(r => r.node === 'akashi_quarters');
+    const shop = map.rooms.find(r => r.node === 'shop');
+    assert.equal(shop.label, '茗的超市');
+    assert.equal(sharedEdge(staff, shop).filter(cell => !walls.has(cell)).length, 5);
+    assert.ok(staff.decor.some(item => item.kind === 'bed'));
+    assert.ok(map.notes[0].y > map.rooms[0].y * MAP_GRID_SIZE);
+    for (const item of map.rooms.filter(r => r.node !== 'shop' && r.node !== staff.node)) {
+        assert.ok(!sharedEdge(staff, item).some(cell => !walls.has(cell)));
+    }
+});
+
+// 单页区域：节点数、主题、面板尺寸与出口坐标。
 const NEW_REGIONS = [
+    ['research_base', 3, '科研基地', 'research_base', { width: 720, height: 408 }, { x: 55, y: 204 }],
+    ['military_academy', 3, '军事学院', 'military_academy', { width: 672, height: 432 }, { x: 55, y: 120 }],
     ['office', 3, '指挥室', 'office', { width: 504, height: 444 }, { x: 55, y: 132 }],
     ['library', 3, '图书室', 'library', { width: 744, height: 456 }, { x: 55, y: 228 }],
     ['shop_street', 9, '商店街', 'shop_street', { width: 1008, height: 516 }, { x: 55, y: 252 }],
@@ -289,6 +355,8 @@ test('三区域装饰类型符合各自定位', () => {
 
 // 各区域入口与设施装饰：露景区域的入口是露天地点（没有门洞），装饰分散在露天地点与面板上。
 const THEME_REGIONS = [
+    ['research_base', 'lab', 'indoor', ['ship', 'shelf', 'locker', 'cargo']],
+    ['military_academy', 'classroom', 'indoor', ['desk', 'screen', 'speaker', 'shelf']],
     ['entertainment_center', 'lobby', 'indoor', ['console', 'screen', 'speaker']],
     ['public_bath', 'lobby', 'indoor', ['locker', 'pool']],
     ['medical_center', 'clinic', 'indoor', ['medical_cross', 'bed']],
@@ -419,6 +487,26 @@ function coveredBy(patches, room) {
 // 植被、波浪等环境景物允许交叠；凉亭、遮阳棚是棚顶，地毯、水面是底层，允许标记或桌椅压在上面。
 const SOFT_DECOR = new Set(['tree', 'pine', 'bush', 'wave', 'gull', 'lotus', 'reeds']);
 const ROOF_DECOR = new Set(['pavilion', 'canopy', 'rug', 'pool']);
+
+for (const region of ['research_base', 'military_academy']) {
+    test(region + ' 家具留在室内，不压住地名和出口', () => {
+        const { sizes } = readMapStyles();
+        const nodes = loadNodes(region);
+        const panel = getMapLayout({ region, nodes }).pages[0].panels[0];
+        const exit = panel.notes[0];
+        for (const room of panel.rooms) {
+            const x = room.x * MAP_GRID_SIZE, y = room.y * MAP_GRID_SIZE;
+            const area = box(x, y, room.w * MAP_GRID_SIZE, room.h * MAP_GRID_SIZE);
+            const reserved = [box(exit.x - 27, exit.y - 11, 54, 22), labelBox(room, nodes[room.node].name)];
+            for (const item of room.decor) {
+                const r = box(x + item.x, y + item.y, ...sizes.get(item.kind));
+                assert.ok(inside(r, area), item.kind + ' 越出 ' + room.node);
+                assert.ok(reserved.every(t => !hit(t, r)), item.kind + ' 遮挡 ' + room.node);
+                reserved.push(r);
+            }
+        }
+    });
+}
 
 for (const [region, title, size, exitNote, openIds] of LANDSCAPE_REGIONS) {
     test(`${region} 露景布局：墙体只在建筑上，露天相邻即连通，地面与景物完整`, () => {

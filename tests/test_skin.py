@@ -135,6 +135,8 @@ class TestAkashiShopCommand:
         """明石商店 can：仅明石工作中可执行"""
         from game_engine.commands.interact.akashi_shop import can
         akashi = npcs['akashi']
+        world.player.location = {'region': 'shop_street', 'node': 'shop'}
+        world.npc_manager.set_loc(akashi.id, **world.player.location)
         akashi.cflag['working'] = True
         assert can(world, akashi) is True
         akashi.cflag['working'] = False

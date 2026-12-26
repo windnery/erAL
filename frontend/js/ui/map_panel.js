@@ -1,5 +1,8 @@
 import { getMapView, doCmd } from '../api.js';
 import { getMapLayout, MAP_GRID_SIZE, getWallTiles } from './map_layouts.js';
+import { facilityActions } from './map_facilities.js';
+import { mapDirectory } from './map_directory.js';
+import { action, node } from './port_controls.js';
 
 /**
  * 移动指令的双模式入口（由 commands.js 的 move 指令触发）
@@ -133,6 +136,7 @@ function makeToken(token, meta, view, callbacks) {
     span.title = meta.label || '';
 
     span.className = 'map-token';
+    if (meta.node) span.dataset.node = meta.node;
     if (!callbacks) return span;
     if (meta.exit) {
         span.onclick = () => openLeaveSelector(callbacks, true);
@@ -186,6 +190,12 @@ function renderVisualMap(layout, view, callbacks, pageId) {
         if (callbacks.refresh) callbacks.refresh();
     };
     footer.appendChild(backBtn);
+    const facilities = facilityActions({ region: view.region, node: view.current_node }, callbacks.refresh, view.office_duty, () => {
+        if (visualMapState?.busy) return false;
+        closeMap();
+        document.getElementById('game_screen').style.display = 'block';
+    });
+    if (facilities) footer.appendChild(facilities);
     root.appendChild(footer);
 
     // 近处 NPC 头像条：保持用户当前房间（点击不做任何移动）
@@ -261,7 +271,7 @@ function switchVisualMapPage(state, pageId) {
     for (const panel of panels) {
         panelsEl.appendChild(renderPanel(panel, view, callbacks, nodeNumbers));
     }
-    state.onPageChange?.();
+    state.onPageChange?.(page);
 }
 
 /**
@@ -517,12 +527,24 @@ async function handleDestinationClick(btn, node, callbacks) {
     }
 }
 
-// 只等比缩放完成绘制的画板，不重算各格坐标。窄屏保留可读字号，超出部分可滚动。
-function fitPreview(state) {
+// 窄屏保留可读字号。切换目标或旋转屏幕时仅滚动画板，导航与底栏保持原位。
+function centerArrival(viewport) {
+    const selected = viewport?.querySelector('.is-arrival');
+    if (!selected || !viewport.clientWidth) return;
+    const bounds = viewport.getBoundingClientRect();
+    const marker = selected.getBoundingClientRect();
+    viewport.scrollLeft += marker.left - bounds.left + (marker.width - viewport.clientWidth) / 2;
+    viewport.scrollTop += marker.top - bounds.top + (marker.height - viewport.clientHeight) / 2;
+}
+
+// 只等比缩放完成绘制的画板，不重算各格坐标。
+function fitPreview(state, onPageChange) {
     const sheet = state.panelsEl;
     const viewport = document.createElement('div');
     const size = document.createElement('div');
     viewport.className = 'leave-viewport';
+    viewport.tabIndex = 0;
+    viewport.setAttribute('aria-label', '地图预览，可滑动查看其他地点');
     size.className = 'leave-map-size';
     state.content.appendChild(viewport);
     viewport.appendChild(size);
@@ -535,56 +557,61 @@ function fitPreview(state) {
         size.style.width = Math.floor(width * scale) + 'px';
         size.style.height = Math.floor(height * scale) + 'px';
         sheet.style.transform = 'scale(' + scale + ')';
+        centerArrival(viewport);
     }
-    state.onPageChange = () => {
+    state.onPageChange = page => {
         viewport.scrollTop = viewport.scrollLeft = 0;
         resize();
+        onPageChange(page);
     };
     resize();
+    if (typeof ResizeObserver !== 'undefined') {
+        const observer = new ResizeObserver(resize);
+        observer.observe(viewport);
+        return () => observer.disconnect();
+    }
     window.addEventListener('resize', resize);
     return () => window.removeEventListener('resize', resize);
 }
 
-// 两种地图出口与主界面共用同一个选择器。保留原地图的页签和滚动位置。
+// 两种地图出口与主界面共用同一个选择器。目录、楼层、抵达地点均只预览。
 export async function openLeaveSelector(callbacks, fromMap = false) {
     const el = document.getElementById('fullscreen_options');
     if (el.querySelector('.leave-browser') || visualMapState?.busy) return;
     const original = fromMap ? Array.from(el.childNodes) : [];
     const scrollTop = el.scrollTop;
-    const root = document.createElement('div');
-    root.className = 'leave-browser visual-map';
-    const list = document.createElement('div');
-    list.className = 'leave-regions';
+    const root = node('div', 'leave-browser visual-map');
+    const tabs = node('header', 'leave-tabs');
+    const list = node('nav', 'leave-regions');
     list.setAttribute('aria-label', '目的地区域');
-    const preview = document.createElement('div');
-    preview.className = 'leave-preview';
-    const footer = document.createElement('div');
-    footer.className = 'leave-actions';
-    const go = document.createElement('button');
-    const back = document.createElement('button');
-    go.className = back.className = 'visual-map-action';
-    go.type = back.type = 'button';
-    go.textContent = '前往';
-    back.textContent = '返回';
+    const panel = node('section', 'leave-panel');
+    const heading = node('div', 'leave-heading');
+    const preview = node('div', 'leave-preview', '正在读取地图…');
+    const footer = node('div', 'leave-actions');
+    const go = action('前往', travel, 'visual-map-action');
+    const back = action('返回', cancel, 'visual-map-action');
     go.disabled = true;
-    const trip = document.createElement('span');
+    const trip = node('span');
     trip.setAttribute('aria-live', 'polite');
-    const overview = document.createElement('button');
-    overview.type = 'button';
-    overview.className = 'visual-map-action';
-    overview.textContent = '港区总览';
+    const overview = action('地图总览', showOverview, 'visual-map-action');
+    overview.disabled = true;
     footer.append(go, back, trip, overview);
-    root.append(list, preview, footer);
+    panel.append(heading, preview);
+    root.append(tabs, list, panel, footer);
     el.replaceChildren(root);
     el.scrollTop = 0;
     document.getElementById('game_screen').style.display = 'none';
     el.style.display = 'block';
+    root.onkeydown = e => {
+        if (e.key === 'Escape' && e.target.tagName !== 'SELECT') cancel();
+    };
 
-    let selected = null;
+    let current, areas;
+    let destination = null;
     let releasePreview = null;
     let revision = 0;
     let busy = false;
-    back.onclick = () => {
+    function cancel() {
         if (busy) return;
         releasePreview?.();
         if (fromMap) {
@@ -594,126 +621,210 @@ export async function openLeaveSelector(callbacks, fromMap = false) {
             closeMap();
             callbacks.refresh();
         }
-    };
-    go.onclick = async () => {
-        if (busy || !selected || go.disabled) return;
+    }
+    async function travel() {
+        if (busy || !destination || go.disabled) return;
         busy = go.disabled = back.disabled = true;
+        root.inert = true;
         try {
-            const result = await callbacks.doCmd('leave', selected.key);
+            const result = await callbacks.doCmd('leave', destination);
             releasePreview?.();
             showMoveResult(result, callbacks);
         } catch {
             trip.textContent = '移动失败，请重试';
-            busy = go.disabled = back.disabled = false;
+            root.inert = busy = go.disabled = back.disabled = false;
         }
-    };
+    }
 
-    async function selectRegion(option, button) {
-        if (busy) return;
-        const request = ++revision;
-        selected = option;
-        for (const item of list.children) {
-            item.setAttribute('aria-pressed', String(item === button));
-        }
-        go.disabled = true;
-        trip.textContent = option.name;
+    function resetPreview() {
+        revision++;
         releasePreview?.();
-        releasePreview = null;
+        releasePreview = destination = null;
+        go.disabled = true;
+        heading.replaceChildren();
+        preview.scrollTop = preview.scrollLeft = 0;
+        preview.classList.toggle('is-shortcut', false);
+    }
+
+    // 抵达地点从当前分区的真实房间中选择，行程与门禁使用本次读取的地图数据。
+    function showTarget(view, place, page, firstNode) {
+        const allowed = page ? page.panels.flatMap(p => p.rooms.map(r => r.node)) : Object.keys(view.nodes);
+        const ids = place.node ? [place.node] : [...new Set(allowed)];
+        const initial = firstNode || page?.entryNode || view.entry_node;
+        const target = node('select');
+        target.setAttribute('aria-label', '抵达地点');
+        for (const id of ids) {
+            const info = view.nodes[id];
+            const option = node('option', '', info.name + (info.locked ? '（锁）' : ''));
+            option.value = id;
+            option.disabled = info.locked;
+            target.append(option);
+        }
+        target.value = ids.includes(initial) ? initial : ids[0];
+        target.disabled = ids.length < 2;
+        function choose() {
+            const id = target.value;
+            const info = view.nodes[id];
+            const here = view.region === current.region && id === current.current_node;
+            const regionOnly = id === view.entry_node && view.region !== current.region;
+            const name = regionOnly || place.node ? place.name : info.name;
+            const status = here ? '当前位置' : info.locked ? '已锁门' : info.time + '分钟';
+            trip.textContent = name + ' · ' + status;
+            go.disabled = here || Boolean(info.locked);
+            destination = regionOnly ? view.region : { region: view.region, node: id };
+            for (const btn of preview.querySelectorAll('.visual-map-destination,.map-token')) {
+                btn.classList.toggle('is-arrival', btn.dataset.node === id);
+            }
+            centerArrival(preview.querySelector('.leave-viewport'));
+        }
+        target.onchange = choose;
+        const picker = node('label', 'leave-target');
+        picker.append(node('span', '', '抵达'), target);
+        heading.replaceChildren(node('strong', '', place.path), picker);
+        choose();
+    }
+
+    function highlight(place) {
+        for (const area of areas) {
+            area.nav.hidden = area !== place.area;
+            area.tab.setAttribute('aria-pressed', String(!area.nav.hidden));
+            for (const group of area.groups) {
+                group.links.hidden = !!group.toggle && group !== place.group;
+                group.toggle?.setAttribute('aria-expanded', String(!group.links.hidden));
+                for (const other of group.places) {
+                    other.button.setAttribute('aria-pressed', String(other === place));
+                }
+            }
+        }
+        place.area.active = place.group.active = place;
+        place.button.scrollIntoView?.({ block: 'nearest' });
+    }
+
+    async function select(place, firstNode = place.node) {
+        if (busy) return;
+        resetPreview();
+        const request = revision;
+        highlight(place);
+        trip.textContent = place.name;
         preview.textContent = '正在读取地图…';
         try {
-            const view = await getMapView(option.key);
+            const view = place.key === current.region ? current : await getMapView(place.key);
             if (!root.isConnected || request !== revision) return;
+            if (view.region !== place.key || (firstNode && !view.nodes[firstNode])) {
+                preview.textContent = '该地点暂不可用，请重新打开地图。';
+                return;
+            }
             const layout = getMapLayout(view);
+            let page;
             if (layout?.pages.length) {
-                const state = createMapContent(layout, view, null);
+                const initial = firstNode || view.entry_node;
+                const entry = layout.pages.find(p => p.panels.some(panel => panel.rooms.some(r => r.node === initial)));
+                const state = createMapContent(layout, view, null, entry?.id);
+                preview.classList.toggle('is-shortcut', !!place.node);
                 preview.replaceChildren(state.content);
-                releasePreview = fitPreview(state);
+                page = layout.pages.find(p => p.id === state.activeId);
+                releasePreview = fitPreview(state, next => showTarget(view, place, next));
             } else if (view?.lines?.length) {
                 preview.replaceChildren(createArt(view, null));
             } else {
                 preview.textContent = '该区域暂无地图';
             }
-            preview.scrollTop = preview.scrollLeft = 0;
-            const minutes = view?.nodes?.[view.entry_node]?.time ?? option.time;
-            trip.textContent = option.name + ' · ' + minutes + '分钟';
-            go.disabled = false;
+            showTarget(view, place, page, firstNode);
         } catch {
             if (root.isConnected && request === revision) {
+                go.disabled = true;
                 preview.textContent = '读取失败，点击地名重试';
             }
         }
     }
 
-    try {
-        const options = await callbacks.getCmdOptions('leave');
-        if (!root.isConnected) return;
-        const buttons = new Map();
-        for (const option of options) {
-            if (option.key === 'return') continue;
-            const button = document.createElement('button');
-            button.type = 'button';
-            button.className = 'leave-region';
-            button.textContent = '[' + option.name + ']';
-            button.dataset.region = option.key;
-            button.onclick = () => selectRegion(option, button);
-            list.appendChild(button);
-            buttons.set(option.key, button);
+    function showOverview() {
+        if (busy) return;
+        resetPreview();
+        trip.textContent = '先选地点，再确认前往';
+        heading.append(node('strong', '', '地图总览'));
+        const map = node('section', 'port-overview');
+        for (const area of areas) {
+            const block = node('div');
+            block.append(node('h3', '', area.name));
+            for (const group of area.groups) {
+                const zone = node('div', 'port-zone');
+                if (group.title) zone.append(node('span', 'port-zone-name', group.title));
+                for (const place of group.places) {
+                    place.button.setAttribute('aria-pressed', 'false');
+                    const label = place.name + (place.here ? ' · 当前位置' : place.time != null ? ' · ' + place.time + '分' : '');
+                    const button = action(label, () => select(place), place.node ? 'port-shortcut' : 'port-place');
+                    button.dataset.region = place.key;
+                    button.disabled = place.here;
+                    zone.append(button);
+                }
+                block.append(zone);
+            }
+            map.append(block);
         }
-        overview.onclick = () => {
-            if (busy) return;
-            ++revision;
-            releasePreview?.();
-            releasePreview = selected = null;
-            go.disabled = true;
-            for (const item of list.children) item.setAttribute('aria-pressed', 'false');
-            trip.textContent = '选择区域预览，确认后出发';
-            preview.replaceChildren(portOverview(options, buttons));
-            preview.scrollTop = preview.scrollLeft = 0;
-        };
-        if (list.firstElementChild) list.firstElementChild.click();
-        else preview.textContent = '暂无可前往的区域';
+        preview.replaceChildren(map);
+    }
+
+    function createDirectory() {
+        let origin;
+        for (const area of areas) {
+            area.tab = action(area.name, () => select(area.active || area.groups[0].places[0]), 'leave-tab');
+            area.tab.dataset.area = area.id;
+            tabs.append(area.tab);
+            area.nav = node('div', 'leave-area');
+            list.append(area.nav);
+            let firstFaction = true;
+            for (const group of area.groups) {
+                if (group.faction && firstFaction) {
+                    area.nav.append(node('div', 'leave-caption', '阵营区域'));
+                    firstFaction = false;
+                }
+                if (group.title) {
+                    group.toggle = action(group.title, () => {
+                        if (busy) return;
+                        if (group.links.hidden) return select(group.active || group.places[0]);
+                        group.links.hidden = true;
+                        group.toggle.setAttribute('aria-expanded', 'false');
+                    }, 'leave-group');
+                    area.nav.append(group.toggle);
+                }
+                group.links = node('div', 'leave-links');
+                for (const item of group.places) {
+                    item.area = area;
+                    item.group = group;
+                    item.path = [group.title || area.name, item.name].join(' / ');
+                    const button = action(item.name, () => select(item), item.node ? 'leave-shortcut' : 'leave-region');
+                    item.button = button;
+                    button.dataset.region = item.key;
+                    if (item.node) button.dataset.node = item.node;
+                    if (item.key === current.region && (item.node === current.current_node || (!item.node && !origin))) origin = item;
+                    group.links.append(button);
+                }
+                area.nav.append(group.links);
+            }
+        }
+        origin.here = true;
+        origin.button.setAttribute('aria-current', 'location');
+        const locate = () => select(origin, current.current_node);
+        const location = [origin.area.name, origin.group.title, origin.name, current.current_location_name]
+            .filter((s, i, parts) => s && s !== parts[i - 1]).join(' / ');
+        const anchor = action('当前位置　' + location, locate, 'leave-locate');
+        anchor.title = '定位到当前房间';
+        tabs.append(anchor);
+        overview.disabled = false;
+        return locate();
+    }
+
+    try {
+        const [options, here] = await Promise.all([callbacks.getCmdOptions('leave'), getMapView()]);
+        if (!root.isConnected) return;
+        current = here;
+        areas = mapDirectory(options, current);
+        await createDirectory();
+        if (root.isConnected) tabs.querySelector('.leave-tab')?.focus?.({ preventScroll: true });
     } catch {
         preview.textContent = '读取区域失败，请返回后重试';
     }
-}
-
-// 总览按用途展示相对方位。分钟数来自真实路线，只有选中地名后点击「前往」才能移动。
-function portOverview(options, buttons) {
-    const map = document.createElement('section');
-    map.className = 'port-overview';
-    const places = new Map(options.filter(o => o.key !== 'return').map(o => [o.key, o]));
-    const origin = options[0]?.origin;
-    if (origin) places.set(origin, { name: options[0].origin_name });
-    const zones = [
-        ['北区 · 宿舍', ['eagle_union_dorm', 'royal_dorm', 'ironblood_dorm',
-            'sakura_dorm', 'dragon_empiry_dorm', 'northern_parliament_dorm']],
-        ['西区 · 日常', ['home', 'office', 'canteen', 'library']],
-        ['东区 · 生活', ['shop_street', 'entertainment_center', 'public_bath', 'medical_center']],
-        ['南区 · 沿岸', ['sports_area', 'park', 'seaside', 'harbor']],
-    ];
-    const assigned = new Set(zones.flatMap(([, keys]) => keys));
-    zones.push(['其他区域', [...places.keys()].filter(key => !assigned.has(key))]);
-    for (const [title, keys] of zones) {
-        if (!keys.some(key => places.has(key))) continue;
-        const zone = document.createElement('div');
-        const label = document.createElement('h3');
-        label.textContent = title;
-        zone.appendChild(label);
-        for (const key of keys) {
-            const option = places.get(key);
-            if (!option) continue;
-            const place = document.createElement('button');
-            place.type = 'button';
-            place.dataset.region = key;
-            place.className = 'port-place';
-            place.disabled = key === origin;
-            place.textContent = option.name + (place.disabled ? ' · 当前位置' : ' · ' + option.time + '分');
-            place.onclick = () => buttons.get(key)?.click();
-            zone.appendChild(place);
-        }
-        map.appendChild(zone);
-    }
-    return map;
 }
 
 /**

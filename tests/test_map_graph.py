@@ -5,7 +5,9 @@ from pathlib import Path
 import pytest
 
 from data.data_loader import load_maps
+from data.time.time_data import LEAVE_TIME_DATA
 from game_engine.managers.MapManager import MapManager, _INF
+from game_engine.setting import SettingManager
 
 MAPS_DIR = Path(__file__).parent.parent / 'data' / 'maps'
 
@@ -182,6 +184,90 @@ def test_find_path_unknown_node_raises():
     mm = MapManager()
     with pytest.raises(KeyError):
         mm.find_path('home', 'living_room', 'home', 'nonexistent')
+
+
+def test_headquarters_and_faction_facilities_are_reachable(world):
+    """总部新设施与六区办公室通过原有交通网络到达。"""
+    mm = world.map_manager
+    for region, entry in [('research_base', 'lab'), ('military_academy', 'classroom')]:
+        assert mm.regions[region]['entry_node'] == entry
+        assert set(LEAVE_TIME_DATA[region]) == set(mm.regions) - {region}
+        assert all(LEAVE_TIME_DATA[other][region] == minutes for other, minutes in LEAVE_TIME_DATA[region].items())
+        assert mm.get_travel_time('office', 'desk', region, entry) == 1
+        for node in mm.maps[region]:
+            steps = mm.find_path('home', 'kitchen', region, node)
+            assert steps[-1]['node'] == node
+            assert sum(s['time'] for s in steps) == world.get_map_view(region)['nodes'][node]['time'] + 1
+    for option in world.command_manager.get_cmd_options('leave'):
+        for node, minutes in option.get('shortcut_times', {}).items():
+            assert world.get_map_view(option['key'])['nodes'][node]['time'] == minutes
+        if option['key'].endswith('_dorm'):
+            assert option['has_dorm']
+            assert 'faction_office' in option['shortcut_times']
+            region = option['key']
+            assert world.get_map_view(region)['has_dorm']
+            assert mm.maps[region]['faction_office']['links'] == {'corridor': 1}
+            assert mm.find_path(region, 'corridor', region, 'faction_office') == [
+                {'region': region, 'node': 'faction_office', 'time': 1},
+            ]
+
+
+def test_precise_destination_walks_real_route_and_rechecks_access(world, tmp_path):
+    world.save_manager.sav_dir = tmp_path
+    assert SettingManager(world).apply_initial_settings('测试', 2100, 2200, {
+        'mode': 'new', 'faction': '铁血', 'ship_ids': ['Z23'],
+    })['success']
+    player, cmd, clock = world.player, world.command_manager, world.time_manager
+    # 跨区到门店及同区移动均使用实际通行时间。只读预览不移动、不扣时。
+    for region, node in [('shop_street', 'shop'), ('shop_street', 'street'),
+                         ('research_base', 'weapon_lab'), ('military_academy', 'training_hall'),
+                         ('ironblood_dorm', 'faction_office')]:
+        now = clock.get_total_minutes()
+        expected = world.get_map_view(region)['nodes'][node]['time']
+        assert now == clock.get_total_minutes() and expected > 0
+        target = {'region': region, 'node': node}
+        cmd.do_cmd('leave', target)
+        if world.movement_manager.session:
+            world.event_manager.choose_option('continue_to_end')
+        assert player.location == target
+        assert clock.get_total_minutes() - now == expected
+    now = clock.get_total_minutes()
+    for invalid in [dict(region='eagle_union_dorm', node='faction_office'),
+                    dict(region='shop_street', node='missing'), dict(region=[], node='shop'), {}]:
+        assert not cmd.do_cmd('leave', invalid)
+    employee = world.npc_manager.get_npc_by_id('akashi')
+    world.npc_manager.set_loc('akashi', 'shop_street', 'akashi_quarters')
+    employee.cflag['sleeping'] = True
+    assert world.get_map_view('shop_street')['nodes']['akashi_quarters']['locked']
+    target = {'region': 'shop_street', 'node': 'akashi_quarters'}
+    assert '锁' in cmd.do_cmd('leave', target)[0]
+    assert clock.get_total_minutes() == now
+    assert player.location == {'region': 'ironblood_dorm', 'node': 'faction_office'}
+
+
+def test_dorm_types_and_open_offices_follow_the_current_save(world, tmp_path):
+    world.save_manager.sav_dir = tmp_path
+    assert SettingManager(world).apply_initial_settings('测试', 2100, 2200, {
+        'mode': 'new', 'faction': '皇家', 'ship_ids': ['javelin'],
+    })['success']
+    port = world.port_manager
+    assert port.recruit('research_001')
+    world.player.set_money(3500)
+    assert port.build('重樱', 'port')['success']
+    view = world.get_map_view('sakura_dorm')
+    assert not view['has_dorm']
+    assert set(view['nodes']) == {'corridor', 'faction_office'}
+    assert not next(o for o in world.command_manager.get_cmd_options('leave') if o['key'] == 'sakura_dorm')['has_dorm']
+    world.save_manager.save_game(1)
+    assert port.build('重樱', 'dorm')['success']
+    assert world.get_map_view('sakura_dorm')['has_dorm']
+    assert world.save_manager.load_game(1) is None
+    assert not world.get_map_view('sakura_dorm')['has_dorm']
+    rooms = world.get_map_view('royal_dorm')['nodes']
+    assert rooms['javelin_room']['ship_type'] == '驱逐'
+    assert rooms['research_001_room']['ship_type'] == '轻巡'
+    assert 'ship_type' not in rooms['faction_office']
+    assert 'hood_room' not in rooms
 
 
 def test_map_view_with_art():

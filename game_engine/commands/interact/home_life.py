@@ -186,7 +186,7 @@ def home_options(world, command, target_id=None):
             owned = manager.items.get(item, 0)
             row.name += f'　{manager.get_item_name_by_id(item)} {owned}/{qty}'
             if owned < qty and not row.reason:
-                row.reason = '材料不足，可在不知火商店采购'
+                row.reason = '材料不足，可在茗的超市采购'
         value = {'action': row.key, 'target_id': target_id, 'room': room, 'start': now,
                  'minutes': row.minutes, 'materials': row.materials, 'joining': joining}
         result.append({'key': row.key, 'name': row.name + (f'（{row.reason}）' if row.reason else ''),

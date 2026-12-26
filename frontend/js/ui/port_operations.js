@@ -19,7 +19,7 @@ function showDuration(minutes) {
     return (hours ? hours + ' 小时 ' : '') + (minutes % 60 ? minutes % 60 + ' 分钟' : '');
 }
 
-export async function openPort(view, refresh, openResearch) {
+export async function openPort(view, refresh, openResearch, initialRegion = null) {
     if (document.getElementById('port_operations')) return;
     const dialog = node('dialog', 'port-panel');
     dialog.id = 'port_operations';
@@ -107,6 +107,7 @@ export async function openPort(view, refresh, openResearch) {
 
     function showDistrict() {
         const current = state.factions.find(f => f.id === factionId)
+            || state.factions.find(f => f.region === initialRegion)
             || state.factions.find(f => built(f, 'dorm')) || state.factions[0];
         factionId = current.id;
         const picks = node('div', 'port-districts');

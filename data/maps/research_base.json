@@ -1,0 +1,24 @@
+{
+  "lab": {
+    "name": "科研大厅",
+    "links": {
+      "ship_lab": 1,
+      "weapon_lab": 1
+    },
+    "tags": ["can_sit"]
+  },
+  "ship_lab": {
+    "name": "舰船研究室",
+    "links": {
+      "lab": 1
+    },
+    "tags": ["can_sit"]
+  },
+  "weapon_lab": {
+    "name": "武器研发室",
+    "links": {
+      "lab": 1
+    },
+    "tags": []
+  }
+}

@@ -1,4 +1,4 @@
-// 道具商店（不知火商店）
+// 茗的超市道具柜台、礼品店和花店共用同一套购物车。
 // 数据源：item_manager.get_shop_items() / item_manager.buy_items()
 // 交互：
 //   - 点击道具 -> 选中（字体变黄），下方描述块显示持有数与 desc
@@ -101,7 +101,15 @@ function renderItemList(el) {
     const list = document.createElement('div');
     list.className = 'daily-shop-list';
 
+    let stocked = false;
     for (const item of shopItems) {
+        if (item.faction && !stocked) {
+            const divider = document.createElement('div');
+            divider.className = 'daily-shop-factions';
+            divider.textContent = '茗的超市 · 阵营专柜　建成各阵营港区和宿舍后，新增对应组合包。';
+            list.appendChild(divider);
+            stocked = true;
+        }
         const count = buyCounts[item.item_id] || 0;
         const span = document.createElement('span');
         // 选中 或 购买数量>0 -> 黄色

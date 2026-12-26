@@ -9,6 +9,16 @@
     "micro_map": "office.json",
     "entry_node": "desk"
   },
+  "research_base": {
+    "name": "科研基地",
+    "micro_map": "research_base.json",
+    "entry_node": "lab"
+  },
+  "military_academy": {
+    "name": "军事学院",
+    "micro_map": "military_academy.json",
+    "entry_node": "classroom"
+  },
   "canteen": {
     "name": "食堂",
     "micro_map": "canteen.json",

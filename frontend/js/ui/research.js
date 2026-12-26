@@ -39,7 +39,7 @@ function weaponTree({recipes, items}) {
     return [...rows.values()];
 }
 
-export async function openResearch(refresh, faction = null, gearKey = null) {
+export async function openResearch(refresh, faction = null, gearKey = null, initialPage = 'ships') {
     if (document.getElementById('research_area')) return;
     const dialog = node('dialog', 'lab');
     dialog.id = 'research_area';
@@ -68,7 +68,7 @@ export async function openResearch(refresh, faction = null, gearKey = null) {
     };
     document.body.append(dialog);
     dialog.showModal();
-    let state, page = faction ? 'shop' : 'ships', busy = false, selected = null;
+    let state, page = faction ? 'shop' : initialPage, busy = false, selected = null;
     let shoppingCount = 1, returnTo = null;
 
     function say(text, error = false) {

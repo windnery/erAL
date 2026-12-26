@@ -5,13 +5,17 @@ from copy import deepcopy
 from random import choice, choices
 
 from config.attr_defs import ATTR_DEFS
+from config.map_config import MAP_DB
 from game_engine.models.shipgirl import ShipGirl
+from game_engine.office_duty import arrange_offices
 
 
 DORMS = {
     '白鹰': 'eagle_union_dorm', '皇家': 'royal_dorm', '重樱': 'sakura_dorm',
     '铁血': 'ironblood_dorm', '东煌': 'dragon_empiry_dorm', '北方联合': 'northern_parliament_dorm',
 }
+SHOPKEEPER = 'akashi'
+STAFF_HOME = {'region': 'shop_street', 'node': 'akashi_quarters'}
 BUILDINGS = {
     # 建筑名称、资金、钻石、前置建筑和地图节点。
     'port': ('港区', 2000, 0, None, None),
@@ -74,6 +78,8 @@ class PortManager:
     def __init__(self, world):
         self.world = world
         self.mode = 'legacy'
+        self.staff_quarters = False
+        self.office_roster = {}
         self.cubes = 0
         self.tickets = 0
         self.supply_day = 1
@@ -95,6 +101,20 @@ class PortManager:
     def is_open(self, faction):
         return {'port', 'dorm'} <= self.buildings.get(faction, set())
 
+    def has_dorm(self, region):
+        """按区域编号查询宿舍是否已建成，单独建港时只开放阵营办公室。"""
+        return any(dorm == region and self.is_open(faction) for faction, dorm in DORMS.items())
+
+    def refresh_offices(self):
+        self.office_roster = arrange_offices(self, DORMS)
+
+    def office_duty(self):
+        """查玩家实际所在办公室的公示班表，秘书舰、约会和休息仍按工作例外处理。"""
+        location = self.world.player.location
+        if location['node'] == 'faction_office' and location['region'] in self.office_roster:
+            return self.office_roster[location['region']].copy()
+        return None
+
     def _districts(self, *, include_research=False):
         from game_engine.research_ships import research_projects
         # 登记只列普通舰，游戏内则连同该阵营可研发的舰娘一起计算入港进度。
@@ -115,7 +135,7 @@ class PortManager:
 
     def get_setup(self):
         return {'ships': self.starting_ships(), 'factions': self._districts(),
-                'ssr_limit': self.world.codex_manager.ssr_limit}
+                'ssr_limit': self.world.codex_manager.ssr_limit, 'guaranteed_id': SHOPKEEPER}
 
     def start_game(self, setup):
         """校验全部开局选项后再清空旧局。重复开局时只保留本机图鉴及存档目录。"""
@@ -126,6 +146,8 @@ class PortManager:
         if (not isinstance(ids, list) or any(not isinstance(uid, str) or uid not in self.catalog for uid in ids)
                 or len(set(ids)) != len(ids)):
             return _result(False, '选中的舰娘重复或不可用。')
+        # 兼容旧登记界面显式选择明石的情况。赠送的店主不占人数和 SSR 名额。
+        ids = [uid for uid in ids if uid != SHOPKEEPER]
         if mode == 'new':
             if not isinstance(faction, str) or faction not in DORMS:
                 return _result(False, '请选择一个起始阵营。')
@@ -138,7 +160,7 @@ class PortManager:
         if sum(self.catalog[uid]['rarity'] == 'SSR' for uid in ids) > codex.ssr_limit:
             return _result(False, '超出图鉴已解锁的 SSR 自选名额。')
         directory = world.save_manager.sav_dir
-        world.__init__(None if mode == 'legacy' else ids)
+        world.__init__(None if mode == 'legacy' else [*ids, SHOPKEEPER])
         world.save_manager.sav_dir = directory
         world.codex_manager = codex
         port = world.port_manager
@@ -152,8 +174,22 @@ class PortManager:
                 {'port', 'dorm', 'kitchen', 'hall'} if f == faction else set()
                 for f in DORMS
             }
+            port.staff_quarters = not port.is_open('重樱')
+            port._assign_staff_home()
             port._refresh_map()
         return _result(True, '开局已确认。')
+
+    def _assign_staff_home(self):
+        """仅在本局替换员工住所。日后扩建重樱不搬家，保证在途路线和门禁持续有效。"""
+        if not self.staff_quarters:
+            return
+        nm = self.world.npc_manager
+        template = nm.shipgirls_db[SHOPKEEPER]
+        home = template['location']
+        del nm.home_owners[home['region'], home['node']]
+        nm.home_owners[STAFF_HOME['region'], STAFF_HOME['node']] = SHOPKEEPER
+        nm.shipgirls_db[SHOPKEEPER] = {**template, 'location': STAFF_HOME.copy()}
+        nm.shipgirls[SHOPKEEPER].location = STAFF_HOME.copy()
 
     def _refresh_map(self):
         """道路仅连接开放的区域，未入港舰娘的住所及未建功能房不参与寻路。"""
@@ -163,17 +199,29 @@ class PortManager:
         for (region, node), uid in nm.home_owners.items():
             if uid not in nm.shipgirls:
                 missing[region].add(node)
+        if self.staff_quarters:
+            original = type(nm).shipgirls_db[SHOPKEEPER]['location']
+            missing[original['region']].add(original['node'])
         blocked = {}
+        ports_only = {}
         for faction, region in DORMS.items():
             built = self.buildings[faction]
             blocked[region] = None if 'port' not in built else {
                 spec[4] for key, spec in BUILDINGS.items() if key not in built and spec[4]
             }
-        self.world.map_manager.apply_port(blocked, missing, rebuild=False)
+            if 'port' in built and 'dorm' not in built:
+                blocked[region].update(node for node in MAP_DB[region] if node.endswith('_corridor'))
+                ports_only[region] = faction
+        mm = self.world.map_manager
+        mm.apply_port(blocked, missing, rebuild=False, staff_quarters=self.staff_quarters)
+        for region, faction in ports_only.items():
+            mm.regions[region]['name'] = faction + '港区'
+            mm.maps[region]['corridor']['name'] = faction + '港区大厅'
         for uid in nm.shipgirls:
             if uid not in self.catalog:
                 install_research_room(self.world, uid, rebuild=False)
-        self.world.map_manager._build_all_pairs_shortest_path()
+        mm._build_all_pairs_shortest_path()
+        self.refresh_offices()
 
     def _district_state(self, district):
         f = district['id']
@@ -313,7 +361,8 @@ class PortManager:
 
     def save(self):
         return {
-            'mode': self.mode, 'cubes': self.cubes, 'tickets': self.tickets, 'supply_day': self.supply_day,
+            'mode': self.mode, 'staff_quarters': self.staff_quarters,
+            'cubes': self.cubes, 'tickets': self.tickets, 'supply_day': self.supply_day,
             'next_order': self.next_order, 'orders': deepcopy(self.orders),
             'buildings': {f: sorted(built) for f, built in self.buildings.items()},
         }
@@ -327,7 +376,10 @@ class PortManager:
             raise ValueError('无法识别开局模式')
         if not isinstance(roster, dict) or not all(isinstance(uid, str) for uid in roster):
             raise ValueError('无法识别入港名单')
-        fields = {'mode': data['mode']}
+        staff = data.get('staff_quarters', False)
+        if type(staff) is not bool or (staff and (data['mode'] != 'new' or SHOPKEEPER not in roster)):
+            raise ValueError('超市员工住所记录无效')
+        fields = {'mode': data['mode'], 'staff_quarters': staff}
         for key in ('cubes', 'tickets', 'supply_day', 'next_order'):
             value = data[key]
             if type(value) is not int or value < (1 if key == 'next_order' else 0):
@@ -347,7 +399,7 @@ class PortManager:
         research = {ship['id']: ship for ship in research_projects()}
         for uid in ids:
             ship = self.catalog.get(uid) or research.get(uid)
-            if not ship or ship['faction'] not in opened:
+            if not ship or (ship['faction'] not in opened and not (staff and uid == SHOPKEEPER)):
                 raise ValueError('入港名单不明或已有舰娘的宿舍缺失')
 
         used, codes = set(ids), set()
@@ -374,6 +426,9 @@ class PortManager:
         for key, value in fields.items():
             setattr(self, key, value)
         nm.reset_roster(ids)
+        self._assign_staff_home()
         if (self.mode != 'legacy' or previous_mode != 'legacy' or had_research
                 or any(uid not in self.catalog for uid in ids)):
             self._refresh_map()
+        else:
+            self.refresh_offices()

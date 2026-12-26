@@ -44,10 +44,17 @@ class MapManager:
         # 全局最短路表（Floyd）
         self._build_all_pairs_shortest_path()
 
-    def apply_port(self, dorms, rooms, *, rebuild=True):
+    def apply_port(self, dorms, rooms, *, rebuild=True, staff_quarters=False):
         """在本局地图上关闭未建区域和空房间，重新连通所有公共道路。"""
         self.maps = deepcopy(MAP_DB)
         self.regions = load_regions()
+        # 非重樱开局的超市员工房只属于本局，沿用普通房间的锁门与逐段步行。
+        if staff_quarters:
+            shops = self.maps['shop_street']
+            shops['akashi_quarters'] = {
+                'name': '明石的房间', 'links': {'shop': 1}, 'tags': ['can_sit'],
+            }
+            shops['shop']['links']['akashi_quarters'] = 1
         for region, unavailable in dorms.items():
             if unavailable is None:
                 self.regions.pop(region)

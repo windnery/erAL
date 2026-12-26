@@ -10,15 +10,14 @@ if TYPE_CHECKING:
 
 
 def can(world: World, npc: ShipGirl):
-    """执行判定：明石正在工作"""
-    if npc.id == 'akashi' and npc.is_working():
-        return True
-    return False
+    """只在超市柜台交易，办公室代班不营业。"""
+    return (npc.id == 'akashi' and npc.is_working()
+            and npc.location == world.player.location == {'region': 'shop_street', 'node': 'shop'})
 
 
-@register_cmd('akashi_shop', '明石商店', '日常', can=can, frontend=True)
+@register_cmd('akashi_shop', '选购皮肤', '日常', can=can, frontend=True)
 def akashi_shop(world: World, option: str):
-    """明石商店（纯前端指令，后端不执行逻辑）
+    """茗的超市皮肤柜台（纯前端指令，后端不执行逻辑）
 
     点击指令后前端直接打开皮肤商店界面（skin_shop.js），
     商品展示/购买走后端 SkinManager 接口（get_shop_skins / buy_skin）。

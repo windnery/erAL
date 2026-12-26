@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { openLeaveSelector, openMap } from '../frontend/js/ui/map_panel.js';
+import { mapDirectory } from '../frontend/js/ui/map_directory.js';
+import { facilityActions } from '../frontend/js/ui/map_facilities.js';
 
 const load = path => JSON.parse(readFileSync(new URL('../data/maps/' + path, import.meta.url), 'utf8'));
 const regions = load('_regions.json');
@@ -80,7 +82,9 @@ function setup(t, origin) {
     };
     const api = { call: async (manager, fn, key) => {
         assert.equal(fn, 'get_map_view');
-        return view(key || origin);
+        const result = view(key || origin);
+        if (result.region === origin) result.current_node = result.entry_node;
+        return result;
     } };
     globalThis.window = Object.assign(new EventTarget(), { pywebview: { api } });
     globalThis.document = {
@@ -112,16 +116,16 @@ test('跨区预览全部目的地，切页只读，取消不移动', async t => 
     const { el, callbacks, game, calls } = setup(t, 'office');
     await openLeaveSelector(callbacks);
     const regionsList = el.querySelectorAll('.leave-region');
-    assert.equal(regionsList.length, 17);
+    assert.deepEqual(regionsList.map(b => b.dataset.region).sort(), Object.keys(regions).sort());
     const [go, back, trip] = el.querySelector('.leave-actions').children;
     assert.deepEqual([go.textContent, back.textContent], ['前往', '返回']);
     for (const button of regionsList) {
         await button.click();
         const region = button.dataset.region;
-        assert.equal(button.textContent, '[' + regions[region].name + ']');
+        assert.equal(button.textContent, region.endsWith('_dorm') ? '宿舍与公共区' : regions[region].name);
         assert.deepEqual(regionsList.filter(b => b['aria-pressed'] === 'true'), [button]);
-        assert.equal(trip.textContent, regions[region].name + ' · 12分钟');
-        assert.equal(go.disabled, false);
+        assert.equal(trip.textContent, region === 'office' ? '办公桌 · 当前位置' : button.textContent + ' · 12分钟');
+        assert.equal(go.disabled, region === 'office');
         const preview = el.querySelector('.leave-preview');
         assert.ok(preview.querySelector(region === 'home' ? '.map-art' : '.visual-map-board'));
         for (const page of preview.querySelectorAll('.visual-map-page-tab')) {
@@ -135,6 +139,120 @@ test('跨区预览全部目的地，切页只读，取消不移动', async t => 
     back.click();
     assert.equal(game.style.display, 'block');
     assert.deepEqual(calls, []);
+});
+
+test('两个顶层地点只显示开放的阵营，移入当前阵营不改变次序，直达耗时保留真实末段', () => {
+    const options = [
+        { key: 'shop_street', name: '商店街', time: 10, shortcut_times: { shop: 13 } },
+        { key: 'ironblood_dorm', name: '铁血港区', has_dorm: false, shortcut_times: { faction_office: 7 } },
+        { key: 'park', name: '港区公园' }, { key: 'public_bath', name: '公共浴场' },
+        { key: 'return' },
+    ];
+    const here = { ...view('eagle_union_dorm'), region_name: '白鹰宿舍区', has_dorm: true };
+    const [port, city] = mapDirectory(options, here);
+    assert.deepEqual([port.name, city.name], ['港区', '人类都市']);
+    assert.deepEqual(port.groups.filter(g => g.faction).map(g => g.title), ['白鹰', '铁血']);
+    assert.deepEqual(city.groups[0].places.map(p => p.key), ['shop_street', 'park', 'public_bath']);
+    const entries = port.groups.flatMap(g => g.places);
+    assert.deepEqual(entries.filter(p => p.node).map(p => [p.name, p.time]),
+        [['茗的超市', 13], ['阵营办公室', 12], ['阵营办公室', 7]]);
+    assert.equal(entries.find(p => p.key === 'ironblood_dorm').name, '区域大厅');
+});
+
+test('跨区快捷入口直接到房间，切换大地点与定位不执行移动', async t => {
+    const { el, callbacks, calls } = setup(t, 'home');
+    await openLeaveSelector(callbacks);
+    const [port, city] = el.querySelectorAll('.leave-tab');
+    const go = el.querySelector('.leave-actions').children[0];
+    assert.equal(port['aria-pressed'], 'true');
+    await city.click();
+    assert.equal(city['aria-pressed'], 'true');
+    await el.querySelector('.leave-locate').click();
+    assert.equal(go.disabled, true);
+    assert.equal(port['aria-pressed'], 'true');
+    await el.querySelectorAll('.leave-shortcut').find(b => b.dataset.node === 'shop').click();
+    assert.deepEqual(calls, []);
+    await go.click();
+    assert.deepEqual(calls, [['leave', {region: 'shop_street', node: 'shop'}]]);
+});
+
+test('玩家仍在本区时可以选择其他房间，锁门时不能出发', async t => {
+    const { el, callbacks, calls, api } = setup(t, 'home');
+    const home = { ...view('home'), current_node: 'living_room' };
+    home.nodes.bedroom.locked = true;
+    api.call = async () => home;
+    await openLeaveSelector(callbacks);
+    const picker = el.querySelector('.leave-target').children[1];
+    const go = el.querySelector('.leave-actions').children[0];
+    assert.ok(go.disabled);
+    assert.ok(picker.children.find(o => o.value === 'bedroom').disabled);
+    picker.value = 'bedroom';
+    picker.onchange();
+    assert.ok(go.disabled);
+    picker.value = 'kitchen';
+    picker.onchange();
+    assert.deepEqual(calls, []);
+    await go.click();
+    assert.deepEqual(calls, [['leave', {region: 'home', node: 'kitchen'}]]);
+});
+
+test('阵营办公室显示实际排班，无值班者时保留扩建操作，未装演习模块时无空入口', t => {
+    setup(t, 'office');
+    const duty = { name: '企业', hours: '09:00–12:00 / 14:00–17:00', acting: false };
+    const room = { region: 'eagle_union_dorm', node: 'faction_office' };
+    assert.match(facilityActions(room, null, duty).textContent, /安排扩建.*旗舰 · 企业.*排班 09:00/);
+    assert.match(facilityActions(room, null, { ...duty, acting: true, name: '拉菲' }).textContent, /代班 · 拉菲/);
+    assert.match(facilityActions(room).textContent, /安排扩建.*暂无值班安排/);
+    assert.equal(facilityActions({ ...room, node: 'corridor' }, null, duty), null);
+    document.getElementById = () => null;
+    assert.equal(facilityActions({ region: 'harbor', node: 'berths' }), null);
+    assert.equal(facilityActions({ region: 'military_academy', node: 'classroom' }).textContent, '战斗训练');
+});
+
+test('委托试算只读取本局战斗等级，筛选不丢选人，门槛与结果即时联动', async t => {
+    const { api } = setup(t, 'office');
+    const reads = [];
+    api.call = async (...args) => {
+        reads.push(args);
+        return { members: [
+            {id: 'Z23', name: 'Z23', faction: '铁血', ship_type: '驱逐', level: 9},
+            {id: 'akashi', name: '明石', faction: '重樱', ship_type: '维修', level: 1},
+        ] };
+    };
+    document.body = new Element();
+    document.getElementById = () => null;
+    document.createElement = () => {
+        const el = new Element();
+        el.value = '';
+        el.showModal = () => { el.open = true; };
+        return Object.defineProperty(el, 'valueAsNumber', { get() { return Number(el.value); } });
+    };
+    const actions = facilityActions({ region: 'office', node: 'desk' });
+    await actions.children[0].click();
+    const dialog = document.body.children[0];
+    const [condition, output] = dialog.querySelector('.port-budget').children;
+    const limit = condition.children[1];
+    const [search, reset] = dialog.querySelector('.port-roster-head').children;
+    function pickFirst() {
+        const box = dialog.querySelector('.port-ship').children[0];
+        box.checked = true;
+        box.onchange();
+    }
+    pickFirst();
+    assert.match(output.textContent, /总等级 9.*还差 1 级/);
+    search.value = '维修';
+    search.oninput();
+    pickFirst();
+    assert.match(output.textContent, /已选 2 人.*总等级 10.*已达标/);
+    limit.value = '0';
+    limit.oninput();
+    assert.match(output.textContent, /请输入正整数/);
+    limit.value = '20';
+    limit.oninput();
+    assert.match(output.textContent, /还差 10 级/);
+    reset.click();
+    assert.match(output.textContent, /已选 0 人.*总等级 0/);
+    assert.deepEqual(reads, [['research_manager', 'snapshot']]);
 });
 
 test('迟到的旧预览不覆盖新选择，确认期间连点只移动一次', async t => {

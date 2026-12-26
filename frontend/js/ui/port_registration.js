@@ -13,7 +13,9 @@ export async function createRegistration() {
     let points = codex.points;
     let cost = codex.next_cost;
     let pending = false;
-    const byId = new Map(setup.ships.map(ship => [ship.id, ship]));
+    const guaranteed = setup.ships.find(ship => ship.id === setup.guaranteed_id);
+    const optional = setup.ships.filter(ship => ship !== guaranteed);
+    const byId = new Map(optional.map(ship => [ship.id, ship]));
     const drafts = new Map();
     // 切换开局和阵营时各自保留草稿，只提交当前可见的选择。
     function selected() {
@@ -97,7 +99,7 @@ export async function createRegistration() {
         const remaining = limit - usedSSR();
         tally.textContent = `已选 ${chosen.size}/${maxCount()}　SSR 剩余 ${remaining}/${limit}`;
         clear.disabled = !chosen.size;
-        finish.textContent = tickets() ? '领取 20 张券并入港' : `确认入港 · ${chosen.size} 人`;
+        finish.textContent = tickets() ? '领取 20 张券并入港' : `确认入港 · ${chosen.size + (guaranteed ? 1 : 0)} 人`;
         for (const {ship, btn} of visible) {
             const active = chosen.has(ship.id);
             const disabled = !active && (chosen.size >= maxCount() || (ship.rarity === 'SSR' && !remaining));
@@ -124,7 +126,7 @@ export async function createRegistration() {
 
     function showList() {
         const keyword = search.value.trim().toLowerCase();
-        const candidates = setup.ships.filter(ship =>
+        const candidates = optional.filter(ship =>
             (mode === 'veteran' || ship.faction === faction) &&
             [ship.name, ship.ship_type, ship.faction, ship.rarity, ship.id]
                 .some(value => String(value).toLowerCase().includes(keyword)));
@@ -174,9 +176,10 @@ export async function createRegistration() {
             })));
         description.textContent = first ? '开放一座阵营港区，自带宿舍、厨房和活动室。可自选 1～6 人或不选人领券。'
             : '开放全部阵营港区和宿舍，可跨阵营自选 0～18 人。功能房需要自行建设。';
+        if (guaranteed) description.textContent += ` 额外赠送茗（${guaranteed.name}），不占自选人数和 SSR 名额。`;
         factions.hidden = !first;
         factions.replaceChildren(...setup.factions.map(f =>
-            tab(`${f.name} · ${f.count}`, faction === f.id, () => {
+            tab(`${f.name} · ${f.count - (guaranteed?.faction === f.id ? 1 : 0)}`, faction === f.id, () => {
                 changeMode('new', f.id);
                 factions.querySelector('[aria-pressed="true"]').focus({preventScroll:true});
             })));

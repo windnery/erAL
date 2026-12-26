@@ -51,7 +51,7 @@ export async function openKitchenMenu(cmd, callbacks) {
     }
     if (cmd.key.startsWith('cook') || cmd.key.startsWith('brew_tea')) {
         const lack = options.some(row => row.missing);
-        if (lack) title += '　可在不知火商店采购';
+        if (lack) title += '　可在茗的超市采购';
     }
     function menu() {
         callbacks.showFullscreenOptions(options, row => {

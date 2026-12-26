@@ -10,6 +10,7 @@ import { openInventory } from './ui/inventory.js';
 import { showPlayerInfo } from './ui/player_info.js';
 import { openJuus } from './ui/juus.js';
 import { openMap } from './ui/map_panel.js';
+import { facilityActions } from './ui/map_facilities.js';
 import { normalizePresentation, createPresentationBlock, appendPresentationText } from './ui/presentation.js';
 import { showNewGameSetup } from './ui/new_game_setup.js';
 import { openPort } from './ui/port_operations.js';
@@ -318,6 +319,8 @@ async function refresh() {
         } else {
             // 后端已按当前选中的舰娘过滤交互指令
             renderCommands(state.act_com || [], 'act', callbacks, state.outing_notice);
+            const facilities = facilityActions(currentPlayer.location, refresh, state.office_duty);
+            if (facilities) document.getElementById('Act_COM').prepend(facilities);
             renderCommands(state.ex_com, 'ex', callbacks);
             callbacks.updateCommandLine();
             renderPortrait(currentNearby, selectedNpcId, selectNpc);

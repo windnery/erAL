@@ -5,7 +5,7 @@ from game_engine.items import effect
 from game_engine.models.cooking import DISHES, QUALITY_NAMES
 from game_engine.models.player import Player
 from game_engine.models.presentation import MessageResult
-from game_engine.models.shop_stock import ShopStock
+from game_engine.models.shop_stock import ShopStock, add_faction_bundles
 
 if TYPE_CHECKING:
     from game_engine.managers.NpcManager import NpcManager
@@ -155,6 +155,8 @@ class ItemManager:
             # 不依赖 HTTP 接口序列化后字典键的顺序，普通和精选材料始终相邻。
             offer = self.shop_stock.offer(item_id, info, self.npc_manager.world) if info.get('home_supply') else {}
             available[item_id] = {**info, **offer, 'owned': self.items.get(item_id, 0), 'order': len(available)}
+        if kitchen_open:
+            add_faction_bundles(available, self.npc_manager.world.port_manager)
         return available
 
     def get_item_name_by_id(self, item_id: str):

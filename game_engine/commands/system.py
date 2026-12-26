@@ -2,7 +2,6 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from game_engine.commands._commands import register_cmd
-from data.time.time_data import LEAVE_TIME_DATA
 
 if TYPE_CHECKING:
     from world import World
@@ -10,8 +9,10 @@ if TYPE_CHECKING:
 
 
 @register_cmd('leave', '离开当前区域', '系统', needs_target=False)
-def leave(world: World, option: str):
-    """离开当前区域（三段式复合流水线）"""
+def leave(world: World, option: str | dict):
+    """区域名沿用入口路线，地图点选则一直走到指定节点。"""
+    if isinstance(option, dict):
+        return world.movement_manager.start_move(option.get('region'), option.get('node'))
     if option == 'return':
         # 取消离开
         return None

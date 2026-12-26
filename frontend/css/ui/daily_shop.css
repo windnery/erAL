@@ -1,5 +1,5 @@
 /* ==========================================================================
-   道具商店（不知火商店）与 背包
+   道具商店与背包
    ========================================================================== */
 #daily_shop_screen,
 #inventory_screen {
@@ -54,6 +54,17 @@
     margin-left: 0.45em;
     font-size: 0.875em;
     white-space: nowrap;
+}
+
+.daily-shop-factions {
+    grid-column: 1 / -1;
+    width: 100%;
+    border-top: 1px solid var(--color-border-divider);
+    padding-top: 10px;
+    margin-top: 6px;
+    color: var(--ui-accent);
+    font-size: 14px;
+    line-height: 1.6;
 }
 
 .daily-shop-item.selected,

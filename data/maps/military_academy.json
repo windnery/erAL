@@ -1,0 +1,24 @@
+{
+  "classroom": {
+    "name": "战术教室",
+    "links": {
+      "training_hall": 1,
+      "study": 1
+    },
+    "tags": ["can_sit"]
+  },
+  "training_hall": {
+    "name": "模拟训练室",
+    "links": {
+      "classroom": 1
+    },
+    "tags": []
+  },
+  "study": {
+    "name": "研习室",
+    "links": {
+      "classroom": 1
+    },
+    "tags": ["can_sit"]
+  }
+}

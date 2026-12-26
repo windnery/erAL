@@ -4,6 +4,16 @@
    仅使用元素自身 border / background 与 ::before、::after 伪元素绘制。
    ========================================================================== */
 
+/* 总部两所设施和六区各自沿用固定的墙面及地板色。 */
+.visual-map-board.theme-research_base { --map-room-floor: #11232a; --map-wall-tile: #568e9d; }
+.visual-map-board.theme-military_academy { --map-room-floor: #20251b; --map-wall-tile: #929e6b; }
+.visual-map-board.theme-eagle_union_dorm { --map-room-floor: #15202d; --map-wall-tile: #6786a2; }
+.visual-map-board.theme-royal_dorm { --map-room-floor: #221b2a; --map-wall-tile: #9685a6; }
+.visual-map-board.theme-sakura_dorm { --map-room-floor: #291b1d; --map-wall-tile: #a77c7e; }
+.visual-map-board.theme-ironblood_dorm { --map-room-floor: #1b1d21; --map-wall-tile: #9a7770; }
+.visual-map-board.theme-dragon_empiry_dorm { --map-room-floor: #14231e; --map-wall-tile: #7a9a82; }
+.visual-map-board.theme-northern_parliament_dorm { --map-room-floor: #1b232a; --map-wall-tile: #93a7b3; }
+
 /* 地毯：砖红外框 + 灯黄内框 + 中部菱形暗纹 */
 .decor-rug {
     width: 150px;

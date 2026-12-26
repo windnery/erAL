@@ -58,6 +58,7 @@ class World:
         # 日常/调教模式
         self.train_mode = False
         self.port_manager = PortManager(self)
+        self.port_manager.refresh_offices()
         self.codex_manager = CodexManager(self)
         self.research_manager = ResearchManager(self)
         self.wardrobe_manager = WardrobeManager(self)
@@ -86,6 +87,7 @@ class World:
         return {
             'player': self.player.get_state(),
             'location': self.map_manager.get_current_loc(self.player),
+            'office_duty': self.port_manager.office_duty(),
             'act_com': self.command_manager.get_act_com(selected_npc_id),
             'outing_notice': outing_notice(self.player, self.time_manager),
             'ex_com': self.command_manager.get_ex_com(),
@@ -154,6 +156,9 @@ class World:
         if region_id is None or region_id not in self.map_manager.regions:
             region_id = self.player.location['region']
         view = self.map_manager.get_map_view(region_id)
+        view['office_duty'] = self.port_manager.office_duty()
+        if region_id.endswith('_dorm'):
+            view['has_dorm'] = self.port_manager.has_dorm(region_id)
         view['current_region'] = self.player.location['region']
         if region_id == self.player.location['region']:
             view['current_node'] = self.player.location['node']
@@ -175,6 +180,11 @@ class World:
                                                          umbrella=self.item_manager.has_item('umbrella')),
                 'locked': bool(self.npc_manager.locked_home_owner(self.player, region_id, node_id)),
             }
+            # 依据房主的当前舰种绘制宿舍分页。改造后房间编号、门禁和在途路线保持不变。
+            if region_id.endswith('_dorm'):
+                owner_id = self.npc_manager.home_owners.get((region_id, node_id))
+                if owner_id:
+                    nodes[node_id]['ship_type'] = self.research_manager.effective_ship_type(owner_id)
         view['nodes'] = nodes
 
         # 附近舰娘头像：仅玩家当前真实房间内，按 get_npcs_at 顺序；查看其他区域时不泄露其他房间舰娘

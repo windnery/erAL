@@ -32,11 +32,13 @@ async function setup(t) {
         id: 'id_' + index, name: '舰娘' + index,
         rarity: index < 2 ? 'SSR' : 'SR', ship_type: '轻巡', faction: index < 9 ? '白鹰' : '皇家',
     }));
-    const factions = ['白鹰', '皇家'].map(id => ({
+    ships.push({ id:'akashi', name:'明石', rarity:'SSR', ship_type:'维修', faction:'重樱' },
+        { id:'shiranui', name:'不知火', rarity:'N', ship_type:'驱逐', faction:'重樱' });
+    const factions = ['白鹰', '皇家', '重樱'].map(id => ({
         name: id, id, count: ships.filter(ship => ship.faction === id).length,
     }));
     globalThis.window = { pywebview: { api: { call: async (manager, name) => {
-        if (manager === 'port_manager' && name === 'get_setup') return {ships, factions};
+        if (manager === 'port_manager' && name === 'get_setup') return {ships, factions, guaranteed_id:'akashi'};
         if (manager === 'codex_manager' && name === 'get_state') return {ssr_limit:1, points:0, next_cost:20};
         throw new Error('非预期的桥接调用');
     } } } };
@@ -78,6 +80,7 @@ test('老手跨阵营 18 人封顶，搜索过滤不改变已选名单', async t
     const before = draft.payload();
     assert.equal(before.mode, 'veteran');
     assert.equal(before.ship_ids.length, 18);
+    assert.equal(finish.textContent, '确认入港 · 19 人');
     assert.ok(before.ship_ids.includes('id_0') && before.ship_ids.includes('id_10'));
     const search = screen.find(item => item.type === 'search');
     search.value = '舰娘22';
@@ -87,4 +90,16 @@ test('老手跨阵营 18 人封顶，搜索过滤不改变已选名单', async t
     button('清空选择').click();
     assert.deepEqual(draft.payload().ship_ids, []);
     assert.doesNotMatch(finish.textContent, /券/);
+    assert.equal(finish.textContent, '确认入港 · 1 人');
+});
+
+test('明石由港区赠送，不重复出现在自选列表，不影响不知火自选及领券', async t => {
+    const { draft, screen, finish, button } = await setup(t);
+    button('重樱 · 1').click();
+    assert.ok(screen.find(el => el.textContent?.includes('额外赠送茗（明石）')));
+    assert.ok(!screen.find(el => el.dataset.id === 'akashi'));
+    assert.match(finish.textContent, /20 张券/);
+    screen.find(el => el.dataset.id === 'shiranui').click();
+    assert.deepEqual(draft.payload().ship_ids, ['shiranui']);
+    assert.equal(finish.textContent, '确认入港 · 2 人');
 });

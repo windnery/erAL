@@ -16,7 +16,7 @@ def test_month_boundaries_and_weekdays():
     assert len(month['dates']) == 31
     assert month['dates'][0]['weekday'] == '周一'
     assert month['dates'][0]['date'] == '1年3月1日'
-    assert any('08:30' in line and '商店' in line for line in month['schedule'])
+    assert any('08:30' in line and '茗的超市' in line for line in month['schedule'])
     assert any('《荒原来信》' in line for line in month['schedule'])
     assert any('《邻座的闹剧》' in line for line in api.call('time_manager', 'get_calendar', 2)['schedule'])
     assert port_date(306).label() == '1年12月31日'

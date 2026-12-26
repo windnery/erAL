@@ -10,15 +10,14 @@ if TYPE_CHECKING:
 
 
 def can(world: World, npc: ShipGirl):
-    """执行判定：不知火正在工作"""
-    if npc.id == 'shiranui' and npc.is_working():
-        return True
-    return False
+    """只在超市柜台交易，办公室代班不营业。"""
+    return (npc.id == 'shiranui' and npc.is_working()
+            and npc.location == world.player.location == {'region': 'shop_street', 'node': 'shop'})
 
 
-@register_cmd('shiranui_shop', '不知火商店', '日常', can=can, frontend=True)
+@register_cmd('shiranui_shop', '选购道具', '日常', can=can, frontend=True)
 def shiranui_shop(world: World, option: str):
-    """不知火商店（纯前端指令，后端不执行逻辑）"""
+    """茗的超市道具柜台（纯前端指令，后端不执行逻辑）"""
     return []
 
 

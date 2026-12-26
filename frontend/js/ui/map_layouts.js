@@ -190,7 +190,8 @@ function canteenLayout() {
 function dormPanel(view, centerId, destinations, title, isLobby) {
     // 空宿舍也要为走廊、出口和盆栽保留一列空间，不补出空房间。
     const columns = Math.max(1, Math.ceil(destinations.length / 2));
-    const roomWidth = 18;
+    // 单列时给出口和中央地名各留出一段横向空隙。
+    const roomWidth = columns === 1 ? 24 : 18;
     const roomHeight = 13;
     const corridorY = roomHeight + 1;
     const corridorHeight = 8;
@@ -198,7 +199,8 @@ function dormPanel(view, centerId, destinations, title, isLobby) {
     const upper = destinations.slice(0, columns);
     const lower = destinations.slice(columns);
     const doorsFor = ids => ids.flatMap((_, i) => door(i * roomWidth + roomWidth / 2));
-    const centerLabel = isLobby && !view.nodes[centerId].name.endsWith('走廊') ? '宿舍大厅' : '走廊';
+    const centerLabel = view.has_dorm === false ? '港区大厅'
+        : (isLobby && !view.nodes[centerId].name.endsWith('走廊') ? '宿舍大厅' : '走廊');
     const center = room(centerId, 1, corridorY, gridWidth, corridorHeight, {
         top: doorsFor(upper), bottom: doorsFor(lower), left: [[2, 6]],
     }, {
@@ -217,6 +219,8 @@ function dormPanel(view, centerId, destinations, title, isLobby) {
             decor = [counter(32, upperSide ? 12 : 130), table(24, upperSide ? 118 : 18)];
         } else if (id === 'lounge' || id === 'common_hall') {
             decor = [sofa(18, upperSide ? 12 : 118), table(145, upperSide ? 18 : 118)];
+        } else if (id === 'faction_office') {
+            decor = [desk(20, 16), shelf(126, 16), pot(18, 116), locker(126, 116)];
         }
         rooms.push(room(id, 1 + i * roomWidth, y, roomWidth, roomHeight, { [side]: door(roomWidth / 2) }, {
             label: isLobby ? node.name.replace(/走廊$/, '') : node.name,
@@ -228,8 +232,9 @@ function dormPanel(view, centerId, destinations, title, isLobby) {
     appendRow(lower, corridorY + corridorHeight, 'top');
     const noteY = (corridorY + corridorHeight / 2) * MAP_GRID_SIZE;
     return {
-        title, width: (gridWidth + 2) * MAP_GRID_SIZE, height: (2 * roomHeight + corridorHeight + 2) * MAP_GRID_SIZE, rooms,
-        notes: [isLobby
+        title, theme: view.region, width: (gridWidth + 2) * MAP_GRID_SIZE,
+        height: (2 * roomHeight + corridorHeight + 2) * MAP_GRID_SIZE, rooms,
+        notes: [centerId === 'corridor'
             ? { x: 63, y: noteY, text: '← 离开', exit: true }
             : { x: 63, y: noteY, text: '← 大厅', node: 'corridor' }],
     };
@@ -239,17 +244,32 @@ function dormLayout(view) {
     const nodes = view.nodes;
     const connected = nodes.corridor.link_order;
     const zones = connected.filter(id => id.endsWith('_corridor'));
-    const destinations = [...zones, ...connected.filter(id => !zones.includes(id))];
-    const lobby = { id: 'corridor', title: zones.length ? '大厅与公共设施' : nodes.corridor.name, panels: [
+    // 小宿舍和科研房直接连大厅，按实际房主舰种分页，不改既有房间与真实走廊。
+    const destinations = connected.filter(id => !nodes[id].ship_type);
+    const lobby = { id: 'corridor', entryNode: 'corridor', title: '大厅与公共设施', panels: [
         dormPanel(view, 'corridor', destinations, nodes.corridor.name, true),
     ] };
     const pages = [lobby];
     let defaultPage = lobby.id;
-    for (const zone of zones) {
-        const title = nodes[zone].name.replace(/走廊$/, '');
-        const rooms = nodes[zone].link_order.filter(id => id !== 'corridor');
-        pages.push({ id: zone, title, panels: [dormPanel(view, zone, rooms, title, false)] });
-        if (view.current_node === zone || rooms.includes(view.current_node)) defaultPage = zone;
+    const sectionNumbers = new Map();
+    for (const zone of [...zones, 'corridor']) {
+        const byType = new Map();
+        for (const id of nodes[zone].link_order) {
+            const type = nodes[id].ship_type;
+            if (id === 'corridor' || (zone === 'corridor' && !type)) continue;
+            if (!byType.has(type)) byType.set(type, []);
+            byType.get(type).push(id);
+        }
+        // 无人入住的走廊只在公共区显示，不再开空页。旧地图无舰种信息时沿用原分区名。
+        for (const [type, rooms] of byType) {
+            const count = (sectionNumbers.get(type) || 0) + 1;
+            sectionNumbers.set(type, count);
+            const title = type ? type + '宿舍' + (count > 1 ? '·' + count : '') : nodes[zone].name.replace(/走廊$/, '');
+            const id = type ? zone + '-' + type : zone;
+            pages.push({ id, entryNode: zone, title, panels: [dormPanel(view, zone, rooms, title, false)] });
+            if (rooms.includes(view.current_node) ||
+                    (zone !== 'corridor' && zone === view.current_node && defaultPage === lobby.id)) defaultPage = id;
+        }
     }
     return { defaultPage, pages };
 }
@@ -282,6 +302,59 @@ function officeLayout() {
                 }),
             ],
             notes: [{ x: 55, y: 132, text: '← 离开', exit: true }],
+        }] }],
+    };
+}
+
+// 科研基地：中庭沿墙陈列舰船模型，东侧两间实验室各自独立开门。
+function researchBaseLayout() {
+    return {
+        defaultPage: 'research_base',
+        pages: [{ id: 'research_base', title: '科研基地', panels: [{
+            title: '科研基地', theme: 'research_base', width: 720, height: 408,
+            rooms: [
+                room('lab', 1, 1, 30, 32, { left: door(16), right: [...door(8), ...door(24)] }, {
+                    floor: 'paving', decor: [
+                        shelf(22, 22), shelf(104, 22), pot(318, 20), ship(126, 84),
+                        desk(34, 290), desk(112, 290), sofa(260, 314), table(270, 278),
+                    ],
+                }),
+                room('ship_lab', 31, 1, 28, 16, { left: door(8) }, {
+                    floor: 'wood', decor: [ship(34, 18), ship(196, 18), desk(28, 136), locker(242, 138)],
+                }),
+                room('weapon_lab', 31, 17, 28, 16, { left: door(8) }, {
+                    floor: 'paving', decor: [
+                        locker(32, 20), locker(114, 20), cargo(256, 22), cargo(290, 22),
+                        desk(28, 142), desk(106, 142), stack(262, 136),
+                    ],
+                }),
+            ],
+            notes: [{ x: 55, y: 204, text: '← 离开', exit: true }],
+        }] }],
+    };
+}
+
+// 军事学院：讲台前留出授课空间，南侧分别通往模拟训练室和研习室。
+function academyLayout() {
+    return {
+        defaultPage: 'military_academy',
+        pages: [{ id: 'military_academy', title: '军事学院', panels: [{
+            title: '军事学院', theme: 'military_academy', width: 672, height: 432,
+            rooms: [
+                room('classroom', 1, 1, 54, 18, { left: door(9), bottom: [...door(14), ...door(41)] }, {
+                    floor: 'wood', decor: [
+                        screen(270, 16), desk(292, 44), pot(26, 20), pot(600, 20),
+                        ...[102, 184, 396, 478].flatMap(x => [desk(x, 80), desk(x, 132)]),
+                    ],
+                }),
+                room('training_hall', 1, 19, 28, 16, { top: door(14) }, {
+                    floor: 'paving', decor: [locker(24, 20), locker(234, 20), screen(114, 142), speaker(30, 128), speaker(276, 128)],
+                }),
+                room('study', 29, 19, 26, 16, { top: door(13) }, {
+                    floor: 'carpet', decor: [shelf(22, 20), shelf(212, 20), desk(22, 140), desk(212, 140), pot(146, 146)],
+                }),
+            ],
+            notes: [{ x: 55, y: 120, text: '← 离开', exit: true }],
         }] }],
     };
 }
@@ -325,8 +398,8 @@ function libraryLayout() {
 }
 
 // 商店街：露天街道横贯左侧，两侧店铺朝街开门，右端接街心广场。
-function shopStreetLayout() {
-    return {
+function shopStreetLayout(view) {
+    const layout = {
         defaultPage: 'shop_street',
         pages: [{ id: 'shop_street', title: '商店街', panels: [{
             title: '商店街', theme: 'shop_street', width: 1008, height: 516,
@@ -345,7 +418,7 @@ function shopStreetLayout() {
                 }),
                 // 上排四店底边开门朝街，下排三店顶边开门朝街。
                 room('shop', 1, 1, 16, 14, { bottom: door(8) }, {
-                    label: '商店', floor: 'paving', decor: [shelf(16, 12), shelf(104, 12), counter(26, 132)],
+                    label: '茗的超市', floor: 'paving', decor: [shelf(16, 12), shelf(104, 12), counter(26, 132)],
                 }),
                 room('gift_shop', 17, 1, 16, 14, { bottom: door(8) }, {
                     label: '礼品店', floor: 'paving', decor: [shelf(16, 12), planter(144, 12), counter(26, 132)],
@@ -376,6 +449,21 @@ function shopStreetLayout() {
             notes: [{ x: 55, y: 252, text: '← 离开', exit: true }],
         }] }],
     };
+    // 有员工房时在超市背后增建一间卧室，不占用街面或其他店铺。
+    if (view.nodes.akashi_quarters) {
+        const panel = layout.pages[0].panels[0];
+        const height = 13;
+        panel.height += height * MAP_GRID_SIZE;
+        for (const item of [...panel.terrain, ...panel.rooms]) item.y += height;
+        for (const item of [...panel.decor, ...panel.notes]) item.y += height * MAP_GRID_SIZE;
+        panel.rooms.find(item => item.node === 'shop').openings.top = door(8);
+        panel.rooms.push(room('akashi_quarters', 1, 1, 16, height, { bottom: door(8) }, {
+            floor: 'wood', decor: [bed(18, 18), desk(108, 12), pot(154, 113)],
+        }));
+        panel.terrain.push(terrain('grass', 17, 1, 48, height));
+        panel.decor.push(tree(234, 36), pine(320, 90), tree(480, 30), tree(560, 84), bush(730, 64));
+    }
+    return layout;
 }
 
 // 娱乐中心：大厅居中，四间娱乐场所分列上下；左门为区域出口。
@@ -763,8 +851,10 @@ export function getMapLayout(view) {
     if (view.region === 'canteen') return canteenLayout();
     // 新增三个单页区域：指挥室、图书室与商店街。
     if (view.region === 'office') return officeLayout();
+    if (view.region === 'research_base') return researchBaseLayout();
+    if (view.region === 'military_academy') return academyLayout();
     if (view.region === 'library') return libraryLayout();
-    if (view.region === 'shop_street') return shopStreetLayout();
+    if (view.region === 'shop_street') return shopStreetLayout(view);
     // 新增三个单页区域：娱乐中心、公共浴场与医疗中心。
     if (view.region === 'entertainment_center') return entertainmentCenterLayout();
     if (view.region === 'public_bath') return publicBathLayout();

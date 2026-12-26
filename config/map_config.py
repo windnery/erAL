@@ -23,6 +23,8 @@ def locations_with_tag(tag: str) -> dict[str, list[str]]:
 
 
 CAN_SIT_LOC = locations_with_tag("can_sit")
+# 员工房由本局地图按开局动态添加，未开放时寻路会排除不存在的节点。
+CAN_SIT_LOC['shop_street'].append('akashi_quarters')
 CAN_QUEUE_LOC = locations_with_tag("can_queue")
 CAN_EAT_LOC = locations_with_tag("can_eat")
 CAN_PICNIC_LOC = locations_with_tag("can_picnic")
@@ -73,6 +75,7 @@ NAP_LOC = {**PUBLIC_NAP_LOC, 'home': ['living_room', 'bedroom']}
 
 HAVE_BED_LOC: dict[str, list[str]] = {
     'home': ['living_room', 'bedroom'],
+    'shop_street': ['akashi_quarters'],
     'eagle_union_dorm': ["laffey_room", "oklahoma_room", "nevada_room", "langley_room", "bogue_room", "ranger_room", "omaha_room", "raleigh_room", "pensacola_room", "cassin_room", "downes_room", "craven_room", "mccall_room", "aulick_room", "foote_room", "spence_room", "enterprise_room", "cleveland_room", "saratoga_room", "lexington_room", "yorktown_room", "hornet_room", "san_diego_room", "helena_room", "eldridge_room", "hammann_room", "arizona_room", "pennsylvania_room", "south_dakota_room", "california_room", "tennessee_room", "portland_room", "indianapolis_room", "chicago_room", "houston_room", "wichita_room", "northampton_room", "brooklyn_room", "atlanta_room", "juneau_room", "phoenix_room", "vestal_room", "fletcher_room", "thatcher_room", "charles_ausburne_room", "gridley_room", "maury_room", "sims_room", "long_island_room"],
     'ironblood_dorm': ["z23_room", "konigsberg_room", "karlsruhe_room", "koln_room", "prinz_eugen_room", "z1_room", "leipzig_room"],
     'royal_dorm': ["javelin_room", "leander_room", "hermes_room", "bulldog_room", "beagle_room", "cygnet_room", "comet_room", "crescent_room", "foxhound_room", "queen_elizabeth_room", "warspite_room", "hood_room", "illustrious_room", "unicorn_room", "ark_royal_room", "nelson_room", "rodney_room", "renown_room", "repulse_room", "york_room", "exeter_room", "london_room", "suffolk_room", "norfolk_room", "kent_room", "shropshire_room", "dorsetshire_room", "galatea_room", "arethusa_room", "ajax_room", "achilles_room", "amazon_room", "juno_room", "fortune_room", "glowworm_room", "erebus_room", "terror_room"],

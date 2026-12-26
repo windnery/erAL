@@ -10,7 +10,16 @@
       "aviation_corridor": 1,
       "lounge": 1,
       "common_kitchen": 1,
-      "common_hall": 1
+      "common_hall": 1,
+      "faction_office": 1
+    },
+    "tags": []
+  },
+  "faction_office": {
+    "name": "阵营办公室",
+    "actions": {},
+    "links": {
+      "corridor": 1
     },
     "tags": []
   },
