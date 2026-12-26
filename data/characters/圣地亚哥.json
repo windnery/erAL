@@ -2,6 +2,7 @@
   "id": "san_diego",
   "name": "圣地亚哥",
   "armor_type": "light",
+  "rarity": "SSR",
   "color": "#FF6347",
   "location": {
     "region": "eagle_union_dorm",

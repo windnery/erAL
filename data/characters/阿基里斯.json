@@ -2,6 +2,7 @@
   "id": "achilles",
   "name": "阿基里斯",
   "armor_type": "light",
+  "rarity": "R",
   "color": "#32CD32",
   "location": {
     "region": "royal_dorm",

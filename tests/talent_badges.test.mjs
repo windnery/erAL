@@ -175,6 +175,7 @@ test('女性标记排在舰娘名前，基础资料顺序固定，性别、装�
     const { section, facts, groups, buttons, detail } = render(t, {
         name: '企业',
         armor_type: 'medium',
+        rarity: 'SSR',
         talent_details: [
             { id: 'courage', name: '坚强', group: 'mind', description: '胆量说明' },
             { id: 'sex', name: '女性', category: '性别', description: '已登记为女性' },
@@ -191,7 +192,7 @@ test('女性标记排在舰娘名前，基础资料顺序固定，性别、装�
     assert.equal(profile, facts);
     assert.equal(bars, barRow);
     assert.deepEqual(facts.children.map(node => node.textContent), [
-        '阵营白鹰', '舰种航母', '装甲中甲', '职务 —',
+        '阵营白鹰', '舰种航母', '装甲中甲', '稀有度SSR', '职务 —',
     ]);
     assert.deepEqual(groups.map(row => row.dataset.group), ['mind']);
     assert.deepEqual(buttons.map(node => node.textContent), ['坚强']);
@@ -206,9 +207,48 @@ test('女性标记排在舰娘名前，基础资料顺序固定，性别、装�
     assert.match(detail.textContent, /胆量说明/);
 });
 
-test('指挥官资料只显示已有字段，不补舰种、装甲和职务', t => {
+for (const [rarity, name] of [
+    ['N', '普通'], ['R', '稀有'], ['SR', '精锐'], ['SSR', '超稀有'],
+    ['UR', '海上传奇'], ['PR', '最高方案'], ['DR', '决战方案'],
+]) {
+    test(`舰娘稀有度 ${rarity} 可预览、固定和用键盘查看原生档位`, t => {
+        const { facts, detail, groups } = render(t, { rarity }, { ship: true });
+        const badge = facts.children[3];
+        assert.equal(groups.length, 0);
+        assert.equal(badge.dataset.rarity, rarity);
+        assert.equal(badge['aria-label'], rarity + '，稀有度');
+        badge.onpointerenter({ pointerType: 'mouse' });
+        assert.match(detail.textContent, new RegExp('原生稀有度为' + name + '，不含改造'));
+        badge.onclick();
+        badge.onpointerleave();
+        assert.equal(badge['aria-pressed'], 'true');
+        assert.equal(escape(), true);
+        assert.equal(detail.hidden, true);
+        badge.onfocus();
+        assert.equal(badge['aria-describedby'], 'ship-talent-description');
+        assert.equal(detail.hidden, false);
+        badge.onblur();
+        assert.equal(detail.hidden, true);
+    });
+}
+
+test('缺失或未识别的稀有度只显示占位，不误标成普通', t => {
+    useDocument(t);
+    for (const rarity of [undefined, null, '', '未知', 'constructor', ['SSR']]) {
+        const content = new Element();
+        appendTalents(content, { rarity }, { ship: true });
+        const [facts] = content.querySelectorAll('.charinfo-facts');
+        assert.equal(facts.children[3].textContent, '稀有度 —');
+        assert.equal(facts.children[3].onclick, undefined);
+    }
+});
+
+test('指挥官资料不显示舰娘稀有度，不补舰种、装甲和职务', t => {
     const { section, facts, groups, detail } = render(t, {
-        name: '指挥官', talent_details: [{ id: 'sex', name: '男性', category: '性别' }],
+        name: '指挥官', rarity: 'SSR', talent_details: [
+            { id: 'sex', name: '男性', category: '性别' },
+            { id: 'rarity', name: 'SSR' },
+        ],
     });
     const heading = section.children[0];
     assert.equal(heading.textContent, '男性指挥官');

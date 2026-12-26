@@ -2,6 +2,7 @@
   "id": "maury",
   "name": "莫里",
   "armor_type": "light",
+  "rarity": "SR",
   "color": "#00CED1",
   "location": {
     "region": "eagle_union_dorm",

@@ -2,6 +2,7 @@
   "id": "kako",
   "name": "加古",
   "armor_type": "medium",
+  "rarity": "N",
   "color": "#81C784",
   "location": {
     "region": "sakura_dorm",

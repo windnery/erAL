@@ -2,6 +2,7 @@
   "id": "beagle",
   "name": "小猎兔犬",
   "armor_type": "light",
+  "rarity": "N",
   "color": "#E59866",
   "location": {
     "region": "royal_dorm",

@@ -2,6 +2,7 @@
   "id": "terror",
   "name": "恐怖",
   "armor_type": "light",
+  "rarity": "SR",
   "color": "#2F4F4F",
   "location": {
     "region": "royal_dorm",

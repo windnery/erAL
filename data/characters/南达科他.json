@@ -2,6 +2,7 @@
   "id": "south_dakota",
   "name": "南达科他",
   "armor_type": "heavy",
+  "rarity": "SSR",
   "color": "#8B4513",
   "location": {
     "region": "eagle_union_dorm",

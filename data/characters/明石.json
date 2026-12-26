@@ -2,6 +2,7 @@
   "id": "akashi",
   "name": "明石",
   "armor_type": "light",
+  "rarity": "SSR",
   "location": {
     "region": "sakura_dorm",
     "node": "akashi_room"

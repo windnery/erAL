@@ -2,6 +2,7 @@
   "id": "karlsruhe",
   "name": "卡尔斯鲁厄",
   "armor_type": "light",
+  "rarity": "N",
   "color": "#B03A2E",
   "location": {
     "region": "ironblood_dorm",

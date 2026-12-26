@@ -2,6 +2,7 @@
   "id": "foxhound",
   "name": "狐提",
   "armor_type": "light",
+  "rarity": "N",
   "color": "#F8C471",
   "location": {
     "region": "royal_dorm",

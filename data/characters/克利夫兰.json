@@ -2,6 +2,7 @@
   "id": "cleveland",
   "name": "克利夫兰",
   "armor_type": "light",
+  "rarity": "SR",
   "color": "#FFB800",
   "location": {
     "region": "eagle_union_dorm",

@@ -2,6 +2,7 @@
   "id": "northampton",
   "name": "北安普敦",
   "armor_type": "light",
+  "rarity": "R",
   "color": "#483D8B",
   "location": {
     "region": "eagle_union_dorm",

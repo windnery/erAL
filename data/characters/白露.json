@@ -2,6 +2,7 @@
   "id": "shiratsuyu",
   "name": "白露",
   "armor_type": "light",
+  "rarity": "R",
   "color": "#20B2AA",
   "location": {
     "region": "sakura_dorm",

@@ -2,6 +2,7 @@
   "id": "houston",
   "name": "休斯敦",
   "armor_type": "light",
+  "rarity": "SR",
   "color": "#FF7F50",
   "location": {
     "region": "eagle_union_dorm",

@@ -2,6 +2,7 @@
   "id": "ayanami",
   "name": "绫波",
   "armor_type": "light",
+  "rarity": "SR",
   "location": {
     "region": "sakura_dorm",
     "node": "ayanami_room"

@@ -1,7 +1,11 @@
 const PROFILE = new Map([
-    ['alignment', '阵营'], ['ship_type', '舰种'], ['armor_type', '装甲'],
+    ['alignment', '阵营'], ['ship_type', '舰种'], ['armor_type', '装甲'], ['rarity', '稀有度'],
 ]);
 const ARMOR = { light: '轻甲', medium: '中甲', heavy: '重甲' };
+const RARITIES = new Map([
+    ['N', '普通'], ['R', '稀有'], ['SR', '精锐'], ['SSR', '超稀有'],
+    ['UR', '海上传奇'], ['PR', '最高方案'], ['DR', '决战方案'],
+]);
 const GROUPS = new Map([
     ['combat', '战斗素质'], ['mind', '性格素质'], ['body', '身体素质'],
     ['history', '关系经历'], ['other', '其他素质'],
@@ -170,6 +174,7 @@ export function appendTalents(content, character, { ship = false, barRow } = {})
         const button = element('button', 'charinfo-talent-item');
         button.type = 'button';
         if (talent.id) button.dataset.talent = talent.id;
+        if (talent.id === 'rarity') button.dataset.rarity = talent.name;
         if (label) button.appendChild(element('span', 'charinfo-fact-key', label));
         button.appendChild(element('span', 'charinfo-talent-name', talent.name));
         button.setAttribute('aria-pressed', 'false');
@@ -210,7 +215,8 @@ export function appendTalents(content, character, { ship = false, barRow } = {})
     const groups = new Map();
     let sexButton;
     for (const entry of entries) {
-        if (!entry.name?.trim()) continue;
+        // 稀有度只取舰娘资料中的原生档位，忽略同名素质。
+        if (!entry.name?.trim() || entry.id === 'rarity') continue;
         if (Number.isFinite(entry.remaining_minutes) && entry.remaining_minutes <= 0) continue;
         if (entry.id === 'sex') {
             sexButton = makeButton(entry);
@@ -230,6 +236,13 @@ export function appendTalents(content, character, { ship = false, barRow } = {})
         facts.set('armor_type', {
             id: 'armor_type', name, category: '装甲',
             description: '本舰的基础装甲为' + name + '。同一舰种的装甲也可能不同。',
+        });
+    }
+    const rarityName = RARITIES.get(character.rarity);
+    if (ship && rarityName) {
+        facts.set('rarity', {
+            id: 'rarity', name: character.rarity, category: '稀有度',
+            description: '本舰的原生稀有度为' + rarityName + '，不含改造后的变化。',
         });
     }
     if (ship || facts.size) {

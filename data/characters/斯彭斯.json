@@ -2,6 +2,7 @@
   "id": "spence",
   "name": "斯彭斯",
   "armor_type": "light",
+  "rarity": "N",
   "color": "#FAD7A0",
   "location": {
     "region": "eagle_union_dorm",

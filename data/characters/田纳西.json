@@ -2,6 +2,7 @@
   "id": "tennessee",
   "name": "田纳西",
   "armor_type": "heavy",
+  "rarity": "R",
   "color": "#696969",
   "location": {
     "region": "eagle_union_dorm",

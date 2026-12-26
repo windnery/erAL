@@ -2,6 +2,7 @@
   "id": "shigure",
   "name": "时雨",
   "armor_type": "light",
+  "rarity": "SR",
   "color": "#3CB371",
   "location": {
     "region": "sakura_dorm",

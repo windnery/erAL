@@ -1,11 +1,14 @@
 from dataclasses import dataclass, field
-from typing import Any, ClassVar
+from typing import Any, ClassVar, Literal
 
 from config.attr_defs import ATTR_DEFS
 from config.base_config import MAX_EMOTION, MAX_RATIONALITY, MIN_EMOTION
 from config.mood_config import MOOD_BAD, MOOD_BLISS, MOOD_COLORS, MOOD_LABELS
 from config.talent_config import RELATIONSHIP
 from game_engine.models.character import Character
+
+
+ShipRarity = Literal['N', 'R', 'SR', 'SSR', 'UR', 'PR', 'DR']
 
 
 @dataclass
@@ -24,6 +27,7 @@ class ShipGirl(Character):
     schedule: dict[str, Any] = field(default_factory=dict)  # 作息时间表
     color: str = '#ffffff'
     armor_type: str | None = None  # 读取舰娘的基础装甲，独立于舰种与存档内的素质
+    rarity: ShipRarity | None = None  # 原生稀有度，由舰娘配置提供，改造和皮肤不改变此值
     HUNGRY_THRESHOLD: ClassVar[int] = 300
     DEFAULT_BODY_SLOTS: ClassVar[dict[str, int]] = {
         'hands': 2,
@@ -69,6 +73,7 @@ class ShipGirl(Character):
             "talent": self.get_talent_list(),
             "talent_details": self.get_talent_details(),
             "armor_type": self.armor_type,
+            "rarity": self.rarity,
             "schedule": self.schedule,
             "mood": self.get_mood(),
             "mood_label": self.get_mood_label(),

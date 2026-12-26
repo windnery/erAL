@@ -284,7 +284,32 @@
 .charinfo-facts .charinfo-talent-item {
     --badge-bg: var(--ui-surface);
     --badge-line: var(--color-border-divider);
-    color: var(--color-text-main);
+    color: var(--badge-ink, var(--color-text-main));
+}
+
+.charinfo-facts [data-rarity="N"] {
+    --badge-line: #626b76;
+    --badge-ink: #d2d9e2;
+}
+.charinfo-facts [data-rarity="R"] {
+    --badge-bg: #182b40;
+    --badge-line: #497faa;
+    --badge-ink: #94ccff;
+}
+.charinfo-facts [data-rarity="SR"] {
+    --badge-bg: #30243f;
+    --badge-line: #8865a5;
+    --badge-ink: #dbafff;
+}
+.charinfo-facts :is([data-rarity="SSR"], [data-rarity="PR"]) {
+    --badge-bg: #342b1d;
+    --badge-line: #a18245;
+    --badge-ink: #ffda83;
+}
+.charinfo-facts :is([data-rarity="UR"], [data-rarity="DR"]) {
+    --badge-pattern: linear-gradient(115deg, #17343a, #29294c, #442d42);
+    --badge-line: #80afbb;
+    --badge-ink: #bcfaff;
 }
 
 .charinfo-talent-item.is-temporary { padding-right: 36px; }
@@ -410,6 +435,10 @@
 
 @media (max-width: 480px) {
     .charinfo-talent-detail { width: calc(100vw - 20px); }
+}
+
+/* 头像旁放不下两列完整标签时，沿用基础资料的自动换行。 */
+@media (min-width: 320px) and (max-width: 480px) {
     .charinfo-profile .charinfo-facts {
         display: grid;
         grid-template-columns: repeat(2, max-content);

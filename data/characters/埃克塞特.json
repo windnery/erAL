@@ -2,6 +2,7 @@
   "id": "exeter",
   "name": "埃克塞特",
   "armor_type": "medium",
+  "rarity": "SR",
   "color": "#4169E1",
   "location": {
     "region": "royal_dorm",

@@ -2,6 +2,7 @@
   "id": "cassin",
   "name": "卡辛",
   "armor_type": "light",
+  "rarity": "N",
   "color": "#AAB7B8",
   "location": {
     "region": "eagle_union_dorm",

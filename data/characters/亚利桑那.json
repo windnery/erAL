@@ -2,6 +2,7 @@
   "id": "arizona",
   "name": "亚利桑那",
   "armor_type": "heavy",
+  "rarity": "SR",
   "color": "#D8BFD8",
   "location": {
     "region": "eagle_union_dorm",

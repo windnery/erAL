@@ -2,6 +2,7 @@
   "id": "houshou",
   "name": "凤翔",
   "armor_type": "medium",
+  "rarity": "SR",
   "color": "#DEB887",
   "location": {
     "region": "sakura_dorm",

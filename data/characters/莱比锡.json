@@ -2,6 +2,7 @@
   "id": "leipzig",
   "name": "莱比锡",
   "armor_type": "light",
+  "rarity": "R",
   "color": "#D8BFD8",
   "location": {
     "region": "ironblood_dorm",

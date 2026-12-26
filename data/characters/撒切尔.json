@@ -2,6 +2,7 @@
   "id": "thatcher",
   "name": "撒切尔",
   "armor_type": "light",
+  "rarity": "R",
   "color": "#FFD700",
   "location": {
     "region": "eagle_union_dorm",

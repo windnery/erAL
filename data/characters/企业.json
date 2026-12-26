@@ -2,6 +2,7 @@
   "id": "enterprise",
   "name": "企业",
   "armor_type": "medium",
+  "rarity": "SSR",
   "color": "#7B90A7",
   "location": {
     "region": "eagle_union_dorm",

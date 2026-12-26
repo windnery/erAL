@@ -2,6 +2,7 @@
   "id": "ping_hai",
   "name": "平海",
   "armor_type": "light",
+  "rarity": "SR",
   "color": "#FF6347",
   "location": {
     "region": "dragon_empiry_dorm",

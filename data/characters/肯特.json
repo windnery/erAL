@@ -2,6 +2,7 @@
   "id": "kent",
   "name": "肯特",
   "armor_type": "light",
+  "rarity": "R",
   "color": "#FF8C00",
   "location": {
     "region": "royal_dorm",

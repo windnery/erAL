@@ -2,6 +2,7 @@
   "id": "wichita",
   "name": "威奇塔",
   "armor_type": "light",
+  "rarity": "SR",
   "color": "#B22222",
   "location": {
     "region": "eagle_union_dorm",

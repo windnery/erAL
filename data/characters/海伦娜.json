@@ -2,6 +2,7 @@
   "id": "helena",
   "name": "海伦娜",
   "armor_type": "light",
+  "rarity": "SR",
   "color": "#87CEEB",
   "location": {
     "region": "eagle_union_dorm",

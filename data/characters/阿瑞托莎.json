@@ -2,6 +2,7 @@
   "id": "arethusa",
   "name": "阿瑞托莎",
   "armor_type": "light",
+  "rarity": "R",
   "color": "#87CEFA",
   "location": {
     "region": "royal_dorm",

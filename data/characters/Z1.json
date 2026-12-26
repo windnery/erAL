@@ -2,6 +2,7 @@
   "id": "z1",
   "name": "Z1",
   "armor_type": "light",
+  "rarity": "SR",
   "color": "#708090",
   "location": {
     "region": "ironblood_dorm",

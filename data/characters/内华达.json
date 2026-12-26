@@ -2,6 +2,7 @@
   "id": "nevada",
   "name": "内华达",
   "armor_type": "heavy",
+  "rarity": "N",
   "color": "#D9534F",
   "location": {
     "region": "eagle_union_dorm",

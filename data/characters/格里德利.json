@@ -2,6 +2,7 @@
   "id": "gridley",
   "name": "格里德利",
   "armor_type": "light",
+  "rarity": "R",
   "color": "#DAA520",
   "location": {
     "region": "eagle_union_dorm",

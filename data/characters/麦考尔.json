@@ -2,6 +2,7 @@
   "id": "mccall",
   "name": "麦考尔",
   "armor_type": "light",
+  "rarity": "N",
   "color": "#34495E",
   "location": {
     "region": "eagle_union_dorm",

@@ -2,6 +2,7 @@
   "id": "konigsberg",
   "name": "柯尼斯堡",
   "armor_type": "light",
+  "rarity": "N",
   "color": "#797D7F",
   "location": {
     "region": "ironblood_dorm",

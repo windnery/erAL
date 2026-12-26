@@ -2,6 +2,7 @@
   "id": "yorktown",
   "name": "约克城",
   "armor_type": "medium",
+  "rarity": "SR",
   "color": "#708090",
   "location": {
     "region": "eagle_union_dorm",

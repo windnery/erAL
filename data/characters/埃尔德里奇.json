@@ -2,6 +2,7 @@
   "id": "eldridge",
   "name": "埃尔德里奇",
   "armor_type": "light",
+  "rarity": "SSR",
   "color": "#9370DB",
   "location": {
     "region": "eagle_union_dorm",

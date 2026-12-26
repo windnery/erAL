@@ -2,6 +2,7 @@
   "id": "york",
   "name": "约克",
   "armor_type": "medium",
+  "rarity": "SR",
   "color": "#9400D3",
   "location": {
     "region": "royal_dorm",

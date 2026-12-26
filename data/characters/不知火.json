@@ -2,6 +2,7 @@
   "id": "shiranui",
   "name": "不知火",
   "armor_type": "light",
+  "rarity": "N",
   "location": {
     "region": "sakura_dorm",
     "node": "shiranui_room"

@@ -2,6 +2,7 @@
   "id": "lexington",
   "name": "列克星敦",
   "armor_type": "medium",
+  "rarity": "SR",
   "color": "#B0C4DE",
   "location": {
     "region": "eagle_union_dorm",

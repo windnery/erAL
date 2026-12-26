@@ -2,6 +2,7 @@
   "id": "avrora",
   "name": "阿芙乐尔",
   "armor_type": "medium",
+  "rarity": "SSR",
   "color": "#B0E0E6",
   "location": {
     "region": "northern_parliament_dorm",

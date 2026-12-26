@@ -2,6 +2,7 @@
   "id": "shouhou",
   "name": "祥凤",
   "armor_type": "medium",
+  "rarity": "R",
   "color": "#FF6347",
   "location": {
     "region": "sakura_dorm",

@@ -2,6 +2,7 @@
   "id": "crescent_jp",
   "name": "新月",
   "armor_type": "light",
+  "rarity": "N",
   "color": "#BB8FCE",
   "location": {
     "region": "royal_dorm",

@@ -2,6 +2,7 @@
   "id": "kaga",
   "name": "加贺",
   "armor_type": "medium",
+  "rarity": "SSR",
   "color": "#191970",
   "location": {
     "region": "sakura_dorm",

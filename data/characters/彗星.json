@@ -2,6 +2,7 @@
   "id": "comet",
   "name": "彗星",
   "armor_type": "light",
+  "rarity": "N",
   "color": "#85C1E9",
   "location": {
     "region": "royal_dorm",

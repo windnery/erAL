@@ -2,6 +2,7 @@
   "id": "warspite",
   "name": "厌战",
   "armor_type": "heavy",
+  "rarity": "SSR",
   "color": "#4682B4",
   "location": {
     "region": "royal_dorm",

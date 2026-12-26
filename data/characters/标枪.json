@@ -2,6 +2,7 @@
   "id": "javelin",
   "name": "标枪",
   "armor_type": "light",
+  "rarity": "SR",
   "color": "#DDA0DD",
   "location": {
     "region": "royal_dorm",

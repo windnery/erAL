@@ -2,6 +2,7 @@
   "id": "pennsylvania",
   "name": "宾夕法尼亚",
   "armor_type": "heavy",
+  "rarity": "R",
   "color": "#4682B4",
   "location": {
     "region": "eagle_union_dorm",

@@ -2,6 +2,7 @@
   "id": "charles_ausburne",
   "name": "查尔斯·奥斯本",
   "armor_type": "light",
+  "rarity": "SR",
   "color": "#FF8C00",
   "location": {
     "region": "eagle_union_dorm",

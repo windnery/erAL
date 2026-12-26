@@ -2,6 +2,7 @@
   "id": "phoenix",
   "name": "菲尼克斯",
   "armor_type": "light",
+  "rarity": "R",
   "color": "#FF4500",
   "location": {
     "region": "eagle_union_dorm",

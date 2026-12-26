@@ -2,6 +2,7 @@
   "id": "hood",
   "name": "胡德",
   "armor_type": "medium",
+  "rarity": "SSR",
   "color": "#DAA520",
   "location": {
     "region": "royal_dorm",

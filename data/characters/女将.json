@@ -2,6 +2,7 @@
   "id": "amazon",
   "name": "女将",
   "armor_type": "light",
+  "rarity": "R",
   "color": "#FF4500",
   "location": {
     "region": "royal_dorm",

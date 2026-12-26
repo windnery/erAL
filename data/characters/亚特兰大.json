@@ -2,6 +2,7 @@
   "id": "atlanta",
   "name": "亚特兰大",
   "armor_type": "light",
+  "rarity": "R",
   "color": "#20B2AA",
   "location": {
     "region": "eagle_union_dorm",

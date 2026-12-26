@@ -2,6 +2,7 @@
   "id": "downes",
   "name": "唐斯",
   "armor_type": "light",
+  "rarity": "N",
   "color": "#E67E22",
   "location": {
     "region": "eagle_union_dorm",

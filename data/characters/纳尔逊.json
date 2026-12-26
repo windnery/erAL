@@ -2,6 +2,7 @@
   "id": "nelson",
   "name": "纳尔逊",
   "armor_type": "heavy",
+  "rarity": "SR",
   "color": "#B22222",
   "location": {
     "region": "royal_dorm",

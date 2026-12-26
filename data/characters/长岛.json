@@ -2,6 +2,7 @@
   "id": "long_island",
   "name": "长岛",
   "armor_type": "medium",
+  "rarity": "R",
   "color": "#DDA0DD",
   "location": {
     "region": "eagle_union_dorm",

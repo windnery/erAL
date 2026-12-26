@@ -2,6 +2,7 @@
   "id": "hornet",
   "name": "大黄蜂",
   "armor_type": "medium",
+  "rarity": "SR",
   "color": "#FFA500",
   "location": {
     "region": "eagle_union_dorm",

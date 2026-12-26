@@ -2,6 +2,7 @@
   "id": "aulick",
   "name": "奥利克",
   "armor_type": "light",
+  "rarity": "N",
   "color": "#5DADE2",
   "location": {
     "region": "eagle_union_dorm",

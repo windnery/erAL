@@ -2,6 +2,7 @@
   "id": "norfolk",
   "name": "诺福克",
   "armor_type": "medium",
+  "rarity": "R",
   "color": "#B0C4DE",
   "location": {
     "region": "royal_dorm",

@@ -2,6 +2,7 @@
   "id": "glowworm",
   "name": "萤火虫",
   "armor_type": "light",
+  "rarity": "SR",
   "color": "#ADFF2F",
   "location": {
     "region": "royal_dorm",
