@@ -1,6 +1,7 @@
 {
   "id": "galatea",
   "name": "加拉蒂亚",
+  "armor_type": "light",
   "color": "#98FB98",
   "location": {
     "region": "royal_dorm",

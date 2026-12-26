@@ -1,6 +1,7 @@
 {
   "id": "akagi",
   "name": "赤城",
+  "armor_type": "medium",
   "color": "#8B0000",
   "location": {
     "region": "sakura_dorm",

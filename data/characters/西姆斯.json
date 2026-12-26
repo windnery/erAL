@@ -1,6 +1,7 @@
 {
   "id": "sims",
   "name": "西姆斯",
+  "armor_type": "light",
   "color": "#FF69B4",
   "location": {
     "region": "eagle_union_dorm",

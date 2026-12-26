@@ -1,6 +1,7 @@
 {
   "id": "laffey",
   "name": "拉菲",
+  "armor_type": "light",
   "color": "#FFB6C1",
   "location": {
     "region": "eagle_union_dorm",

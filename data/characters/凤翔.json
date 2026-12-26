@@ -1,6 +1,7 @@
 {
   "id": "houshou",
   "name": "凤翔",
+  "armor_type": "medium",
   "color": "#DEB887",
   "location": {
     "region": "sakura_dorm",

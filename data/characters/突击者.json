@@ -1,6 +1,7 @@
 {
   "id": "ranger",
   "name": "突击者",
+  "armor_type": "medium",
   "color": "#4A90E2",
   "location": {
     "region": "eagle_union_dorm",

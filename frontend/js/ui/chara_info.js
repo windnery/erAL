@@ -125,8 +125,7 @@ function renderAbilityTab(content, npc, ablDefs, expDefs) {
     barRow.className = 'charinfo-bar-row';
     appendBar(barRow, '体力', base.stamina, base.max_stamina, 'var(--color-stamina)');
     appendBar(barRow, '气力', base.energy, base.max_energy, 'var(--color-energy)');
-    summary.appendChild(barRow);
-    appendTalents(summary, npc);
+    appendTalents(summary, npc, { ship: true, barRow });
 
     const portraitButton = document.createElement('button');
     portraitButton.type = 'button';

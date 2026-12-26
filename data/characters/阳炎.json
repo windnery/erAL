@@ -1,6 +1,7 @@
 {
   "id": "kagerou",
   "name": "阳炎",
+  "armor_type": "light",
   "color": "#FF4500",
   "location": {
     "region": "sakura_dorm",

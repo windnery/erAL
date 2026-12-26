@@ -1,6 +1,7 @@
 {
   "id": "souryuu",
   "name": "苍龙",
+  "armor_type": "medium",
   "color": "#4682B4",
   "location": {
     "region": "sakura_dorm",

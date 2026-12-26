@@ -21,6 +21,7 @@ class ShipGirl(Character):
     meal_trip: str | None = None  # 临时离队用餐，保留原同行约定以便步行归队
     schedule: dict[str, Any] = field(default_factory=dict)  # 作息时间表
     color: str = '#ffffff'
+    armor_type: str | None = None  # 读取舰娘的基础装甲，独立于舰种与存档内的素质
     HUNGRY_THRESHOLD: ClassVar[int] = 300
     DEFAULT_BODY_SLOTS: ClassVar[dict[str, int]] = {
         'hands': 2,
@@ -56,6 +57,7 @@ class ShipGirl(Character):
             "palam_lv": self.palam_lv,
             "talent": self.get_talent_list(),
             "talent_details": self.get_talent_details(),
+            "armor_type": self.armor_type,
             "schedule": self.schedule,
             "mood": self.get_mood(),
             "mood_label": self.get_mood_label(),

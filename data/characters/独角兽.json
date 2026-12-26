@@ -1,6 +1,7 @@
 {
   "id": "unicorn",
   "name": "独角兽",
+  "armor_type": "medium",
   "color": "#E6E6FA",
   "location": {
     "region": "royal_dorm",

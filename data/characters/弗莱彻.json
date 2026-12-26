@@ -1,6 +1,7 @@
 {
   "id": "fletcher",
   "name": "弗莱彻",
+  "armor_type": "light",
   "color": "#8FBC8F",
   "location": {
     "region": "eagle_union_dorm",

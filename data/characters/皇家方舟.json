@@ -1,6 +1,7 @@
 {
   "id": "ark_royal",
   "name": "皇家方舟",
+  "armor_type": "medium",
   "color": "#8B0000",
   "location": {
     "region": "royal_dorm",

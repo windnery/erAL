@@ -1,6 +1,7 @@
 {
   "id": "bulldog",
   "name": "大斗犬",
+  "armor_type": "light",
   "color": "#922B21",
   "location": {
     "region": "royal_dorm",

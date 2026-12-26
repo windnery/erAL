@@ -1,6 +1,7 @@
 {
   "id": "queen_elizabeth",
   "name": "伊丽莎白女王",
+  "armor_type": "heavy",
   "color": "#FFD700",
   "location": {
     "region": "royal_dorm",

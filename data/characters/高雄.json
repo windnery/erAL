@@ -1,6 +1,7 @@
 {
   "id": "takao",
   "name": "高雄",
+  "armor_type": "medium",
   "color": "#000080",
   "location": {
     "region": "sakura_dorm",

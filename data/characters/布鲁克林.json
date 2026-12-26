@@ -1,6 +1,7 @@
 {
   "id": "brooklyn",
   "name": "布鲁克林",
+  "armor_type": "light",
   "color": "#5F9EA0",
   "location": {
     "region": "eagle_union_dorm",

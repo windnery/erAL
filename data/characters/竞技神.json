@@ -1,6 +1,7 @@
 {
   "id": "hermes",
   "name": "竞技神",
+  "armor_type": "medium",
   "color": "#E74C3C",
   "location": {
     "region": "royal_dorm",

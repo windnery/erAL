@@ -1,6 +1,7 @@
 {
   "id": "omaha",
   "name": "奥马哈",
+  "armor_type": "light",
   "color": "#F39C12",
   "location": {
     "region": "eagle_union_dorm",

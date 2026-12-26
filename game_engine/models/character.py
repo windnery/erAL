@@ -179,6 +179,7 @@ class Character:
                 description = ''
             details.append({
                 'id': key, 'name': name, 'category': definition['name'],
+                'group': definition.get('group', 'other'),
                 'description': description.replace('{name}', name),
             })
         return details

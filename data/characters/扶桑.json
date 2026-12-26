@@ -1,6 +1,7 @@
 {
   "id": "fusou",
   "name": "扶桑",
+  "armor_type": "heavy",
   "color": "#8B4513",
   "location": {
     "region": "sakura_dorm",

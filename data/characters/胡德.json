@@ -1,6 +1,7 @@
 {
   "id": "hood",
   "name": "胡德",
+  "armor_type": "medium",
   "color": "#DAA520",
   "location": {
     "region": "royal_dorm",

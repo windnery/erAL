@@ -1,6 +1,7 @@
 {
   "id": "crescent_jp",
   "name": "新月",
+  "armor_type": "light",
   "color": "#BB8FCE",
   "location": {
     "region": "royal_dorm",

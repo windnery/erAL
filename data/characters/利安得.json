@@ -1,6 +1,7 @@
 {
   "id": "leander",
   "name": "利安得",
+  "armor_type": "light",
   "color": "#58D68D",
   "location": {
     "region": "royal_dorm",

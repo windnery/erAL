@@ -1,39 +1,38 @@
-// 舰娘与指挥官共用。说明区跟随列表渲染，换页时固定状态一并销毁。
-export function appendTalents(content, character) {
-    const section = document.createElement('section');
-    section.className = 'charinfo-talents';
-    section.setAttribute('aria-label', '素质');
+const PROFILE = new Map([
+    ['alignment', '阵营'], ['ship_type', '舰种'], ['sex', '性别'], ['armor_type', '装甲'],
+]);
+const ARMOR = { light: '轻甲', medium: '中甲', heavy: '重甲' };
+const GROUPS = new Map([
+    ['combat', '战斗素质'], ['mind', '性格素质'], ['body', '身体素质'],
+    ['history', '关系经历'], ['other', '其他素质'],
+]);
+
+function element(tag, className, text) {
+    const node = document.createElement(tag);
+    node.className = className;
+    if (text) node.textContent = text;
+    return node;
+}
+
+// 随游戏状态更新，现实时间流逝不消耗剩余时长。
+function remainingTime(minutes) {
+    const days = Math.floor(minutes / 1440);
+    const hours = Math.floor(minutes % 1440 / 60);
+    const mins = minutes % 60;
+    return {
+        short: days ? days + 'd' : hours ? hours + 'h' : mins + 'm',
+        full: (days ? days + '天' : '') + (hours ? hours + '小时' : '') + (mins ? mins + '分钟' : ''),
+    };
+}
+
+// 资料和各组素质共用一处说明，换页时固定状态一并销毁。
+export function appendTalents(content, character, { ship = false, barRow } = {}) {
+    const section = element('section', 'charinfo-talents');
+    section.setAttribute('aria-label', '角色资料与素质');
     content.appendChild(section);
-
-    // 只有旧版接口返回纯名称。保留名称，不猜测同名素质的含义。
-    const entries = character.talent_details
-        ?? (character.talent ?? character.talent_list ?? []).map(name => ({ name }));
-    const talents = entries.filter(entry => entry.name?.trim());
-
-    const heading = document.createElement('div');
-    heading.className = 'charinfo-section-divider';
-    const title = document.createElement('span');
-    title.className = 'charinfo-section-title';
-    title.textContent = '素质';
-    const line = document.createElement('span');
-    line.className = 'charinfo-divider-line';
-    heading.append(title, line);
-    section.appendChild(heading);
-    if (!talents.length) {
-        const empty = document.createElement('div');
-        empty.className = 'charinfo-hint';
-        empty.textContent = '暂无素质';
-        section.appendChild(empty);
-        return;
-    }
-
-    const list = document.createElement('div');
-    list.className = 'charinfo-talent-list';
-    const detail = document.createElement('div');
-    detail.className = 'charinfo-talent-detail';
+    const detail = element('div', 'charinfo-talent-detail');
     detail.setAttribute('role', 'status');
     detail.setAttribute('aria-atomic', 'true');
-    section.append(list, detail);
 
     let pinned = null;
     function describe(talent) {
@@ -52,6 +51,10 @@ export function appendTalents(content, character) {
         const description = document.createElement('span');
         description.className = 'talent-description';
         description.textContent = talent.description || '暂无简介。';
+        if (Number.isFinite(talent.remaining_minutes)) {
+            category.textContent += ' · 剩余' + remainingTime(talent.remaining_minutes).full;
+            if (talent.source) category.textContent += ' · 来源 ' + talent.source;
+        }
         detail.append(name, category, description);
     }
     function unpin() {
@@ -60,16 +63,27 @@ export function appendTalents(content, character) {
         describe(null);
     }
 
-    for (const talent of talents) {
-        const button = document.createElement('button');
+    function makeButton(talent, label) {
+        const button = element('button', 'charinfo-talent-item');
         button.type = 'button';
-        button.className = 'charinfo-talent-item';
-        button.textContent = talent.name;
         if (talent.id) button.dataset.talent = talent.id;
+        if (label) button.appendChild(element('span', 'charinfo-fact-key', label));
+        button.appendChild(element('span', 'charinfo-talent-name', talent.name));
         button.setAttribute('aria-pressed', 'false');
-        if (talent.category && talent.category !== talent.name) {
-            button.setAttribute('aria-label', talent.name + '，' + talent.category);
+        const title = [talent.name];
+        if (talent.category && talent.category !== talent.name) title.push(talent.category);
+        const minutes = talent.remaining_minutes;
+        if (Number.isFinite(minutes)) {
+            const time = remainingTime(minutes);
+            button.className += ' is-temporary';
+            button.appendChild(element('span', 'charinfo-talent-time', time.short));
+            title.push('剩余' + time.full);
+            const duration = talent.duration_minutes;
+            if (Number.isFinite(duration) && duration > 0) {
+                button.style.setProperty('--remaining', Math.min(1, minutes / duration));
+            }
         }
+        button.setAttribute('aria-label', title.join('，'));
 
         button.onpointerenter = event => {
             if (!pinned && event.pointerType !== 'touch') describe(talent);
@@ -86,8 +100,59 @@ export function appendTalents(content, character) {
             button.setAttribute('aria-pressed', 'true');
             describe(talent);
         };
-        list.appendChild(button);
+        return button;
     }
+
+    // 按登记的标识分组。同名档位和旧接口的纯名称都不按文字猜类别。
+    const entries = character.talent_details
+        ?? (character.talent ?? character.talent_list ?? []).map(name => ({ name }));
+    const facts = new Map();
+    const groups = new Map();
+    for (const entry of entries) {
+        if (!entry.name?.trim()) continue;
+        if (Number.isFinite(entry.remaining_minutes) && entry.remaining_minutes <= 0) continue;
+        if (PROFILE.has(entry.id)) {
+            facts.set(entry.id, entry);
+        } else {
+            const group = GROUPS.has(entry.group) ? entry.group : 'other';
+            if (!groups.has(group)) groups.set(group, []);
+            groups.get(group).push(entry);
+        }
+    }
+    if (ship && Object.hasOwn(ARMOR, character.armor_type)) {
+        const name = ARMOR[character.armor_type];
+        facts.set('armor_type', {
+            id: 'armor_type', name, category: '装甲',
+            description: '本舰的基础装甲为' + name + '。同一舰种的装甲也可能不同。',
+        });
+    }
+    if (ship || facts.size) {
+        const profile = element('div', 'charinfo-facts');
+        for (const [id, label] of PROFILE) {
+            const fact = facts.get(id);
+            if (fact) profile.appendChild(makeButton(fact, label));
+            else if (ship) profile.appendChild(element('span', 'charinfo-fact-empty', label + ' —'));
+        }
+        if (ship) profile.appendChild(element('span', 'charinfo-fact-empty', '职务 —'));
+        section.appendChild(profile);
+    }
+    if (barRow) section.appendChild(barRow);
+
+    for (const [key, label] of GROUPS) {
+        const talents = groups.get(key);
+        if (!talents) continue;
+        const row = element('div', 'charinfo-talent-group');
+        row.dataset.group = key;
+        const list = element('div', 'charinfo-talent-list');
+        for (const talent of talents) list.appendChild(makeButton(talent));
+        row.append(element('span', 'charinfo-group-title', label), list);
+        section.appendChild(row);
+    }
+    if (!groups.size && !facts.size) {
+        section.appendChild(element('div', 'charinfo-hint', '暂无素质'));
+        return;
+    }
+    section.appendChild(detail);
     section.onkeydown = event => {
         if (event.key === 'Escape' && !event.isComposing) unpin();
     };

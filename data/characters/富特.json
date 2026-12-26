@@ -1,6 +1,7 @@
 {
   "id": "foote",
   "name": "富特",
+  "armor_type": "light",
   "color": "#48C9B0",
   "location": {
     "region": "eagle_union_dorm",

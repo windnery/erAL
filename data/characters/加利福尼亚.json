@@ -1,6 +1,7 @@
 {
   "id": "california",
   "name": "加利福尼亚",
+  "armor_type": "heavy",
   "color": "#E6E6FA",
   "location": {
     "region": "eagle_union_dorm",

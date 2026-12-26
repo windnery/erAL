@@ -1,6 +1,7 @@
 {
   "id": "renown",
   "name": "声望",
+  "armor_type": "medium",
   "color": "#C0C0C0",
   "location": {
     "region": "royal_dorm",

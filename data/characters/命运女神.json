@@ -1,6 +1,7 @@
 {
   "id": "fortune",
   "name": "命运女神",
+  "armor_type": "light",
   "color": "#E0FFFF",
   "location": {
     "region": "royal_dorm",

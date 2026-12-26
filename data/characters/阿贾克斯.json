@@ -1,6 +1,7 @@
 {
   "id": "ajax",
   "name": "阿贾克斯",
+  "armor_type": "light",
   "color": "#FF1493",
   "location": {
     "region": "royal_dorm",

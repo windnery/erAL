@@ -1,6 +1,7 @@
 {
   "id": "pensacola",
   "name": "彭萨科拉",
+  "armor_type": "light",
   "color": "#5D6D7E",
   "location": {
     "region": "eagle_union_dorm",

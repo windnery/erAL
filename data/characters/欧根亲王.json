@@ -1,6 +1,7 @@
 {
   "id": "prinz_eugen",
   "name": "欧根亲王",
+  "armor_type": "medium",
   "color": "#C0C0C0",
   "location": {
     "region": "ironblood_dorm",

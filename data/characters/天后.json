@@ -1,6 +1,7 @@
 {
   "id": "juno",
   "name": "天后",
+  "armor_type": "light",
   "color": "#F5DEB3",
   "location": {
     "region": "royal_dorm",

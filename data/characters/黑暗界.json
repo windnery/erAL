@@ -1,6 +1,7 @@
 {
   "id": "erebus",
   "name": "黑暗界",
+  "armor_type": "light",
   "color": "#4B0082",
   "location": {
     "region": "royal_dorm",

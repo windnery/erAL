@@ -1,6 +1,7 @@
 {
   "id": "ning_hai",
   "name": "宁海",
+  "armor_type": "light",
   "color": "#FF0000",
   "location": {
     "region": "dragon_empiry_dorm",

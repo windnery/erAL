@@ -1,6 +1,7 @@
 {
   "id": "vestal",
   "name": "女灶神",
+  "armor_type": "light",
   "color": "#3CB371",
   "location": {
     "region": "eagle_union_dorm",

@@ -1,6 +1,7 @@
 {
   "id": "hammann",
   "name": "哈曼",
+  "armor_type": "light",
   "color": "#F08080",
   "location": {
     "region": "eagle_union_dorm",

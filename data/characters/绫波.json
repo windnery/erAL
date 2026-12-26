@@ -1,6 +1,7 @@
 {
   "id": "ayanami",
   "name": "绫波",
+  "armor_type": "light",
   "location": {
     "region": "sakura_dorm",
     "node": "ayanami_room"

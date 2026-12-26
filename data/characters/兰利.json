@@ -1,6 +1,7 @@
 {
   "id": "langley",
   "name": "兰利",
+  "armor_type": "medium",
   "color": "#8E44AD",
   "location": {
     "region": "eagle_union_dorm",

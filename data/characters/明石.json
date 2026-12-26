@@ -1,6 +1,7 @@
 {
   "id": "akashi",
   "name": "明石",
+  "armor_type": "light",
   "location": {
     "region": "sakura_dorm",
     "node": "akashi_room"

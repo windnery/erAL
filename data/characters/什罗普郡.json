@@ -1,6 +1,7 @@
 {
   "id": "shropshire",
   "name": "什罗普郡",
+  "armor_type": "light",
   "color": "#FFA07A",
   "location": {
     "region": "royal_dorm",

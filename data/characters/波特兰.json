@@ -1,6 +1,7 @@
 {
   "id": "portland",
   "name": "波特兰",
+  "armor_type": "medium",
   "color": "#BA55D3",
   "location": {
     "region": "eagle_union_dorm",

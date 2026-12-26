@@ -1,6 +1,7 @@
 {
   "id": "kaga",
   "name": "加贺",
+  "armor_type": "medium",
   "color": "#191970",
   "location": {
     "region": "sakura_dorm",

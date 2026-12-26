@@ -1,6 +1,7 @@
 {
   "id": "juneau",
   "name": "朱诺",
+  "armor_type": "light",
   "color": "#B0E0E6",
   "location": {
     "region": "eagle_union_dorm",

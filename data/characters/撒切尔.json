@@ -1,6 +1,7 @@
 {
   "id": "thatcher",
   "name": "撒切尔",
+  "armor_type": "light",
   "color": "#FFD700",
   "location": {
     "region": "eagle_union_dorm",

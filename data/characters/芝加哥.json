@@ -1,6 +1,7 @@
 {
   "id": "chicago",
   "name": "芝加哥",
+  "armor_type": "light",
   "color": "#DC143C",
   "location": {
     "region": "eagle_union_dorm",

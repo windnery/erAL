@@ -1,6 +1,7 @@
 {
   "id": "suffolk",
   "name": "萨福克",
+  "armor_type": "light",
   "color": "#FFB6C1",
   "location": {
     "region": "royal_dorm",

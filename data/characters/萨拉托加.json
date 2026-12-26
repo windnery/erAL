@@ -1,6 +1,7 @@
 {
   "id": "saratoga",
   "name": "萨拉托加",
+  "armor_type": "medium",
   "color": "#FF99CC",
   "location": {
     "region": "eagle_union_dorm",

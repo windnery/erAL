@@ -1,6 +1,7 @@
 {
   "id": "craven",
   "name": "克雷文",
+  "armor_type": "light",
   "color": "#F1C40F",
   "location": {
     "region": "eagle_union_dorm",

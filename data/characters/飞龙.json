@@ -1,6 +1,7 @@
 {
   "id": "hiryuu",
   "name": "飞龙",
+  "armor_type": "medium",
   "color": "#2E8B57",
   "location": {
     "region": "sakura_dorm",

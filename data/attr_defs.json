@@ -683,6 +683,7 @@
   },
   "talent": {
     "alignment": {
+      "group": "profile",
       "has_value": true,
       "name": "阵营",
       "description": "所属阵营为{name}。熟悉程度相同时，会优先选择同阵营的同伴。",
@@ -702,6 +703,7 @@
       }
     },
     "ship_type": {
+      "group": "profile",
       "has_value": true,
       "name": "舰船种类",
       "description": "舰种为{name}。设定秘书舰时，可以按舰种筛选人选。",
@@ -722,6 +724,7 @@
       }
     },
     "virgin": {
+      "group": "history",
       "has_value": true,
       "name": "处女",
       "description": {
@@ -736,11 +739,13 @@
       }
     },
     "no_kiss_exp": {
+      "group": "history",
       "has_value": false,
       "name": "无接吻经验",
       "description": "还没有接过吻。初吻后，这项标记会消失。"
     },
     "male_virgin": {
+      "group": "history",
       "has_value": true,
       "name": "处男",
       "description": {
@@ -753,6 +758,7 @@
       }
     },
     "sex": {
+      "group": "profile",
       "has_value": true,
       "name": "性别",
       "description": "角色登记的性别为{name}，用于区分部分互动条件。",
@@ -762,6 +768,7 @@
       }
     },
     "relationship": {
+      "group": "history",
       "has_value": true,
       "name": "陷落阶段",
       "description": {
@@ -780,11 +787,13 @@
       }
     },
     "lover": {
+      "group": "history",
       "has_value": false,
       "name": "恋人",
       "description": "已和指挥官成为恋人。相处时欢乐增加，会话时不再累积会话疲劳。"
     },
     "courage": {
+      "group": "mind",
       "has_value": true,
       "name": "胆量",
       "description": {
@@ -798,6 +807,7 @@
       }
     },
     "attitude": {
+      "group": "mind",
       "has_value": true,
       "name": "态度",
       "description": {
@@ -811,6 +821,7 @@
       }
     },
     "response": {
+      "group": "mind",
       "has_value": true,
       "name": "应答",
       "description": {
@@ -824,6 +835,7 @@
       }
     },
     "self_respect": {
+      "group": "mind",
       "has_value": true,
       "name": "自尊心",
       "description": {
@@ -837,26 +849,31 @@
       }
     },
     "tsundere": {
+      "group": "mind",
       "has_value": false,
       "name": "傲娇",
       "description": "亲密等级不超过 4 时较难配合。达到 5 级后，互动时欢乐增加，反感减轻。"
     },
     "self_control": {
+      "group": "mind",
       "has_value": false,
       "name": "自制力",
       "description": "平时更倾向于锻炼和阅读，互动时好感的基础增量减 1。"
     },
     "indifference": {
+      "group": "mind",
       "has_value": false,
       "name": "冷漠",
       "description": "不太容易被打动。互动中的欢乐、达成等正面感受减弱 10%。"
     },
     "emotional_deficiency": {
+      "group": "mind",
       "has_value": false,
       "name": "感情缺乏",
       "description": "情绪起伏较小，互动时好感和信赖的基础增量各减 1。"
     },
     "sexual_interest": {
+      "group": "mind",
       "has_value": true,
       "name": "性的兴趣",
       "description": {
@@ -870,31 +887,37 @@
       }
     },
     "bright": {
+      "group": "mind",
       "has_value": false,
       "name": "开朗的",
       "description": "更喜欢聊天、聚会和桌游。双方都开朗时，好感和信赖的基础增量各加 1。"
     },
     "morose": {
+      "group": "mind",
       "has_value": false,
       "name": "阴郁的",
       "description": "更喜欢安静地看海。双方都阴郁时，好感和信赖的基础增量各加 1。"
     },
     "impassable_line": {
+      "group": "mind",
       "has_value": false,
       "name": "难以逾越的底线",
       "description": "很看重个人界限，约会结束时更难触发告白。"
     },
     "not_minding_the_gaze": {
+      "group": "mind",
       "has_value": false,
       "name": "不在意目光",
       "description": "不太在乎旁人的目光，互动时较少感到不洁。"
     },
     "innocent": {
+      "group": "mind",
       "has_value": false,
       "name": "天真",
       "description": "容易相信别人。互动中的达成感更强，负面感受也更明显。"
     },
     "chastity": {
+      "group": "mind",
       "has_value": true,
       "name": "贞操",
       "description": {
@@ -908,6 +931,7 @@
       }
     },
     "self_love": {
+      "group": "mind",
       "has_value": true,
       "name": "自己爱",
       "description": {
@@ -921,11 +945,13 @@
       }
     },
     "resistance": {
+      "group": "mind",
       "has_value": false,
       "name": "抵抗",
       "description": "容易对互动产生抵触，好感和信赖的基础增量各减 1。"
     },
     "sense_of_shame": {
+      "group": "mind",
       "has_value": true,
       "name": "羞耻心",
       "description": {
@@ -939,6 +965,7 @@
       }
     },
     "pain_tolerance": {
+      "group": "body",
       "has_value": true,
       "name": "痛觉",
       "description": {
@@ -952,6 +979,7 @@
       }
     },
     "wetness": {
+      "group": "body",
       "has_value": true,
       "name": "易湿程度",
       "description": "这项身体特征会影响互动中的润滑数值。",
@@ -962,6 +990,7 @@
       }
     },
     "learning_ability": {
+      "group": "mind",
       "has_value": true,
       "name": "学习速度",
       "description": {
@@ -975,21 +1004,25 @@
       }
     },
     "flexible_fingers": {
+      "group": "body",
       "has_value": false,
       "name": "灵巧手指",
       "description": "手指灵活。「指」能力达到 5 级后，可在日终获得。"
     },
     "flexible_tongue": {
+      "group": "body",
       "has_value": false,
       "name": "灵巧舌头",
       "description": "舌头灵活。「舌」能力达到 5 级后，可在日终获得。"
     },
     "urophilia": {
+      "group": "mind",
       "has_value": false,
       "name": "漏尿癖",
       "description": "一种与排尿有关的个人偏好。"
     },
     "foul_tolerance": {
+      "group": "body",
       "has_value": true,
       "name": "污臭耐性",
       "description": {
@@ -1007,11 +1040,13 @@
       }
     },
     "devoted": {
+      "group": "mind",
       "has_value": false,
       "name": "献身的",
       "description": "愿意为对方付出。互动时，好感和信赖的基础增量各加 1。"
     },
     "pleasure_response": {
+      "group": "mind",
       "has_value": true,
       "name": "快感应答",
       "description": {
@@ -1025,51 +1060,61 @@
       }
     },
     "easy_to_addicted": {
+      "group": "mind",
       "has_value": false,
       "name": "容易中毒",
       "description": "容易形成依赖，提升部分依赖相关能力所需的珠子更少。"
     },
     "easy_to_orgasm": {
+      "group": "body",
       "has_value": false,
       "name": "容易高潮",
       "description": "一种与身体反应强度有关的体质特征。"
     },
     "masturbation_fan": {
+      "group": "mind",
       "has_value": false,
       "name": "自慰狂",
       "description": "记录角色独处时的一种个人偏好。"
     },
     "vaginal_fan": {
+      "group": "mind",
       "has_value": false,
       "name": "淫壶",
       "description": "记录角色的身体偏好，影响快C和快V两项数值。"
     },
     "anal_fan": {
+      "group": "mind",
       "has_value": false,
       "name": "淫尻",
       "description": "记录角色的身体偏好，影响快A数值。"
     },
     "breast_fan": {
+      "group": "mind",
       "has_value": false,
       "name": "淫乳",
       "description": "记录角色的身体偏好，影响快B数值。"
     },
     "oral_fan": {
+      "group": "mind",
       "has_value": false,
       "name": "淫舌",
       "description": "记录角色的身体偏好，影响快M数值。"
     },
     "sadism": {
+      "group": "mind",
       "has_value": false,
       "name": "施虐狂",
       "description": "有施虐倾向，提升相关能力时所需的珠子较少。"
     },
     "masochism": {
+      "group": "mind",
       "has_value": false,
       "name": "受虐狂",
       "description": "有受虐倾向，提升相关能力时所需的珠子较少。"
     },
     "charm": {
+      "group": "mind",
       "has_value": true,
       "name": "魅力",
       "description": {
@@ -1083,6 +1128,7 @@
       }
     },
     "female_body": {
+      "group": "body",
       "has_value": true,
       "name": "体型",
       "description": "体型分类为「{name}」。这一项只描述外形，无法据此判断年龄。",
@@ -1094,6 +1140,7 @@
       }
     },
     "male_body": {
+      "group": "body",
       "has_value": true,
       "name": "体型",
       "description": "体型分类为「{name}」。这一项只描述外形，无法据此判断年龄。",
@@ -1105,6 +1152,7 @@
       }
     },
     "c_sensitivity": {
+      "group": "body",
       "has_value": true,
       "name": "C感度",
       "description": "C感度为「{name}」。感度越高，互动时快C数值越高。",
@@ -1118,6 +1166,7 @@
       }
     },
     "v_sensitivity": {
+      "group": "body",
       "has_value": true,
       "name": "V感度",
       "description": "V感度为「{name}」。感度越高，互动时快V数值越高。",
@@ -1131,6 +1180,7 @@
       }
     },
     "a_sensitivity": {
+      "group": "body",
       "has_value": true,
       "name": "A感度",
       "description": "A感度为「{name}」。感度越高，互动时快A数值越高。",
@@ -1144,6 +1194,7 @@
       }
     },
     "b_sensitivity": {
+      "group": "body",
       "has_value": true,
       "name": "B感度",
       "description": "B感度为「{name}」。感度越高，互动时快B数值越高。",
@@ -1157,6 +1208,7 @@
       }
     },
     "m_sensitivity": {
+      "group": "body",
       "has_value": true,
       "name": "M感度",
       "description": "M感度为「{name}」。感度越高，互动时快M数值越高。",
@@ -1170,6 +1222,7 @@
       }
     },
     "bra_size": {
+      "group": "body",
       "has_value": true,
       "name": "胸围",
       "description": "胸围分为五档，不同档位会影响快B数值。",
@@ -1182,6 +1235,7 @@
       }
     },
     "hip_size": {
+      "group": "body",
       "has_value": true,
       "name": "臀围",
       "description": "臀围分为五档，不同档位会影响快A数值。",
@@ -1194,6 +1248,7 @@
       }
     },
     "wine_tolerance": {
+      "group": "body",
       "has_value": true,
       "name": "酒量",
       "description": {
@@ -1213,11 +1268,13 @@
       }
     },
     "milk_body": {
+      "group": "body",
       "has_value": false,
       "name": "母乳体质",
       "description": "记录角色在泌乳方面的体质特征。"
     },
     "personality": {
+      "group": "mind",
       "has_value": true,
       "name": "性格",
       "description": {

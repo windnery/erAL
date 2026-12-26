@@ -1,6 +1,7 @@
 {
   "id": "cygnet",
   "name": "小天鹅",
+  "armor_type": "light",
   "color": "#F5B7B1",
   "location": {
     "region": "royal_dorm",

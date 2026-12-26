@@ -1,6 +1,7 @@
 {
   "id": "downes",
   "name": "唐斯",
+  "armor_type": "light",
   "color": "#E67E22",
   "location": {
     "region": "eagle_union_dorm",

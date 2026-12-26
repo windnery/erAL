@@ -120,36 +120,106 @@
     min-width: 0;
 }
 
-.charinfo-talents .charinfo-section-divider {
-    margin: 6px 0 8px;
-}
-
-.charinfo-talent-list {
+.charinfo-facts, .charinfo-talent-list {
     display: flex;
     flex-wrap: wrap;
-    gap: 7px 8px;
+    align-items: center;
+    gap: 6px 8px;
+}
+
+.charinfo-facts {
+    margin: 6px 0 10px;
+}
+
+.charinfo-fact-key, .charinfo-fact-empty, .charinfo-group-title {
+    color: var(--color-text-dim);
+    font-size: 13px;
+}
+
+.charinfo-fact-key { margin-right: 9px; }
+.charinfo-fact-empty { padding-inline: 6px; }
+
+.charinfo-talent-group {
+    display: grid;
+    grid-template-columns: 4.5em minmax(0, 1fr);
+    align-items: baseline;
+    gap: 10px;
+    margin-top: 6px;
+}
+
+.charinfo-facts + .charinfo-talent-group,
+.charinfo-bar-row + .charinfo-talent-group {
+    border-top: 1px solid var(--color-border-divider);
+    padding-top: 10px;
+}
+
+/* 除了行名和色相，性格用斜纹，身体用点纹。 */
+.charinfo-talent-group[data-group="mind"] {
+    --badge-bg: #212640;
+    --badge-line: #606994;
+    --badge-ink: #d2d6ff;
+    --badge-pattern: repeating-linear-gradient(120deg, #a6aaff0d 0 2px, transparent 2px 6px);
+}
+.charinfo-talent-group[data-group="body"] {
+    --badge-bg: #12302e;
+    --badge-line: #427d77;
+    --badge-ink: #b0ebdf;
+    --badge-pattern: radial-gradient(#8debd926 1px, transparent 1px) 0 0 / 5px 5px;
+}
+.charinfo-talent-group[data-group="combat"] {
+    --badge-bg: #35251e;
+    --badge-line: #94603c;
+    --badge-ink: #ffd19f;
 }
 
 .charinfo-talent-item {
-    border: 1px solid #466c90;
-    border-radius: 999px;
-    padding: 3px 12px;
-    background-color: #192737;
-    color: #bddeff;
+    position: relative;
+    isolation: isolate;
+    padding: 4px 11px;
+    border-radius: 5px;
+    color: var(--badge-ink, #bddeff);
     font-size: 14px;
     line-height: 1.6;
     white-space: nowrap;
-    transition: border-color .12s, background-color .12s, color .12s;
+    transition: color .12s;
+}
+
+/* 时间只影响底纹和边线，字与倒计时始终保持原有亮度。 */
+.charinfo-talent-item::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border: 1px solid var(--badge-line, #466c90);
+    border-radius: inherit;
+    background: var(--badge-pattern, none) var(--badge-bg, #192737);
+    opacity: calc(.2 + .8 * var(--remaining, 1));
+    transition: opacity .25s, border-color .12s;
+}
+
+.charinfo-facts .charinfo-talent-item {
+    --badge-bg: var(--ui-surface);
+    --badge-line: var(--color-border-divider);
+    color: var(--color-text-main);
+}
+
+.charinfo-talent-item.is-temporary { padding-right: 36px; }
+.charinfo-talent-time {
+    position: absolute;
+    right: 5px;
+    bottom: 3px;
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
 }
 
 .charinfo-talent-item[aria-pressed="true"] {
-    border-color: #9cd3ff;
-    background-color: #235482;
     color: white;
+    box-shadow: 0 0 0 1px var(--ui-accent);
 }
 
 .charinfo-talent-item:is(:hover, :focus-visible) {
-    border-color: currentColor;
+    box-shadow: 0 0 0 1px currentColor;
     color: var(--color-hover);
 }
 
@@ -185,12 +255,28 @@
         grid-template-columns: auto minmax(12px, 1fr) auto;
         gap: 2px 6px;
     }
-    .charinfo-bar-track { width: 100%; }
-    .charinfo-bar-text { margin: 0; }
-    .charinfo-talents { grid-column: 1 / -1; }
+    .charinfo-bar-row .charinfo-bar-track { width: 100%; }
+    .charinfo-bar-row .charinfo-bar-text { margin: 0; }
+    .charinfo-talents { display: contents; }
+    .charinfo-profile .charinfo-bar-row { grid-area: 2 / 2; margin: 0; }
+    .charinfo-facts, .charinfo-talent-group, .charinfo-talent-detail, .charinfo-talents .charinfo-hint {
+        grid-column: 1 / -1;
+        margin: 0;
+    }
+    .charinfo-facts, .charinfo-talent-list { gap: 6px; }
+    .charinfo-fact-key { margin-right: 6px; }
     .charinfo-talent-item { padding-inline: 9px; }
-    .charinfo-talent-list { gap: 6px; }
+    .charinfo-talent-group { grid-template-columns: 4em minmax(0, 1fr); gap: 6px; }
+    #fullscreen_playerinfo .charinfo-talents { display: grid; gap: 8px; }
     .talent-description { display: block; margin: 2px 0 0; }
+}
+
+@media (max-width: 450px) {
+    .charinfo-profile .charinfo-facts {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+    }
+    .charinfo-profile .charinfo-fact-empty:last-child { grid-area: 1 / 3 / 3; }
 }
 
 .charinfo-stats-grid {

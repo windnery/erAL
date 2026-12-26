@@ -1,6 +1,7 @@
 {
   "id": "wichita",
   "name": "威奇塔",
+  "armor_type": "light",
   "color": "#B22222",
   "location": {
     "region": "eagle_union_dorm",

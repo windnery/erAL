@@ -1,6 +1,7 @@
 {
   "id": "illustrious",
   "name": "光辉",
+  "armor_type": "heavy",
   "color": "#FFFFFF",
   "location": {
     "region": "royal_dorm",

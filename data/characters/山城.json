@@ -1,6 +1,7 @@
 {
   "id": "yamashiro",
   "name": "山城",
+  "armor_type": "heavy",
   "color": "#D2691E",
   "location": {
     "region": "sakura_dorm",

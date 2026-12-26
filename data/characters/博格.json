@@ -1,6 +1,7 @@
 {
   "id": "bogue",
   "name": "博格",
+  "armor_type": "medium",
   "color": "#27AE60",
   "location": {
     "region": "eagle_union_dorm",

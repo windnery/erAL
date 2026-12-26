@@ -1,6 +1,7 @@
 {
   "id": "koln",
   "name": "科隆",
+  "armor_type": "light",
   "color": "#2C3E50",
   "location": {
     "region": "ironblood_dorm",

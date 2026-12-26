@@ -1,6 +1,7 @@
 {
   "id": "london",
   "name": "伦敦",
+  "armor_type": "light",
   "color": "#778899",
   "location": {
     "region": "royal_dorm",

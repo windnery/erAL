@@ -1,6 +1,7 @@
 {
   "id": "warspite",
   "name": "厌战",
+  "armor_type": "heavy",
   "color": "#4682B4",
   "location": {
     "region": "royal_dorm",

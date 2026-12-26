@@ -1,6 +1,7 @@
 {
   "id": "dorsetshire",
   "name": "多塞特郡",
+  "armor_type": "medium",
   "color": "#483D8B",
   "location": {
     "region": "royal_dorm",

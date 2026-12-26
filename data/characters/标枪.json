@@ -1,6 +1,7 @@
 {
   "id": "javelin",
   "name": "标枪",
+  "armor_type": "light",
   "color": "#DDA0DD",
   "location": {
     "region": "royal_dorm",

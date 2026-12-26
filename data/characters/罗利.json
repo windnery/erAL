@@ -1,6 +1,7 @@
 {
   "id": "raleigh",
   "name": "罗利",
+  "armor_type": "light",
   "color": "#7FB3D5",
   "location": {
     "region": "eagle_union_dorm",

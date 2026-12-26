@@ -1,6 +1,7 @@
 {
   "id": "repulse",
   "name": "反击",
+  "armor_type": "medium",
   "color": "#ADD8E6",
   "location": {
     "region": "royal_dorm",

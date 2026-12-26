@@ -1,6 +1,7 @@
 {
   "id": "oklahoma",
   "name": "俄克拉荷马",
+  "armor_type": "heavy",
   "color": "#E8A87C",
   "location": {
     "region": "eagle_union_dorm",

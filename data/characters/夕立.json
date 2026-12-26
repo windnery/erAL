@@ -1,6 +1,7 @@
 {
   "id": "yuudachi",
   "name": "夕立",
+  "armor_type": "light",
   "color": "#DC143C",
   "location": {
     "region": "sakura_dorm",

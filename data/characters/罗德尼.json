@@ -1,6 +1,7 @@
 {
   "id": "rodney",
   "name": "罗德尼",
+  "armor_type": "heavy",
   "color": "#FFC0CB",
   "location": {
     "region": "royal_dorm",

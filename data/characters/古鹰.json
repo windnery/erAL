@@ -1,6 +1,7 @@
 {
   "id": "furutaka",
   "name": "古鹰",
+  "armor_type": "medium",
   "color": "#E57373",
   "location": {
     "region": "sakura_dorm",
