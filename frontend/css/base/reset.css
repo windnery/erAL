@@ -1,3 +1,12 @@
+/* 文字指令、数值和字符画共用项目内的等宽字体。 */
+@font-face {
+    font-family: 'Sarasa Mono SC';
+    src: url('../../font/SarasaMonoSC-Regular.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+}
+
 /* ==========================================================================
    全局重置与通用规范
    ========================================================================== */
@@ -43,10 +52,44 @@
 
 body {
     margin: 0;
-    background-color: var(--color-bg-black);
-    color: var(--color-text-main);
-    font-family: Arial, sans-serif;
-    overflow: hidden;
+    background-color: var(--ui-bg);
+    color: #e5eaf3;
+    font-family: 'Sarasa Mono SC', 'Microsoft YaHei', monospace;
+}
+
+.ui-symbols {
+    position: absolute;
+    width: 0;
+    height: 0;
+}
+
+.ui-icon {
+    width: 1.15em;
+    height: 1.15em;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* 长列表随页面滚动，全屏面板继续使用各自的滚动区域。 */
+#status_bar, #game_screen, #menu_screen {
+    width: 100%;
+    max-width: var(--ui-width);
+    margin-inline: auto;
+    padding-inline: var(--ui-gutter);
+    overflow-wrap: anywhere;
+}
+
+#game_screen, #menu_screen {
+    padding-bottom: 24px;
+}
+
+:focus-visible {
+    outline: 2px solid var(--ui-accent);
+    outline-offset: 2px;
 }
 
 button {

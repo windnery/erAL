@@ -1,140 +1,213 @@
-/* ==========================================================================
-   指令交互区 (Act_COM, Ex_COM, Menu_COM, Train_COM)
-   ========================================================================== */
-#Act_COM,
-#Ex_COM {
-    min-height: 24px;
-    line-height: 1.8;
-    padding: 4px 0;
+/* 分类沿一条分隔线排列，指令共用编号、焦点和触摸热区。 */
+#Act_COM, #Ex_COM, #TRAIN_COM {
+    margin-top: 14px;
 }
 
-#Ex_COM {
-    margin-top: 8px;
+.outing-notice, .command-empty {
+    color: var(--color-text-dim);
+    font-size: 14px;
+    grid-column: 1 / -1;
+    padding: 6px 0;
 }
 
-.outing-notice {
-    margin-left: 2em;
-    color: var(--color-text-sub);
-}
-
-/* 分界线标签：左侧文字 + 右侧横线 */
 .section-divider {
     display: flex;
     align-items: center;
-    padding: 2px 0;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    margin-bottom: 10px;
+    min-height: 32px;
 }
 
 .section-label {
-    color: var(--color-text-main);
-    white-space: nowrap;
+    color: var(--color-text-sub);
     letter-spacing: 1px;
+    font-weight: bold;
 }
 
 .section-line {
     flex: 1;
-    border-bottom: 1px solid var(--color-border-divider);
-    margin-left: 8px;
+    height: 1px;
+    background: var(--color-border-divider);
 }
 
-/* Act 分类链接 */
+.act-cat-link, .act-clear-selection {
+    padding: 4px 6px;
+    font-size: 15px;
+    color: var(--color-text-dim);
+}
+
 .act-cat-link {
-    color: var(--color-text-main);
-    cursor: default;
-    letter-spacing: 1px;
-}
-
-.act-cat-link:hover {
-    color: var(--color-hover);
+    border-bottom: 2px solid transparent;
 }
 
 .act-cat-link.selected {
-    color: var(--color-selected);
+    border-color: var(--ui-accent);
+    color: var(--ui-accent);
 }
 
-.act-clear-selection {
-    margin-left: 8px;
-    padding: 0;
-    border: 0;
-    background: none;
-    color: var(--color-text-main);
-    font: inherit;
-    cursor: default;
-    white-space: nowrap;
+.act-commands, .ex-command-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 166px), 1fr));
+    gap: 8px 10px;
 }
 
-.act-clear-selection:hover {
-    color: var(--color-hover);
-}
-
-/* 指令文本 */
-#Act_COM .com-cmd,
-#Ex_COM .com-cmd {
-    color: var(--color-text-main);
-    margin-left: 36px;
-    white-space: nowrap;
-}
-
-.act-commands,
-.ex-command-list {
+.com-cmd, .com-cmd-group {
     display: flex;
-    flex-wrap: wrap;
-    gap: 4px 18px;
-    padding: 2px 0;
-}
-
-/* 指令悬浮效果统一 */
-#Act_COM .com-cmd,
-#Ex_COM .com-cmd,
-#MENU_COM .com-cmd,
-#TRAIN_COM .com-cmd {
-    color: var(--color-text-main);
-    cursor: default;
-    user-select: none;
-    transition: color 0.15s ease;
-}
-
-#Act_COM .com-cmd:hover,
-#Ex_COM .com-cmd:hover,
-#MENU_COM .com-cmd:hover,
-#TRAIN_COM .com-cmd:hover {
-    color: var(--color-hover);
-}
-
-/* 持续指令组与单次/持续按钮 */
-.com-cmd-group {
-    display: inline-flex;
     align-items: center;
-    gap: 4px;
-    margin-left: 20px;
-    white-space: nowrap;
-    user-select: none;
+    justify-content: center;
+    gap: 6px;
+    border-radius: 4px;
+    background: var(--ui-surface);
+    border: 1px solid var(--ui-button-border);
+    font-size: 16px;
+    min-height: 40px;
+    padding: 6px 10px;
+    line-height: 1.4;
+    transition: border-color .12s, color .12s, background-color .12s;
 }
 
-.com-cmd-group .com-cmd-name {
+.com-cmd[data-number] {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    text-align: center;
+    padding-right: 16px;
+}
+
+.com-cmd[data-number]::before {
+    content: attr(data-number);
+    color: var(--color-text-dim);
+    font-size: .81em;
+    font-variant-numeric: tabular-nums;
+}
+
+/* 带乐曲、菜名等上下文的长指令允许占用更多列。 */
+.com-cmd.wide, .com-cmd-group {
+    grid-column: span 2;
+}
+
+/* 系统区通常为八项。宽屏横排，窄一些时等分两行。 */
+@media (min-width: 735px) {
+    #Ex_COM .ex-command-list {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 1140px) {
+    #Ex_COM .ex-command-list {
+        grid-template-columns: repeat(8, minmax(0, 1fr));
+        column-gap: 8px;
+    }
+    #Ex_COM .com-cmd {
+        font-size: 15px;
+        padding-inline: 6px 10px;
+    }
+    /* 允许长乐曲名占双列后，其余五项仍在同一行。 */
+    #Act_COM .act-commands:has(.wide) {
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+    }
+}
+
+#MENU_COM .com-cmd:first-child, .com-cmd[data-command="talk"] {
+    background-color: #1b3029;
+    border-color: #39674e;
+    color: #97dfa7;
+}
+
+#Ex_COM .com-cmd {
+    color: var(--ui-accent);
+    background-color: #19232d;
+    border-color: #2f4d68;
+}
+
+#Ex_COM .com-cmd:is([data-command="save"], [data-command="load"]) {
+    color: #d4b7f5;
+    background-color: #272130;
+    border-color: #56416b;
+}
+
+.com-cmd-group button { font-size: inherit; }
+.com-cmd-action { color: var(--ui-accent); }
+
+:is(#game_screen, #menu_screen) button:is(.com-cmd, .act-cat-link, .act-clear-selection,
+    .com-cmd-name, .com-cmd-action):is(:hover, :focus-visible):not(:disabled) {
+    color: var(--color-hover);
+    border-color: currentColor;
+}
+
+#command_line:not([hidden]) {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 22px;
+    border-top: 1px solid var(--color-border-divider);
+    padding-top: 16px;
+}
+
+#command_line label {
+    color: var(--color-text-dim);
+    margin-right: 6px;
+}
+
+#command_number, #command_line button {
+    min-height: 36px;
+    padding: 5px 12px;
+    font: inherit;
+    font-size: 15px;
+    border-radius: 4px;
+    border: 1px solid var(--ui-button-border);
+}
+
+#command_number {
+    flex: 1;
+    min-width: 0;
+    background: #101113;
     color: var(--color-text-main);
-    cursor: default;
-    transition: color 0.15s ease;
 }
 
-.com-cmd-group .com-cmd-name:hover {
+#command_number::placeholder { color: var(--color-text-dim); }
+
+#command_line button {
+    background: #20364a;
+    color: var(--ui-accent);
+    padding-inline: 24px;
+    border-color: #4075a3;
+}
+
+#command_line button:hover {
     color: var(--color-hover);
+    border-color: currentColor;
 }
 
-.com-cmd-group .com-cmd-action {
-    color: var(--color-text-sub);
-    cursor: default;
-    font-size: 13px;
-    transition: color 0.15s ease;
+#command_feedback {
+    width: 100%;
+    font-size: 14px;
+    color: #ffab91;
 }
+#command_feedback:empty { display: none; }
 
-.com-cmd-group .com-cmd-action:hover {
-    color: var(--color-hover);
+@media (max-width: 760px), (max-height: 600px) {
+    .section-divider { gap: 3px 8px; margin-bottom: 6px; }
+    #Act_COM, #Ex_COM, #TRAIN_COM { margin-top: 8px; }
+    .act-commands, .ex-command-list {
+        gap: 7px;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 144px), 1fr));
+    }
+    .com-cmd, .com-cmd-group { font-size: 15px; padding: 6px; }
+    .com-cmd[data-number] { padding-right: 8px; }
+    .act-cat-link, .act-clear-selection { padding: 6px 3px; }
+    #command_line:not([hidden]) { padding-top: 12px; margin-top: 12px; }
 }
-
-.com-cmd-group .com-cmd-action.disabled {
-    color: var(--color-text-sub);
-    cursor: default;
-    opacity: 0.7;
+@media (max-width: 430px) {
+    #command_line label { display: none; }
+    #command_line button { padding-inline: 14px; }
+    .act-clear-selection { font-size: 13px; }
+    .section-divider { gap: 3px 5px; }
+    .section-label { letter-spacing: 0; font-size: 15px; }
+}
+@media (max-width: 325px) {
+    .com-cmd.wide, .com-cmd-group { grid-column: 1 / -1; flex-wrap: wrap; }
 }
 
 /* 持续指令固定状态栏（固定在舰娘palam面板下方） */

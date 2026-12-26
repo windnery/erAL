@@ -9,11 +9,23 @@
 </head>
 
 <body>
+    <svg class="ui-symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+        <symbol id="anchor" viewBox="0 0 32 32">
+            <circle cx="16" cy="5.5" r="3" />
+            <path d="M16 9v20m-7-16h14M3 18c1 7 8 8 13 11 5-3 12-4 13-11M2 23l1-5 5 2m16 0 5-2 1 5" />
+        </symbol>
+    </svg>
     <div id="main_menu">
-        <h1 id="menu_title">erAL</h1>
-        <div id="menu_options">
-            <span id="new_game_btn" class="menu-option">初入港区</span>
-            <span id="continue_game_btn" class="menu-option">继续经营</span>
+        <div class="title-inner">
+            <h1 id="menu_title">
+                <svg class="ui-icon" aria-hidden="true"><use href="#anchor"/></svg>
+                <span>er<b>AL</b></span>
+            </h1>
+            <img class="title-art" src="assets/menu.webp" alt="">
+            <div id="menu_options">
+                <button type="button" id="new_game_btn" class="menu-option">初入港区</button>
+                <button type="button" id="continue_game_btn" class="menu-option">继续经营</button>
+            </div>
         </div>
     </div>
 
@@ -22,23 +34,34 @@
 
     <!-- 共享状态条（游戏界面显示，主菜单与全屏幕隐藏） -->
     <div id="status_bar" style="display: none;">
-        <button type="button" id="day" aria-haspopup="dialog"></button>
-        <span id="time"></span>
-        <span id="period"></span>
-        <span style="margin: 0px 10px;">当前位置: <span id="loc"></span></span>
-        <span id="money"></span>
-        <br>
-        <span id="player_state"></span>
-        <span> 体力 </span>
-        <div class="bar-track"><div class="bar-fill" id="stamina_fill"></div></div>
-        <span id="stamina_text"></span>
-        <span> 气力 </span>
-        <div class="bar-track"><div class="bar-fill" id="energy_fill"></div></div>
-        <span id="energy_text"></span>
-        <span> 精力 </span>
-        <div class="bar-track"><div class="bar-fill" id="vitality_fill"></div></div>
-        <span id="vitality_text"></span>
-        <span id="player_flags"></span>
+        <div class="status-context">
+            <span class="port-mark" aria-label="erAL"><svg class="ui-icon" aria-hidden="true"><use href="#anchor"/></svg>erAL</span>
+            <button type="button" id="day" aria-haspopup="dialog"></button>
+            <span class="status-clock"><span id="time"></span> <span id="period"></span></span>
+            <span class="status-location">
+                <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/>
+                </svg>
+                <span id="loc"></span>
+            </span>
+            <span id="money"></span>
+        </div>
+        <div class="status-resources">
+            <span id="player_state"></span>
+            <div class="resource"><span>体力</span>
+                <div class="bar-track"><div class="bar-fill" id="stamina_fill"></div></div>
+                <span id="stamina_text"></span>
+            </div>
+            <div class="resource"><span>气力</span>
+                <div class="bar-track"><div class="bar-fill" id="energy_fill"></div></div>
+                <span id="energy_text"></span>
+            </div>
+            <div class="resource"><span>精力</span>
+                <div class="bar-track"><div class="bar-fill" id="vitality_fill"></div></div>
+                <span id="vitality_text"></span>
+            </div>
+            <span id="player_flags"></span>
+        </div>
     </div>
 
     <!-- 缓冲菜单界面（每日开始） -->
@@ -48,6 +71,9 @@
 
     <div id="game_screen" style="display: none;">
 
+        <!-- 先选头像，在其下方查看详情，切换目标时保持头像位置 -->
+        <div id="charaPortrait"></div>
+
         <!-- 角色信息区 -->
         <div id="charaPanel"></div>
 
@@ -56,9 +82,6 @@
 
         <!-- 舰娘活动状态提示区（固定在palam面板下方） -->
         <div id="chara_activity_status" class="train-continuous-container" style="display: none;"></div>
-
-        <!-- 角色立绘区（头像排 + 点击选中） -->
-        <div id="charaPortrait"></div>
 
         <!-- 交互指令区 -->
         <div id="Act_COM"></div>
@@ -74,11 +97,20 @@
 
     </div>
 
+    <!-- 每次只挂载到当前可用的指令区 -->
+    <form id="command_line" hidden autocomplete="off">
+        <label for="command_number">指令</label>
+        <input id="command_number" type="text" inputmode="numeric" maxlength="3"
+            placeholder="输入编号，按 Enter 执行" aria-label="指令编号">
+        <button type="submit">执行</button>
+        <span id="command_feedback" role="status"></span>
+    </form>
+
     <!-- 全屏文字区 -->
     <div id="fullscreen_text"></div>
 
     <!-- 全屏选择幕 -->
-    <div id="fullscreen_options"></div>
+    <div id="fullscreen_options" tabindex="-1"></div>
 
     <!-- 全屏立绘 -->
     <div id="fullscreen_portrait"></div>

@@ -1,200 +1,253 @@
-/* ==========================================================================
-   角色信息区 (Character Panel)
-   ========================================================================== */
-#charaPanel {
-    height: 200px;
-    min-height: 24px;
-    padding: 4px 0;
-}
-
-/* Palam：每行5个，格式 [名称 数值] */
-.palam-row {
-    display: flex;
-    gap: 4px;
-    margin: 1px 0;
-}
-
-.palam-item {
-    color: var(--color-text-sub);
-    font-size: 13px;
-    width: 20%;
-    white-space: nowrap;
-    display: inline-flex;
-    align-items: center;
-    gap: 3px;
-}
-
-.palam-name-lv {
-    flex-shrink: 0;
-}
-
-.palam-bar-track {
-    display: inline-block;
-    width: 80px;
-    height: 8px;
-    background-color: var(--color-border-dark);
-    vertical-align: middle;
-    flex-shrink: 0;
-}
-
-.palam-bar-fill {
-    display: inline-block;
-    height: 100%;
-    background: #66c;
-    vertical-align: top;
-}
-
-.palam-val {
-    flex-shrink: 0;
-}
-
+/* 舰娘头像按好感、信赖顺序横排。人多时从第一位开始滚动。 */
 #charaPortrait {
-    min-height: 120px;
-    max-height: 156px;
-    padding: 6px 10px;
     display: flex;
-    gap: 12px;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    overflow-y: hidden;
     align-items: center;
     justify-content: safe center;
-    scrollbar-width: thin;
-    scrollbar-color: var(--color-border-blue) #111;
+    overflow-x: auto;
+    gap: 12px;
+    padding: 12px 0;
+    color: var(--color-text-dim);
+    font-size: 14px;
+    line-height: 1.5;
 }
 
-#charaPortrait::-webkit-scrollbar {
-    height: 4px;
-}
-
-#charaPortrait::-webkit-scrollbar-track {
-    background: #111;
-}
-
-#charaPortrait::-webkit-scrollbar-thumb {
-    background: var(--color-border-blue);
-    border-radius: 2px;
-}
-
-/* 头像块：点击选中的舰娘高亮；头像尺寸 116x116 */
 .npc-avatar {
-    text-align: center;
+    flex: none;
+    padding: 3px;
     border: 2px solid transparent;
-    padding: 2px;
-    flex-shrink: 0;
+    border-radius: 5px;
     cursor: default;
+    font: inherit;
+    text-align: center;
+    color: var(--color-text-sub);
 }
 
 .npc-avatar.selected {
-    border-color: var(--color-selected);
+    color: var(--ui-accent);
+    border-color: currentColor;
+}
+
+.npc-avatar:hover,
+.npc-avatar:focus-visible {
+    color: var(--color-hover);
+    border-color: currentColor;
+}
+
+.npc-avatar:focus-visible {
+    outline: 1px solid var(--color-text-main);
+    outline-offset: 2px;
 }
 
 .npc-avatar-img {
-    width: 116px;
-    height: 116px;
+    width: 88px;
+    height: 88px;
     display: block;
-    margin: 0 auto;
+    margin-inline: auto;
+    border-radius: 2px;
+    object-fit: cover;
 }
 
 .npc-avatar-name {
-    color: var(--color-text-main);
-    margin-top: 2px;
+    display: block;
+    margin-top: 3px;
+    white-space: nowrap;
+}
+
+/* 选择角色后只展开实际存在的资料，不为独处状态保留空面板。 */
+#charaPanel {
+    font-variant-numeric: tabular-nums;
 }
 
 .chara-hint {
-    color: var(--color-text-disabled);
+    color: var(--color-text-dim);
+    font-size: 14px;
+    text-align: center;
+    padding-bottom: 8px;
 }
 
-/* 名字行（含好感/信赖，同行同字号） */
 .chara-name {
-    color: var(--color-text-main);
-    margin-bottom: 2px;
-}
-
-/* 角色面板里的属性条：体力/气力同一行 */
-.chara-bar-row {
     display: flex;
-    align-items: center;
-    gap: 6px;
-    margin: 2px 0;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 2px 18px;
+    border-top: 1px solid var(--color-border-divider);
+    padding-top: 8px;
+    line-height: 1.5;
 }
 
-.chara-bar-label {
-    color: var(--color-text-main);
+.chara-name strong {
+    font-size: 18px;
+    /* 深色角色名在暗底上提亮，不改动对白的原色。 */
+    color: color-mix(in srgb, var(--npc-color, white) 55%, white);
 }
 
-.chara-bar-text {
-    color: var(--color-text-main);
-    margin-right: 12px;
-}
-
-/* 角色面板体力/气力条配色 */
-.chara-bar-fill-sta {
-    background: #6f6;
-}
-
-/* 情绪/理性展示行：固定占位 5 颗 */
-.chara-emo-rat-row {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    margin: 2px 0;
-    min-height: 20px;
-}
-
-.chara-emo-rat-label {
-    color: var(--color-text-main);
-}
-
-/* 爱心：粉色 */
+.chara-favor,
 .chara-hearts {
-    display: inline-block;
-    min-width: 5em;
-    color: #ff6fae;
-    letter-spacing: 2px;
+    color: #ffa3c4;
+}
+
+.chara-trust {
+    color: var(--ui-accent);
+}
+
+.chara-traits {
     font-size: 14px;
-    line-height: 1;
-    margin-right: 12px;
+    color: var(--color-text-sub);
+    margin-left: auto;
 }
 
-/* 星星：金色/黄色 */
-.chara-stars {
-    display: inline-block;
-    min-width: 5em;
-    color: #ffd700;
-    letter-spacing: 2px;
-    font-size: 14px;
-    line-height: 1;
+/* 体力、气力及两组星级整组折行，保留完整资源数值。 */
+.chara-bar-row {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr) auto auto;
+    align-items: center;
+    gap: 4px 24px;
+    margin: 6px 0 10px;
+    font-size: 15px;
 }
 
-/* 活动状态列表：限制最大高度并允许纵向滚动，避免食堂大量NPC把操作区挤出屏幕 */
-#chara_activity_status {
-    max-height: 150px;
-    overflow-y: auto;
-    scrollbar-width: thin;
-    scrollbar-color: var(--color-border-blue) #111;
-}
-
-/* WebKit 滚动条样式（与角色头像区一致） */
-#chara_activity_status::-webkit-scrollbar {
-    width: 4px;
-}
-
-#chara_activity_status::-webkit-scrollbar-track {
-    background: #111;
-}
-
-#chara_activity_status::-webkit-scrollbar-thumb {
-    background: var(--color-border-blue);
-    border-radius: 2px;
-}
-
-/* 舰娘当前活动描述*/
-.chara-activity-desc {
-    font-size: 16px;
-    color: var(--color-text-main);
-    margin: 2px 0;
-    min-height: 22px;
+.chara-meter,
+.chara-rating {
     display: flex;
     align-items: center;
+    gap: 8px;
+}
+
+.chara-bar-fill-sta {
+    background: var(--color-stamina);
+}
+
+.chara-bar-fill-ene {
+    background: var(--color-energy);
+}
+
+.chara-stars {
+    color: var(--color-gold);
+}
+
+.chara-hearts,
+.chara-stars {
+    font-family: "Segoe UI Symbol", sans-serif;
+    font-size: 14px;
+    letter-spacing: 2px;
+}
+
+.chara-hearts::after,
+.chara-stars::after {
+    content: attr(data-empty);
+    color: var(--color-border-divider);
+}
+
+/* 最多六列，优先保证等级和当前数值完整。 */
+.palam-row {
+    --palam-column-min: 157px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, max(15%, var(--palam-column-min))), 1fr));
+    gap: 3px 20px;
+    padding-bottom: 8px;
+}
+
+.palam-item {
+    display: grid;
+    grid-template-columns: 2em auto minmax(12px, 1fr) auto;
+    align-items: center;
+    gap: 5px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--color-text-sub);
+}
+
+/* 高等级时为长数字多留空间，避免把十亿以上的数值切成两行。 */
+.palam-row.palam-wide {
+    --palam-column-min: 170px;
+}
+
+.palam-name-lv {
+    color: var(--color-text-dim);
+}
+
+.palam-bar-track {
+    height: 5px;
+    background: var(--color-border-divider);
+    border-radius: 2px;
+    overflow: hidden;
+}
+
+.palam-bar-fill {
+    display: block;
+    height: 100%;
+    background: var(--ui-accent);
+}
+
+.palam-val {
+    min-width: 2ch;
+    overflow-wrap: anywhere;
+    text-align: right;
+}
+
+/* 大量同室活动保持独立滚动，避免压缩指令区。 */
+#chara_activity_status {
+    max-height: 130px;
+    overflow-y: auto;
+    margin: 4px 0;
+    padding: 4px 0;
+}
+
+.chara-activity-desc {
+    color: var(--color-text-main);
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 1000px), (max-height: 600px) {
+    #charaPortrait {
+        padding: 6px 0;
+        gap: 8px;
+    }
+
+    .npc-avatar-img {
+        width: 64px;
+        height: 64px;
+    }
+
+    .chara-bar-row,
+    .chara-name {
+        column-gap: 12px;
+    }
+
+    .palam-row {
+        --palam-column-min: 125px;
+        gap: 1px 10px;
+    }
+
+    .palam-item {
+        gap: 3px;
+    }
+
+    #chara_activity_status {
+        max-height: 100px;
+    }
+}
+
+@media (max-height: 500px) {
+    .npc-avatar-img {
+        width: 52px;
+        height: 52px;
+    }
+
+    .npc-avatar-name {
+        margin-top: 0;
+    }
+}
+
+@media (max-width: 750px) {
+    .chara-bar-row {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 450px) {
+    .chara-meter {
+        grid-column: 1 / -1;
+    }
 }

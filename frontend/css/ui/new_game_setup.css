@@ -1,114 +1,131 @@
-/* ==========================================================================
-   开局设置面板 (New Game Setup)
-   ========================================================================== */
+/* 开局登记单单独滚动，避免软键盘或小窗口遮住下方操作。 */
 #new_game_setup {
     position: fixed;
     inset: 0;
-    background-color: var(--color-bg-black);
-    color: var(--color-text-main);
+    background-color: var(--ui-bg);
     z-index: 120;
     overflow-y: auto;
 }
 
 .setup-screen {
-    padding: 24px 32px;
-    font-family: Consolas, 'Courier New', 'SimSun', monospace;
-    font-size: 15px;
-    line-height: 1.8;
-    color: var(--color-text-main);
+    max-width: min(760px, var(--ui-width));
+    margin: 0 auto;
+    padding: clamp(24px, 18vh, 180px) var(--ui-gutter) 28px;
+    line-height: 1.6;
+    font-variant-numeric: tabular-nums;
 }
 
 .setup-header {
-    color: var(--color-text-main);
-    margin-bottom: 4px;
+    margin: 0;
+    font-size: 1.35rem;
+    letter-spacing: 0.12em;
+    text-align: center;
+    color: var(--ui-accent);
 }
 
 .setup-divider {
-    border-bottom: 1px dashed var(--color-border-dashed);
-    margin: 8px 0 10px 0;
-    width: 100%;
+    border-bottom: 1px solid var(--color-border-divider);
+    margin: 20px 0;
 }
 
-.setup-row {
-    display: flex;
+.setup-row,
+.setup-base-row {
+    display: grid;
+    grid-template-columns: 3em minmax(0, 1fr) auto;
     align-items: center;
-    min-height: 28px;
-    margin: 3px 0;
+    gap: 12px;
 }
 
 .setup-name-val {
-    color: var(--color-text-main);
-    font-weight: normal;
-    margin: 0 4px;
+    overflow-wrap: anywhere;
 }
 
-.setup-btn {
-    color: var(--color-active-green);
-    cursor: default;
-    user-select: none;
-    margin: 0 3px;
-    font-family: inherit;
-    font-size: inherit;
-    transition: color 0.1s ease;
+.setup-btn,
+.setup-menu-option {
+    color: var(--ui-accent);
+    background: var(--ui-surface);
+    border: 1px solid var(--ui-button-border);
+    border-radius: 4px;
+    padding: 6px 12px;
+    min-height: 36px;
+    font: inherit;
+    line-height: 1.35;
+    transition: color 0.1s, border-color 0.1s;
 }
 
-.setup-btn:hover:not(.disabled) {
+.setup-row > .setup-btn {
+    min-width: 9em;
+}
+
+.setup-menu-option:first-child {
+    background: color-mix(in srgb, var(--ui-accent) 12%, var(--ui-surface));
+    border-color: color-mix(in srgb, var(--ui-accent) 55%, var(--ui-surface));
+}
+
+.setup-screen .btn-dim {
+    color: var(--color-text-sub);
+}
+
+.setup-screen button:disabled {
+    border-color: var(--color-border-divider);
+    background: transparent;
+}
+
+.setup-screen button:enabled:is(:hover, :focus-visible) {
     color: var(--color-hover);
+    border-color: currentColor;
+}
+
+.setup-screen button:focus-visible {
+    outline: 1px solid currentColor;
+    outline-offset: 2px;
 }
 
 .setup-name-box {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
+    grid-column: 1 / -1;
 }
 
-.setup-prompt-text {
-    color: var(--color-text-sub);
+.setup-prompt-text,
+.setup-base-range {
+    color: var(--color-text-dim);
+    font-size: 0.875rem;
 }
 
 .setup-input-row {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 8px;
-    margin-top: 4px;
+    margin-top: 8px;
 }
 
 .setup-text-input {
-    background: var(--color-bg-dark);
-    border: 1px solid var(--color-active-green);
+    flex: 1 1 14em;
+    min-width: 0;
+    background: var(--ui-surface);
+    border: 1px solid var(--ui-button-border);
+    border-radius: 4px;
     color: var(--color-text-main);
-    font-family: inherit;
-    font-size: 14px;
-    padding: 3px 8px;
-    outline: none;
+    font: inherit;
+    padding: 4px 10px;
 }
 
 .setup-text-input:focus {
-    border-color: var(--color-hover);
+    border-color: var(--ui-accent);
+    outline: 1px solid var(--ui-accent);
 }
 
 .setup-base-row {
-    display: flex;
-    align-items: center;
-    margin: 5px 0;
-    white-space: nowrap;
-}
-
-.setup-base-label {
-    width: 44px;
-    flex-shrink: 0;
-    color: var(--color-text-main);
+    grid-template-columns: 3em minmax(0, 1fr) auto 4.125em 4.125em;
+    margin: 16px 0;
 }
 
 .setup-base-track {
-    display: inline-block;
-    width: 280px;
-    height: 12px;
-    background-color: var(--color-bg-track);
-    margin: 0 8px;
-    vertical-align: middle;
-    position: relative;
-    border-radius: 1px;
+    display: block;
+    height: 9px;
+    border-radius: 2px;
+    overflow: hidden;
+    margin: 5px 0;
 }
 
 .setup-base-fill {
@@ -117,28 +134,68 @@
 }
 
 .setup-base-val {
-    color: var(--color-text-main);
-    font-family: monospace;
-    min-width: 100px;
-    margin-right: 6px;
+    margin: 0 0.5em;
+    white-space: nowrap;
+}
+
+.setup-base-row button {
+    padding-inline: 4px;
 }
 
 .setup-bottom-box {
-    margin-top: 14px;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
 }
 
 .setup-menu-option {
-    color: var(--color-active-green);
-    cursor: default;
-    user-select: none;
-    font-size: 15px;
-    width: fit-content;
-    transition: color 0.1s ease;
+    min-height: 42px;
 }
 
-.setup-menu-option:hover:not(.disabled) {
-    color: var(--color-hover);
+@media (max-width: 560px) {
+    .setup-screen {
+        padding-top: 8vh;
+    }
+
+    .setup-row,
+    .setup-base-row {
+        gap: 8px;
+    }
+
+    .setup-row > .setup-btn {
+        min-width: auto;
+    }
+
+    .setup-base-row {
+        grid-template-columns: auto 1fr 3.5em 3.5em;
+    }
+
+    .setup-base-meter {
+        grid-row: 2;
+        grid-column: 1 / -1;
+    }
+
+    .setup-base-val {
+        margin: 0;
+        text-align: center;
+    }
+
+    .setup-text-input {
+        flex-basis: 100%;
+    }
+
+    .setup-btn {
+        min-height: 40px;
+    }
+}
+
+@media (max-height: 520px) {
+    .setup-screen {
+        padding-block: 12px;
+    }
+
+    .setup-divider,
+    .setup-base-row {
+        margin: 10px 0;
+    }
 }

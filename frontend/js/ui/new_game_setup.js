@@ -30,19 +30,20 @@ export async function showNewGameSetup(onConfirm, onCancel) {
     let currentEnergy = defs.default_energy;
     let isEditingName = false;
 
-    function render() {
+    function render(focusSelector) {
         el.innerHTML = '';
 
         const screen = document.createElement('div');
         screen.className = 'setup-screen';
+        // 到达上限或下限后焦点会转移，长按回车时不应误触下一个按钮。
+        screen.onkeydown = (event) => {
+            if (event.key === 'Enter' && event.repeat && !event.isComposing) event.preventDefault();
+        };
 
         // 顶部提示语
-        const header = document.createElement('div');
+        const header = document.createElement('h1');
         header.className = 'setup-header';
-        header.textContent = '## 指挥官就任登记表 ##';
-        header.style.fontSize = '20px';
-        header.style.fontWeight = 'bold';
-        header.style.color = '#5088e1';
+        header.textContent = '指挥官就任登记表';
         screen.appendChild(header);
 
         screen.appendChild(createDivider());
@@ -55,9 +56,10 @@ export async function showNewGameSetup(onConfirm, onCancel) {
             const promptBox = document.createElement('div');
             promptBox.className = 'setup-name-box';
 
-            const promptText = document.createElement('div');
+            const promptText = document.createElement('label');
             promptText.className = 'setup-prompt-text';
-            promptText.textContent = `想要变更的话请输入新的名字。(留空为默认【${defs.default_name}】)`;
+            promptText.htmlFor = 'setup-name';
+            promptText.textContent = `名字最多 20 字，留空使用「${defs.default_name}」。`;
             promptBox.appendChild(promptText);
 
             const inputRow = document.createElement('div');
@@ -65,61 +67,68 @@ export async function showNewGameSetup(onConfirm, onCancel) {
 
             const input = document.createElement('input');
             input.type = 'text';
+            input.id = 'setup-name';
             input.className = 'setup-text-input';
             input.value = currentName;
             input.maxLength = 20;
             inputRow.appendChild(input);
 
-            const okBtn = document.createElement('span');
+            const okBtn = document.createElement('button');
             okBtn.className = 'setup-btn';
-            okBtn.textContent = '[确定]';
+            okBtn.textContent = '确定';
             okBtn.onclick = () => {
                 const val = input.value.trim();
                 currentName = val || defs.default_name;
                 isEditingName = false;
-                render();
+                render('.setup-row button');
             };
             inputRow.appendChild(okBtn);
 
-            const resetBtn = document.createElement('span');
+            const resetBtn = document.createElement('button');
             resetBtn.className = 'setup-btn';
-            resetBtn.textContent = '[恢复默认]';
+            resetBtn.textContent = '恢复默认';
             resetBtn.onclick = () => {
                 currentName = defs.default_name;
                 isEditingName = false;
-                render();
+                render('.setup-row button');
             };
             inputRow.appendChild(resetBtn);
 
-            const cancelBtn = document.createElement('span');
+            const cancelBtn = document.createElement('button');
             cancelBtn.className = 'setup-btn btn-dim';
-            cancelBtn.textContent = '[取消]';
+            cancelBtn.textContent = '取消';
             cancelBtn.onclick = () => {
                 isEditingName = false;
-                render();
+                render('.setup-row button');
             };
             inputRow.appendChild(cancelBtn);
 
             promptBox.appendChild(inputRow);
             nameRow.appendChild(promptBox);
 
-            setTimeout(() => input.focus(), 10);
+            input.onkeydown = (event) => {
+                if (event.isComposing || event.repeat) return;
+                if (event.key === 'Enter') okBtn.click();
+                else if (event.key === 'Escape') cancelBtn.click();
+                else return;
+                event.preventDefault();
+            };
         } else {
             const label = document.createElement('span');
-            label.textContent = '名字: ';
+            label.textContent = '名字';
             nameRow.appendChild(label);
 
             const val = document.createElement('span');
             val.className = 'setup-name-val';
-            val.textContent = `${currentName} `;
+            val.textContent = currentName;
             nameRow.appendChild(val);
 
-            const changeBtn = document.createElement('span');
+            const changeBtn = document.createElement('button');
             changeBtn.className = 'setup-btn';
-            changeBtn.textContent = '[变更]';
+            changeBtn.textContent = '变更';
             changeBtn.onclick = () => {
                 isEditingName = true;
-                render();
+                render('.setup-text-input');
             };
             nameRow.appendChild(changeBtn);
         }
@@ -133,11 +142,8 @@ export async function showNewGameSetup(onConfirm, onCancel) {
             val: currentStamina,
             min: defs.stamina_min,
             max: defs.stamina_max,
-            fillColor: '#70c070',
-            onStep: (delta) => {
-                currentStamina = Math.max(defs.stamina_min, Math.min(defs.stamina_max, currentStamina + delta));
-                render();
-            }
+            fillColor: 'var(--color-stamina)',
+            onChange: (value) => { currentStamina = value; }
         });
         screen.appendChild(staRow);
 
@@ -146,11 +152,8 @@ export async function showNewGameSetup(onConfirm, onCancel) {
             val: currentEnergy,
             min: defs.energy_min,
             max: defs.energy_max,
-            fillColor: '#7080ea',
-            onStep: (delta) => {
-                currentEnergy = Math.max(defs.energy_min, Math.min(defs.energy_max, currentEnergy + delta));
-                render();
-            }
+            fillColor: 'var(--color-energy)',
+            onChange: (value) => { currentEnergy = value; }
         });
         screen.appendChild(eneRow);
 
@@ -160,12 +163,13 @@ export async function showNewGameSetup(onConfirm, onCancel) {
         const bottomBox = document.createElement('div');
         bottomBox.className = 'setup-bottom-box';
 
-        const finishBtn = document.createElement('div');
+        const finishBtn = document.createElement('button');
         finishBtn.className = 'setup-menu-option';
-        finishBtn.textContent = '- 设定完毕';
+        finishBtn.textContent = '设定完毕';
+        finishBtn.disabled = isEditingName;
         finishBtn.onclick = async () => {
-            finishBtn.style.pointerEvents = 'none';
-            finishBtn.textContent = '- 正在进入港区...';
+            screen.inert = true;
+            finishBtn.textContent = '正在进入港区…';
 
             const finalName = currentName.trim() || defs.default_name;
             const finalStamina = Math.max(defs.stamina_min, Math.min(defs.stamina_max, Number(currentStamina) || defs.default_stamina));
@@ -178,16 +182,16 @@ export async function showNewGameSetup(onConfirm, onCancel) {
                 if (onConfirm) onConfirm();
             } catch (err) {
                 alert('保存开局设置失败：' + (err?.message || err));
-                finishBtn.style.pointerEvents = '';
-                finishBtn.textContent = '- 设定完毕';
+                screen.inert = false;
+                finishBtn.textContent = '设定完毕';
+                finishBtn.focus();
             }
         };
         bottomBox.appendChild(finishBtn);
 
-        const backBtn = document.createElement('div');
+        const backBtn = document.createElement('button');
         backBtn.className = 'setup-menu-option btn-dim';
-        backBtn.style.marginTop = '8px';
-        backBtn.textContent = '- 返回主菜单';
+        backBtn.textContent = '返回主菜单';
         backBtn.onclick = () => {
             el.style.display = 'none';
             el.innerHTML = '';
@@ -198,6 +202,7 @@ export async function showNewGameSetup(onConfirm, onCancel) {
         screen.appendChild(bottomBox);
         el.appendChild(screen);
         el.style.display = 'block';
+        if (focusSelector) screen.querySelector(focusSelector)?.focus();
     }
 
     render();
@@ -209,7 +214,7 @@ function createDivider() {
     return div;
 }
 
-function createBaseBarRow({ label, val, min, max, fillColor, onStep }) {
+function createBaseBarRow({ label, val, min, max, fillColor, onChange }) {
     const row = document.createElement('div');
     row.className = 'setup-base-row';
 
@@ -218,7 +223,9 @@ function createBaseBarRow({ label, val, min, max, fillColor, onStep }) {
     lbl.textContent = label;
     row.appendChild(lbl);
 
-    // 进度条轨道
+    // 开局时资源为满值，条下方标出上限的可选范围。
+    const meter = document.createElement('div');
+    meter.className = 'setup-base-meter';
     const track = document.createElement('span');
     track.className = 'setup-base-track';
 
@@ -227,34 +234,41 @@ function createBaseBarRow({ label, val, min, max, fillColor, onStep }) {
     fill.style.width = '100%';
     fill.style.backgroundColor = fillColor;
     track.appendChild(fill);
-    row.appendChild(track);
+    const range = document.createElement('span');
+    range.className = 'setup-base-range';
+    range.textContent = `上限可选 ${min}–${max}`;
+    meter.append(track, range);
+    row.appendChild(meter);
 
-    // 数值文字 ( 2000/ 2000)
     const valText = document.createElement('span');
     valText.className = 'setup-base-val';
-    const padVal = String(val).padStart(4, ' ');
-    valText.textContent = `( ${padVal}/ ${padVal})`;
+    valText.setAttribute('aria-live', 'polite');
     row.appendChild(valText);
 
-    // 步长按钮 [-] [+]
-    const canSub = val > min;
-    const canAdd = val < max;
-
-    const btnSub = document.createElement('span');
-    btnSub.className = 'setup-btn' + (canSub ? '' : ' disabled');
-    btnSub.textContent = '[-]';
-    if (canSub) {
-        btnSub.onclick = () => onStep(-100);
+    // 调整时保留当前按钮和姓名输入框，避免丢失键盘焦点或未确认的名字。
+    function stepButton(delta) {
+        const btn = document.createElement('button');
+        btn.className = 'setup-btn';
+        btn.textContent = delta > 0 ? '+100' : '−100';
+        btn.setAttribute('aria-label', `${label}上限${delta > 0 ? '增加' : '减少'} 100`);
+        btn.onclick = () => {
+            val = Math.max(min, Math.min(max, val + delta));
+            onChange(val);
+            const hadFocus = document.activeElement === btn;
+            sync();
+            if (hadFocus && btn.disabled) (btn === minus ? plus : minus).focus();
+        };
+        return btn;
     }
-    row.appendChild(btnSub);
-
-    const btnAdd = document.createElement('span');
-    btnAdd.className = 'setup-btn' + (canAdd ? '' : ' disabled');
-    btnAdd.textContent = '[+]';
-    if (canAdd) {
-        btnAdd.onclick = () => onStep(100);
+    const minus = stepButton(-100);
+    const plus = stepButton(100);
+    row.append(minus, plus);
+    function sync() {
+        valText.textContent = `${val} / ${val}`;
+        minus.disabled = val <= min;
+        plus.disabled = val >= max;
     }
-    row.appendChild(btnAdd);
+    sync();
 
     return row;
 }

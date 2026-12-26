@@ -10,23 +10,27 @@ const CAT_ORDER = ['日常', '亲昵', '性骚扰'];
 const TRAIN_CAT_ORDER = ['特殊', '爱抚', '交流', '性交', '道具'];
 // 每类指令区独立的分类选中态（act 与 train 互不影响）
 const selectedCat = { act: CAT_ORDER[0], train: TRAIN_CAT_ORDER[0] };
-function makeCmdSpan(cmd, callbacks, type) {
+function commandButton(className, label) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = className;
+    button.textContent = label;
+    return button;
+}
+
+function makeCommand(cmd, callbacks, type) {
     if (type === 'train' && cmd.continuous) {
         let group = document.createElement('span');
         group.className = 'com-cmd-group';
 
-        let nameSpan = document.createElement('span');
-        nameSpan.className = 'com-cmd-name';
-        nameSpan.textContent = cmd.name;
+        const nameSpan = commandButton('com-cmd-name', cmd.name);
         nameSpan.onclick = async function () {
             let result = await callbacks.doCmd(cmd.key, { continuous: false });
             show_text_result(result, callbacks);
         };
         group.appendChild(nameSpan);
 
-        let singleBtn = document.createElement('span');
-        singleBtn.className = 'com-cmd-action';
-        singleBtn.textContent = '[单次]';
+        const singleBtn = commandButton('com-cmd-action', '[单次]');
         singleBtn.title = '单次执行';
         singleBtn.onclick = async function () {
             let result = await callbacks.doCmd(cmd.key, { continuous: false });
@@ -34,9 +38,8 @@ function makeCmdSpan(cmd, callbacks, type) {
         };
         group.appendChild(singleBtn);
 
-        let contBtn = document.createElement('span');
-        contBtn.className = 'com-cmd-action' + (cmd.continuous_active ? ' disabled' : '');
-        contBtn.textContent = cmd.continuous_active ? '[已持续]' : '[持续]';
+        const contBtn = commandButton('com-cmd-action', cmd.continuous_active ? '[已持续]' : '[持续]');
+        contBtn.disabled = !!cmd.continuous_active;
         contBtn.title = cmd.continuous_active ? '该指令已经在持续执行中' : '持续执行';
         if (!cmd.continuous_active) {
             contBtn.onclick = async function () {
@@ -49,9 +52,9 @@ function makeCmdSpan(cmd, callbacks, type) {
         return group;
     }
 
-    let span = document.createElement('span');
-    span.className = 'com-cmd';
-    span.textContent = cmd.name;
+    const span = commandButton('com-cmd', cmd.name);
+    span.dataset.command = cmd.key;
+    if (cmd.name.length > 8) span.classList.add('wide');
     const selected = callbacks.getSelectedNpc?.();
     span.onclick = async function () {
         // 切换头像后，在新指令列表返回前不执行旧指令。
@@ -173,19 +176,13 @@ function renderActDivider(allCats, cmdPanel, groups, callbacks, type) {
 
     const prefix = document.createElement('span');
     prefix.className = 'section-label';
-    prefix.textContent = type === 'train' ? 'TRAIN_COM' : 'Act_COM';
+    prefix.textContent = type === 'train' ? '训练指令' : '行动指令';
     divider.appendChild(prefix);
 
     for (let cat of allCats) {
-        const sep = document.createElement('span');
-        sep.className = 'section-label';
-        sep.textContent = '===';
-        divider.appendChild(sep);
-
-        const catSpan = document.createElement('span');
-        catSpan.className = 'act-cat-link';
-        catSpan.textContent = '[' + cat + ']';
+        const catSpan = commandButton('act-cat-link', cat);
         catSpan.dataset.cat = cat;
+        catSpan.ariaPressed = String(cat === selectedCat[type]);
         if (cat === selectedCat[type]) {
             catSpan.classList.add('selected');
         }
@@ -193,9 +190,11 @@ function renderActDivider(allCats, cmdPanel, groups, callbacks, type) {
             selectedCat[type] = cat;
             divider.querySelectorAll('.act-cat-link').forEach(el => {
                 el.classList.toggle('selected', el.dataset.cat === selectedCat[type]);
+                el.ariaPressed = String(el.dataset.cat === selectedCat[type]);
             });
             cmdPanel.innerHTML = '';
             renderActiveCategory(cmdPanel, groups, callbacks, type);
+            if (type === 'act') callbacks.updateCommandLine?.();
         };
         divider.appendChild(catSpan);
     }
@@ -235,10 +234,10 @@ export function renderCommands(commands, type, callbacks, outingNotice = '') {
         renderActCommands(trainDiv, commands, callbacks, 'train');
     } else if (type === 'ex') {
         exDiv.innerHTML = '';
-        renderExCommands(exDiv, commands, callbacks, 'Ex_COM');
+        renderExCommands(exDiv, commands, callbacks, '系统指令');
     } else if (type === 'menu') {
         menuDiv.innerHTML = '';
-        renderExCommands(menuDiv, commands, callbacks, '【主菜单】');
+        renderExCommands(menuDiv, commands, callbacks, '每日准备');
     }
 }
 
@@ -255,31 +254,70 @@ function renderActCommands(container, commands, callbacks, type) {
         ...Object.keys(groups).filter(cat => !catOrder.includes(cat)),
     ];
 
+    // 更换场景或角色时优先回到有可用指令的分类。
+    if (!groups[selectedCat[type]]?.length && commands.length) {
+        selectedCat[type] = allCats.find(cat => groups[cat]?.length);
+    }
     const cmdPanel = document.createElement('div');
     cmdPanel.className = 'act-commands';
-
     container.appendChild(renderActDivider(allCats, cmdPanel, groups, callbacks, type));
     container.appendChild(cmdPanel);
-
     renderActiveCategory(cmdPanel, groups, callbacks, type);
 }
 
 function renderActiveCategory(container, groups, callbacks, type) {
     const cmds = groups[selectedCat[type]] || [];
     for (let cmd of cmds) {
-        container.appendChild(makeCmdSpan(cmd, callbacks, type));
+        container.appendChild(makeCommand(cmd, callbacks, type));
+    }
+    if (!cmds.length) {
+        const empty = document.createElement('span');
+        empty.className = 'command-empty';
+        empty.textContent = '当前分类暂无可用指令';
+        container.appendChild(empty);
     }
 }
 
-function renderExCommands(container, commands, callbacks, label = 'Ex_COM') {
+function renderExCommands(container, commands, callbacks, label) {
     container.appendChild(renderSectionDivider(label));
 
     const list = document.createElement('div');
     list.className = 'ex-command-list';
     for (let cmd of commands) {
-        list.appendChild(makeCmdSpan(cmd, callbacks));
+        list.appendChild(makeCommand(cmd, callbacks));
     }
     container.appendChild(list);
+}
+
+// 编号严格对应当前可见列表，切换分类或角色时清空尚未提交的编号。
+// 复用原按钮点击路径，保留选人、二次确认、消耗及结算的所有判定。
+export function updateCommandLine(screen) {
+    const form = document.getElementById('command_line');
+    const input = document.getElementById('command_number');
+    const feedback = document.getElementById('command_feedback');
+    const buttons = screen.querySelectorAll('#Act_COM .com-cmd, #Ex_COM .com-cmd, #MENU_COM .com-cmd');
+    buttons.forEach((button, index) => {
+        button.dataset.number = String(index + 1).padStart(2, '0');
+    });
+    if (form.parentElement !== screen) screen.appendChild(form);
+    form.hidden = !buttons.length;
+    input.value = '';
+    feedback.textContent = '';
+    input.oninput = () => { feedback.textContent = ''; };
+    form.onsubmit = event => {
+        event.preventDefault();
+        const number = input.value.trim();
+        const button = /^\d+$/.test(number) && buttons[Number(number) - 1];
+        if (!button || button.disabled || !button.isConnected) {
+            feedback.textContent = '请输入 1 至 ' + buttons.length + ' 之间的编号';
+            input.focus();
+            input.select();
+            return;
+        }
+        input.value = '';
+        input.blur();
+        button.click();
+    };
 }
 
 function show_options(command, options, callbacks) {

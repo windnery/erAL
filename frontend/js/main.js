@@ -1,6 +1,6 @@
 import { getState, getCmdOptions, doCmd, getSaveList, doLoad, toggleActor, toggleTarget, cancelContinuousCmd, chooseOption, reportFrontendError } from './api.js';
 import { renderStatusBar } from './ui/status_bar.js';
-import { renderCommands } from './ui/commands.js';
+import { renderCommands, updateCommandLine } from './ui/commands.js';
 import { renderPortrait, renderCharaPanel, renderActivitiesStatus } from './ui/chara_panel.js';
 import { renderTrainAvatars, renderTrainMembers, renderContinuousStatus } from './ui/train_panel.js';
 import { showCharacterInfo } from './ui/chara_info.js';
@@ -71,6 +71,7 @@ function showFullscreenText(result) {
     currentBlock = 0;
     const el = document.getElementById('fullscreen_text');
     const main_menu = document.getElementById('game_screen');
+    document.getElementById('menu_screen').style.display = 'none';
     el.innerHTML = '';
     appendBlock(el, 0);
     el.scrollTop = 0;
@@ -84,6 +85,7 @@ function showFullscreenText(result) {
 function showFullscreenOptions(options, onPick, promptText = null) {
     const el = document.getElementById('fullscreen_options');
     const main_menu = document.getElementById('game_screen');
+    document.getElementById('menu_screen').style.display = 'none';
     el.innerHTML = '';
 
     if (promptText) {
@@ -96,11 +98,13 @@ function showFullscreenOptions(options, onPick, promptText = null) {
     const list = document.createElement('div');
     list.className = 'option-list';
     for (let option of options) {
-        const span = document.createElement('span');
+        const span = document.createElement('button');
+        span.type = 'button';
         span.className = 'option-item';
         if (option.disabled === true) {
             // 禁用选项：置灰且不可点击
             span.classList.add('option-disabled');
+            span.disabled = true;
             span.setAttribute('aria-disabled', 'true');
         } else {
             span.onclick = function () {
@@ -128,6 +132,8 @@ function showFullscreenOptions(options, onPick, promptText = null) {
 
     main_menu.style.display = 'none';
     el.style.display = 'block';
+    el.focus({ preventScroll: true });
+    el.scrollTop = 0;
 }
 
 function showEventChoice(pendingChoice, callbacks) {
@@ -222,6 +228,7 @@ function hideFullscreenPortrait() {
     const charinfo = document.getElementById('fullscreen_charinfo');
     if (charinfo.style.display !== 'block') {
         document.getElementById('game_screen').style.display = 'block';
+        document.querySelector('#charaPortrait .npc-avatar.selected')?.focus({ preventScroll: true });
     }
 }
 
@@ -269,6 +276,7 @@ async function refresh() {
     }
     const callbacks = { doCmd, getCmdOptions, refresh, showFullscreenText, showFullscreenOptions, getSelectedNpc: () => selectedNpcId, getSelectedTarget: () => { const npc = currentNearby.find(n => n.id === selectedNpcId); return npc ? { id: npc.id, name: npc.name } : null; }, showCharaInfo, showPlayerInfo: showPlayerInfoPanel, openSkinShop, openDailyShop, openInventory, openJuus, openMap, toggleActor, toggleTarget, cancelContinuousCmd };
     callbacks.clearSelection = () => selectNpc(null);
+    callbacks.updateCommandLine = () => updateCommandLine(document.getElementById('game_screen'));
     renderStatusBar(state.location, state.time, state.player, state.cflag_defs);
 
     // 若有挂起的事件选择，直接展示选项幕
@@ -286,6 +294,7 @@ async function refresh() {
         main_menu.style.display = 'none';
         renderActivitiesStatus([]);
         renderCommands(state.menu_com || [], 'menu', callbacks);
+        updateCommandLine(menu_screen);
     } else {
         // 正常游戏界面
         menu_screen.style.display = 'none';
@@ -296,6 +305,7 @@ async function refresh() {
         document.getElementById('TRAIN_COM').style.display = currentTrainMode ? '' : 'none';
         document.getElementById('train_members').style.display = currentTrainMode ? '' : 'none';
         if (currentTrainMode) {
+            document.getElementById('command_line').hidden = true;
             renderTrainAvatars(currentTrainParticipants, selectedNpcId, selectNpc);
             renderCommands(state.train_com || [], 'train', callbacks);
             renderTrainMembers(currentTrainParticipants, callbacks);
@@ -305,6 +315,7 @@ async function refresh() {
             // 后端已按当前选中的舰娘过滤交互指令
             renderCommands(state.act_com || [], 'act', callbacks, state.outing_notice);
             renderCommands(state.ex_com, 'ex', callbacks);
+            callbacks.updateCommandLine();
             renderPortrait(currentNearby, selectedNpcId, selectNpc);
             renderContinuousStatus([], callbacks);
             renderActivitiesStatus(currentNearby);
@@ -332,32 +343,37 @@ function new_game() {
 
 async function load_game() {
     const slots = await getSaveList();
+    const title = document.getElementById('main_menu');
+    title.style.display = 'none';
     const options = slots.map(s => {
         const timeInfo = s.saved_at ? ` [${s.saved_at}]` : '';
         return {
             key: s.slot,
+            disabled: !s.has_save,
             name: s.has_save
                 ? `槽位${s.slot}：第${s.day}天 ${String(s.hour).padStart(2, '0')}:${String(s.minute).padStart(2, '0')} ${s.player_name}${timeInfo}`
                 : `槽位${s.slot}：空`,
         };
     });
+    options.push({ key: 'back', name: '返回主菜单' });
     showFullscreenOptions(options, async (opt) => {
+        if (opt.key === 'back') {
+            title.style.display = 'flex';
+            document.getElementById('continue_game_btn').focus();
+            return;
+        }
         const err = await doLoad(opt.key);
         if (err) {
             document.getElementById('fullscreen_options').style.display = 'none';
-            showFullscreenText([err]);
+            showFullscreenOptions([{ name: '返回读档列表' }], load_game, String(err));
             return;
         }
         document.getElementById('fullscreen_options').style.display = 'none';
-        document.getElementById('main_menu').style.display = 'none';
         showStatusBar();
         selectedNpcId = null;
         refresh();
-    });
+    }, '选择存档');
 }
-
-// WebView初始化完成后刷新一下界面
-document.addEventListener('pywebviewready', refresh);
 
 // 全屏文字区追加：每触发一次展示下一个语义分区，到底后关闭。
 function advanceFullscreenText() {
@@ -387,6 +403,13 @@ document.addEventListener('keydown', (event) => {
 
 // 全屏立绘点击关闭
 document.getElementById('fullscreen_portrait').addEventListener('click', hideFullscreenPortrait);
+document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || event.isComposing || event.repeat) return;
+    if (document.getElementById('fullscreen_portrait').style.display === 'flex') {
+        event.preventDefault();
+        hideFullscreenPortrait();
+    }
+});
 
 // 全屏角色信息：不再点击空白关闭，改为底部「返回」按钮（chara_info.js renderCharinfoBottomBar）
 // 皮肤立绘点击关闭（回到商店）

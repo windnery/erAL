@@ -1,113 +1,16 @@
 /* ==========================================================================
    移动端 / 小屏适配
    触发条件：窄屏（宽 ≤1000px）或矮屏（高 ≤600px）
-   原则：保留 ERA 纯文字终端风格，仅调整尺寸、间距与列数
+   原则：保留 ERA 纯文字终端风格，通用小屏规则在此维护，状态栏、角色及指令等使用各自组件内的断点
    ========================================================================== */
 
 @media (max-width: 1000px), (max-height: 600px) {
-
-    /* ---------- 全局布局 ---------- */
-    body {
-        overflow-y: auto;
-    }
-
-    /* ---------- 角色信息区 ---------- */
-    #charaPanel {
-        height: auto;
-        min-height: 0;
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-        gap: 2px 6px;
-    }
-
-    #charaPanel > :not(.palam-row) {
-        grid-column: 1 / -1;
-    }
-
-    /* 小屏将各行数值连贯排布，减少空白与滚动长度。 */
-    .palam-row {
-        display: contents;
-    }
-
-    .palam-item {
-        width: auto;
-        min-width: 0;
-        flex-wrap: wrap;
-    }
-
-    /* 进度条不溢出：占据剩余空间 */
-    .palam-bar-track {
-        flex: 1;
-        width: auto;
-        min-width: 40px;
-        max-width: 80px;
-    }
-
-    /* 头像区压缩高度 */
-    #charaPortrait {
-        min-height: 60px;
-        max-height: 100px;
-        padding: 4px 6px;
-        gap: 8px;
-    }
-
-    .npc-avatar-img {
-        width: 64px;
-        height: 64px;
-    }
-
-    /* ---------- 指令交互区（触摸间距加大） ---------- */
-    #Act_COM,
-    #Ex_COM {
-        min-height: 32px;
-        padding: 6px 0;
-    }
-
-    .act-commands,
-    .ex-command-list {
-        gap: 8px 16px;
-        padding: 4px 0;
-    }
-
-    /* 指令文本：增大点击热区 */
-    #Act_COM .com-cmd,
-    #Ex_COM .com-cmd,
-    #MENU_COM .com-cmd,
-    #TRAIN_COM .com-cmd {
-        padding: 6px 4px;
-        margin-left: 8px;
-    }
-
-    /* 持续指令组按钮间距加大 */
-    .com-cmd-group {
-        gap: 8px;
-        margin-left: 12px;
-    }
-
-    .com-cmd-group .com-cmd-action {
-        padding: 6px 4px;
-    }
 
     /* ---------- 全屏文字区 & 选项幕：缩小内边距，保留滚动 ---------- */
     #fullscreen_text,
     #fullscreen_options {
         padding: 12px;
         overflow-y: auto;
-    }
-
-    #fullscreen_options .option-item {
-        font-size: 16px;
-        padding: 8px 0;
-    }
-
-    /* ---------- 角色面板状态条：触摸友好 ---------- */
-    .chara-bar-row {
-        gap: 4px;
-        margin: 3px 0;
-    }
-
-    #chara_activity_status {
-        max-height: 120px;
     }
 
     /* ---------- 皮肤商店（明石商店） ---------- */
@@ -219,15 +122,5 @@
             border-right: none;
             border-bottom: 1px solid var(--color-border-divider);
         }
-    }
-
-    /* ---------- 共享状态栏：窄屏压缩 ---------- */
-    #status_bar {
-        padding: 4px 6px;
-    }
-
-    .bar-track {
-        width: 60px;
-        height: 12px;
     }
 }

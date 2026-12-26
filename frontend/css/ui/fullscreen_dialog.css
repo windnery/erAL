@@ -1,78 +1,92 @@
-/* ==========================================================================
-   全屏文字区 & 选项幕
-   ========================================================================== */
-#fullscreen_text {
+/* 同一全屏层还承载地图和小游戏，通用选项仅约束自己的内容。 */
+/* 整屏选项容器只接收程序焦点，键盘焦点框留给每个可操作的选项。 */
+#fullscreen_options:focus { outline: none; }
+
+#fullscreen_text,
+#fullscreen_options {
     display: none;
     position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
+    inset: 0;
     background-color: var(--color-bg-black);
     padding: 30px;
-    white-space: pre-line;
     overflow-y: auto;
     z-index: 999;
 }
 
+#fullscreen_text,
+#fullscreen_options:has(> .option-list) {
+    background-color: var(--ui-bg);
+    padding-inline: var(--ui-gutter);
+}
+
+#fullscreen_text {
+    color: var(--color-text-main);
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+#fullscreen_text > *,
+#fullscreen_options > :is(.option-prompt, .option-list, .option-hint) {
+    max-width: calc(var(--ui-width) - 2 * var(--ui-gutter));
+    margin-inline: auto;
+}
+
 .presentation-block {
-    line-height: 1.5;
+    line-height: 1.75;
+}
+
+.presentation-block + .presentation-block,
+.fullscreen-divider {
+    margin-top: 16px;
+    border-top: 1px solid var(--color-border-divider);
 }
 
 .presentation-block + .presentation-block {
-    margin-top: 16px;
     padding-top: 12px;
-    border-top: 1px solid var(--color-border-dashed);
 }
 
 .presentation-block p {
     margin: 4px 0;
 }
 
-.fullscreen-divider {
+.fullscreen_text_hint,
+#fullscreen_options .option-hint {
     margin-top: 16px;
-    border-top: 1px solid var(--color-border-divider);
-}
-
-.fullscreen_text_hint {
-    color: #ff0;
-    font-size: 14px;
-    margin-top: 16px;
+    color: var(--ui-accent);
+    font-size: 0.9rem;
     user-select: none;
 }
 
-#fullscreen_options {
-    display: none;
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background-color: var(--color-bg-black);
-    padding: 30px;
-    overflow-y: auto;
-    z-index: 999;
-}
-
 #fullscreen_options .option-prompt {
-    font-size: 16px;
-    margin-bottom: 20px;
+    margin-bottom: 16px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--color-border-divider);
     color: var(--color-text-main);
+    line-height: 1.75;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
 }
 
 #fullscreen_options .option-list {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: minmax(min(16rem, 100%), max-content);
     gap: 8px;
 }
 
 #fullscreen_options .option-item {
-    font-size: 15px;
-    color: var(--color-text-main);
+    min-width: 0;
+    padding: 8px 14px;
+    border: 1px solid var(--ui-button-border);
+    border-radius: 4px;
+    background: var(--ui-surface);
+    color: var(--ui-accent);
+    font: inherit;
+    line-height: 1.5;
+    text-align: left;
+    overflow-wrap: anywhere;
     cursor: default;
     user-select: none;
-    padding: 4px 0;
-    transition: color 0.15s ease;
+    transition: color 0.15s ease, border-color 0.15s ease;
 }
 
 #fullscreen_options .option-with-detail,
@@ -85,31 +99,28 @@
 
 #fullscreen_options .option-detail {
     color: var(--color-text-main);
+    min-width: 0;
 }
 
 #fullscreen_options .option-detail > span {
-    white-space: nowrap;
+    flex: none;
+    max-width: 100%;
+    white-space: normal;
 }
 
-#fullscreen_options .option-item:hover {
+#fullscreen_options .option-item:not(.option-disabled, :disabled):is(:hover, :focus-visible) {
     color: var(--color-hover);
+    border-color: currentColor;
 }
 
-/* 禁用选项：灰色显示，悬停保持灰色 */
+#fullscreen_options .option-item:focus-visible {
+    outline: 1px solid currentColor;
+    outline-offset: 2px;
+}
+
 #fullscreen_options .option-item.option-disabled {
-    color: #808080;
-    cursor: default;
-}
-
-#fullscreen_options .option-item.option-disabled:hover {
-    color: #808080;
-}
-
-#fullscreen_options .option-hint {
-    color: #ff0;
-    font-size: 13px;
-    margin-top: 24px;
-    user-select: none;
+    color: var(--color-text-disabled);
+    background: transparent;
 }
 
 #fullscreen_portrait {

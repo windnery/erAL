@@ -1,20 +1,12 @@
-/* ==========================================================================
-   缓冲菜单界面 (Menu Screen)
-   ========================================================================== */
-#menu_screen {
-    width: 100%;
-    height: auto;
-    display: flex;
-    flex-direction: column;
-    padding: 10px;
-    background: var(--color-bg-black);
-}
-
+/* 每日开始时只显示当日可操作的指令。 */
 #MENU_COM {
-    margin-top: 20px;
+    margin-top: clamp(16px, 4vh, 36px);
 }
 
-#MENU_COM .section-divider .section-label {
-    color: #6f6;
-    font-weight: bold;
+#MENU_COM .section-label {
+    color: var(--color-stamina);
+}
+
+#MENU_COM .ex-command-list {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 176px), 1fr));
 }

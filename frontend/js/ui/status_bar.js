@@ -8,10 +8,10 @@ export function renderStatusBar(location, time, player, cflagDefs) {
     const moneyElement = document.getElementById('money');
 
     renderCalendarButton(dayElement, time);
-    timeElement.textContent = `${time.hour}:${String(time.minute).padStart(2, '0')}`;
-    periodElement.textContent = `(${time.period.name})`;
+    timeElement.textContent = `${String(time.hour).padStart(2, '0')}:${String(time.minute).padStart(2, '0')}`;
+    periodElement.textContent = time.period.name;
     locElement.textContent = `${location}`;
-    moneyElement.textContent = `资金: ${player.money}`;
+    moneyElement.textContent = `资金 ${player.money}`;
 
     // 玩家名字
     document.getElementById('player_state').textContent = `[${player.name}]`;
