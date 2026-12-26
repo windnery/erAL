@@ -2,10 +2,11 @@
 // 指挥官与舰娘共用素质和能力展示。
 // 数据来源：showPlayerInfo(player, ablDefs, expDefs)
 
-import { appendTalents } from './talent_badges.js';
+import { appendTalents, dismissTalentDetail } from './talent_badges.js';
 import { appendStatsSection } from './chara_info.js';
 
 export function showPlayerInfo(player, ablDefs, expDefs) {
+    dismissTalentDetail();
     const el = document.getElementById('fullscreen_playerinfo');
     el.innerHTML = '';
 
@@ -50,6 +51,7 @@ export function showPlayerInfo(player, ablDefs, expDefs) {
 }
 
 export function hidePlayerInfo() {
+    dismissTalentDetail();
     const el = document.getElementById('fullscreen_playerinfo');
     el.style.display = 'none';
     el.innerHTML = '';

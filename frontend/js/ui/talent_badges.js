@@ -38,42 +38,132 @@ function makeHeading(character, sexButton) {
     return heading;
 }
 
+// 同时只会打开一份资料。面板重绘前也要释放挂在页面上的临时事件。
+let closeActive = null;
+export function dismissTalentDetail() {
+    closeActive?.();
+}
+
+// 浮窗使用视口坐标，不受资料页内滚动位置或窄屏网格的影响。
+function positionDetail(button, detail, section) {
+    const edge = 10;
+    const gap = 10;
+    const view = window.visualViewport;
+    const width = view?.width ?? window.innerWidth;
+    const height = view?.height ?? window.innerHeight;
+    const left = view?.offsetLeft ?? 0;
+    const top = view?.offsetTop ?? 0;
+    const bottom = top + height - edge;
+    const rect = button.getBoundingClientRect();
+    detail.style.maxWidth = (width - 2 * edge) + 'px';
+    detail.style.maxHeight = (height - 2 * edge) + 'px';
+    const box = detail.getBoundingClientRect();
+
+    // 标签右侧足够宽时让整组保持可点，标题与当前标签对齐。
+    const peers = section.querySelectorAll('.charinfo-talent-item, .charinfo-name, .charinfo-fact-empty, .charinfo-mood');
+    const boxes = Array.from(peers, node => node.getBoundingClientRect());
+    const right = Math.max(rect.right, ...boxes.map(r => r.right)) + gap;
+    if (right + box.width <= left + width - edge) {
+        detail.dataset.side = 'right';
+        detail.style.left = right + 'px';
+        detail.style.top = Math.max(top + edge, Math.min(rect.top - 6, bottom - box.height)) + 'px';
+        return;
+    }
+
+    // 窄屏优先放到最近的空隙。实在放不下时避开当前按钮，长文在窗内滚动。
+    const center = rect.left + rect.width / 2;
+    const x = Math.max(left + edge, Math.min(center - box.width / 2, left + width - edge - box.width));
+    const rows = boxes.filter(r => r.right > x && r.left < x + box.width);
+    const slots = rows.flatMap(r => [r.top - gap - box.height, r.bottom + gap])
+        .filter(y => y >= top + edge && y + box.height <= bottom)
+        .filter(y => rows.every(r => y + box.height <= r.top - 4 || y >= r.bottom + 4));
+    const distance = y => Math.min(Math.abs(y + box.height + gap - rect.top), Math.abs(y - gap - rect.bottom));
+    const [free] = slots.sort((a, b) => distance(a) - distance(b));
+    const above = rect.top - top - gap - edge;
+    const below = bottom - rect.bottom - gap;
+    const up = free == null ? above >= below : free < rect.top;
+    const room = Math.max(0, up ? above : below);
+    const near = up ? rect.top - gap - Math.min(box.height, room) : rect.bottom + gap;
+    detail.style.maxHeight = room + 'px';
+    detail.style.left = x + 'px';
+    detail.style.top = (free ?? near) + 'px';
+    detail.dataset.side = free != null && Math.abs(free - near) > 1 ? 'apart' : up ? 'above' : 'below';
+    detail.style.setProperty('--tip-x', Math.max(14, Math.min(box.width - 14, center - x)) + 'px');
+}
+
 // 姓名前的性别、基础资料和各组素质共用一处说明，换页时固定状态一并销毁。
 export function appendTalents(content, character, { ship = false, barRow } = {}) {
     const section = element('section', 'charinfo-talents');
     section.setAttribute('aria-label', '角色资料与素质');
     content.appendChild(section);
     const detail = element('div', 'charinfo-talent-detail');
-    detail.setAttribute('role', 'status');
-    detail.setAttribute('aria-atomic', 'true');
+    const copy = element('div', 'charinfo-talent-copy');
+    copy.id = ship ? 'ship-talent-description' : 'player-talent-description';
+    copy.setAttribute('role', 'tooltip');
+    const close = element('button', 'charinfo-talent-close', '×');
+    close.type = 'button';
+    close.setAttribute('aria-label', '关闭素质简介');
+    detail.append(copy, close);
+    detail.hidden = true;
 
-    let pinned = null;
-    function describe(talent) {
-        detail.replaceChildren();
-        if (!talent) {
-            detail.textContent = '移到标签上查看简介。点击固定，再点一次取消。';
-            return;
-        }
-        const name = document.createElement('strong');
-        name.textContent = talent.name;
-        const category = document.createElement('span');
-        category.className = 'talent-category';
+    let anchor = null;
+    let pinned = false;
+    let listeners;
+    function hide() {
+        listeners?.abort();
+        closeActive = null;
+        anchor?.setAttribute('aria-pressed', 'false');
+        anchor?.removeAttribute('aria-describedby');
+        anchor = null;
+        pinned = false;
+        detail.hidden = true;
+        copy.replaceChildren();
+    }
+    close.onclick = hide;
+
+    function show(button, talent, pin = false) {
+        dismissTalentDetail();
+        anchor = button;
+        pinned = pin;
+        closeActive = hide;
+        const name = element('strong', 'talent-title', talent.name);
+        const category = element('span', 'talent-category');
         if (talent.category && talent.category !== talent.name) {
             category.textContent = ' · ' + talent.category;
         }
-        const description = document.createElement('span');
-        description.className = 'talent-description';
-        description.textContent = talent.description || '暂无简介。';
+        copy.append(name, category);
         if (Number.isFinite(talent.remaining_minutes)) {
-            category.textContent += ' · 剩余' + remainingTime(talent.remaining_minutes).full;
-            if (talent.source) category.textContent += ' · 来源 ' + talent.source;
+            const source = talent.source ? ' · 来源 ' + talent.source : '';
+            copy.appendChild(element('div', 'talent-duration', '剩余' + remainingTime(talent.remaining_minutes).full + source));
         }
-        detail.append(name, category, description);
-    }
-    function unpin() {
-        pinned?.setAttribute('aria-pressed', 'false');
-        pinned = null;
-        describe(null);
+        copy.appendChild(element('div', 'talent-description', talent.description || '暂无简介。'));
+        copy.scrollTop = 0;
+        close.hidden = !pin;
+        detail.hidden = false;
+        detail.dataset.pinned = String(pin);
+        button.setAttribute('aria-pressed', String(pin));
+        button.setAttribute('aria-describedby', copy.id);
+        positionDetail(button, detail, section);
+
+        // 仅在浮窗打开期间监听。滚动简介正文时不收起，滚动资料页或旋转屏幕时收起。
+        listeners = new AbortController();
+        const options = { capture: true, signal: listeners.signal };
+        const outside = event => {
+            if (!detail.contains(event.target) && !button.contains(event.target)) hide();
+        };
+        document.addEventListener('pointerdown', outside, options);
+        document.addEventListener('focusin', outside, options);
+        document.addEventListener('keydown', event => {
+            if (event.key !== 'Escape' || event.isComposing) return;
+            event.preventDefault();
+            event.stopPropagation();
+            hide();
+        }, options);
+        document.addEventListener('scroll', event => {
+            if (!detail.contains(event.target)) hide();
+        }, options);
+        window.addEventListener('resize', hide, options);
+        window.visualViewport?.addEventListener('resize', hide, options);
     }
 
     function makeButton(talent, label) {
@@ -99,19 +189,16 @@ export function appendTalents(content, character, { ship = false, barRow } = {})
         button.setAttribute('aria-label', title.join('，'));
 
         button.onpointerenter = event => {
-            if (!pinned && event.pointerType !== 'touch') describe(talent);
+            if (!pinned && event.pointerType !== 'touch') show(button, talent);
         };
         button.onpointerleave = () => {
-            if (!pinned && !button.matches(':focus-visible')) describe(null);
+            if (anchor === button && !pinned && !button.matches(':focus-visible')) hide();
         };
-        button.onfocus = () => { if (!pinned) describe(talent); };
-        button.onblur = () => { if (!pinned) describe(null); };
+        button.onfocus = () => { if (anchor !== button) show(button, talent); };
+        button.onblur = () => { if (anchor === button && !pinned) hide(); };
         button.onclick = () => {
-            if (pinned === button) return unpin();
-            pinned?.setAttribute('aria-pressed', 'false');
-            pinned = button;
-            button.setAttribute('aria-pressed', 'true');
-            describe(talent);
+            if (pinned && anchor === button) hide();
+            else show(button, talent, true);
         };
         return button;
     }
@@ -172,8 +259,4 @@ export function appendTalents(content, character, { ship = false, barRow } = {})
         return;
     }
     section.appendChild(detail);
-    section.onkeydown = event => {
-        if (event.key === 'Escape' && !event.isComposing) unpin();
-    };
-    describe(null);
 }

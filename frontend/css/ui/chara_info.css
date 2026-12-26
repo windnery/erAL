@@ -308,17 +308,70 @@
 }
 
 .charinfo-talent-detail {
-    margin-top: 10px;
-    padding: 8px 12px;
-    background-color: var(--ui-surface);
-    border-left: 3px solid var(--ui-accent);
+    position: fixed;
+    z-index: 2;
+    left: 0;
+    top: 0;
+    width: 318px;
+    border-radius: 7px;
+    background: #1c2530;
     color: var(--color-text-dim);
-    line-height: 1.6;
+    box-shadow: 0 0 0 1px #547594, 0 6px 22px #0009;
+    line-height: 1.55;
     overflow-wrap: anywhere;
+    pointer-events: none;
 }
 
-.charinfo-talent-detail strong { color: var(--ui-accent); }
-.talent-description { margin-left: 1em; color: var(--color-text-main); }
+.charinfo-talent-detail[data-pinned="true"] { pointer-events: auto; }
+
+.charinfo-talent-detail:is([data-side="above"], [data-side="below"])::before {
+    content: '';
+    position: absolute;
+    left: var(--tip-x);
+    width: 10px;
+    height: 10px;
+    background: inherit;
+    border: solid #547594;
+    border-width: 0 1px 1px 0;
+    pointer-events: none;
+}
+
+.charinfo-talent-detail[data-side="above"]::before {
+    bottom: 0;
+    transform: translate(-50%, 50%) rotate(45deg);
+}
+
+.charinfo-talent-detail[data-side="below"]::before {
+    top: 0;
+    transform: translate(-50%, -50%) rotate(225deg);
+}
+
+.charinfo-talent-copy {
+    max-height: inherit;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 10px 14px 12px;
+}
+
+.charinfo-talent-detail[data-pinned="true"] .charinfo-talent-copy { padding-right: 38px; }
+.charinfo-talent-copy .talent-title { color: #a8d5ff; font-size: 16px; }
+.charinfo-talent-copy .talent-category { color: var(--color-text-sub); font-size: 13px; }
+.charinfo-talent-copy .talent-duration { color: var(--color-text-dim); font-size: 13px; }
+.charinfo-talent-copy .talent-description { color: var(--color-text-main); margin-top: 5px; }
+
+.charinfo-talent-close {
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 40px;
+    height: 40px;
+    border-radius: 6px;
+    color: var(--color-text-sub);
+    font-size: 21px;
+    line-height: 1;
+}
+
+.charinfo-talent-close:is(:hover, :focus-visible) { color: var(--color-hover); }
 
 @media (pointer: coarse) {
     .charinfo-talent-item { min-height: 38px; }
@@ -344,7 +397,7 @@
         margin: 2px 0 4px;
     }
     .charinfo-facts { margin: 0; }
-    .charinfo-talent-group, .charinfo-talent-detail, .charinfo-talents .charinfo-hint {
+    .charinfo-talent-group, .charinfo-talents .charinfo-hint {
         grid-column: 1 / -1;
         margin: 0;
     }
@@ -353,10 +406,10 @@
     .charinfo-talent-item { padding-inline: 9px; }
     .charinfo-talent-group { grid-template-columns: 4em minmax(0, 1fr); gap: 6px; }
     #fullscreen_playerinfo .charinfo-talents { display: grid; gap: 8px; }
-    .talent-description { display: block; margin: 2px 0 0; }
 }
 
 @media (max-width: 480px) {
+    .charinfo-talent-detail { width: calc(100vw - 20px); }
     .charinfo-profile .charinfo-facts {
         display: grid;
         grid-template-columns: repeat(2, max-content);

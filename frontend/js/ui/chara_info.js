@@ -2,7 +2,7 @@
 // 数据来源：showCharacterInfo(npc) 传入的 nearby_npcs 单项（含 id/name/avatar/portrait/favor/trust/talent...）
 // 皮肤页数据：通过 api.call('skin_manager', 'get_owned_skins', npc.id) 异步拉取
 
-import { appendTalents } from './talent_badges.js';
+import { appendTalents, dismissTalentDetail } from './talent_badges.js';
 import { call } from '../api.js';
 import { showToast } from './daily_shop.js';
 
@@ -22,6 +22,7 @@ let ablDefsCache = {};     // 能力名称映射（含 group）
 let expDefsCache = {};     // 经验名称映射（含 group）
 
 export function showCharacterInfo(npc, changedCb, ablDefs, expDefs) {
+    dismissTalentDetail();
     onChanged = changedCb || null;
     ablDefsCache = ablDefs || ablDefsCache;
     expDefsCache = expDefs || expDefsCache;
@@ -425,6 +426,7 @@ export function appendBar(row, label, value, max, kind, hint = '') {
 }
 
 export function hideCharacterInfo() {
+    dismissTalentDetail();
     const el = document.getElementById('fullscreen_charinfo');
     el.style.display = 'none';
     el.innerHTML = '';

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { appendBar } from '../frontend/js/ui/chara_info.js';
-import { appendTalents } from '../frontend/js/ui/talent_badges.js';
+import { appendTalents, dismissTalentDetail } from '../frontend/js/ui/talent_badges.js';
 
 class Element {
     children = [];
@@ -14,13 +14,35 @@ class Element {
     appendChild(child) { this.append(child); }
     replaceChildren() { this.children = []; this.text = ''; }
     setAttribute(key, value) { this[key] = value; }
+    removeAttribute(key) { delete this[key]; }
+    contains(target) { return this === target || this.children.some(child => child.contains(target)); }
+    querySelectorAll(selector) {
+        const classes = selector.split(', ').map(part => part.slice(1));
+        return this.children.flatMap(child => [
+            ...(classes.includes(child.className) ? [child] : []), ...child.querySelectorAll(selector),
+        ]);
+    }
+    getBoundingClientRect() {
+        const rect = this.rect ?? { left: 60, top: 100, bottom: 130, width: 56, height: 30 };
+        return { ...rect, right: rect.left + rect.width };
+    }
     matches() { return false; }
 }
 
 function useDocument(t) {
-    const original = globalThis.document;
-    globalThis.document = { createElement: () => new Element() };
-    t.after(() => { globalThis.document = original; });
+    const original = { document: globalThis.document, window: globalThis.window };
+    globalThis.document = Object.assign(new EventTarget(), { createElement: () => new Element() });
+    globalThis.window = Object.assign(new EventTarget(), { innerWidth: 320, innerHeight: 480 });
+    t.after(() => {
+        dismissTalentDetail();
+        Object.assign(globalThis, original);
+    });
+}
+
+function escape() {
+    const event = Object.assign(new Event('keydown', { cancelable: true }), { key: 'Escape' });
+    document.dispatchEvent(event);
+    return event.defaultPrevented;
 }
 
 function render(t, character, options) {
@@ -37,20 +59,29 @@ function render(t, character, options) {
 }
 
 test('素质简介按类别区分同名档位，支持预览、固定、切换和取消', t => {
-    const { section, buttons, detail } = render(t, { talent_details: [
+    const { buttons, detail } = render(t, { talent_details: [
         { id: 'a_sensitivity', category: 'A感度', name: '敏感', description: '说明 A' },
         { id: 'c_sensitivity', category: 'C感度', name: '敏感', description: '说明 C' },
     ] });
     const [a, c] = buttons;
+    const [copy, close] = detail.children;
     assert.equal(a.textContent, '敏感');
+    assert.equal(detail.hidden, true);
     const initial = detail.textContent;
     a.onpointerenter({ pointerType: 'mouse' });
+    assert.equal(detail.hidden, false);
+    assert.equal(close.hidden, true);
+    assert.equal(a['aria-describedby'], copy.id);
     assert.match(detail.textContent, /A感度.*说明 A/);
     a.onpointerleave();
+    assert.equal(detail.hidden, true);
+    assert.equal(a['aria-describedby'], undefined);
     assert.equal(detail.textContent, initial);
     c.onpointerenter({ pointerType: 'touch' });
+    assert.equal(detail.hidden, true);
     assert.equal(detail.textContent, initial);
     c.onclick();
+    assert.equal(close.hidden, false);
     a.onpointerenter({ pointerType: 'mouse' });
     assert.equal(c['aria-pressed'], 'true');
     assert.match(detail.textContent, /C感度.*说明 C/);
@@ -62,9 +93,70 @@ test('素质简介按类别区分同名档位，支持预览、固定、切换�
     c.onfocus();
     assert.match(detail.textContent, /说明 C/);
     c.onclick();
-    section.onkeydown({ key: 'Escape' });
+    a.onfocus();
+    assert.equal(c['aria-pressed'], 'false');
+    assert.match(detail.textContent, /说明 A/);
+    c.onclick();
+    assert.equal(escape(), true);
+    assert.equal(escape(), false);
+    assert.equal(detail.hidden, true);
     assert.equal(c['aria-pressed'], 'false');
     assert.equal(detail.textContent, initial);
+});
+
+test('浮窗内可滚动，关闭按钮、外部点按、页面滚动和屏幕尺寸变化都能收起', t => {
+    const { buttons: [badge], detail } = render(t, { talent_list: ['坚强'] });
+    const [copy, close] = detail.children;
+    badge.onclick();
+    const scroll = new Event('scroll');
+    Object.defineProperty(scroll, 'target', { value: copy });
+    document.dispatchEvent(scroll);
+    assert.equal(detail.hidden, false);
+    close.onclick();
+    assert.equal(detail.hidden, true);
+    for (const [target, type] of [[document, 'pointerdown'], [document, 'scroll'], [window, 'resize']]) {
+        badge.onclick();
+        assert.equal(detail.hidden, false);
+        target.dispatchEvent(new Event(type));
+        assert.equal(detail.hidden, true);
+        assert.equal(badge['aria-pressed'], 'false');
+    }
+});
+
+test('宽屏在标签组右侧显示，窄屏留出相邻按钮的点按空间', t => {
+    const { buttons: [first, second], detail } = render(t, { talent_list: ['坚强', '老实'] });
+    first.rect = { left: 60, top: 160, bottom: 190, width: 56, height: 30 };
+    second.rect = { left: 140, top: 160, bottom: 190, width: 56, height: 30 };
+    detail.rect = { width: 210, height: 85 };
+    window.innerWidth = 800;
+    first.onclick();
+    assert.ok(parseFloat(detail.style.left) > second.getBoundingClientRect().right);
+    window.innerWidth = 320;
+    window.dispatchEvent(new Event('resize'));
+    second.onclick();
+    const y = parseFloat(detail.style.top);
+    assert.ok(y >= first.rect.bottom || y + detail.rect.height <= first.rect.top);
+    assert.equal(first['aria-pressed'], 'false');
+    assert.equal(second['aria-pressed'], 'true');
+});
+
+test('靠近屏幕四角时浮窗留在可见范围，并避开当前标签', t => {
+    const { buttons: [badge], detail } = render(t, { talent_list: ['坚强'] });
+    const view = Object.assign(new EventTarget(), { offsetLeft: 25, offsetTop: 30, width: 280, height: 220 });
+    window.visualViewport = view;
+    detail.rect = { width: 210, height: 85 };
+    for (const left of [view.offsetLeft, view.offsetLeft + view.width - 50]) {
+        for (const top of [view.offsetTop, view.offsetTop + view.height - 30]) {
+            badge.rect = { left, top, width: 50, height: 30, bottom: top + 30 };
+            badge.onclick();
+            const x = parseFloat(detail.style.left);
+            const y = parseFloat(detail.style.top);
+            assert.ok(x >= view.offsetLeft && x + detail.rect.width <= view.offsetLeft + view.width);
+            assert.ok(y >= view.offsetTop && y + detail.rect.height <= view.offsetTop + view.height);
+            assert.ok(y >= badge.rect.bottom || y + detail.rect.height <= top);
+            dismissTalentDetail();
+        }
+    }
 });
 
 test('旧版素质列表不显示空框，缺少说明时仍能查看原名', t => {
@@ -128,7 +220,7 @@ test('指挥官资料只显示已有字段，不补舰种、装甲和职务', t 
     const initial = detail.textContent;
     sex.onclick();
     assert.match(detail.textContent, /男性.*性别/);
-    section.onkeydown({ key: 'Escape' });
+    assert.equal(escape(), true);
     assert.equal(sex['aria-pressed'], 'false');
     assert.equal(detail.textContent, initial);
 });

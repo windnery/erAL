@@ -3,7 +3,7 @@ import { renderStatusBar } from './ui/status_bar.js';
 import { renderCommands, updateCommandLine } from './ui/commands.js';
 import { renderPortrait, renderCharaPanel, renderActivitiesStatus } from './ui/chara_panel.js';
 import { renderTrainAvatars, renderTrainMembers, renderContinuousStatus } from './ui/train_panel.js';
-import { showCharacterInfo } from './ui/chara_info.js';
+import { showCharacterInfo, hideCharacterInfo } from './ui/chara_info.js';
 import { openSkinShop } from './ui/skin_shop.js';
 import { openDailyShop } from './ui/daily_shop.js';
 import { openInventory } from './ui/inventory.js';
@@ -206,10 +206,7 @@ async function refreshCharacterInfo(npcId) {
         showCharacterInfo(npc, refreshCharacterInfo, currentAblDefs, currentExpDefs);
     } else {
         // 舰娘已不在附近：关面板回游戏
-        const el = document.getElementById('fullscreen_charinfo');
-        el.style.display = 'none';
-        el.innerHTML = '';
-        document.getElementById('game_screen').style.display = 'block';
+        hideCharacterInfo();
     }
 }
 
