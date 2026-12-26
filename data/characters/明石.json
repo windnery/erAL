@@ -3,6 +3,7 @@
   "name": "明石",
   "armor_type": "light",
   "rarity": "SSR",
+  "color": "#8CDDB1",
   "location": {
     "region": "sakura_dorm",
     "node": "akashi_room"

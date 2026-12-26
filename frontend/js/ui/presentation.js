@@ -37,10 +37,15 @@ export function normalizePresentation(result) {
 
 export function appendPresentationText(element, text) {
   for (const node of parseColoredMessage(text)) {
-    const span = document.createElement('span');
-    span.textContent = node.text;
-    if (node.color) span.style.color = node.color;
-    element.appendChild(span);
+    // 只识别事件正文里成对的划线标记，口上和玩家姓名始终作为纯文字插入。
+    const parts = node.text.split(/\[\[s\]\](.+?)\[\[\/s\]\]/g);
+    parts.forEach((part, index) => {
+      if (!part) return;
+      const span = document.createElement(index % 2 ? 's' : 'span');
+      span.textContent = part;
+      if (node.color) span.style.color = node.color;
+      element.appendChild(span);
+    });
   }
 }
 

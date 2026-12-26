@@ -118,7 +118,7 @@ def match_when(chara, when: dict[str, Any], outcome: str | None = None) -> bool:
     return True
 
 
-def _render(text: str, chara, player_name: str) -> str:
+def render_line(text: str, chara, player_name: str) -> str:
     """替换 ``{name}`` / ``{chara}`` 占位符。"""
     return text.replace("{name}", player_name).replace("{chara}", chara.name)
 
@@ -143,5 +143,5 @@ def get_json_scene(
         scene = random.choice(variants)
         if not isinstance(scene, list):
             scene = [scene]
-        return [_render(msg, chara, player_name) for msg in scene]
+        return [render_line(msg, chara, player_name) for msg in scene]
     return None

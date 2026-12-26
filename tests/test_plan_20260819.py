@@ -24,7 +24,7 @@ def test_shipgirl_locations_and_colors_are_migrated():
         "javelin": ("royal_dorm", "javelin_room", "#DDA0DD"),
         "ayanami": ("sakura_dorm", "ayanami_room", "#ffffff"),
         "shiranui": ("sakura_dorm", "shiranui_room", "#ffffff"),
-        "akashi": ("sakura_dorm", "akashi_room", "#ffffff"),
+        "akashi": ("sakura_dorm", "akashi_room", "#8CDDB1"),
     }
     for shipgirl_id, (region, node, color) in expected.items():
         npc = world.npc_manager.shipgirls[shipgirl_id]

@@ -61,9 +61,8 @@ function appendBlock(el, idx) {
 
     const hint = document.createElement('div');
     hint.className = 'fullscreen_text_hint';
-    hint.textContent = idx === textBlocks.length - 1
-        ? '点击或按 Enter 返回'
-        : '点击或按 Enter 继续';
+    // 末段之后可能还有事件选项，分界线仍表示当前正文已读完。
+    hint.textContent = '点击或按 Enter 继续';
     el.appendChild(hint);
     el.scrollTop = el.scrollHeight;
 }

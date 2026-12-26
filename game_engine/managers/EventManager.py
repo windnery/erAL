@@ -110,7 +110,7 @@ class EventManager:
                 if cls.event_id == choice.event_id:
                     event = cls()
                     event.on_choice(self.world, ctx, option_key, target=target, **choice.extra_data)
-                    return ctx.result()
+                    return ctx.result(split_narrative=event.trigger in (EventTrigger.MOVE_ENTER, EventTrigger.VISIT))
 
         return ctx.result()
 

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import re
+from itertools import groupby
 from typing import TYPE_CHECKING, Any
 
 from config.attr_defs import ATTR_DEFS
@@ -159,9 +160,13 @@ class CommandContext:
             if end >= index:
                 ends[chara_id] += len(messages) - 1
 
-    def result(self) -> MessageResult:
+    def result(self, *, split_narrative: bool = False) -> MessageResult:
         """按语义分区组装消息，保留原有列表接口及分区内消息顺序。"""
         sections = [(key, self.blocks[key]) for key in self.BLOCK_ORDER if key != 'time']
+        if split_narrative:
+            # 途中偶遇后继续移动和事件选项回执沿用移动消息的空行翻页规则。
+            pages = groupby(self.blocks['narrative'], bool)
+            sections[:1] = [('narrative', list(lines)) for visible, lines in pages if visible]
         sections.extend([
             ('npc_events', self._npc_events),
             ('time', self.blocks['time']),

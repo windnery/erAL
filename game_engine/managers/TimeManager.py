@@ -1,6 +1,7 @@
 from game_engine.activities.outing import Cinema
 from game_engine.activities.gathering import meeting_schedule
 from game_engine.dialogue import get_scene
+from game_engine.events.visits import arrival_scene
 from game_engine.managers.MapManager import MapManager
 from game_engine.managers.NpcManager import NpcManager
 from game_engine.models.activity_progress import summarize_progress
@@ -204,7 +205,8 @@ class TimeManager:
                     continue
                 events.append(f'{name}走了过来。')
 
-        # encounter 事件
+        # 先登记相遇。每次抵达至多接一场专属剧情，放在同室人员与行程消息之后。
+        visit = []
         for sg_id, name in after.items():
             sg = self.npc_manager.get_npc_by_id(sg_id)
             if not may_interact(self.npc_manager.world, sg):
@@ -215,11 +217,15 @@ class TimeManager:
                 # 未跟随
                 events.append(f'在目的地遇到了{c_chara(name, sg.color)}。')
 
-            if not sg.cflag['have_encountered']:
-                # 之前没见过
+            first = not sg.cflag['have_encountered']
+            if first:
                 sg.cflag['have_encountered'] = True
                 events.append(f'第一次遇到{name}。')
                 events.append(f'将{c_chara(name, sg.color)}加入到了通讯录中。')
+            replaces_intro = False
+            if player_move and not visit:
+                visit, replaces_intro = arrival_scene(self.npc_manager.world, sg, first)
+            if first and not replaces_intro:
                 scene = get_scene(sg, 'first_encounter', self.player.name)
                 if scene:
                     for msg in scene:
@@ -227,6 +233,8 @@ class TimeManager:
 
         if activity_events:
             events.extend(activity_events)
+        if visit:
+            events.extend(['', *visit])
 
         return events
 

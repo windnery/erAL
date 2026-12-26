@@ -8,6 +8,7 @@ from game_engine.managers.EventManager import EventManager
 import game_engine.events.date
 import game_engine.events.movement_encounter
 import game_engine.events.port
+import game_engine.events.visits
 
 __all__ = [
     'EventManager',
