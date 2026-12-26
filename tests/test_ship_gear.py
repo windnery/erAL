@@ -102,6 +102,54 @@ def test_box_shop_catalog_matches_usable_items(api):
     assert snapshot(api, 'Z23')['items'][BASE]['boxes'] == state['items'][BASE]['boxes']
 
 
+def test_research_stock_survives_load_without_reopening_material_purchases(api):
+    game = api.managers['world']
+    parts = {'part_' + key for key, row in RETROFITS.items() if row.get('special_item')}
+    supplies = set(WORKSHOP['supplies'])
+    assert len(supplies) == 7 and 'gold_bulin' in supplies
+    stock = {key: 2 for key in supplies | parts}
+    for key, count in stock.items():
+        game.item_manager.gain_items(key, count)
+    api.call('save_manager', 'save_game', 1)
+    game.item_manager.items.clear()
+    assert api.call('save_manager', 'load_game', 1) is None
+    items = snapshot(api)['items']
+    bag = api.call('item_manager', 'get_state')
+    assert {key for key, row in items.items() if 'price' in row} == BOXES.keys()
+    game.player.location = {'region': 'shop_street', 'node': 'shop'}
+    game.time_manager.hour, game.time_manager.minute = 8, 30
+    game.npc_manager.update_positions(0, game.map_manager, game.player)
+    shop = api.call('item_manager', 'get_shop_items')
+    assert {key for key in shop if key.startswith('part_')} == parts
+    assert not supplies.intersection(shop)
+    # 即使超市正在营业，科研区也不再接收旧界面的材料购买请求。
+    for key in stock:
+        assert items[key]['owned'] == bag[key]['num'] == stock[key]
+        assert items[key]['name'] == bag[key]['name']
+        assert bag[key]['price'] == (200 if key in parts else 0)
+        assert not execute(api, 'buy', key, count=1)['ok']
+        if key in parts:
+            assert not execute(api, 'buy_missing', key, missing={key: 1})['ok']
+        else:
+            assert not api.call('item_manager', 'buy_items', key, 1)[0]
+        assert game.item_manager.items == stock and game.player.money == 10000
+
+
+def test_self_service_retrofit_parts_follow_open_factions(api):
+    game = api.managers['world']
+    setup = {'mode': 'new', 'faction': '白鹰', 'ship_ids': []}
+    assert api.call('setting_manager', 'apply_initial_settings', '测试指挥官', 2150, 2200, setup)['success']
+    game.player.location = {'region': 'shop_street', 'node': 'shop'}
+    assert 'self_service_shop' in {c['key'] for c in game.get_state()['act_com']}
+    shop = api.call('item_manager', 'get_shop_items')
+    assert {key for key in shop if key.startswith('part_')} == {'part_san_diego', 'part_eldridge'}
+    for key in ('part_yuudachi', 'part_warspite', 'part_fusou', *WORKSHOP['supplies']):
+        assert not api.call('item_manager', 'buy_items', key, 1)[0]
+    assert not game.item_manager.items and game.player.money == 1500
+    assert api.call('item_manager', 'buy_items', 'part_san_diego', 2)[0]
+    assert game.item_manager.items == {'part_san_diego': 2} and game.player.money == 1100
+
+
 @pytest.mark.parametrize(('tier', 'price', 'rates'), [
     (1, 8, {'普通': 100}),
     (2, 40, {'稀有': 40, '普通': 60}),
@@ -160,7 +208,7 @@ def test_box_invalid_requests_and_concurrent_open(api):
     assert next(iter(drop)) in set().union(*BOXES[key]['pools'].values())
 
 
-def test_alternate_recipe_is_checked_for_purchase_and_crafting(api):
+def test_alternate_recipe_cannot_buy_missing_and_uses_selected_inputs(api):
     game = api.managers['world']
     key, primary = next((k, r) for k, r in WORKSHOP['recipes'].items() if r.get('alternatives'))
     variant = primary['alternatives'][0]
@@ -168,15 +216,16 @@ def test_alternate_recipe_is_checked_for_purchase_and_crafting(api):
     gear = {k: n for k, n in inputs.items() if k in GEAR['items']}
     missing = {k: n for k, n in inputs.items() if k not in gear}
     assert gear and missing and any(k not in gear for k in primary['inputs'] if k in GEAR['items'])
-    cost = sum(WORKSHOP['supplies'][k]['price'] * n for k, n in missing.items()) + variant['money']
-    game.player.money = cost
+    game.player.money = variant['money']
     for item, count in gear.items():
         game.item_manager.gain_items(item, count)
     invalid = [0, -1, len(primary['alternatives']) + 1, '1', 1.0, True, None]
-    for option in invalid:
+    for option in [1, *invalid]:
         assert not execute(api, 'buy_missing', key, missing=missing, variant=option)['ok']
-    assert game.item_manager.items == gear and game.player.money == cost
-    assert execute(api, 'buy_missing', key, missing=missing, variant=1)['ok']
+    assert not execute(api, 'craft', key, variant=1)['ok']
+    assert game.item_manager.items == gear and game.player.money == variant['money']
+    for item, count in missing.items():
+        game.item_manager.gain_items(item, count)
     for option in invalid:
         assert not execute(api, 'craft', key, variant=option)['ok']
     assert game.item_manager.items == inputs and game.player.money == variant['money']
@@ -188,20 +237,22 @@ def test_tree_crafting_equipped_inputs_and_roundtrip(api):
     game = api.managers['world']
     bag = game.item_manager.items
     start = game.time_manager.get_total_minutes()
-    game.player.money = 868
+    game.player.money = 490
     missing = {'steel_basic': 12, 'explosive_basic': 9, 'rubber_natural': 9}
     assert not execute(api, 'buy_missing', EARLY, missing={**missing, BASE: 1})['ok']
     assert not execute(api, 'buy_missing', EARLY, missing=missing)['ok']
     assert not execute(api, 'buy', BASE, count=1)['ok']
     assert not execute(api, 'buy', EARLY, count=1)['ok'] and not bag
-    assert game.player.money == 868
+    assert game.player.money == 490
     unbox(api, BASE)
-    assert bag == {BASE: 1} and game.player.money == 828
-    assert not execute(api, 'buy_missing', EARLY, missing={**missing, BASE: True})['ok']
-    assert not execute(api, 'buy_missing', EARLY, missing={BASE: 1})['ok']
-    assert execute(api, 'buy_missing', EARLY, missing=missing)['ok']
+    assert bag == {BASE: 1} and game.player.money == 450
+    for request in (missing, {**missing, BASE: True}, {BASE: 1}):
+        assert not execute(api, 'buy_missing', EARLY, missing=request)['ok']
+    assert bag == {BASE: 1} and game.player.money == 450
+    for key, count in missing.items():
+        game.item_manager.gain_items(key, count)
     assert not execute(api, 'buy_missing', EARLY, missing=missing)['ok']
-    assert bag == {BASE: 1, **missing} and game.player.money == 738
+    assert bag == {BASE: 1, **missing} and game.player.money == 450
     assert execute(api, 'craft', EARLY)['ok']
     assert change(api, 0, EARLY)
     assert snapshot(api, 'Z23')['bonus'] == {'炮击': 12}
@@ -210,7 +261,7 @@ def test_tree_crafting_equipped_inputs_and_roundtrip(api):
     materials = {'steel_fine': 18, 'explosive_b': 15, 'rubber_synthetic': 15}
     assert not execute(api, 'buy_missing', FINAL, missing=materials)['ok']
     for key, count in materials.items():
-        buy(api, key, count)
+        game.item_manager.gain_items(key, count)
     assert not execute(api, 'craft', FINAL)['ok']
     assert bag == materials and game.player.money == 400
     assert change(api, 0, None, EARLY) and not change(api, 0, None, EARLY)
@@ -271,7 +322,7 @@ def test_single_copy_shared_by_two_ships(api):
 def test_retrofit_returns_only_newly_incompatible_gear(api):
     game = api.managers['world']
     game.port_manager.cubes = 6
-    buy(api, 'gold_bulin', 3)
+    game.item_manager.gain_items('gold_bulin', 3)
     unbox(api, 'equip_3220')
     unbox(api, BASE)
     assert change(api, 1, BASE, ship='fusou')

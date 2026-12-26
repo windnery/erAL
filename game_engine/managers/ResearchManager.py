@@ -61,7 +61,7 @@ def _balances(values, ships, limit):
 
 
 def _recipe(key, variant):
-    """同一成品可由不同前置装备研发，补齐与研发都按玩家选中的路线核算。"""
+    """同一成品可由不同前置装备研发，按玩家选中的路线核算。"""
     base = WORKSHOP['recipes'].get(key)
     if not base or type(variant) is not int or variant < 0:
         return None
@@ -96,20 +96,21 @@ class ResearchManager:
         self.load({})
 
     def _register_retrofit_items(self):
-        """沿用旧组件编号识别已购道具。停用的组件只保留背包说明，不再上架。"""
+        """沿用旧组件编号，只有仍需用于近代化改造的专属道具在茗的超市出售。"""
         for key, row in RETROFITS.items():
             item = 'part_' + key
             ship_name, special = row['name'], row.get('special_item')
-            price = WORKSHOP['retrofit_supply_price'] if special else 0
             if special:
                 self.products[item] = {
-                    'name': special, 'faction': row['faction'], 'price': price,
+                    'name': special, 'faction': row['faction'],
                     'ship': key, 'ship_name': ship_name,
                 }
             self.world.item_manager.items_db[item] = {
-                'name': special or ship_name + '专用改造组件', 'price': price, 'is_usable': False,
-                'is_consumable': False, 'research_only': True,
-                'desc': (f'{ship_name}的近代化改造需要一件。' if special
+                'name': special or ship_name + '专用改造组件',
+                'price': WORKSHOP['retrofit_supply_price'] if special else 0,
+                **({'retrofit_faction': row['faction']} if special else {}),
+                'is_usable': False, 'is_consumable': False, 'research_only': True,
+                'desc': (f'{ship_name}专用。在科研区进行「近代化改造」时消耗一件。' if special
                          else '旧版组件，改造已无需此物，保留原有库存。'),
             }
 
@@ -286,40 +287,20 @@ class ResearchManager:
         self.world.advance_time_with_events(minutes)
         return True, f'{self._ships[key].name}战斗等级提升到 {current + levels}，消耗 {minutes} 分钟和 {money} 资金'
 
-    def _buy(self, key, count):
-        info = self.products.get(key)
+    def _buy_box(self, key, count):
+        info = BOXES.get(key)
         if key in GEAR['items']:
             return False, '成品舰装不能直接购买，请通过开箱或研发获得'
-        if not info or 'price' not in info or type(count) is not int or not 1 <= count <= 99:
-            return False, '请选择有效商品及数量'
-        if info.get('faction') and not self.world.port_manager.is_open(info['faction']):
-            return False, '对应阵营商店尚未开放'
+        if not info:
+            return False, '科研区仅出售科技箱'
+        if type(count) is not int or not 1 <= count <= 99:
+            return False, '请选择有效的科技箱购买数量'
         money = info['price'] * count
         if self.world.player.money < money:
             return False, '购买资金不足'
         self.world.player.set_money(self.world.player.money - money)
         self.world.item_manager.gain_items(key, count)
         return True, f"购入{info['name']} × {count}，消耗 {money} 资金"
-
-    def _buy_missing(self, key, expected, variant):
-        """只按当前配方与背包补齐公共商店的缺口，不代替玩家研发前置装备。"""
-        recipe = _recipe(key, variant)
-        if not recipe:
-            return False, '请选择有效配方'
-        bag = self.world.item_manager
-        missing = {k: n - bag.items.get(k, 0) for k, n in recipe['inputs'].items() if bag.items.get(k, 0) < n}
-        if not missing or any(k not in WORKSHOP['supplies'] or not self.products[k].get('price')
-                              or self.products[k].get('faction') for k in missing):
-            return False, '材料已备齐或缺少无法购买的前置装备'
-        if not isinstance(expected, dict) or any(type(n) is not int for n in expected.values()) or expected != missing:
-            return False, '材料缺口已变化，请重新确认'
-        cost = sum(self.products[k]['price'] * n for k, n in missing.items())
-        if self.world.player.money < cost:
-            return False, '购买资金不足'
-        self.world.player.set_money(self.world.player.money - cost)
-        for item, count in missing.items():
-            bag.gain_items(item, count)
-        return True, f'已补齐本步所需材料，消耗 {cost} 资金'
 
     def _pay(self, cost, inputs, cubes=0):
         if self.world.player.money < cost or self.world.port_manager.cubes < cubes:
@@ -371,12 +352,10 @@ class ResearchManager:
             elif action == 'train':
                 result = self._train(key, payload.get('count'))
             elif action == 'buy':
-                result = self._buy(key, payload.get('count'))
+                result = self._buy_box(key, payload.get('count'))
             elif action == 'open_box':
                 ok, message, drops = open_boxes(self.world.item_manager, key, payload.get('count'))
                 return {'ok': ok, 'message': message, 'drops': drops, 'state': self.snapshot()}
-            elif action == 'buy_missing':
-                result = self._buy_missing(key, payload.get('missing'), payload.get('variant', 0))
             elif action == 'change_gear':
                 ok, message = self.gear.change(key, payload)
                 return {'ok': ok, 'message': message, 'state': self.gear.snapshot(key)}

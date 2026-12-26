@@ -4,7 +4,7 @@ import { node, action, tab, confirmCost } from './port_controls.js';
 
 const buildingHints = {
     port: '开通阵营港区，解锁宿舍建设。',
-    dorm: '安排舰娘入住，开放本阵营造船与商店。',
+    dorm: '安排舰娘入住，开放本阵营造船。',
     kitchen: '开放烹饪和共同用餐。',
     hall: '开放聚会与演奏。',
     lounge: '提供休息与小睡的场所。',
@@ -19,7 +19,7 @@ function showDuration(minutes) {
     return (hours ? hours + ' 小时 ' : '') + (minutes % 60 ? minutes % 60 + ' 分钟' : '');
 }
 
-export async function openPort(view, refresh, openResearch, initialRegion = null) {
+export async function openPort(view, refresh, initialRegion = null) {
     if (document.getElementById('port_operations')) return;
     const dialog = node('dialog', 'port-panel');
     dialog.id = 'port_operations';
@@ -122,16 +122,8 @@ export async function openPort(view, refresh, openResearch, initialRegion = null
             btn.append(node('small', '', description));
             picks.append(btn);
         }
-        const title = node('div', 'port-inline');
-        title.append(node('h2', '', current.name + '港区'));
-        if (built(current, 'port') && built(current, 'dorm')) {
-            title.append(action('阵营商店', () => {
-                close();
-                openResearch(refresh, current.id);
-            }));
-        }
-        content.append(picks, title,
-            node('p', 'port-help', '先开港，再建宿舍。两者齐备后开放阵营商店，本阵营尚未入港的舰娘可参与建造。'));
+        content.append(picks, node('h2', '', current.name + '港区'),
+            node('p', 'port-help', '先开港，再建宿舍。两者齐备后，本阵营尚未入港的舰娘可参与建造。'));
         for (const building of current.buildings) {
             const row = node('div', 'port-facility');
             const name = node('div');

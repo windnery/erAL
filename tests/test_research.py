@@ -101,21 +101,21 @@ def test_inventory_and_two_step_research(world):
     assert not run(world, 'buy', 'equip_11040', count=1)
     bag.gain_items('equip_11040')
     for key, count in {'steel_basic': 12, 'explosive_basic': 9, 'rubber_natural': 8}.items():
-        assert run(world, 'buy', key, count=count)
+        bag.gain_items(key, count)
     stock = dict(bag.items)
     cash = world.player.money
     assert not bag.use_items('steel_basic')[0]
     assert not run(world, 'craft', 'equip_11060')
     assert bag.items == stock and world.player.money == cash
-    assert run(world, 'buy', 'rubber_natural', count=1)
+    bag.gain_items('rubber_natural')
     assert run(world, 'craft', 'equip_11060')
     assert bag.items == {'equip_11060': 1}
-    assert run(world, 'buy', 'steel_fine', count=18)
-    assert run(world, 'buy', 'explosive_b', count=15)
-    assert run(world, 'buy', 'rubber_synthetic', count=15)
+    bag.gain_items('steel_fine', 18)
+    bag.gain_items('explosive_b', 15)
+    bag.gain_items('rubber_synthetic', 15)
     assert run(world, 'craft', 'equip_11140')
     assert bag.items == {'equip_11140': 1}
-    assert world.player.money == 4000 - 30 * 3 - 48 * 6 - 450
+    assert world.player.money == 4000 - 50 - 400
     world.save_manager.save_game(1)
     bag.items.clear()
     assert world.save_manager.load_game(1) is None
@@ -127,10 +127,10 @@ def test_retrofit_preserves_identity_and_skin(world):
     ship = world.npc_manager.shipgirls['fusou']
     ship.favor = 456
     before = ship.location.copy()
-    world.player.money = 4800
+    world.player.money = 3000
     world.port_manager.cubes = 6
     assert not run(world, 'buy', 'part_fusou', count=3)
-    assert run(world, 'buy', 'gold_bulin', count=3)
+    world.item_manager.gain_items('gold_bulin', 3)
     assert run(world, 'retrofit', 'fusou', step=1)
     assert not run(world, 'retrofit', 'fusou', step=1)
     assert run(world, 'retrofit', 'fusou', step=2)
@@ -158,7 +158,46 @@ SPECIAL_ITEMS = {
 }
 
 
-def test_retrofit_materials_match_shop_and_preview(world):
+def _open_supermarket(world):
+    world.player.location = {'region': 'shop_street', 'node': 'shop'}
+    world.time_manager.hour, world.time_manager.minute = 8, 30
+    world.npc_manager.update_positions(0, world.map_manager, world.player)
+    assert 'shiranui_shop' in {c['key'] for c in world.command_manager.get_act_com('shiranui')}
+
+
+def test_retrofit_counter_rechecks_location_shift_faction_and_balance(world):
+    _open_supermarket(world)
+    bag = world.item_manager
+    parts = {'part_' + key for key in SPECIAL_ITEMS}
+    assert parts <= bag.get_shop_items().keys()
+    for balance in (0, 199):
+        world.player.money = balance
+        assert not bag.buy_items('part_warspite')[0]
+        assert not bag.items and world.player.money == balance
+    world.player.money = 1000
+    for node in ('street', 'gift_shop', 'flower_shop'):
+        world.player.location = {'region': 'shop_street', 'node': node}
+        assert not parts.intersection(bag.get_shop_items())
+        for part in parts:
+            assert not bag.buy_items(part)[0]
+    world.player.location = {'region': 'shop_street', 'node': 'shop'}
+    # 货架已经展示后再失去宿舍，不能继续用旧的商品编号成交。
+    world.port_manager.buildings['皇家'].remove('dorm')
+    assert not world.port_manager.is_open('皇家')
+    assert parts.intersection(bag.get_shop_items()) == parts - {'part_warspite'}
+    assert not bag.buy_items('part_warspite')[0]
+    world.npc_manager.set_loc('shiranui', 'shop_street', 'street')
+    assert not bag.buy_items('part_san_diego')[0]
+    world.time_manager.hour, world.time_manager.minute = 19, 30
+    world.npc_manager.update_positions(0, world.map_manager, world.player)
+    world.npc_manager.set_loc('shiranui', 'shop_street', 'shop')
+    assert not world.npc_manager.shipgirls['shiranui'].is_working()
+    assert not parts.intersection(bag.get_shop_items())
+    assert not bag.buy_items('part_san_diego')[0]
+    assert not bag.items and world.player.money == 1000
+
+
+def test_retrofit_materials_match_inventory_and_preview(world):
     lab = world.research_manager
     state = lab.snapshot()
     assert {v['ship']: v['name'] for v in state['items'].values() if v.get('ship')} == SPECIAL_ITEMS
@@ -178,25 +217,34 @@ def test_retrofit_materials_match_shop_and_preview(world):
 def test_special_item_only_required_for_final_retrofit(world, key):
     world.player.money = 10000
     world.port_manager.cubes = 15
-    assert run(world, 'buy', 'gold_bulin', count=3)
+    world.item_manager.gain_items('gold_bulin', 3)
     for step in (1, 2):
         assert run(world, 'retrofit', key, step=step)
     part = 'part_' + key
     product = world.research_manager.snapshot()['items'][part]
     assert product['ship_name'] == world.npc_manager.shipgirls[key].name
-    assert product['price'] == 200 and product['name'] == SPECIAL_ITEMS[key]
+    assert product['name'] == SPECIAL_ITEMS[key]
     # 其他舰娘的专属道具不可替用，篡改预览材料也不能绕过服务端校验。
     wrong_part = 'part_' + next(other for other in SPECIAL_ITEMS if other != key)
-    assert run(world, 'buy', wrong_part, count=1)
+    world.item_manager.gain_items(wrong_part)
     assert not run(world, 'retrofit', key, step=3, items={'gold_bulin': 1})
     assert world.item_manager.items == {'gold_bulin': 1, wrong_part: 1}
-    assert world.player.money == 3000 and world.port_manager.cubes == 5
+    assert world.player.money == 5000 and world.port_manager.cubes == 5
     assert world.research_manager.retrofits[key] == 2
-    assert run(world, 'buy', part, count=1)
+    _open_supermarket(world)
+    offer = world.item_manager.get_shop_items()[part]
+    assert offer['name'] == SPECIAL_ITEMS[key] and offer['price'] == 200 and offer['owned'] == 0
+    assert world.item_manager.buy_items(part)[0]
+    assert world.player.money == 4800 and world.item_manager.get_shop_items()[part]['owned'] == 1
+    assert not world.item_manager.use_items(part)[0]
+    world.save_manager.save_game(1)
+    world.item_manager.items.clear()
+    assert world.save_manager.load_game(1) is None
+    assert world.research_manager.snapshot()['items'][part]['owned'] == 1
     assert run(world, 'retrofit', key, step=3)
     assert not run(world, 'retrofit', key, step=3)
     assert world.item_manager.items == {wrong_part: 1}
-    assert world.player.money == 300 and world.port_manager.cubes == 0
+    assert world.player.money == 2300 and world.port_manager.cubes == 0
     assert world.research_manager.is_retrofitted(key)
 
 

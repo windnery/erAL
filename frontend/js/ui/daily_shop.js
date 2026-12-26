@@ -102,15 +102,17 @@ function renderItemList(el) {
     const list = document.createElement('div');
     list.className = 'daily-shop-list';
 
-    let stocked = false;
+    let section = '';
     for (const item of shopItems) {
-        if (item.faction && !stocked) {
+        const heading = item.retrofit_faction ? '茗的超市 · 改造专属道具　建成对应阵营的港区和宿舍后上架。'
+            : item.faction ? '茗的超市 · 阵营专柜　建成各阵营港区和宿舍后，新增对应组合包。' : '';
+        if (heading && heading !== section) {
             const divider = document.createElement('div');
             divider.className = 'daily-shop-factions';
-            divider.textContent = '茗的超市 · 阵营专柜　建成各阵营港区和宿舍后，新增对应组合包。';
+            divider.textContent = heading;
             list.appendChild(divider);
-            stocked = true;
         }
+        section = heading;
         const count = buyCounts[item.item_id] || 0;
         const span = document.createElement('span');
         // 选中 或 购买数量>0 -> 黄色

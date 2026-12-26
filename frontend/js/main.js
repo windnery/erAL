@@ -449,7 +449,7 @@ document.getElementById('skin_shop_portrait').addEventListener('click', function
 // 绑定新游戏和继续游戏按钮的点击事件
 document.getElementById('new_game_btn').addEventListener('click', new_game);
 document.getElementById('continue_game_btn').addEventListener('click', load_game);
-document.getElementById('open_port').onclick = () => openPort('buildings', refresh, openResearch);
-document.getElementById('open_shipyard').onclick = () => openPort('shipyard', refresh, openResearch);
+document.getElementById('open_port').onclick = () => openPort('buildings', refresh);
+document.getElementById('open_shipyard').onclick = () => openPort('shipyard', refresh);
 document.getElementById('open_research').onclick = () => openResearch(refresh);
 document.getElementById('open_codex').onclick = () => openPortCodex();

@@ -1,10 +1,10 @@
-// 科研区与各阵营商店共用同一份服务端库存、进度和价格。
+// 科研区与科技箱共用同一份服务端库存。
 import { call } from '../api.js';
 import { action, confirmCost, node, tab } from './port_controls.js';
 import { renderWeaponTree } from './weapon_tree.js';
 import { gearArt } from './gear_art.js';
 
-const sections = { ships: '科研船', training: '战斗训练', weapons: '武器研发', refits: '舰娘改造', boxes: '科技箱', shop: '材料商店' };
+const sections = { ships: '科研船', training: '战斗训练', weapons: '武器研发', refits: '舰娘改造', boxes: '科技箱' };
 const phases = ['立项', '训练', '核心', '建造'];
 const duration = minutes => {
     const days = Math.floor(minutes / 1440), hours = Math.floor(minutes % 1440 / 60);
@@ -63,8 +63,8 @@ export async function openResearch(refresh, faction = null, gearKey = null, init
     };
     document.body.append(dialog);
     dialog.showModal();
-    let state, page = faction ? 'shop' : initialPage, busy = false, selected = null;
-    let shoppingCount = 1, returnTo = null, variant = 0, boxTarget = null, drops = null;
+    let state, page = Object.hasOwn(sections, initialPage) ? initialPage : 'ships', busy = false, selected = null;
+    let boxCount = 1, returnTo = null, variant = 0, boxTarget = null, drops = null;
 
     function say(text, error = false) {
         message.textContent = text;
@@ -90,12 +90,12 @@ export async function openResearch(refresh, faction = null, gearKey = null, init
         }
     }
 
-    function change(next, id = null, location = '', count = 1, recipeIndex = 0) {
+    function change(next, id = null, location = '', recipeIndex = 0) {
         if (busy) return;
         page = next;
         selected = id;
         variant = recipeIndex;
-        shoppingCount = count;
+        boxCount = 1;
         drops = null;
         if (page !== 'boxes') boxTarget = null;
         say('');
@@ -105,7 +105,7 @@ export async function openResearch(refresh, faction = null, gearKey = null, init
         const places = boxes ? [...new Set(boxRows().map(b => b.brand))]
             : page === 'ships' ? [...new Set(state.projects.map(p => p.faction))] : state.factions;
         filter.setAttribute('aria-label', boxes ? '筛选品牌' : '筛选阵营');
-        filter.add(new Option(boxes ? '全部品牌' : page === 'shop' ? '公共商店' : '全部阵营', ''));
+        filter.add(new Option(boxes ? '全部品牌' : '全部阵营', ''));
         for (const f of places) filter.add(new Option(f, f));
         filter.value = places.includes(location) ? location : '';
         query.placeholder = boxes ? '搜索箱子或装备' : '搜索名称';
@@ -127,14 +127,10 @@ export async function openResearch(refresh, faction = null, gearKey = null, init
                 || Number(state.factions.includes(b.faction)) - Number(state.factions.includes(a.faction))
                 || Number(Boolean(a.reason)) - Number(Boolean(b.reason)));
         }
-        if (page === 'shop') return Object.entries(state.items)
-            .filter(([, m]) => m.price && !m.category && !m.brand && (m.faction || '') === filter.value)
-            .map(([id, m]) => ({id, ...m}));
         return state.members.filter(m => page !== 'refits' || m.refit);
     }
 
     function caption(row) {
-        if (page === 'shop') return row.price + ' 资金　持有 ' + row.owned;
         let status;
         if (page === 'ships') {
             status = row.owned ? '已入港' : row.remaining ? '余 ' + duration(row.remaining)
@@ -148,9 +144,9 @@ export async function openResearch(refresh, faction = null, gearKey = null, init
     function render() {
         wallet.replaceChildren(node('span', '', date(state.now)), node('b', '', '资金 ' + state.money),
             node('span', '', '魔方 ' + state.cubes));
-        // 从舰装页进入只开放无耗时的研发与采购，避免训练推进时间让角色离开现场。
+        // 从舰装页进入只开放无耗时的研发与科技箱，避免训练推进时间让角色离开现场。
         const entries = source ? [] : Object.entries(sections).filter(([id]) =>
-            !gearKey || ['weapons', 'shop', 'boxes'].includes(id));
+            !gearKey || ['weapons', 'boxes'].includes(id));
         nav.replaceChildren(...entries.map(([id, text]) => tab(text, id === page, () => {
             returnTo = null;
             boxTarget = null;
@@ -167,15 +163,15 @@ export async function openResearch(refresh, faction = null, gearKey = null, init
             renderBoxes();
             return;
         }
+        const search = query.value.trim().toLowerCase();
         const rows = choices().filter(row => (!filter.value || filter.value === row.faction)
-            && [row.name, row.ship_name].some(s => s?.toLowerCase().includes(query.value.trim().toLowerCase())));
+            && row.name.toLowerCase().includes(search));
         const current = rows.find(r => r.id === selected) || rows[0];
         selected = current?.id;
         const scroll = list.scrollTop;
         list.replaceChildren(...rows.map(row => {
             const btn = action(row.name, () => {
                 selected = row.id;
-                shoppingCount = 1;
                 for (const item of list.children) item.setAttribute('aria-pressed', String(item === btn));
                 show(row);
             }, 'lab-row');
@@ -205,17 +201,9 @@ export async function openResearch(refresh, faction = null, gearKey = null, init
         detail.replaceChildren();
         detail.scrollTop = 0;
         if (!row) {
-            if (page === 'shop' && filter.value && !query.value.trim()) {
-                const brand = boxRows().find(box => box.box_faction === filter.value)?.brand;
-                note(filter.value + '暂无专属改造道具。');
-                button('查看公共材料', () => change('shop'));
-                button('查看' + (brand || '全部') + '科技箱', () => change('boxes', null, brand));
-            } else {
-                note(page === 'refits' ? '当前名单没有符合条件的可改造舰娘。'
-                    : page === 'boxes' ? '没有匹配的科技箱，请更换品牌或搜索词。'
-                    : page === 'weapons' ? '当前筛选范围内没有研发路线。'
-                    : page === 'shop' ? '没有匹配的材料，请更换搜索词。' : '当前名单为空。');
-            }
+            note(page === 'refits' ? '当前名单没有符合条件的可改造舰娘。'
+                : page === 'boxes' ? '没有匹配的科技箱，请更换品牌或搜索词。'
+                : page === 'weapons' ? '当前筛选范围内没有研发路线。' : '当前名单为空。');
             returnButton();
             return;
         }
@@ -230,7 +218,6 @@ export async function openResearch(refresh, faction = null, gearKey = null, init
         if (page === 'training') showTraining(row);
         if (page === 'weapons') showRecipe(row);
         if (page === 'refits') showRefit(row);
-        if (page === 'shop') showShop(row);
         if (page === 'boxes') showBox(row);
     }
 
@@ -284,24 +271,20 @@ export async function openResearch(refresh, faction = null, gearKey = null, init
     }
 
     function selectWeapon(id, index = 0) {
-        change('weapons', id, '', 1, index);
-    }
-
-    function rememberPage() {
-        returnTo = {page, selected, variant, filter: filter.value};
+        change('weapons', id, '', index);
     }
 
     function returnButton() {
         if (!returnTo) return;
-        button('返回' + sections[returnTo.page], () => {
+        button('返回武器研发', () => {
             const previous = returnTo;
             returnTo = null;
-            change(previous.page, previous.selected, previous.filter, 1, previous.variant);
+            selectWeapon(previous.selected, previous.variant);
         });
     }
 
     function findBoxes(key) {
-        if (page === 'weapons') rememberPage();
+        if (page === 'weapons') returnTo = {selected, variant};
         boxTarget = key;
         // 优先显示已经持有的箱子，候选池与后端实际开箱范围一致。
         const rows = boxRows();
@@ -311,26 +294,25 @@ export async function openResearch(refresh, faction = null, gearKey = null, init
 
     function needs(inputs) {
         let enough = true;
+        let stockOnly = '';
         for (const [key, total] of Object.entries(inputs)) {
             const m = state.items[key];
             const row = line(m.name, m.owned + ' / ' + total, m.owned >= total);
             if (m.owned >= total) continue;
             enough = false;
-            const n = total - m.owned;
+            if (!m.category) {
+                if (!m.ship) stockOnly = key === 'gold_bulin' ? m.name : '研发原料';
+                row.append(node('small', 'lab-warn', '还缺 ' + (total - m.owned)));
+                continue;
+            }
             if (m.equipped.length) {
                 note(m.equipped.join('、') + ' 已装' + m.name + '，卸下后才可用作材料。');
             }
-            if (m.price && !m.category) {
-                row.append(action('去买 ' + n, () => {
-                    rememberPage();
-                    change('shop', key, m.faction, n);
-                }, 'port-link'));
-            } else {
-                if (state.recipes[key]) row.append(action('去研发', () => selectWeapon(key), 'port-link'));
-                if (m.boxes?.length) row.append(action('找科技箱', () => findBoxes(key), 'port-link'));
-                if (!state.recipes[key] && !m.boxes?.length) row.append(node('small', 'lab-warn', '暂无获取途径'));
-            }
+            if (state.recipes[key]) row.append(action('去研发', () => selectWeapon(key), 'port-link'));
+            if (m.boxes?.length) row.append(action('找科技箱', () => findBoxes(key), 'port-link'));
+            if (!state.recipes[key] && !m.boxes?.length) row.append(node('small', 'lab-warn', '暂无获取途径'));
         }
+        if (stockOnly) note(stockOnly + '只能使用背包存量，暂未开放补充途径。');
         return enough;
     }
 
@@ -365,17 +347,6 @@ export async function openResearch(refresh, faction = null, gearKey = null, init
             const enough = needs(recipe.inputs);
             line('研发费', state.money + ' / ' + recipe.money, state.money >= recipe.money);
             const inputs = Object.entries(recipe.inputs);
-            const missing = inputs.filter(([k, n]) => state.items[k].owned < n)
-                .map(([k, n]) => [k, n - state.items[k].owned]);
-            if (missing.length && missing.every(([key]) => state.items[key].price && !state.items[key].category)) {
-                const cost = missing.reduce((sum, [key, n]) => sum + state.items[key].price * n, 0);
-                const gap = cost + recipe.money - state.money;
-                if (gap > 0) note('补齐材料并完成研发还差 ' + gap + ' 资金。');
-                button('补齐本步材料 · ' + cost + ' 资金', () => execute('buy_missing',
-                    {id: row.id, variant, missing: Object.fromEntries(missing)},
-                    '花费 ' + cost + ' 资金购买' + describe(missing) + '。另需 ' + recipe.money + ' 资金研发。', '购买'),
-                    state.money >= cost);
-            }
             button(again ? '再研发一件' : '研发一件', () => execute('craft', {id: row.id, variant},
                 '消耗' + describe(inputs) + '及 ' + recipe.money + ' 资金，获得' + row.name + '。', '研发'),
                 enough && state.money >= recipe.money);
@@ -407,7 +378,9 @@ export async function openResearch(refresh, faction = null, gearKey = null, init
         }
         note(row.faction + ' · ' + before + ' → ' + after + '　全部完成后升档。');
         note(state.steps.map((name, i) => (i < row.step ? '✓ ' : i === row.step ? '▶ ' : '') + name).join('　'));
-        if (r.special_item && row.step < state.steps.length - 1) note('最后一步需另备' + r.special_item + ' × 1。');
+        if (r.special_item) {
+            note('近代化改造需另备' + r.special_item + ' × 1。建成' + r.faction + '港区和宿舍后，可在茗的超市道具柜台购买。');
+        }
         const enough = needs(r.items);
         line('资金', state.money + ' / ' + r.money, state.money >= r.money);
         line('魔方', state.cubes + ' / ' + r.cubes, state.cubes >= r.cubes);
@@ -455,7 +428,7 @@ export async function openResearch(refresh, faction = null, gearKey = null, init
             const btn = action('', () => {
                 selected = row.id;
                 drops = null;
-                shoppingCount = 1;
+                boxCount = 1;
                 say('');
                 for (const el of list.querySelectorAll('.lab-box')) el.setAttribute('aria-pressed', String(el === btn));
                 show(row);
@@ -495,7 +468,7 @@ export async function openResearch(refresh, faction = null, gearKey = null, init
             }
             detail.append(results);
         }
-        tradeControls(row);
+        boxControls(row);
         returnButton();
         const pool = node('details', 'lab-pool');
         const count = Object.values(row.pools).flat().length;
@@ -517,50 +490,36 @@ export async function openResearch(refresh, faction = null, gearKey = null, init
         note('每箱随机获得一件装备，百分比表示该稀有度的总概率。');
     }
 
-    function showShop(row) {
-        note((row.faction ? row.faction + '商店' : '公共商店') + ' · 每件 ' + row.price + ' 资金，已持有 ' + row.owned + ' 件。');
-        if (row.ship) note(row.ship_name + '的近代化改造只需一件。');
-        tradeControls(row);
-        returnButton();
-    }
-
-    function tradeControls(row) {
+    function boxControls(row) {
         const quantity = node('input');
         quantity.type = 'number';
         quantity.min = 1;
         quantity.max = 99;
-        quantity.value = shoppingCount;
-        quantity.setAttribute('aria-label', row.is_tech_box ? '箱子数量' : '购买数量');
+        quantity.value = boxCount;
+        quantity.setAttribute('aria-label', '箱子数量');
         const controls = line('数量', '1～99');
-        controls.append(quantity);
+        const fill = action('全部', () => {
+            quantity.value = Math.min(row.owned, 99);
+            preview();
+        }, 'port-link');
+        fill.disabled = !row.owned;
+        controls.append(quantity, fill);
         const buttons = node('div', 'port-inline lab-trade');
-        const purchase = action('', () => execute('buy', {id: row.id, count: shoppingCount},
-            '购买' + row.name + ' × ' + shoppingCount + '，共 ' + shoppingCount * row.price + ' 资金。', '购买'),
+        const purchase = action('', () => execute('buy', {id: row.id, count: boxCount},
+            '购买' + row.name + ' × ' + boxCount + '，共 ' + boxCount * row.price + ' 资金。', '购买'),
             'port-btn port-primary');
-        buttons.append(purchase);
-        let open;
-        if (row.is_tech_box) {
-            const fill = action('全部', () => {
-                quantity.value = Math.min(row.owned, 99);
-                preview();
-            }, 'port-link');
-            fill.disabled = !row.owned;
-            controls.append(fill);
-            open = action('', () => execute('open_box', {id: row.id, count: shoppingCount},
-                '开启' + row.name + ' × ' + shoppingCount + '，随机获得 ' + shoppingCount + ' 件装备。', '开箱'),
-                'port-btn port-primary');
-            buttons.append(open);
-        }
+        const open = action('', () => execute('open_box', {id: row.id, count: boxCount},
+            '开启' + row.name + ' × ' + boxCount + '，随机获得 ' + boxCount + ' 件装备。', '开箱'),
+            'port-btn port-primary');
+        buttons.append(purchase, open);
         function preview() {
-            shoppingCount = quantity.valueAsNumber;
-            const valid = Number.isInteger(shoppingCount) && shoppingCount >= 1 && shoppingCount <= 99;
-            const money = shoppingCount * row.price;
+            boxCount = quantity.valueAsNumber;
+            const valid = Number.isInteger(boxCount) && boxCount >= 1 && boxCount <= 99;
+            const money = boxCount * row.price;
             purchase.textContent = valid ? '购买 · ' + money + ' 资金' + (money > state.money ? '（不足）' : '') : '数量无效';
             purchase.disabled = !valid || money > state.money;
-            if (open) {
-                open.textContent = valid ? '开箱 × ' + shoppingCount + (shoppingCount > row.owned ? '（不足）' : '') : '开箱';
-                open.disabled = !valid || shoppingCount > row.owned;
-            }
+            open.textContent = valid ? '开箱 × ' + boxCount + (boxCount > row.owned ? '（不足）' : '') : '开箱';
+            open.disabled = !valid || boxCount > row.owned;
         }
         quantity.oninput = preview;
         preview();
@@ -569,7 +528,7 @@ export async function openResearch(refresh, faction = null, gearKey = null, init
 
     filter.onchange = query.oninput = () => {
         selected = null;
-        shoppingCount = 1;
+        boxCount = 1;
         drops = null;
         say('');
         list.scrollTop = 0;

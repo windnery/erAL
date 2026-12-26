@@ -17,7 +17,7 @@ export function facilityActions(location, refresh, duty, beforeOpen) {
     const hint = text => links.append(node('span', '', text));
     const lab = page => () => openResearch(refresh, null, null, page);
     if (region.endsWith('_dorm') && room === 'faction_office') {
-        add('安排扩建', () => openPort('buildings', refresh, openResearch, region));
+        add('安排扩建', () => openPort('buildings', refresh, region));
         hint(duty ? (duty.acting ? '代班 · ' : '旗舰 · ') + duty.name + '　排班 ' + duty.hours : '暂无值班安排');
     } else if (region === 'research_base') {
         add('科研船', lab('ships'));
@@ -27,7 +27,7 @@ export function facilityActions(location, refresh, duty, beforeOpen) {
         const drill = document.getElementById('open_drill');
         if (drill) add('演习与战术', () => drill.click());
     } else if (region === 'harbor' && room === 'plaza') {
-        add('造船', () => openPort('shipyard', refresh, openResearch));
+        add('造船', () => openPort('shipyard', refresh));
     } else if (region === 'harbor' && room === 'berths') {
         // 沿用已安装的编队入口，未装演习模块的客户端不显示无效按钮。
         const drill = document.getElementById('open_drill');

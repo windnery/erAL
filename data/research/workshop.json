@@ -1,12 +1,12 @@
 {
   "supplies": {
-    "steel_basic": {"name": "普通钢材", "price": 3},
-    "explosive_basic": {"name": "常规炸药", "price": 3},
-    "rubber_natural": {"name": "天然橡胶", "price": 3},
-    "steel_fine": {"name": "优质钢材", "price": 6},
-    "explosive_b": {"name": "B炸药", "price": 6},
-    "rubber_synthetic": {"name": "通用合成橡胶", "price": 6},
-    "gold_bulin": {"name": "金布里", "price": 600}
+    "steel_basic": {"name": "普通钢材"},
+    "explosive_basic": {"name": "常规炸药"},
+    "rubber_natural": {"name": "天然橡胶"},
+    "steel_fine": {"name": "优质钢材"},
+    "explosive_b": {"name": "B炸药"},
+    "rubber_synthetic": {"name": "通用合成橡胶"},
+    "gold_bulin": {"name": "金布里"}
   },
   "recipes": {
     "equip_11060": {"faction": "白鹰", "category": "驱逐主炮", "money": 50, "inputs": {"equip_11040": 1, "steel_basic": 12, "explosive_basic": 9, "rubber_natural": 9}},

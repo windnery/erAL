@@ -11,7 +11,7 @@ DATA = ROOT / 'data'
 WORKSHOP = DATA / 'research/workshop.json'
 ROUTES = Path(__file__).with_name('gear_routes.json')
 
-# 沿用原白鹰两步的材料和收费。金、彩装备也只消耗本作能采购的材料。
+# 沿用原白鹰两步的材料和收费。金、彩装备增加同类材料的用量。
 COSTS = {
     '稀有': (50, {'steel_basic': 12, 'explosive_basic': 9, 'rubber_natural': 9}),
     '精锐': (400, {'steel_fine': 18, 'explosive_b': 15, 'rubber_synthetic': 15}),

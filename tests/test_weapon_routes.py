@@ -9,7 +9,7 @@ from tools.build_ship_gear import build_tables
 from world import World
 
 
-def test_weapon_recipe_graph_matches_sources_and_all_inputs_obtainable():
+def test_weapon_recipe_graph_matches_sources_and_all_inputs_registered():
     assert build_tables() == (GEAR, WORKSHOP)
     recipes = WORKSHOP['recipes']
     assert len(recipes) == 297
@@ -25,7 +25,7 @@ def test_weapon_recipe_graph_matches_sources_and_all_inputs_obtainable():
             equipment = inputs.keys() & GEAR['items'].keys()
             assert len(equipment) <= 1
             for supply in inputs.keys() - equipment:
-                assert WORKSHOP['supplies'][supply]['price'] > 0
+                assert WORKSHOP['supplies'][supply]['name']
             if not equipment:
                 assert option['note'] and option['faction'] in ('撒丁帝国', '北方联合', '鸢尾教国')
                 starters.add(product)
@@ -56,12 +56,13 @@ def test_royal_rainbow_gun_craft_and_equip(tmp_path):
         row = manager.snapshot()['recipes'][key]
         assert row['faction'] == '皇家' and row['category'] == '重巡主炮'
         assert row['inputs'][predecessor] == 1
-        missing = {k: n for k, n in row['inputs'].items() if k != predecessor}
-        assert manager.execute('buy_missing', {'id': key, 'missing': missing})['ok']
+        for item, count in row['inputs'].items():
+            if item != predecessor:
+                bag.gain_items(item, count)
         assert manager.execute('craft', {'id': key})['ok']
         assert bag.items == {key: 1}
         predecessor = key
-    assert game.player.money == 20000 - (1500 + 78 * 6) * 2 - (4000 + 156 * 6)
+    assert game.player.money == 20000 - 1500 * 2 - 4000
     assert start == game.time_manager.get_total_minutes()
     assert GEAR['items'][key]['rarity'] == '海上传奇'
     ship = next(k for k in game.npc_manager.shipgirls if GEAR['ships'][k]['full']['type'] == '重巡')
@@ -76,6 +77,10 @@ def test_material_only_base_recipe_works_without_a_brand(tmp_path):
     game.player.set_money(140)
     key = 'equip_90800'
     start = manager.snapshot()['recipes'][key]
-    assert manager.execute('buy_missing', {'id': key, 'missing': start['inputs']})['ok']
+    assert not manager.execute('buy_missing', {'id': key, 'missing': start['inputs']})['ok']
+    assert not manager.execute('craft', {'id': key})['ok']
+    assert not game.item_manager.items and game.player.money == 140
+    for item, count in start['inputs'].items():
+        game.item_manager.gain_items(item, count)
     assert manager.execute('craft', {'id': key})['ok']
-    assert game.item_manager.items == {key: 1} and game.player.money == 0
+    assert game.item_manager.items == {key: 1} and game.player.money == 90

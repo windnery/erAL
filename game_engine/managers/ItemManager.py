@@ -138,15 +138,20 @@ class ItemManager:
         location = self.player.location
         shop = location['node'] if location['region'] == 'shop_street' else None
         seller = self.npc_manager.shipgirls.get('shiranui') if self.npc_manager else None
-        kitchen_open = shop == 'shop' and (
+        supermarket_open = shop == 'shop' and (
             (self.npc_manager is not None and seller is None)
             or (seller is not None and seller.location == location and seller.is_working())
         )
         available = {}
         for item_id, info in self.items_db.items():
             if info.get('research_only'):
-                continue
-            if info.get('prepared_meal') or ((info.get('kitchen_supply') or info.get('home_supply')) and not kitchen_open):
+                # 只有现役专属改造道具能在超市上架，结账时也要重新核对对应港区和宿舍。
+                faction = info.get('retrofit_faction')
+                if not faction or not supermarket_open or not self.npc_manager.world.port_manager.is_open(faction):
+                    continue
+            if info.get('prepared_meal') or (
+                not supermarket_open and (info.get('kitchen_supply') or info.get('home_supply'))
+            ):
                 continue
             if shop in ('gift_shop', 'flower_shop'):
                 if info.get('shop') != shop:
@@ -156,7 +161,7 @@ class ItemManager:
             # 不依赖 HTTP 接口序列化后字典键的顺序，普通和精选材料始终相邻。
             offer = self.shop_stock.offer(item_id, info, self.npc_manager.world) if info.get('home_supply') else {}
             available[item_id] = {**info, **offer, 'owned': self.items.get(item_id, 0), 'order': len(available)}
-        if kitchen_open:
+        if supermarket_open:
             add_faction_bundles(available, self.npc_manager.world.port_manager)
         return available
 
