@@ -89,6 +89,7 @@ class SaveManager:
                     'base': player.base,
                     'money': player.money,
                     'diamonds': player.diamonds,
+                    'oil': player.oil,
                     'wake_time': player.wake_time,
                     'abl': player.abl,
                     'exp': player.exp,
@@ -105,6 +106,7 @@ class SaveManager:
                 'port': world.port_manager.save(),
                 'research': world.research_manager.save(),
                 'wardrobe': world.wardrobe_manager.save(),
+                'battle': world.battle_manager.save(),
                 'work': {
                     'works': world.work_manager.works,
                     'works_done': world.work_manager.works_done,
@@ -199,6 +201,9 @@ class SaveManager:
             # 读取旧档时清空上一份存档的钻石余额，保留本档原有资金。
             diamonds = p.get('diamonds', 0)
             self.world.player.set_diamonds(diamonds if type(diamonds) is int else 0)
+            # 仅缺少石油字段的旧档使用开局值。余额为零的存档不能借读档补油。
+            oil = p.get('oil', self.world.player.STARTING_OIL)
+            self.world.player.set_oil(oil if type(oil) is int else 0)
             self.world.player.wake_time = p['wake_time']
             _restore_skills(self.world.player, p)
             self.world.player.juel = p['juel']
@@ -289,6 +294,7 @@ class SaveManager:
             self.world.npc_manager.social.restore(d.get('npc_social'))
             self.world.research_manager.load(d.get('research'))
             self.world.wardrobe_manager.load(wardrobe_state)
+            self.world.battle_manager.load(d.get('battle'))
 
             self.world.collection.deserialize(d.get('collection'))
             self.world.errands.load(d.get('errands'), self.world)

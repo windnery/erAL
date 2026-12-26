@@ -5,6 +5,7 @@ from collections import Counter, defaultdict
 from copy import deepcopy
 
 from data.data_loader import DATA_DIR
+from game_engine.character_sheet import combat_panel
 
 
 GEAR = json.loads((DATA_DIR / 'research/ship_gear.json').read_text(encoding='utf-8'))
@@ -76,7 +77,10 @@ class ShipGear:
                 bonus.update(stock[worn[i]]['stats'])
             slots.append({'types': [GEAR['types'][str(t)] for t in types],
                           'item': worn[i], 'choices': choices})
-        return {'id': ship_id, 'name': self._ships[ship_id].name, 'type': profile['type'],
+        ship = self._ships[ship_id]
+        return {'id': ship_id, 'name': ship.name, 'type': profile['type'],
+                'level': ship.combat_level, 'rarity': ship.effective_rarity or ship.rarity,
+                'armor': ship.armor_type, 'attributes': combat_panel(ship, bonus),
                 'retrofitted': self.research.is_retrofitted(ship_id), 'slots': slots, 'items': stock,
                 'bonus': dict(bonus), 'total': len(GEAR['items'])}
 

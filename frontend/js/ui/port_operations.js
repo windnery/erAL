@@ -97,6 +97,7 @@ export async function openPort(view, refresh, initialRegion = null) {
         summary.replaceChildren(
             node('span', 'port-cash', `资金 ${state.money}`),
             node('span', 'port-gems', `钻石 ${state.diamonds}`),
+            node('span', 'port-oil', `石油 ${state.oil}`),
             node('span', 'port-cubes', `心智魔方 ${state.cubes}`),
             node('span', '', `立即建造券 ${state.tickets}`),
             node('span', '', `已入港 ${state.owned_count} 人`), claim);

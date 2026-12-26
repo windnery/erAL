@@ -20,6 +20,7 @@ from game_engine.managers.PortManager import PortManager
 from game_engine.managers.CodexManager import CodexManager
 from game_engine.managers.ResearchManager import ResearchManager
 from game_engine.managers.WardrobeManager import WardrobeManager
+from game_engine.managers.BattleManager import BattleManager
 from game_engine.managers.SaveManager import SaveManager
 from game_engine.managers.SkinManager import SkinManager
 from game_engine.managers.TimeManager import TimeManager
@@ -30,6 +31,7 @@ from game_engine.models.collection import Collection
 from game_engine.commands.interact.errands import Errands
 from game_engine.models.home_life import HomeLife
 from game_engine.models.presentation import MessageResult
+from game_engine.character_sheet import character_summary
 from game_engine.utils.text_color import c_resource_delta
 
 
@@ -62,6 +64,7 @@ class World:
         self.codex_manager = CodexManager(self)
         self.research_manager = ResearchManager(self)
         self.wardrobe_manager = WardrobeManager(self)
+        self.battle_manager = BattleManager(self)
 
     def get_collections(self):
         """返回收藏状态"""
@@ -70,6 +73,10 @@ class World:
     def set_collection_goal(self, kind: str, item_id: str) -> bool:
         """设置收藏页的自选目标，不推进游戏时间。"""
         return self.collection.set_goal(kind, item_id)
+
+    def get_character_summary(self, ship_id: str):
+        """按需获取角色总览和技能页的最新内容。"""
+        return character_summary(self, ship_id)
 
     def get_state(self, selected_npc_id: str | None = None):
         """一次性返回前端需要的全部状态"""

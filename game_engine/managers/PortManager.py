@@ -285,7 +285,7 @@ class PortManager:
             ship = self.catalog[order['ship_id']]
             orders.append({**ship, **order, 'remaining': remaining, 'ready': not remaining})
         return {
-            'mode': self.mode, 'money': player.money, 'diamonds': player.diamonds,
+            'mode': self.mode, 'money': player.money, 'diamonds': player.diamonds, 'oil': player.oil,
             'cubes': self.cubes, 'tickets': self.tickets,
             'can_claim_supply': self.supply_day < self.world.time_manager.day,
             'owned_count': len(self.world.npc_manager.shipgirls),

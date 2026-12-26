@@ -66,6 +66,7 @@
 .status-currency svg { width: 1.18em; height: 1.18em; }
 #money { color: var(--color-gold); }
 #diamonds { color: #ff8192; }
+#oil, .port-oil { color: #7ad6d4; }
 
 .status-resources {
     padding: 14px 0;
