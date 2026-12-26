@@ -1,3 +1,4 @@
+from collections.abc import Iterator
 from dataclasses import dataclass, field
 from typing import Any, ClassVar
 
@@ -151,19 +152,36 @@ class Character:
                     self.palam_lv[k] = level
                     break
 
-    def get_talent_list(self) -> list[str]:
-        """获取天赋列表"""
-        talents = []
-        for k, v in self.talent.items():
-            if k not in ATTR_DEFS['talent'] or not self.has_talent(k):
+    def _talent_entries(self) -> Iterator[tuple[str, str, dict, str]]:
+        """按角色原有顺序解析持有的素质，零档和关闭的开关沿用原判定。"""
+        for key, raw_value in self.talent.items():
+            definition = ATTR_DEFS['talent'].get(key)
+            if not definition or not self.has_talent(key):
                 continue
-            if ATTR_DEFS['talent'][k]['has_value']:
-                # 多分类素质
-                talents.append(ATTR_DEFS['talent'][k]['value'].get(str(v), str(v)))
-            else:
-                # 二分类素质
-                talents.append(ATTR_DEFS['talent'][k]['name'])
-        return talents
+            value = str(raw_value)
+            name = definition['value'].get(value, value) if definition['has_value'] else definition['name']
+            yield key, value, definition, name
+
+    def get_talent_list(self) -> list[str]:
+        """保留原有名称列表，供现有调用方使用。"""
+        return [name for _, _, _, name in self._talent_entries()]
+
+    def get_talent_details(self) -> list[dict[str, str]]:
+        """资料页按素质和档位取简介，不用可能重名的显示文字反查。"""
+        details = []
+        for key, value, definition, name in self._talent_entries():
+            if not name:
+                continue
+            description = definition.get('description', '')
+            if isinstance(description, dict):
+                description = description.get(value, '')
+            if definition['has_value'] and value not in definition['value']:
+                description = ''
+            details.append({
+                'id': key, 'name': name, 'category': definition['name'],
+                'description': description.replace('{name}', name),
+            })
+        return details
 
     def set_talent(self, talent_id: str, value: str):
         """设置天赋"""

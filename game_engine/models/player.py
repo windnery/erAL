@@ -45,6 +45,7 @@ class Player(Character):
             'abl': self.abl,
             'exp': self.exp,
             'talent_list': self.get_talent_list(),
+            'talent_details': self.get_talent_details(),
             'money': self.money,
             'cflag': self.cflag,
             # 仅暴露布尔值，不暴露具体饥饿数值

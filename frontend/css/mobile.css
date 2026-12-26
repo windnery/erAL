@@ -70,7 +70,7 @@
     }
 
     /* ---------- 全屏角色信息面板：减列自适应 ---------- */
-    #fullscreen_charinfo {
+    #fullscreen_charinfo, #fullscreen_playerinfo {
         padding: 10px;
     }
 

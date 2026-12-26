@@ -2,6 +2,7 @@
 // 数据来源：showCharacterInfo(npc) 传入的 nearby_npcs 单项（含 id/name/avatar/portrait/favor/trust/talent...）
 // 皮肤页数据：通过 api.call('skin_manager', 'get_owned_skins', npc.id) 异步拉取
 
+import { appendTalents } from './talent_badges.js';
 import { call } from '../api.js';
 import { showToast } from './daily_shop.js';
 
@@ -31,7 +32,10 @@ export function showCharacterInfo(npc, changedCb, ablDefs, expDefs) {
     const tabBar = document.createElement('div');
     tabBar.className = 'charinfo-tabbar';
     for (const tab of TABS) {
-        const t = document.createElement('span');
+        const t = document.createElement('button');
+        t.type = 'button';
+        t.disabled = !tab.enabled;
+        t.setAttribute('aria-pressed', String(tab.key === activeTab));
         t.className = 'charinfo-tab' + (tab.key === activeTab ? ' active' : '') + (tab.enabled ? '' : ' disabled');
         t.textContent = tab.name;
         if (tab.enabled) {
@@ -67,6 +71,7 @@ export function showCharacterInfo(npc, changedCb, ablDefs, expDefs) {
 
     document.getElementById('game_screen').style.display = 'none';
     el.style.display = 'block';
+    el.scrollTop = 0;
 }
 
 export function renderSocialTab(content, npc) {
@@ -96,9 +101,13 @@ export function renderSocialTab(content, npc) {
 function renderAbilityTab(content, npc, ablDefs, expDefs) {
     const base = npc.base || {};
 
+    const profile = document.createElement('div');
+    profile.className = 'charinfo-profile';
+    const summary = document.createElement('div');
+    summary.className = 'charinfo-summary';
     const infoRow = document.createElement('div');
     infoRow.className = 'charinfo-info-row';
-    infoRow.appendChild(document.createTextNode(`${npc.name}  好感度: ${npc.favor ?? 0}  信赖度: ${npc.trust ?? 0}`));
+    infoRow.appendChild(document.createTextNode(`${npc.name}　好感度 ${npc.favor ?? 0}　信赖度 ${npc.trust ?? 0}`));
     if (npc.mood_label) {
         const moodColors = {
             '幸福': '#ffd400',
@@ -110,72 +119,38 @@ function renderAbilityTab(content, npc, ablDefs, expDefs) {
         moodSpan.textContent = `  ${npc.mood_label}`;
         infoRow.appendChild(moodSpan);
     }
-    content.appendChild(infoRow);
+    summary.appendChild(infoRow);
 
     const barRow = document.createElement('div');
     barRow.className = 'charinfo-bar-row';
-    appendBar(barRow, '体力', base.stamina, base.max_stamina, '#6f6');
-    appendBar(barRow, '气力', base.energy, base.max_energy, '#66c');
-    content.appendChild(barRow);
+    appendBar(barRow, '体力', base.stamina, base.max_stamina, 'var(--color-stamina)');
+    appendBar(barRow, '气力', base.energy, base.max_energy, 'var(--color-energy)');
+    summary.appendChild(barRow);
+    appendTalents(summary, npc);
 
-    const divider1 = document.createElement('div');
-    divider1.className = 'charinfo-section-divider';
-    const title1 = document.createElement('span');
-    title1.className = 'charinfo-section-title';
-    title1.textContent = '头像&立绘(点击查看)';
-    const line1 = document.createElement('span');
-    line1.className = 'charinfo-divider-line';
-    divider1.appendChild(title1);
-    divider1.appendChild(line1);
-    content.appendChild(divider1);
-
+    const portraitButton = document.createElement('button');
+    portraitButton.type = 'button';
+    portraitButton.className = 'charinfo-portrait-button';
+    portraitButton.setAttribute('aria-label', '查看' + npc.name + '的立绘');
     const avatar = document.createElement('img');
     avatar.className = 'charinfo-avatar';
     avatar.src = npc.avatar || `assets/avatars/${npc.name}/${npc.id}_default.webp`;
     avatar.alt = npc.name;
-    avatar.onclick = function (e) {
+    portraitButton.onclick = function (e) {
         e.stopPropagation();
         const portraitEl = document.getElementById('fullscreen_portrait');
         portraitEl.innerHTML = `<img src="${npc.portrait || `assets/portraits/${npc.name}/${npc.id}_default.webp`}" alt="${npc.name}">`;
         portraitEl.style.display = 'flex';
     };
-    content.appendChild(avatar);
+    portraitButton.append(avatar, '查看立绘');
+    profile.append(portraitButton, summary);
+    content.appendChild(profile);
 
     // 能力（abl）块：带等级字母+变色，按分组渲染
     appendStatsSection(content, '能力', npc.abl, ablDefs, true);
 
     // 经验（exp）块：纯数字，按分组渲染
     appendStatsSection(content, '经验', npc.exp, expDefs, false);
-
-    const divider2 = document.createElement('div');
-    divider2.className = 'charinfo-section-divider';
-    const title2 = document.createElement('span');
-    title2.className = 'charinfo-section-title';
-    title2.textContent = '素质';
-    const line2 = document.createElement('span');
-    line2.className = 'charinfo-divider-line';
-    divider2.appendChild(title2);
-    divider2.appendChild(line2);
-    content.appendChild(divider2);
-
-    const talents = npc.talent || [];
-    if (talents.length === 0) {
-        const empty = document.createElement('div');
-        empty.className = 'charinfo-hint';
-        empty.textContent = '暂无素质';
-        content.appendChild(empty);
-        return;
-    }
-
-    const list = document.createElement('div');
-    list.className = 'charinfo-talent-list';
-    for (const t of talents) {
-        const item = document.createElement('span');
-        item.className = 'charinfo-talent-item';
-        item.textContent = `[${t}]`;
-        list.appendChild(item);
-    }
-    content.appendChild(list);
 }
 
 // 通用属性块：大标题 + 按 group 分组渲染（组间空行分隔，不显示组名）
@@ -408,7 +383,8 @@ function renderCharinfoBottomBar(el, npc) {
         actions.appendChild(changeBtn);
     }
 
-    const backBtn = document.createElement('span');
+    const backBtn = document.createElement('button');
+    backBtn.type = 'button';
     backBtn.className = 'charinfo-bottom-action';
     backBtn.textContent = '返回';
     backBtn.onclick = function () {

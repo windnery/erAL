@@ -55,6 +55,7 @@ class ShipGirl(Character):
             "palam": self.palam,
             "palam_lv": self.palam_lv,
             "talent": self.get_talent_list(),
+            "talent_details": self.get_talent_details(),
             "schedule": self.schedule,
             "mood": self.get_mood(),
             "mood_label": self.get_mood_label(),
