@@ -56,10 +56,15 @@ class BlueprintCampaign(Campaign):
         return super().dispatch(stage, action, **args)
 
     def sweep(self, stage):
+        pieces = self.world.research_manager.blueprints.pieces
+        before = sum(pieces.values())
         battle = self.dispatch(stage, 'sweep')['battle']
-        self.sea('leave')
+        money, designs = self.finish_sortie(stage, battle)
         if battle['result'] != '胜利':
             raise RuntimeError(f"{stage} 扫荡失败，{battle['log'][-1]}")
+        if sum(pieces.values()) - before != sum(designs.values()):
+            raise RuntimeError(f'{stage} 扫荡战报和图纸入库张数不一致')
+        return money
 
     def work_and_sleep(self):
         self.travel('office', 'desk')
@@ -89,15 +94,17 @@ def run(directory):
     escorts = report['escorts']
     print(f"白鹰首通 {wins} 关，训练用 {report['training_money']} 资金，"
           f"护航 {len(escorts)} 次获得 {sum(row['money'] for row in escorts)} 资金，"
+          f"首通获得 {report['victory_money']} 资金、{report['blueprints']} 张图纸，"
           f"剩余 {game.player.money} 资金、{game.player.oil} 油。")
 
     chart = game.world.sea_manager.chart
     pieces = game.world.research_manager.blueprints.pieces
     stock = game.world.item_manager.items
     cost = COSTS[MK6]
+    sweep_money = 0
     while pieces.get(MK6, 0) < cost['count']:
         before = pieces.get(MK6, 0)
-        game.sweep('6-2')
+        sweep_money += game.sweep('6-2')
         wins += 1
         if pieces.get(MK6, 0) <= before:
             raise RuntimeError('6-2 扫荡未带回指定的 Mk6 图纸。')
@@ -119,7 +126,7 @@ def run(directory):
         day = game.world.time_manager.day
         for stage in stages:
             if missing.intersection(chart.supplies(stage, day)):
-                game.sweep(stage)
+                sweep_money += game.sweep(stage)
                 wins += 1
                 break
         else:
@@ -138,6 +145,8 @@ def run(directory):
     print('原料变化　' + '、'.join(f"{WORKSHOP['supplies'][k]['name']} {n}→{stock.get(k, 0)}"
                               for k, n in before.items() if k != MK6))
     start = report['starting']
+    sweep_pieces = sum(pieces.values()) + cost['count'] - report['blueprints']
+    print(f"追加扫荡 {wins - report['wins']} 场，获得 {sweep_money} 资金、{sweep_pieces} 张图纸。")
     print(f"累计 {wins} 胜，经过 {game.clock() - start['clock']} 分钟，含护航耗油 {start['oil'] - game.player.oil}，"
           f"剩余 {game.player.money} 资金、{game.player.oil} 油。")
 
@@ -145,5 +154,7 @@ def run(directory):
 if __name__ == '__main__':
     if hasattr(sys.stdout, 'reconfigure'):
         sys.stdout.reconfigure(encoding='utf-8')
-    with TemporaryDirectory(prefix='eral-blueprint-') as tmp:
+    build = ROOT / 'build'
+    build.mkdir(exist_ok=True)
+    with TemporaryDirectory(dir=build, prefix='eral-blueprint-') as tmp:
         run(Path(tmp))

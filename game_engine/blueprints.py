@@ -5,6 +5,7 @@ from copy import deepcopy
 from itertools import count
 from random import Random
 
+from config.sea_config import STARTER_DESIGNS
 from data.data_loader import DATA_DIR
 from game_engine.ship_gear import GEAR
 
@@ -44,7 +45,11 @@ def default_design(key):
 
 
 def victory_designs(key, wins, target):
-    """两张同款来自普通舰队，一张来自旗舰。选择一种目标，另一路在本关池内轮换。"""
+    """入门关轮换一张蓝图。定向关普通舰队给两张同款，旗舰给一张。"""
+    if key in STARTER_DESIGNS:
+        if target is not None:
+            raise ValueError('入门关卡的图纸不可指定型号')
+        return {_draw(key, STARTER_DESIGNS[key], wins, 'starter'): 1}
     pool = POOLS[key]
     if not pool:
         return {}
@@ -85,6 +90,8 @@ class BlueprintStock:
                 'target_yield': 2 if _regular(key) else 1}
 
     def preview(self, stage):
+        if stage in STARTER_DESIGNS:
+            return [{**self._row(k), 'target_yield': 0} for k in STARTER_DESIGNS[stage]]
         return [self._row(k) for k in POOLS[stage]]
 
     def gain(self, rewards):
@@ -99,7 +106,9 @@ class BlueprintStock:
     def catalog(self, world):
         stock = world.item_manager.items
         items = [{**deepcopy(GEAR['items'][key]), **self._row(key), 'money': COSTS[key]['money'],
-                  'owned': stock.get(key, 0), 'stages': list(stages)} for key, stages in SOURCES.items()]
+                  'owned': stock.get(key, 0), 'stages': list(stages),
+                  'random_stages': [zone for zone, pool in STARTER_DESIGNS.items() if key in pool]}
+                 for key, stages in SOURCES.items()]
         return {'money': world.player.money, 'revision': self._revision(world), 'items': items}
 
     def compose(self, world, payload):

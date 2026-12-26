@@ -136,17 +136,30 @@ class Campaign:
             battle = self.sea('tick')['battle']
         return battle
 
+    def finish_sortie(self, stage, battle):
+        """只统计本场战利品，跨日港区收支另算。首通和扫荡读取同一份战报。"""
+        summary = self.sea('leave')['summary']
+        money, designs = summary.get('victory_money', 0), summary.get('designs', {})
+        if battle['result'] == '胜利':
+            if money <= 0 or not designs:
+                raise RuntimeError(f'{stage} 胜利但战报缺少资金或图纸，{summary}')
+        elif money or designs:
+            raise RuntimeError(f'{stage} 未胜利却发放了战利品，{summary}')
+        return money, designs
+
     def play(self, *, active=False, train=False, fund=False):
         if train:
             self.train(25)
         for stage in STAGES:
             before = self.balance()
-            self.sea('explore', stage_id=stage)
             start = self.dispatch(stage, 'start')
             battle = self.command_battle(start['battle']) if active else self.sea('simulate')['battle']
-            self.sea('leave')
+            money, designs = self.finish_sortie(stage, battle)
+            if self.player.money - start['money'] != money:
+                raise RuntimeError(f'{stage} 战报资金和入账数不一致')
             self.report['stages'].append({
                 'stage': stage, 'result': battle['result'], 'wave': battle['wave'],
+                'victory_money': money, 'designs': designs,
                 'level': battle['allies'][0]['level'], 'survivors': sum(u['hp'] > 0 for u in battle['allies']),
                 'seconds': battle['elapsed'], 'minutes': self.clock() - before['clock'],
                 'oil': before['oil'] - self.player.oil, 'reason': battle['log'][-1],
@@ -158,7 +171,11 @@ class Campaign:
                 for _ in range(4):
                     self.train(10)
         stages = self.report['stages']
+        pieces = sum(sum(s['designs'].values()) for s in stages)
+        if pieces != sum(self.world.research_manager.blueprints.pieces.values()):
+            raise RuntimeError('新档开荒战报和图纸仓库的张数不一致')
         return {**self.report, 'ending': self.balance(), 'wins': sum(s['result'] == '胜利' for s in stages),
+                'victory_money': sum(s['victory_money'] for s in stages), 'blueprints': pieces,
                 'sea_minutes': sum(s['minutes'] for s in stages), 'sortie_oil': sum(s['oil'] for s in stages),
                 'oil_spent': self.report['starting']['oil'] - self.player.oil}
 
@@ -200,7 +217,8 @@ def main():
         end = row['ending']
         print(f"{name}　通关 {row['wins']} 关，{last['stage']} {last['result']}，"
               f"训练用 {row['training_money']} 资金、{row['training_minutes']} 分钟，"
-              f"探索及出击 {row['sea_minutes']} 分钟，出击用油 {row['sortie_oil']}，"
+              f"出击 {row['sea_minutes']} 分钟、用油 {row['sortie_oil']}，"
+              f"战利品 {row['victory_money']} 资金、{row['blueprints']} 张图纸，"
               f"含护航共耗油 {row['oil_spent']}，剩余 {end['money']} 资金、{end['oil']} 油、{end['diamonds']} 钻石。")
 
 

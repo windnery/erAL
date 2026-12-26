@@ -119,6 +119,22 @@ test('从舰装直接定位缺图装备，可按来源、品质与库存筛选�
     assert.equal(requests.length, 1);
 });
 
+test('搜索入门海域可以找到随机蓝图，保留原有定向来源和保底张数', async t => {
+    const {cls, control, done} = await open(t, {
+        catalog(data) {
+            data.items.push({...gear('equip_41040', 1), random_stages: ['1-1']});
+            return structuredClone(data);
+        },
+    });
+    const query = control('装备名、类别或关卡');
+    query.value = '1-1';
+    query.oninput();
+    assert.deepEqual(cls('bp-list').children.map(btn => btn.dataset.id), ['equip_41040']);
+    assert.match(cls('bp-detail').textContent, /定向关卡.*1-4.*每胜至少获得 2 张.*随机掉落.*1-1/);
+    control('装备图纸').oncancel({preventDefault() {}});
+    assert.equal(await done, false);
+});
+
 test('批量上限取库存、资金和十件的最小值，取消不扣，重复点击只提交一次', async t => {
     const {button, cls, control, requests, updated, body, done} = await open(t, {
         key: 'equip_11040',

@@ -44,7 +44,6 @@ def send(api, action, key='1-1', ids=TEAM, *, valid=True, **extra):
 
 
 def clear(api, key='1-1'):
-    send(api, 'explore', key)
     send(api, 'start', key)
     assert send(api, 'simulate', key)['battle']['result'] == '胜利'
     return send(api, 'leave', key)
@@ -70,30 +69,30 @@ def well(api):
 def test_chart_locks_real_fleet_and_old_open_window(game):
     state = view(game)
     assert len(state['zones']) == 24 and [z['id'] for z in state['zones'] if z['open']] == ['1-1']
-    assert all(not z['known'] and 'boss' not in z and not z['island'] for z in state['zones'])
+    assert state['stage']['known'] and state['stage']['boss'] and state['stage']['danger'] == 100
+    assert 'explore' not in state['minutes'] and state['minutes']['start'] == 20
+    assert all(not z['known'] and 'boss' not in z and not z['island'] for z in state['zones'][1:])
     assert not state['contracts'] and not state['monthly']
-    for action in ('start', 'sweep', 'occupy', 'build', 'collect', 'escort', 'rescue'):
+    for action in ('explore', 'sweep', 'occupy', 'build', 'collect', 'escort', 'rescue'):
         send(game, action, valid=False)
-    send(game, 'explore', '1-2', valid=False)
-    send(game, 'explore', '6-4', valid=False)
-    assert view(game) == state
-    send(game, 'explore')
-    opened = view(game)
-    assert opened['stage']['danger'] == 100 and opened['now'] == state['now'] + 15
-    for action in ('explore', 'sweep', 'escort', 'occupy', 'build'):
-        send(game, action, valid=False)
+    for key in ('1-2', '6-4'):
+        locked = view(game, key)
+        assert not locked['designs'] and locked['victory_money'] is None
+        for action in ('explore', 'start', 'sweep'):
+            send(game, action, key, valid=False)
     for ids in ([], ['drill_前排', 'enterprise'], ['Z23', 'Z23', 'enterprise'], ['enterprise'], [{}], 'Z23'):
         for action in ('formation', 'start'):
             send(game, action, ids=ids, valid=False)
-    for args in ({'cost': 0}, {'cost': True}, {'revision': False}, {'revision': state['revision']}):
+    for args in ({'cost': 0}, {'cost': True}, {'revision': False}, {'revision': state['revision'] - 1}):
         send(game, 'start', valid=False, **args)
-    assert view(game) == opened
+    assert view(game) == state
+    assert not game.managers['sea_manager'].chart.danger
     # 另一窗口换装或编队后，旧出击确认不能沿用。
     world = game.managers['world']
     world.item_manager.gain_items('equip_11040')
     assert game.call('research_manager', 'execute', 'change_gear',
                      {'id': 'Z23', 'slot': 0, 'expected': None, 'item': 'equip_11040'})['ok']
-    send(game, 'start', valid=False, revision=opened['revision'])
+    send(game, 'start', valid=False, revision=state['revision'])
     send(game, 'formation', ids=TEAM[:2])
     assert game.call('battle_manager', 'snapshot')['formation'] == TEAM[:2]
     assert world.player.oil == 6000
@@ -102,8 +101,56 @@ def test_chart_locks_real_fleet_and_old_open_window(game):
     fresh = game.call('sea_manager', 'snapshot')
     assert {s['id'] for s in fresh['roster']} == {'akashi'}
     assert fresh['missing_rows'] == {'前排': ['驱逐', '轻巡', '重巡', '超巡']} and fresh['tickets'] == 20
-    assert not fresh['quote']['ok'] and not fresh['stage']['known']
-    send(game, 'explore', valid=False, revision=state['revision'])
+    assert not fresh['quote']['ok'] and fresh['stage']['known'] and fresh['stage']['danger'] == 100
+    send(game, 'start', valid=False, revision=state['revision'])
+
+
+def test_direct_start_and_every_victory_grants_funds_and_blueprints(game):
+    """直接开战不另扣侦察时间，安全海域的胜利也要入账并报告实际掉落。"""
+    world = game.managers['world']
+    stock = world.research_manager.blueprints
+    for action, danger in [('start', 60), ('sweep', 30), ('start', 0), ('sweep', 0)]:
+        before = view(game)
+        amounts = before['victory_money']
+        old = dict(stock.pieces)
+        paid = send(game, action, design_target=None, money=9999, blueprints={'equip_21340': 999})
+        assert paid['now'] == before['now'] + 20
+        assert paid['oil'] == before['oil'] - before['quote']['cost']
+        if action == 'start':
+            assert not paid['battle']['result'] and paid['money'] == before['money']
+            assert stock.pieces == old and world.sea_manager.chart.danger['1-1'] == before['stage']['danger']
+            result = send(game, 'simulate')
+        else:
+            result = paid
+        assert result['battle']['result'] == '胜利'
+        gain = result['money'] - before['money']
+        assert 0 < amounts['min'] <= gain <= amounts['max']
+        assert sum(stock.pieces.values()) == sum(old.values()) + 1
+        assert f'资金 +{gain}' in result['summary']['outcome'] and '图纸 +1' in result['summary']['outcome']
+        row = next(r for r in before['designs'] if stock.pieces.get(r['id'], 0) == r['pieces'] + 1)
+        assert result['summary']['victory_money'] == gain and result['summary']['designs'] == {row['id']: 1}
+        assert row['rarity'] == '稀有' and row['name'] in ''.join(result['summary']['lines'])
+        won = dict(stock.pieces)
+        assert send(game, 'simulate', valid=False) == result
+        assert send(game, action, valid=False, revision=before['revision']) == result
+        returned = send(game, 'leave')
+        assert returned['stage']['danger'] == danger and returned['money'] == result['money']
+        assert stock.pieces == won and returned['now'] == paid['now'] and returned['oil'] == paid['oil']
+
+
+def test_legacy_scouted_stage_starts_immediately_without_free_clear(game):
+    world = game.managers['world']
+    saved = deepcopy(world.save_manager.serialize_world())
+    saved['data']['sea'] = {'danger': {'1-1': 100}, 'selected': '1-1'}
+    assert world.save_manager.deserialize_world(saved) is None
+    initial = view(game)
+    assert initial['stage']['known'] and not initial['stage']['cleared']
+    assert initial['stage']['danger'] == 100 and not initial['zones'][1]['open']
+    send(game, 'sweep', valid=False)
+    won = clear(game)
+    assert won['now'] == initial['now'] + initial['minutes']['start']
+    assert won['zones'][1]['known'] and won['zones'][1]['danger'] == 100
+    assert world.sea_manager.chart.danger == {'1-1': 60}
 
 
 def test_early_stages_unlock_routes_without_farming_gear_lab_materials(game):
@@ -114,7 +161,7 @@ def test_early_stages_unlock_routes_without_farming_gear_lab_materials(game):
     assert 'sea_source' not in products['gold_bulin']
     first = clear(game)
     assert first['stage']['danger'] == 60 and first['monthly'] == 36
-    assert first['zones'][1]['open'] and not first['zones'][2]['open']
+    assert first['zones'][1]['open'] and first['zones'][1]['known'] and not first['zones'][2]['open']
     assert [c['money'] for c in first['contracts']] == [71, 159, 330]
     send(game, 'occupy', valid=False)
     assert sweep(game)['stage']['danger'] == 30
@@ -123,7 +170,8 @@ def test_early_stages_unlock_routes_without_farming_gear_lab_materials(game):
     assert [c['money'] for c in cleaned['contracts']] == [81, 181, 375]
     assert all(k not in world.item_manager.get_shop_items() for k in (*MATERIALS, 'gold_bulin'))
     bag = world.item_manager
-    assert not cleaned['designs'] and not any(r['count'] for r in cleaned['drops'])
+    assert cleaned['random_design'] and not any(r['count'] for r in cleaned['drops'])
+    assert sum(world.research_manager.blueprints.pieces.values()) == 3
     assert not any(bag.items.get(k, 0) for k in MATERIALS)
     bag.gain_items('equip_11040')
     assert not game.call('research_manager', 'execute', 'craft', {'id': 'equip_11060'})['ok']
@@ -131,7 +179,8 @@ def test_early_stages_unlock_routes_without_farming_gear_lab_materials(game):
     assert all(not bag.has_item(k) for k in MATERIALS)
     for key in ORDER[1:5]:
         clear(game, key)
-    assert sum(world.research_manager.blueprints.pieces.values()) == 6
+    # 1-1 三胜、1-2 和 1-3 各一胜，每次一张。1-4 和 2-1 各三张。
+    assert sum(world.research_manager.blueprints.pieces.values()) == 11
     assert not any(bag.items.get(k, 0) for k in MATERIALS)
     assert not bag.has_item('gold_bulin') and not view(game, '2-1')['stage']['island']
     assert sweep(game)['stage']['danger'] == 0
@@ -148,7 +197,7 @@ def test_saved_supplies_still_fund_two_stage_research_and_change_actual_fleet(ga
 
     bag = game.managers['world'].item_manager
     assert not bag.items
-    safe(game)
+    funds = safe(game)['money']
     for key, amount in zip(MATERIALS, (12, 9, 9, 30, 15, 15)):
         bag.gain_items(key, amount)
     game.call('save_manager', 'save_game', 1)
@@ -166,18 +215,28 @@ def test_saved_supplies_still_fund_two_stage_research_and_change_actual_fleet(ga
     assert research('change_gear', 'Z23', slot=0, item='equip_95580', expected=None)
     assert gunnery() == before + 25
     assert [bag.items.get(k, 0) for k in MATERIALS[3:]] == [12, 0, 0]
-    assert view(game)['money'] == 1050 and not bag.has_item('gold_bulin')
-    assert send(game, 'escort', contract='medium')['money'] == 1231
+    assert view(game)['money'] == funds - 450 and not bag.has_item('gold_bulin')
+    assert send(game, 'escort', contract='medium')['money'] == funds - 450 + 181
 
 
 def test_normal_wins_compose_a_gun_and_equip_it_without_research_supplies(game):
     """从新局空背包出发，三胜 1-4 合成驱逐主炮，实装后护航读取新属性。"""
     world = game.managers['world']
-    for key in ORDER[:3]:
-        clear(game, key)
-    assert not world.item_manager.items and not world.research_manager.blueprints.pieces
     assert not view(game, '1-4')['designs']
-    preview = send(game, 'explore', '1-4')
+    for key in ORDER[:3]:
+        initial = view(game, key)
+        assert initial['random_design'] and initial['design_target'] is None
+        assert initial['designs'] and all(r['rarity'] == '稀有' for r in initial['designs'])
+        send(game, 'start', key, design_target=initial['designs'][0]['id'], valid=False)
+        assert view(game, key) == initial
+        before = sum(world.research_manager.blueprints.pieces.values())
+        won = clear(game, key)
+        gain = won['money'] - initial['money']
+        assert 0 < initial['victory_money']['min'] <= gain <= initial['victory_money']['max']
+        assert sum(world.research_manager.blueprints.pieces.values()) == before + 1
+    assert not world.item_manager.items and sum(world.research_manager.blueprints.pieces.values()) == 3
+    preview = view(game, '1-4')
+    assert not preview['random_design']
     target = 'equip_21340'
     assert preview['design_target'] == target
     assert {row['id'] for row in preview['designs']} >= {target, 'equip_41040'}
@@ -190,7 +249,7 @@ def test_normal_wins_compose_a_gun_and_equip_it_without_research_supplies(game):
     sweep(game, '1-4')
     after = sweep(game, '1-4')
     assert after['stage']['danger'] == 0
-    assert sum(row['pieces'] for row in after['designs']) == 9
+    assert sum(row['pieces'] for row in after['designs']) == sum(row['pieces'] for row in preview['designs']) + 9
     assert not world.item_manager.items
     value = next(c['current'] for c in after['contracts'] if c['stat'] == 'firepower')
     catalog = game.call('research_manager', 'blueprint_catalog')
@@ -237,7 +296,7 @@ def test_flagship_supplies_by_departure_day_survive_midnight_and_reload(game):
     for key in ORDER[:7]:
         clear(game, key)
     key = '2-4'
-    ready = send(game, 'explore', key)
+    ready = view(game, key)
     assert [row['count'] for row in ready['drops']] == [2, 2, 2, 0, 0, 0]
     send(game, 'start', key)
     send(game, 'leave', key)
@@ -252,6 +311,7 @@ def test_flagship_supplies_by_departure_day_survive_midnight_and_reload(game):
     assert send(game, 'simulate', key)['battle']['result'] == '胜利'
     first = send(game, 'leave', key)
     assert [item['owned'] for item in first['drops']] == [2, 2, 2, 0, 0, 0]
+    assert first['money'] - ready['money'] == first['summary']['victory_money'] > 0
     assert any(f'出发日第 {day} 天 · 首胜' in line for line in first['summary']['lines'])
     assert not first['supplies_claimed']
     assert world.sea_manager.chart.supply_days[key] == day
@@ -263,6 +323,7 @@ def test_flagship_supplies_by_departure_day_survive_midnight_and_reload(game):
     before = sum(world.research_manager.blueprints.pieces.values())
     third = sweep(game, key)
     assert third['supplies_claimed'] and third['drops'] == second['drops']
+    assert third['money'] - second['money'] == third['summary']['victory_money'] > 0
     assert sum(world.research_manager.blueprints.pieces.values()) == before + 3
     # 本日已领，再跨夜扫荡。战报显示出发日已领，返航海图仍能预览新一天的份额。
     world.time_manager.hour, world.time_manager.minute = 23, 50
@@ -339,28 +400,50 @@ def test_well_produces_during_forced_rest_after_midnight_completion(game):
 def test_month_boundary_during_battle_sleep_and_multiple_calendar_months(game):
     world = game.managers['world']
     clock = world.time_manager
-    send(game, 'explore')
     clock.day, clock.hour, clock.minute = 31, 23, 55
     send(game, 'start')
     send(game, 'simulate')
     after = send(game, 'leave')
     # 上月结束时仍在交战，这次首通不能追溯增加上个月的贸易额。
-    assert port_date(clock.day).month == 4 and after['money'] == 1500 and after['last_trade'] is None
+    funds = 1500 + after['summary']['victory_money']
+    assert port_date(clock.day).month == 4 and after['money'] == funds and after['last_trade'] is None
     clock.day, clock.hour, clock.minute = 61, 23, 59
     clock.to_next_day()
     assert port_date(clock.day).month == 5
-    assert view(game)['money'] == 1536
+    assert view(game)['money'] == funds + 36
     assert any('上月贸易结算' in s for s in clock.get_calendar()['journal'])
     game.call('save_manager', 'save_game', 3)
     for _ in range(2):
         assert game.call('save_manager', 'load_game', 3) is None
-        assert view(game)['money'] == 1536
+        assert view(game)['money'] == funds + 36
     clock.advance_time((31 + 30) * 1440)
-    assert view(game)['money'] == 1608 and view(game)['last_trade']['date'] == '1年7月1日'
+    assert view(game)['money'] == funds + 3 * 36 and view(game)['last_trade']['date'] == '1年7月1日'
     # 二月天数不同，且首年从三月开始。
     clock.advance_time(304 * 1440)
-    assert view(game)['money'] == 1608 + 10 * 36
+    assert view(game)['money'] == funds + 13 * 36
     assert view(game)['last_trade']['date'] == '2年5月1日'
+
+
+def test_simultaneous_sweep_at_month_boundary_books_trade_and_loot_once(game):
+    """月初贸易按出发前的安全度计，战利品只计一次，不把两者合并成掉落。"""
+    world = game.managers['world']
+    clear(game)
+    clock = world.time_manager
+    clock.day, clock.hour, clock.minute = 31, 23, 55
+    before = view(game)
+    payload = {'ids': TEAM, 'stage_id': '1-1', 'revision': before['revision'], 'cost': before['quote']['cost']}
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        results = list(pool.map(lambda _: game.call('sea_manager', 'execute', 'sweep', payload), range(3)))
+    assert sum(r['ok'] for r in results) == 1
+    result = next(r['state'] for r in results if r['ok'])
+    assert result['battle']['result'] == '胜利'
+    assert result['oil'] == before['oil'] - payload['cost'] and result['now'] == before['now'] + 20
+    assert result['money'] == before['money'] + 36 + result['summary']['victory_money']
+    assert any('上月贸易结算资金 +36' in line for line in result['summary']['lines'])
+    returned = send(game, 'leave')
+    assert returned['last_trade']['money'] == 36 and returned['stage']['danger'] == 30
+    assert returned['money'] == result['money'] and world.sea_manager.chart.design_wins == {'1-1': 2}
+    assert sum(world.research_manager.blueprints.pieces.values()) == 2
 
 
 def test_escort_requires_only_listed_stat_and_pays_once_per_departure_day(game):
@@ -417,7 +500,6 @@ def test_paused_save_checks_both_the_battle_and_the_slot_then_resumes_once(game,
     def save(revision, slot=4, version=''):
         return game.call('sea_manager', 'save_paused', revision, slot, version)
 
-    send(game, 'explore')
     paid = send(game, 'start')
     tick = send(game, 'tick')
     current = tick['revision']
@@ -454,7 +536,6 @@ def test_choice_due_during_sortie_waits_for_return_even_after_load(game, monkeyp
 
     monkeypatch.setitem(EVENT_REGISTRY, EventTrigger.DATE_END, [DateEndConfessEvent])
     world = game.managers['world']
-    send(game, 'explore')
     world.time_manager.hour, world.time_manager.minute = 20, 50
     ship = world.npc_manager.shipgirls['Z23']
     ship.set_talent('relationship', '2')
@@ -497,11 +578,12 @@ def test_zero_oil_newcomer_safety_net_and_old_save_reset(game):
     w.player.set_oil(0)
     old = deepcopy(w.save_manager.serialize_world())
     del old['data']['sea']
-    news = send(game, 'explore', ids=duo)
+    news = view(game, ids=duo)
     assert news['can_rescue'] and news['quote']['cost'] == 20
     send(game, 'start', ids=duo, valid=False)
     send(game, 'rescue', ids=['Z23'], valid=False)
     assert send(game, 'rescue', ids=duo)['oil'] == 20
+    assert not w.sea_manager.chart.danger
     send(game, 'start', ids=duo)
     assert send(game, 'simulate')['battle']['result'] == '胜利'
     after = send(game, 'leave', ids=duo)
@@ -511,7 +593,8 @@ def test_zero_oil_newcomer_safety_net_and_old_save_reset(game):
     assert send(game, 'rescue', ids=duo)['oil'] == 20
     assert w.save_manager.deserialize_world(old) is None
     now = view(game, ids=duo)
-    assert now['oil'] == 0 and now['monthly'] == 0 and not now['stage']['known']
+    assert now['oil'] == 0 and now['monthly'] == 0 and now['stage']['known']
+    assert now['stage']['danger'] == 100 and now['can_rescue'] and not w.sea_manager.chart.danger
     assert not now['escort_done'] and not now['last_trade']
     old['data']['sea'] = {'danger': {'1-1': True, '1-2': 0, '6-4': 0},
                           'islands': {'1-1': {'since': -10000}, '6-4': {'since': 0}}}
@@ -560,7 +643,7 @@ def test_exhaustion_on_long_escort_reports_extra_sleep_and_daily_finances(game):
     w.work_manager.works = 1100
     before = view(game)
     after = send(game, 'escort', contract='long')
-    assert after['now'] == before['now'] + 840 and after['money'] == 730
+    assert after['now'] == before['now'] + 840 and after['money'] == before['money'] + 330 - 1100
     details = ' '.join(after['summary']['lines'])
     assert '600' in details and '-1100' in details and '+330' in details
     assert after['notices']

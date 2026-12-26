@@ -1,8 +1,9 @@
 """海图进度、岛屿储油和按港区日历结算的航线贸易。"""
 
 from copy import deepcopy
+from random import Random
 
-from config.sea_config import DANGER_STEPS, FLAGSHIP_SUPPLIES, MATERIALS, OIL_FIELDS, TANK_HOURS
+from config.sea_config import DANGER_STEPS, FLAGSHIP_SUPPLIES, MATERIALS, OIL_FIELDS, TANK_HOURS, VICTORY_MONEY
 from game_engine.blueprints import POOLS, default_design, victory_designs
 from game_engine.models.port_calendar import MONTH_DAYS, port_date
 from game_engine.sea_battle import STAGES
@@ -39,7 +40,7 @@ class SeaChart:
                 and port_date(trade['day']).date == 1 and _valid(trade.get('money'), 10**9)):
             self.last_trade = {'day': trade['day'], 'money': trade['money']}
 
-        # 进度只能是连续的已通关区域加上至多一处已探索区域，旧档从第一关开始。
+        # 最多保留一关尚未通关的出击记录，兼容旧档中已侦察的危险度 100。
         danger = data.get('danger')
         islands = data.get('islands')
         wins = data.get('design_wins')
@@ -55,7 +56,7 @@ class SeaChart:
                     self.targets[key] = targets[key]
                 if not self.cleared(key):
                     break
-                if POOLS.get(key) and isinstance(wins, dict) and _valid(wins.get(key), 10**12):
+                if isinstance(wins, dict) and _valid(wins.get(key), 10**12):
                     self.design_wins[key] = wins[key]
                 if key in FLAGSHIP_SUPPLIES and isinstance(supply, dict) and _valid(supply.get(key), day):
                     self.supply_days[key] = supply[key]
@@ -92,14 +93,15 @@ class SeaChart:
         """出击和扫荡共用一次结算，战败与撤退不移动掉落次序或占用当日首胜。"""
         wins = self.design_wins.get(key, 0)
         designs = victory_designs(key, wins, self.design_target(key))
+        # 按本关已胜场次独立取值，暂停、读档和切换手动或扫荡都不会重抽。
+        money = Random(f'{key}:money:{wins}').randint(*VICTORY_MONEY[STAGES[key]['chapter']])
         supplies = self.supplies(key, day)
         index = DANGER_STEPS.index(self.danger[key])
         self.danger[key] = DANGER_STEPS[min(index + 1, len(DANGER_STEPS) - 1)]
-        if designs:
-            self.design_wins[key] = wins + 1
+        self.design_wins[key] = wins + 1
         if supplies:
             self.supply_days[key] = day
-        return designs, supplies
+        return designs, supplies, money
 
     def income(self, key):
         return trade_income(STAGES[key]['chapter'], self.danger.get(key), DANGER_STEPS[0],
@@ -124,7 +126,7 @@ class SeaChart:
         return divmod(min(rate * TANK_HOURS * 60, units), 60)
 
     def island(self, key, now):
-        if key not in OIL_FIELDS or key not in self.danger:
+        if key not in OIL_FIELDS or not self.accessible(key):
             return None
         name, rate, cost = OIL_FIELDS[key]
         status = 'unclaimed'
@@ -149,9 +151,9 @@ class SeaChart:
 
     def zone(self, key, now):
         stage = STAGES[key]
-        known = key in self.danger
+        known = self.accessible(key)
         visible = stage if known else {k: stage[k] for k in ('id', 'chapter', 'chapter_name')}
         return {**visible, 'name': stage['name'] if known else '未知海域',
-                'known': known, 'open': self.accessible(key), 'previous': PREVIOUS[key],
-                'cleared': self.cleared(key), 'danger': self.danger.get(key),
+                'known': known, 'open': known, 'previous': PREVIOUS[key],
+                'cleared': self.cleared(key), 'danger': self.danger.get(key, DANGER_STEPS[0]) if known else None,
                 'income': self.income(key), 'island': self.island(key, now)}

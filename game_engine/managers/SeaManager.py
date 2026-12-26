@@ -5,8 +5,8 @@ from itertools import count
 
 from config.battle_config import ROWS, ROW_SIZE, SKILLS
 from config.sea_config import (
-    BUILD_MINUTES, DANGER_STEPS, EXPLORE_MINUTES, MATERIALS, MINUTES_PER_WAVE, OCCUPY_MINUTES,
-    FLAGSHIP_SUPPLIES, OIL_FIELDS, RESCUE_MINUTES,
+    BUILD_MINUTES, DANGER_STEPS, MATERIALS, MINUTES_PER_WAVE, OCCUPY_MINUTES,
+    FLAGSHIP_SUPPLIES, OIL_FIELDS, RESCUE_MINUTES, STARTER_DESIGNS, VICTORY_MONEY,
 )
 from game_engine.character_sheet import sortie_oil
 from game_engine.blueprints import POOLS
@@ -111,7 +111,7 @@ class SeaManager:
 
     def _can_rescue(self, key, quote):
         # 仅供尚未打通起步油田、连一次出击都负担不起的编队使用，每日最多救急一次。
-        return (key == ORDER[0] and self.chart.danger.get(key, 0) > 0
+        return (key == ORDER[0] and self.chart.danger.get(key, DANGER_STEPS[0]) > 0
                 and not any('since' in well for well in self.chart.islands.values())
                 and self.chart.rescue_day != self.clock.day and quote['cost'] > quote['oil'])
 
@@ -147,7 +147,8 @@ class SeaManager:
         islands = [z['island'] for z in zones if z['island'] and z['island']['status'] == 'built']
         last = self.chart.last_trade
         stock = self.chart.supplies(key, self.clock.day) if stage['known'] else {}
-        minutes = {'explore': EXPLORE_MINUTES, 'occupy': OCCUPY_MINUTES, 'build': BUILD_MINUTES,
+        low, high = VICTORY_MONEY[stage['chapter']]
+        minutes = {'occupy': OCCUPY_MINUTES, 'build': BUILD_MINUTES,
                    'rescue': RESCUE_MINUTES, 'start': stage.get('waves', 0) * MINUTES_PER_WAVE}
         contracts = self._contracts(key, ids)
         durations = set(minutes.values()) | {c['minutes'] for c in contracts}
@@ -161,6 +162,8 @@ class SeaManager:
             'quote': quote, 'can_rescue': self._can_rescue(key, quote),
             'notices': list(self.notices),
             'drops': self._stock({k: stock.get(k, 0) for k in MATERIALS}),
+            'victory_money': {'min': low, 'max': high} if stage['known'] else None,
+            'random_design': stage['known'] and key in STARTER_DESIGNS,
             'designs': self.world.research_manager.blueprints.preview(key) if stage['known'] else [],
             'design_target': self.chart.design_target(key) if stage['known'] else None,
             'supplies_claimed': stage['known'] and key in FLAGSHIP_SUPPLIES and not stock,
@@ -203,9 +206,11 @@ class SeaManager:
             self._report(key, '出击战败', costs, '未取得战利品，危险度不变。')
             return
         before = self.chart.danger[key]
-        designs, rewards = self.chart.victory(key, sortie.departure_day)
+        designs, rewards, money = self.chart.victory(key, sortie.departure_day)
+        player = self.world.player
+        player.set_money(player.money + money)
         after = self.chart.danger[key]
-        lines = [costs, f'危险度 {before} → {after}']
+        lines = [costs, f'危险度 {before} → {after}', f'资金 +{money}　余额 {player.money}']
         lines.extend(self.world.research_manager.blueprints.gain(designs))
         # 次日返港或回看旧战报时，明确是哪一天的首胜，避免和海图的新额度混淆。
         day_label = f'出发日第 {sortie.departure_day} 天'
@@ -216,11 +221,13 @@ class SeaManager:
         elif key in FLAGSHIP_SUPPLIES:
             lines.append(f'{day_label} · 本关研发原料已领取。')
         if before == DANGER_STEPS[0]:
-            lines.append('护航与贸易航线已开通。' + (f'可探索 {ORDER[ORDER.index(key) + 1]}。'
+            lines.append('护航与贸易航线已开通。' + (f'已开放 {ORDER[ORDER.index(key) + 1]}，可直接出击。'
                            if key != ORDER[-1] else '已打通全部海域。'))
         if before and after == 0 and key in OIL_FIELDS:
             lines.append(f'{OIL_FIELDS[key][0]}已安全，可占领资源岛。')
-        self._report(key, '海域首通' if before == DANGER_STEPS[0] else '清剿胜利', *lines)
+        self._report(key, '海域首通' if before == DANGER_STEPS[0] else '清剿胜利', *lines,
+                     outcome=f'资金 +{money}　图纸 +{sum(designs.values())}')
+        self.summary.update(victory_money=money, designs=designs)
 
     def _battle_action(self, action, key):
         if action == 'leave':
@@ -236,8 +243,6 @@ class SeaManager:
 
     def _dispatch(self, action, key, payload):
         ids = payload.get('ids')
-        if key not in self.chart.danger:
-            return '请先探索该海域。'
         if action in ('sweep', 'escort') and not self.chart.cleared(key):
             return '首次击破旗舰后才可扫荡或护航。'
         quote = self.fleet.sortie_quote(ids)
@@ -280,6 +285,8 @@ class SeaManager:
             self._report(key, contract['name'] + '完成', f"石油 −{cost} · 用时 {contract['minutes']} 分钟",
                          rewards, outcome=rewards)
             return ''
+        # 预览不写入进度。首次确认并成功扣油，才为在途战斗留下可恢复的记录。
+        self.chart.danger.setdefault(key, DANGER_STEPS[0])
         self.sortie = sortie
         if target:
             self.chart.targets[key] = target
@@ -314,14 +321,6 @@ class SeaManager:
             return ''
         if not chart.accessible(key):
             return '请先通关上一海域。'
-        if action == 'explore':
-            if key in chart.danger:
-                return '该海域已经探索。'
-            self._advance(EXPLORE_MINUTES)
-            chart.danger[key] = DANGER_STEPS[0]
-            stage = STAGES[key]
-            self._report(key, '探索完成', f"发现{stage['name']}，共 {stage['waves']} 波敌舰，旗舰为{stage['boss']}。")
-            return ''
         if action in ('start', 'sweep', 'escort', 'rescue'):
             return self._dispatch(action, key, payload)
         if action not in ('occupy', 'build'):

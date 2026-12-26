@@ -92,7 +92,7 @@ export function openBlueprints(refresh, gearKey = null) {
             const empty = !state.items.length ? '暂无开放的装备图纸。'
                 : search.value.trim() || quality.value ? '没有符合条件的图纸，请更换搜索词或品质。'
                 : mode === 'ready' ? '目前没有可合成的装备，请查看全部图纸及缺口。'
-                : '尚未收集到图纸。前往「海域开拓」，从 1-4 起选择目标图纸，出击或扫荡获胜后即可收集。';
+                : '尚未收集到图纸。前往「海域开拓」，1-1 至 1-3 每胜获得一张随机蓝图，1-4 起可指定目标。';
             detail.append(node('p', 'bp-muted', empty));
             return;
         }
@@ -121,9 +121,15 @@ export function openBlueprints(refresh, gearKey = null) {
             line('每件合成费', row.money + ' 资金',
                 state.money < row.money && '还缺 ' + (row.money - state.money) + ' 资金'));
         const stages = node('div', 'bp-stages');
-        stages.append(node('span', '', '掉落关卡'));
+        stages.append(node('span', '', '定向关卡'));
         for (const id of row.stages) stages.append(node('b', '', id));
         info.append(stages, node('p', 'bp-muted', sourceHint(row)));
+        if (row.random_stages?.length) {
+            const random = node('div', 'bp-stages');
+            random.append(node('span', '', '随机掉落'));
+            for (const id of row.random_stages) random.append(node('b', '', id));
+            info.append(random);
+        }
         const stats = gearStats(row);
         if (stats) info.append(node('p', 'bp-stats', stats));
         if (row.armor) info.append(node('p', 'bp-muted', '对轻 / 中 / 重甲　' + row.armor.map(n => n + '%').join(' / ')));
@@ -151,7 +157,7 @@ export function openBlueprints(refresh, gearKey = null) {
         const visible = entries.filter(({row, ready}) =>
             (mode === 'all' || (mode === 'ready' ? ready : row.pieces > 0))
             && (!quality.value || row.rarity === quality.value)
-            && (!term || [row.name, row.category, row.gear_faction, ...row.stages]
+            && (!term || [row.name, row.category, row.gear_faction, ...row.stages, ...(row.random_stages ?? [])]
                 .some(text => text?.toLowerCase().includes(term))));
         const current = visible.find(({row}) => row.id === selected) || visible[0];
         list.replaceChildren(...visible.map(entry => entry.button));

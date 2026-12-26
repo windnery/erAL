@@ -69,7 +69,7 @@ async function open(t, auto = false, notice = '') {
         if (op === 'simulate') {
             battle.result = '胜利';
             battle.reports.push({...report, wave:2, name:'旗舰队 · 大黄蜂'});
-            state.summary = {title:'战果', lines:['获得 1 个装备部件']};
+            state.summary = {title:'战果', lines:['资金 +12', '单装127mm主炮T3图纸 +1　已集 1/5']};
         }
         if (op === 'leave') state.battle = null;
         return {ok:true, state:structuredClone(state)};
@@ -117,7 +117,7 @@ test('跨波更换目标，保留指挥冷却和累计承伤，结束后把最�
     assert.match(body.textContent, /承受伤害 100/);
     await button('大黄蜂').click();
     await button('直接战至结束').click();
-    assert.match(body.textContent, /获得 1 个装备部件/);
+    assert.match(body.textContent, /战果.*资金 \+12.*单装127mm主炮T3图纸 \+1.*已集 1\/5/);
     assert.equal(body.find(el => el.tag === 'details').open, true);
     assert.equal(body.find(el => el.tag === 'tbody').childElementCount, 2);
     await button('返回海图').click();

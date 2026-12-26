@@ -26,7 +26,6 @@ def game(tmp_path):
     result = api.call('setting_manager', 'apply_initial_settings', '测试港', 2000, 2000,
                       {'mode': 'veteran', 'ship_ids': FLEET})
     assert result['success']
-    send(api, 'explore', stage_id='1-1')
     return api
 
 
@@ -55,6 +54,11 @@ def stock(game):
 
 def difference(game, before):
     return tuple(n - old for n, old in zip(stock(game), before))
+
+
+def loot(game):
+    world = game.managers['world']
+    return world.player.money, dict(world.research_manager.blueprints.pieces)
 
 
 def test_paid_sortie_restores_across_waves_with_zero_oil_and_real_orders(game, tmp_path):
@@ -94,10 +98,13 @@ def test_paid_sortie_restores_across_waves_with_zero_oil_and_real_orders(game, t
     send(game, 'aim', key=state['battle']['targets'][0])
     checkpoint = send(game, 'cast', key='heal')
     assert checkpoint['battle']['recovery'] and checkpoint['battle']['focus']
+    unclaimed = loot(game)
     game.call('save_manager', 'save_game', 2)
     expected = send(game, 'simulate')
     assert expected['battle']['result'] == '胜利'
     assert difference(game, balance) == (0,) * 6
+    claimed = loot(game)
+    assert claimed[0] > unclaimed[0] and sum(claimed[1].values()) == 1
 
     # 换一个全新的世界读档，确保冷却、装备、编队及波次都来自存档。
     restored = bridge(tmp_path)
@@ -107,9 +114,11 @@ def test_paid_sortie_restores_across_waves_with_zero_oil_and_real_orders(game, t
     assert current['battle'] == checkpoint['battle']
     assert current['oil'] == 0 and current['now'] == checkpoint['now']
     assert stock(restored) == balance
+    assert loot(restored) == unclaimed
     assert send(restored, 'simulate', revision=checkpoint['revision'], ok=False)['battle'] == current['battle']
     outcome = send(restored, 'simulate')
     assert outcome['battle'] == expected['battle']
+    assert outcome['summary'] == expected['summary'] and loot(restored) == claimed
     assert outcome['now'] == current['now'] and outcome['oil'] == 0
     assert difference(restored, balance) == (0,) * 6
     assert not restored.call('world', 'get_state')['sea_underway']
@@ -120,11 +129,14 @@ def test_paid_sortie_restores_across_waves_with_zero_oil_and_real_orders(game, t
     assert snapshot(restored)['battle'] is None
     assert snapshot(restored)['stage']['danger'] == 60
     assert difference(restored, balance) == (0,) * 6
+    assert loot(restored) == claimed
+    assert restored.managers['sea_manager'].chart.design_wins == {'1-1': 1}
 
 
 def test_early_leave_and_late_requests_never_charge_twice(game):
     state = snapshot(game)
     before = stock(game)
+    initial = loot(game)
     cost = state['quote']['cost']
     payload = dict(ids=FLEET, cost=cost, revision=state['revision'], stage_id='1-1')
     active = send(game, 'start', **payload)
@@ -149,6 +161,7 @@ def test_early_leave_and_late_requests_never_charge_twice(game):
     second = dispatch(game)
     assert send(game, 'leave', revision=next_state['revision'], ok=False) == second
     assert second['oil'] == state['oil'] - 2 * cost and stock(game) == before
+    assert loot(game) == initial and not game.managers['sea_manager'].chart.design_wins
 
 
 def test_sweep_matches_full_manual_replay_and_requires_a_previous_victory(game):
@@ -168,6 +181,8 @@ def test_sweep_matches_full_manual_replay_and_requires_a_previous_victory(game):
             break
     assert manual['battle']['result'] == '胜利'
     assert difference(game, balance) == (0,) * 6
+    expected = loot(game)
+    assert expected[0] > cleared['money'] and sum(expected[1].values()) == 2
     assert send(game, 'leave')['stage']['danger'] == 30
     assert game.call('save_manager', 'load_game', 1) is None
     assert stock(game) == balance
@@ -175,7 +190,7 @@ def test_sweep_matches_full_manual_replay_and_requires_a_previous_victory(game):
     assert swept['battle'] == manual['battle']
     assert swept['oil'] == manual['oil'] == cleared['oil'] - cleared['quote']['cost']
     assert swept['now'] == manual['now'] == cleared['now'] + cleared['minutes']['start']
-    assert swept['summary']['title'] == manual['summary']['title']
+    assert swept['summary'] == manual['summary'] and loot(game) == expected
     assert difference(game, balance) == (0,) * 6
     assert send(game, 'leave')['stage']['danger'] == 30
 
@@ -184,10 +199,11 @@ def test_weaker_fleet_can_lose_a_sweep_without_lowering_danger_or_gaining_loot(g
     dispatch(game)
     send(game, 'simulate')
     send(game, 'leave')
-    send(game, 'explore', stage_id='1-2')
     for action, danger in [('start', 100), ('sweep', 60)]:
         before = snapshot(game, '1-2', STARTERS)
         materials = stock(game)
+        initial = loot(game)
+        wins = dict(game.managers['sea_manager'].chart.design_wins)
         state = dispatch(game, '1-2', STARTERS, action)
         if action == 'start':
             state = send(game, 'simulate')
@@ -196,6 +212,7 @@ def test_weaker_fleet_can_lose_a_sweep_without_lowering_danger_or_gaining_loot(g
         assert state['oil'] == before['oil'] - 20 and state['now'] == before['now'] + 30
         assert send(game, 'leave')['stage']['danger'] == danger
         assert stock(game) == materials
+        assert loot(game) == initial and game.managers['sea_manager'].chart.design_wins == wins
         if action == 'start':
             dispatch(game, '1-2', FLEET)
             assert send(game, 'simulate')['battle']['result'] == '胜利'
@@ -204,6 +221,7 @@ def test_weaker_fleet_can_lose_a_sweep_without_lowering_danger_or_gaining_loot(g
 
 def test_damaged_sortie_record_cannot_replay_an_award_or_consume_more_oil(game, tmp_path):
     balance = stock(game)
+    initial = loot(game)
     paid = dispatch(game)
     send(game, 'tick')
     game.call('save_manager', 'save_game', 1)
@@ -222,3 +240,4 @@ def test_damaged_sortie_record_cannot_replay_an_award_or_consume_more_oil(game, 
         assert not restored['battle'] and '无法恢复' in restored['summary']['title'], change
         assert restored['oil'] == paid['oil'] and restored['now'] == paid['now']
         assert restored['stage']['danger'] == 100 and stock(game) == balance
+        assert loot(game) == initial and not game.managers['sea_manager'].chart.design_wins

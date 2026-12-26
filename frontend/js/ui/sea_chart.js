@@ -133,7 +133,7 @@ function zoneButton(row, [x, y], active, select, overview = false) {
     title.append(node('b', '', row.id));
     if (!overview || row.known) title.append(node('span', '', name));
     const meta = node('span', 'sc-meta');
-    const status = row.cleared ? '已通关' : !row.open ? '未开放' : row.known ? '已探索' : '可探索';
+    const status = row.cleared ? '已通关' : row.open ? '待首通' : '未开放';
     const spoken = [row.id, name, status];
     if (!overview || !row.known || row.danger == null) meta.append(node('span', 'sc-state', status));
     if (row.known && row.danger != null) {
@@ -177,7 +177,7 @@ function worldChart(zones, current, select, trigger) {
     const cleared = zones.filter(row => row.cleared).length;
     const safe = zones.filter(row => row.known && row.danger === 0).length;
     const wells = zones.filter(row => row.known && row.island?.status === 'built').length;
-    // 每章有一座资源岛，未探索时不指明它所在的关卡。
+    // 每章有一座资源岛，未开放时不指明它所在的关卡。
     stats.append(node('span', '', '通关 ' + cleared + '/' + zones.length),
         node('span', 'sc-safe', '安全 ' + safe + '/' + zones.length),
         node('span', 'sc-wells', '油井 ' + wells + '/' + groups.size));
@@ -196,7 +196,7 @@ function worldChart(zones, current, select, trigger) {
         if (chapter === current.chapter) activeRegion = card;
         const chart = charts[chapter - 1] || charts[0];
         const head = node('div', 'sc-region-head');
-        const name = rows.some(row => row.known) ? rows[0].chapter_name : '未探索';
+        const name = rows.some(row => row.known) ? rows[0].chapter_name : '未开放';
         head.append(node('span', '', '第 ' + chapter + ' 章'), node('strong', '', name),
             node('span', 'sc-count', '已通 ' + rows.filter(row => row.cleared).length + '/' + rows.length));
         const map = node('div', 'sc-chart-map');

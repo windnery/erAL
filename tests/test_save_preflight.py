@@ -103,7 +103,6 @@ def test_broken_optional_state_does_not_rewind_paid_battle(tmp_path):
         assert result['ok'], result['message']
         return result['state']
 
-    send('explore')
     send('start')
     send('cast', key='reload')
     underway = send('tick')

@@ -6,7 +6,7 @@ import { seaChart } from '../frontend/js/ui/sea_chart.js';
 const { chapters } = JSON.parse(readFileSync(new URL('../data/sea/stages.json', import.meta.url), 'utf8'));
 const zones = chapters.flatMap(({ name, stages }, i) => stages.map(row => ({
     id: row.id, name: row.name, chapter: i + 1, chapter_name: name,
-    known: false, open: row.id === '1-1', cleared: false, island: null, danger: null,
+    known: row.id === '1-1', open: row.id === '1-1', cleared: false, island: null, danger: row.id === '1-1' ? 100 : null,
 })));
 
 // 使用项目关卡数据，模拟的节点只提供海图渲染与按钮点击用到的浏览器接口。
@@ -19,9 +19,20 @@ class Element {
         this.style = { setProperty(key, value) { this[key] = value; } };
     }
     setAttribute(key, value) { this.attrs[key] = String(value); }
+    removeAttribute(key) { delete this.attrs[key]; }
+    replaceChildren(...children) { this.children = []; this.append(...children); }
+    find(check) {
+        if (check(this)) return this;
+        for (const child of this.children) {
+            const hit = child.find(check);
+            if (hit) return hit;
+        }
+    }
+    querySelector(selector) { return this.find(el => el.className === selector.slice(1)); }
     append(...children) {
         for (const child of children) child.parent = this;
         this.children.push(...children);
+        if (this.tag === 'select') this.value = this.children.find(child => child.selected)?.value;
     }
     remove() { this.parent.children = this.parent.children.filter(child => child !== this); }
     focus() { document.activeElement = this; }
@@ -32,7 +43,7 @@ class Element {
     showModal() { this.open = true; }
     // 隐藏的 WebView 会推迟 close 事件，关闭时应当立即释放窗口。
     close() { this.open = false; }
-    click() { if (!this.disabled) this.onclick(); }
+    click() { if (!this.disabled) return this.onclick(); }
     get text() { return [this.textContent, ...this.children.map(child => child.text)].join(' '); }
 }
 
@@ -97,7 +108,7 @@ function overview(heading) {
 
 test('世界海图可直接跳转六章任意航标，未知关卡和岛屿不泄露详情', t => {
     const data = zones.map(row => Object.freeze({
-        ...row, danger: 0, island: { name: '未揭示的岛名', status: 'built', stored: 144 },
+        ...row, danger: row.known ? 100 : 0, island: row.known ? null : { name: '未揭示的岛名', status: 'built', stored: 144 },
     }));
     const { heading, picks, buttons } = scene(t)(data, '1-1');
     assert.equal(heading.tag, 'button');
@@ -119,7 +130,11 @@ test('世界海图可直接跳转六章任意航标，未知关卡和岛屿不�
         assert.equal(stop.dataset.zoneId, undefined);
         assert.equal(stop.tag, 'button');
         assert.equal(stop.attrs['aria-pressed'], String(!index));
-        assert.match(stop.title, index ? /未知海域.*未开放/ : /未知海域.*可探索/);
+        if (!index) {
+            assert.match(stop.title, /近海演习.*待首通.*危险度 100/);
+            continue;
+        }
+        assert.match(stop.title, /未知海域.*未开放/);
         for (const text of [stop.text, stop.title, stop.attrs['aria-label']]) {
             assert.doesNotMatch(text, /未揭示的岛名|危险|安全|存油|待占/);
             assert.ok(!text.includes(zones[index].name));
@@ -144,7 +159,7 @@ test('世界海图区分通关与安全，统计已建油井，返回或取消�
     assert.match(regions[1].text, /已通 2\/4/);
     assert.match(stops[0].text, /安全.*存油 144/);
     assert.match(stops[5].attrs['aria-label'], /已通关.*危险度 60.*双灯礁.*待清剿/);
-    assert.match(stops[6].title, /已探索.*危险度 100/);
+    assert.match(stops[6].title, /待首通.*危险度 100/);
     assert.equal(stops[6].autofocus, true);
     back.click();
     assert.equal(document.activeElement, heading);
@@ -187,11 +202,11 @@ test('世界海图可用键盘沿航线移动，跨章定位不提前触发选�
 
 test('未知海域不泄露名称、危险度或岛屿，第一章和末章按钮不越界', t => {
     const render = scene(t);
-    const data = zones.map(row => ({ ...row, danger: 100, island: { name: '隐藏岛', status: 'unclaimed' } }));
+    const data = zones.map(row => ({ ...row, open: false, known: false, danger: 100, island: { name: '隐藏岛', status: 'unclaimed' } }));
     const { prev, next, buttons, picks } = render(data, '1-1');
     for (const [i, button] of buttons.entries()) {
         assert.match(button.text, /未知海域/);
-        assert.match(button.title, i ? /未开放/ : /可探索/);
+        assert.match(button.title, /未开放/);
         for (const value of [button.text, button.title, button.attrs['aria-label']]) {
             assert.doesNotMatch(value, /隐藏岛|危险|100|待占/);
             assert.ok(!value.includes(data[i].name));
@@ -226,6 +241,90 @@ test('翻章优先定位可进且未通关的海域，采油岛按当前状态�
     assert.match(buttons[2].title, /危险度 100/);
     const first = [{ ...data[0], cleared: false, danger: 100, island: { name: '白沙屿', status: 'unclaimed' } }];
     const known = render(first, '1-1').buttons[0];
-    assert.match(known.title, /已探索.*危险度 100.*待清剿/);
+    assert.match(known.title, /待首通.*危险度 100.*待清剿/);
     assert.doesNotMatch(known.text, /待占|可出击/);
+});
+
+// 通过海图弹窗与确认框检查实际提交的操作。战斗内的界面另由 sea_battle.test.mjs 覆盖。
+async function openMap(t, id, cleared = false) {
+    scene(t);
+    const body = document.body;
+    document.querySelector = selector => body.querySelector(selector);
+    document.getElementById = key => key === 'open_drill' ? { addEventListener() {} } : null;
+    const {openSeaMap} = await import('../frontend/js/ui/sea_map.js');
+    const index = chapters[0].stages.findIndex(row => row.id === id);
+    const definition = chapters[0].stages[index];
+    const stage = { ...zones[index], ...definition, cleared, previous: zones[index - 1]?.id,
+        boss: definition.bosses.join('、'), waves: definition.encounters.length + 1 };
+    const random = id === '1-1';
+    if (cleared) Object.assign(stage, { open: true, known: true, danger: 60 });
+    if (!stage.open) stage.name = '未知海域';
+    const design = {
+        id: random ? 'equip_41040' : 'equip_21340', name: random ? '单装127mm主炮T3' : '120mm单装炮(皇家)T3',
+        rarity: '稀有', pieces: 0, count: 5, target_yield: random ? 0 : 2,
+    };
+    const state = {
+        revision: 9, stage, zones: zones.map(row => row.id === id ? stage : row),
+        money: 100, oil: 6000, diamonds: 0, now: 420, formation: ['Z23', 'akashi'],
+        quote: {ok: true, cost: 20}, rows: ['前排', '后排'], capacity: 1,
+        roster: [{id: 'Z23', row: '前排', name: 'Z23', type: '驱逐', level: 1, oil: 9},
+            {id: 'akashi', row: '后排', name: '明石', type: '维修', level: 1, oil: 11}],
+        minutes: {start: stage.waves * 10}, fatigue: {}, victory_money: stage.open ? {min: 10, max: 15} : null,
+        designs: stage.open ? [design] : [], design_target: random ? null : design.id, random_design: random,
+        drops: [], rate: 0, stored: 0, monthly: 0,
+    };
+    const requests = [];
+    const previous = globalThis.window;
+    globalThis.window = {pywebview: {api: {call(manager, method, ...args) {
+        assert.equal(manager, 'sea_manager');
+        if (method === 'snapshot') return structuredClone(state);
+        assert.equal(method, 'execute');
+        requests.push(args);
+        return {ok: true, state: structuredClone(state)};
+    }}}};
+    t.after(() => {
+        if (previous === undefined) delete globalThis.window;
+        else globalThis.window = previous;
+    });
+    await openSeaMap();
+    assert.doesNotMatch(body.text, /同步失败|探索|侦察不消耗/);
+    const button = name => body.find(el => el.tag === 'button' && el.textContent === name);
+    return {body, button, requests};
+}
+
+test('首次进入 1-1 可直接确认出击，仅预览随机蓝图，取消不发送请求', async t => {
+    const {body, button, requests} = await openMap(t, '1-1');
+    assert.match(body.text, /每次胜利.*资金 10～15.*随机蓝色图纸 ×1/);
+    assert.ok(button('出击') && !button('扫荡'));
+    assert.ok(!body.find(el => el.tag === 'select'));
+    const cancel = button('出击').click();
+    assert.match(body.children.at(-1).text, /消耗 20 石油.*用时 20 分钟.*资金 10～15.*随机蓝色图纸/);
+    button('取消').click();
+    await cancel;
+    assert.deepEqual(requests, []);
+    const start = button('出击').click();
+    button('确认出击').click();
+    await start;
+    assert.deepEqual(requests, [['start', {stage_id: '1-1', revision: 9, ids: ['Z23', 'akashi'], cost: 20}]]);
+});
+
+test('已通关的 1-4 扫荡显示资金和目标图纸，确认时保留所选装备', async t => {
+    const {body, button, requests} = await openMap(t, '1-4', true);
+    assert.match(body.text, /每次胜利.*资金 10～15.*装备图纸 ×3/);
+    assert.ok(body.find(el => el.tag === 'select'));
+    const launch = button('扫荡').click();
+    assert.match(body.children.at(-1).text, /资金 10～15.*120mm单装炮\(皇家\)T3图纸至少 2 张/);
+    button('确认扫荡').click();
+    await launch;
+    assert.equal(requests.length, 1);
+    assert.equal(requests[0][0], 'sweep');
+    assert.equal(requests[0][1].design_target, 'equip_21340');
+});
+
+test('尚未开放的海域只提示前置关卡，不显示战利品或作战按钮', async t => {
+    const {body, button, requests} = await openMap(t, '1-2');
+    assert.match(body.text, /通关 1-1 后可在这里出击/);
+    assert.doesNotMatch(body.text, /每次胜利|目标图纸/);
+    assert.ok(button('前往 1-1') && !button('出击') && !button('扫荡'));
+    assert.deepEqual(requests, []);
 });

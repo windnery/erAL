@@ -26,6 +26,11 @@ function stat(name, value, tone = '') {
     row.append(node('span', '', name), node('b', tone, value));
     return row;
 }
+function victoryLoot(state) {
+    const {min, max} = state.victory_money;
+    const funds = min === max ? String(min) : min + '～' + max;
+    return '资金 ' + funds + '　' + (state.random_design ? '随机蓝色图纸 ×1' : '装备图纸 ×3');
+}
 function gauge(label, amount, max, tone) {
     const track = node('div', 'sr-track ' + tone);
     const fill = node('div');
@@ -153,7 +158,7 @@ export async function openSeaMap(refresh, initialTab = 'sortie') {
                 selectedDesigns.delete(state.stage.id);
             }
             const pending = selectedDesigns.get(state.stage.id);
-            if (pending && state.designs.some(row => row.id === pending)) state.design_target = pending;
+            if (!state.random_design && pending && state.designs.some(row => row.id === pending)) state.design_target = pending;
             render(error);
             if (focus) dialog.querySelector(focus)?.focus({preventScroll: true});
         } catch (err) {
@@ -188,10 +193,11 @@ export async function openSeaMap(refresh, initialTab = 'sortie') {
     async function confirm(op, label, text, minutes, args = {}) {
         if (busy) return;
         if (op === 'start' || op === 'sweep') {
-            const target = state.designs.find(row => row.id === state.design_target);
+            text += ' 胜利可得' + victoryLoot(state) + '。';
+            const target = !state.random_design && state.designs.find(row => row.id === state.design_target);
             if (target) {
                 args.design_target = target.id;
-                text += ' 胜利可得' + target.name + '图纸至少 ' + target.target_yield + ' 张。';
+                text += ' 其中' + target.name + '图纸至少 ' + target.target_yield + ' 张。';
             }
         }
         const tired = state.fatigue[minutes] || 0;
@@ -233,7 +239,7 @@ export async function openSeaMap(refresh, initialTab = 'sortie') {
     }
 
     function designSelector(panel) {
-        if (!state.designs.length) return;
+        if (state.random_design || !state.designs.length) return;
         const label = node('label', 'sr-design-target');
         const picker = node('select');
         picker.setAttribute('aria-label', '目标图纸');
@@ -263,7 +269,8 @@ export async function openSeaMap(refresh, initialTab = 'sortie') {
     function showDrops(panel) {
         const supplies = state.drops.filter(row => row.count);
         const title = node('div', 'sr-design-head');
-        title.append(heading('装备图纸'), action('图纸仓库', () => designs(), 'sr-detail'));
+        title.append(heading(state.random_design ? '下列图纸随机掉落一张' : '装备图纸'),
+            action('图纸仓库', () => designs(), 'sr-detail'));
         panel.append(title);
         if (state.designs.length) {
             const pool = node('div', 'sr-design-pool');
@@ -276,7 +283,7 @@ export async function openSeaMap(refresh, initialTab = 'sortie') {
                 pool.append(link);
             }
             panel.append(pool);
-        } else panel.append(hint('本关无装备图纸。从 1-4 开始，击破旗舰后可获得图纸。'));
+        }
         if (supplies.length) {
             const rewards = node('div', 'sr-drops');
             for (const r of supplies) {
@@ -285,32 +292,18 @@ export async function openSeaMap(refresh, initialTab = 'sortie') {
                 rewards.append(item);
             }
             panel.append(heading('今日首胜 · 研发原料'), rewards);
-        } else if (state.supplies_claimed) panel.append(hint('本关今日首胜原料已领，图纸仍可获取。'));
+        } else if (state.supplies_claimed) panel.append(hint('本关今日首胜原料已领，胜利仍可获得资金和图纸。'));
     }
 
     function intelligence(panel) {
         const s = state.stage;
-        if (!s.known) {
+        if (!s.open) {
             const first = state.zones.find(z => !z.cleared && z.open);
-            panel.append(heading(s.open ? '航路待勘察' : '航路尚未开通'));
-            if (!s.open) {
-                panel.append(hint('通关 ' + s.previous + ' 后可探索这里。'));
-                if (first) panel.append(btn('前往 ' + first.id, () => select(first.id, 'sortie'), true));
-                return;
-            }
-            panel.append(hint('调查敌方编成、装备图纸和附近岛屿。侦察不消耗石油。'),
-                btn('探索海域 · ' + state.minutes.explore + ' 分钟', () =>
-                    confirm('explore', '开始探索', '调查 ' + s.id + '，用时 ' + state.minutes.explore + ' 分钟。', state.minutes.explore), true));
-            const steps = node('ol', 'sr-steps');
-            for (const [lead, rest] of [['侦察', '揭开当前海域的情报。'], ['出击', '连续迎敌，击破旗舰开通航线。'],
-                ['扫荡', '派编队反复清剿，降低危险度。'], ['采油', '资源岛安全后，占领并建井。']]) {
-                const item = node('li');
-                item.append(node('strong', '', lead), node('span', '', rest));
-                steps.append(item);
-            }
-            panel.append(steps);
+            panel.append(heading('航路尚未开通'), hint('通关 ' + s.previous + ' 后可在这里出击。'));
+            if (first) panel.append(btn('前往 ' + first.id, () => select(first.id, 'sortie'), true));
             return;
         }
+        panel.append(stat('每次胜利', victoryLoot(state), 'sr-mint'));
         const waves = node('div', 'sr-waves');
         for (let i = 1; i <= s.waves; i++) {
             waves.append(node('span', i === s.waves ? 'sr-boss' : '', i === s.waves ? '旗舰' : '第 ' + i + ' 波'));
@@ -381,7 +374,7 @@ export async function openSeaMap(refresh, initialTab = 'sortie') {
 
     function industry(panel) {
         const s = state.stage, island = s.island;
-        if (!island) panel.append(hint(s.known ? '本海域没有资源岛。' : '探索后可查明此处是否有资源岛。'));
+        if (!island) panel.append(hint(s.known ? '本海域没有资源岛。' : '通关上一海域后可查看资源岛情报。'));
         else {
             panel.append(heading(island.name + ' · 石油开采点'));
             if (island.status === 'built') {
@@ -406,7 +399,7 @@ export async function openSeaMap(refresh, initialTab = 'sortie') {
         }
         panel.append(heading('已发现的资源岛'));
         const fields = state.zones.filter(z => z.island);
-        if (!fields.length) panel.append(hint('从 1-1 开始探索，在海图上寻找油滴标记。'));
+        if (!fields.length) panel.append(hint('从 1-1 开始作战，在海图上寻找油滴标记。'));
         for (const z of fields) {
             const oil = z.island;
             const line = action('', () => select(z.id), 'sr-route');
@@ -445,7 +438,7 @@ export async function openSeaMap(refresh, initialTab = 'sortie') {
             const tone = s.danger >= 60 ? 'sr-warn' : s.danger ? 'sr-amber' : 'sr-mint';
             head.append(node('span', tone, s.danger ? '危险度 ' + s.danger : '安全海域'),
                 gauge('危险度', s.danger, 100, tone));
-        } else head.append(node('span', 'sr-hint', s.open ? '可探索' : '未开放'));
+        } else head.append(node('span', 'sr-hint', '未开放'));
         const tabs = node('nav', 'sr-tabs');
         for (const [id, label] of [['sortie', '作战情报'], ['escort', '护航委托'], ['island', '资源岛与贸易']]) {
             const b = action(label, () => switchTab(id), 'sr-tab');

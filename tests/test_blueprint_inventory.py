@@ -8,6 +8,7 @@ import random
 import pytest
 
 from api import Api
+from config.sea_config import STARTER_DESIGNS
 from game_engine.blueprints import COSTS, POOLS, SOURCES, default_design, victory_designs
 from game_engine.ship_gear import GEAR
 from world import World
@@ -45,7 +46,20 @@ def test_pool_rotation_only_uses_the_local_table_and_does_not_change_port_rng():
     for stage, choices in POOLS.items():
         if not choices:
             assert stage in ('1-1', '1-2', '1-3')
-            assert victory_designs(stage, 0, None) == {}
+            pool = STARTER_DESIGNS[stage]
+            assert default_design(stage) is None
+            assert len(pool) == len(set(pool)) >= 2
+            assert all(key in SOURCES and GEAR['items'][key]['rarity'] == '稀有' for key in pool)
+            for cycle in range(3):
+                seen = Counter()
+                for i in range(len(pool)):
+                    wins = cycle * len(pool) + i
+                    drawn = victory_designs(stage, wins, None)
+                    assert sum(drawn.values()) == 1 and victory_designs(stage, wins, None) == drawn
+                    seen.update(drawn)
+                assert seen == Counter(pool)
+            with pytest.raises(ValueError):
+                victory_designs(stage, 0, pool[0])
             continue
         gold = {k for k in choices if GEAR['items'][k]['rarity'] == '超稀有'}
         for cycle in range(3):
@@ -73,6 +87,7 @@ def test_catalog_shows_only_open_recipes_and_does_not_forge_stock(game):
     assert len(a['items']) == len(SOURCES) == 100
     assert {row['id'] for row in a['items']} < COSTS.keys()
     for row in a['items']:
+        assert row['random_stages'] == [k for k, pool in STARTER_DESIGNS.items() if row['id'] in pool]
         for stage in row['stages']:
             for win in range(len(POOLS[stage])):
                 assert victory_designs(stage, win, row['id'])[row['id']] >= row['target_yield'] > 0

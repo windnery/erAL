@@ -105,9 +105,6 @@
 .sr-page h3:not(:first-child) { margin-top: 5px; padding-top: 13px; border-top: 1px solid #304153; }
 .sr-hint { color: var(--sr-muted); font-size: .93em; }
 .sr-page p { line-height: 1.75; }
-.sr-steps { list-style: none; margin: 12px 0 0; }
-.sr-steps li { display: flex; gap: 18px; padding: 13px 0; border-top: 1px solid #2b3b4b; color: #bdcad9; }
-.sr-steps strong { color: #8ac7ff; flex: none; }
 .sr-waves { flex-wrap: wrap; gap: 6px; }
 .sr-waves span { flex: 1; min-width: 3.3em; color: #adcee8; background: #293e50; padding: 4px 0; text-align: center; border-radius: 3px; font-size: .9em; }
 .sr-waves .sr-boss { color: #ffbb99; background: #523537; }
