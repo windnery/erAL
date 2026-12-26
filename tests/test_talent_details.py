@@ -1,5 +1,6 @@
 """用实际角色与定义核对资料页标签、档位简介和存档边界。"""
 from config.attr_defs import ATTR_DEFS
+from config.talent_config import RELATIONSHIP
 
 
 def test_named_talent_levels_have_descriptions(z23):
@@ -33,6 +34,27 @@ def test_unclassified_talent_still_has_a_label(z23, monkeypatch):
     monkeypatch.delitem(ATTR_DEFS['talent']['courage'], 'group')
     entry = next(t for t in z23.get_talent_details() if t['id'] == 'courage')
     assert entry['group'] == 'other' and entry['name'] == '坚强'
+
+
+def test_relationship_bars_use_next_stage_without_changing_values(z23):
+    z23.favor, z23.trust = RELATIONSHIP['3']['favor'] + 1, -5
+    for current, target in [(0, '1'), ('0', '1'), ('1', '2'), (2, '3'), ('3', '3'), ('4', '3')]:
+        z23.talent['relationship'] = current
+        state = z23.get_state()
+        assert state['relationship_reference'] == {
+            'name': ATTR_DEFS['talent']['relationship']['value'][target], **RELATIONSHIP[target],
+        }
+        assert state['favor'] == RELATIONSHIP['3']['favor'] + 1 and state['trust'] == -5
+        assert z23.talent['relationship'] == current
+
+
+def test_missing_or_unknown_relationship_uses_first_reference(z23):
+    z23.talent.pop('relationship', None)
+    first = {'name': '友好', **RELATIONSHIP['1']}
+    assert z23.get_state()['relationship_reference'] == first
+    for unknown in [None, '未知', '999']:
+        z23.talent['relationship'] = unknown
+        assert z23.get_state()['relationship_reference'] == first
 
 
 def test_ship_armor_comes_from_character_data_even_after_load(world):
@@ -78,6 +100,7 @@ def test_change_talent_and_restore_without_saving_ui_fields(world, z23):
     initial = z23.get_talent_details()
     saved = world.save_manager.serialize_world()
     assert 'talent_details' not in str(saved)
+    assert 'relationship_reference' not in str(saved)
     z23.talent = {**z23.talent, 'courage': '-1'}
     changed = next(t for t in z23.get_state()['talent_details'] if t['id'] == 'courage')
     assert changed['name'] == '胆怯' and '提高' in changed['description']

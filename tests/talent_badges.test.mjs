@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { appendBar } from '../frontend/js/ui/chara_info.js';
 import { appendTalents } from '../frontend/js/ui/talent_badges.js';
 
 class Element {
@@ -7,7 +8,7 @@ class Element {
     dataset = {};
     style = { setProperty(key, value) { this[key] = String(value); } };
     text = '';
-    set textContent(value) { this.text = value; this.children = []; }
+    set textContent(value) { this.text = String(value ?? ''); this.children = []; }
     get textContent() { return this.text + this.children.map(child => child.textContent).join(''); }
     append(...children) { this.children.push(...children); }
     appendChild(child) { this.append(child); }
@@ -16,10 +17,14 @@ class Element {
     matches() { return false; }
 }
 
-function render(t, character, options) {
+function useDocument(t) {
     const original = globalThis.document;
     globalThis.document = { createElement: () => new Element() };
     t.after(() => { globalThis.document = original; });
+}
+
+function render(t, character, options) {
+    useDocument(t);
     const content = new Element();
     appendTalents(content, character, options);
     const section = content.children[0];
@@ -73,26 +78,36 @@ test('没有素质也能显示资料页', t => {
     assert.match(render(t, { talent: [] }).section.textContent, /暂无素质/);
 });
 
-test('舰娘资料置顶，顺序固定且不重复，装甲和普通素质共用简介区', t => {
+test('女性标记排在舰娘名前，基础资料顺序固定，性别、装甲和素质共用简介区', t => {
     const barRow = new Element();
     const { section, facts, groups, buttons, detail } = render(t, {
+        name: '企业',
         armor_type: 'medium',
         talent_details: [
             { id: 'courage', name: '坚强', group: 'mind', description: '胆量说明' },
-            { id: 'sex', name: '女性' },
+            { id: 'sex', name: '女性', category: '性别', description: '已登记为女性' },
             { id: 'alignment', name: '白鹰' },
             { id: 'ship_type', name: '航母' },
         ],
     }, { ship: true, barRow });
-    assert.equal(section.children[0], facts);
-    assert.equal(section.children[1], barRow);
+    const [heading, profile, bars] = section.children;
+    assert.equal(heading.textContent, '女性企业');
+    assert.equal(section.textContent.match(/女性/g).length, 1);
+    const sex = heading.children[0];
+    assert.equal(sex.dataset.talent, 'sex');
+    assert.equal(sex.dataset.sex, 'female');
+    assert.equal(profile, facts);
+    assert.equal(bars, barRow);
     assert.deepEqual(facts.children.map(node => node.textContent), [
-        '阵营白鹰', '舰种航母', '性别女性', '装甲中甲', '职务 —',
+        '阵营白鹰', '舰种航母', '装甲中甲', '职务 —',
     ]);
     assert.deepEqual(groups.map(row => row.dataset.group), ['mind']);
     assert.deepEqual(buttons.map(node => node.textContent), ['坚强']);
-    const armor = facts.children[3];
+    sex.onclick();
+    assert.match(detail.textContent, /女性.*性别.*已登记为女性/);
+    const armor = facts.children[2];
     armor.onclick();
+    assert.equal(sex['aria-pressed'], 'false');
     assert.match(detail.textContent, /基础装甲.*中甲/);
     buttons[0].onclick();
     assert.equal(armor['aria-pressed'], 'false');
@@ -100,9 +115,44 @@ test('舰娘资料置顶，顺序固定且不重复，装甲和普通素质共�
 });
 
 test('指挥官资料只显示已有字段，不补舰种、装甲和职务', t => {
-    const { facts, groups } = render(t, { talent_details: [{ id: 'sex', name: '男性' }] });
-    assert.equal(facts.textContent, '性别男性');
+    const { section, facts, groups, detail } = render(t, {
+        name: '指挥官', talent_details: [{ id: 'sex', name: '男性', category: '性别' }],
+    });
+    const heading = section.children[0];
+    assert.equal(heading.textContent, '男性指挥官');
+    assert.equal(section.textContent.match(/男性/g).length, 1);
+    const sex = heading.children[0];
+    assert.equal(sex.dataset.sex, 'male');
+    assert.equal(facts, undefined);
     assert.equal(groups.length, 0);
+    const initial = detail.textContent;
+    sex.onclick();
+    assert.match(detail.textContent, /男性.*性别/);
+    section.onkeydown({ key: 'Escape' });
+    assert.equal(sex['aria-pressed'], 'false');
+    assert.equal(detail.textContent, initial);
+});
+
+test('资料页进度条只限制色条宽度，保留负数、超出门槛的数值和完整上限', t => {
+    useDocument(t);
+    for (const [label, kind, value, limit, percent] of [
+        ['体力', 'stamina', 825, 1650, 50],
+        ['气力', 'energy', 0, 0, 0],
+        ['好感度', 'favor', 123456, 800, 100],
+        ['信赖度', 'trust', -7, 150, 0],
+        ['好感度', 'favor', 42, undefined, 0],
+    ]) {
+        const row = new Element();
+        appendBar(row, label, value, limit, kind);
+        const [meter] = row.children;
+        const [name, text, track] = meter.children;
+        assert.equal(name.textContent, label);
+        assert.equal(meter.dataset.stat, kind);
+        assert.equal(text.textContent, limit == null ? String(value) : `${value} / ${limit}`);
+        assert.equal(track.children[0].style.width, percent + '%');
+        assert.equal(meter['aria-valuenow'], String(percent));
+        assert.equal(meter['aria-valuetext'], text.textContent);
+    }
 });
 
 test('临时素质留在所属分组，角标显示简写，详情保留完整时长和来源', t => {

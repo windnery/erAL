@@ -1,5 +1,5 @@
 const PROFILE = new Map([
-    ['alignment', '阵营'], ['ship_type', '舰种'], ['sex', '性别'], ['armor_type', '装甲'],
+    ['alignment', '阵营'], ['ship_type', '舰种'], ['armor_type', '装甲'],
 ]);
 const ARMOR = { light: '轻甲', medium: '中甲', heavy: '重甲' };
 const GROUPS = new Map([
@@ -25,7 +25,20 @@ function remainingTime(minutes) {
     };
 }
 
-// 资料和各组素质共用一处说明，换页时固定状态一并销毁。
+function makeHeading(character, sexButton) {
+    const heading = element('div', 'charinfo-identity');
+    if (sexButton) heading.appendChild(sexButton);
+    heading.appendChild(element('strong', 'charinfo-name', character.name));
+    if (character.mood_label) {
+        const mood = element('span', 'charinfo-mood', character.mood_label);
+        const colors = { '幸福': '#ffd400', '好心情': '#66ccff', '愤怒': '#ff0000' };
+        mood.style.color = character.mood_color || colors[character.mood_label] || '#66ccff';
+        heading.appendChild(mood);
+    }
+    return heading;
+}
+
+// 姓名前的性别、基础资料和各组素质共用一处说明，换页时固定状态一并销毁。
 export function appendTalents(content, character, { ship = false, barRow } = {}) {
     const section = element('section', 'charinfo-talents');
     section.setAttribute('aria-label', '角色资料与素质');
@@ -108,10 +121,15 @@ export function appendTalents(content, character, { ship = false, barRow } = {})
         ?? (character.talent ?? character.talent_list ?? []).map(name => ({ name }));
     const facts = new Map();
     const groups = new Map();
+    let sexButton;
     for (const entry of entries) {
         if (!entry.name?.trim()) continue;
         if (Number.isFinite(entry.remaining_minutes) && entry.remaining_minutes <= 0) continue;
-        if (PROFILE.has(entry.id)) {
+        if (entry.id === 'sex') {
+            sexButton = makeButton(entry);
+            if (entry.name === '女性') sexButton.dataset.sex = 'female';
+            if (entry.name === '男性') sexButton.dataset.sex = 'male';
+        } else if (PROFILE.has(entry.id)) {
             facts.set(entry.id, entry);
         } else {
             const group = GROUPS.has(entry.group) ? entry.group : 'other';
@@ -119,6 +137,7 @@ export function appendTalents(content, character, { ship = false, barRow } = {})
             groups.get(group).push(entry);
         }
     }
+    section.appendChild(makeHeading(character, sexButton));
     if (ship && Object.hasOwn(ARMOR, character.armor_type)) {
         const name = ARMOR[character.armor_type];
         facts.set('armor_type', {
@@ -148,7 +167,7 @@ export function appendTalents(content, character, { ship = false, barRow } = {})
         row.append(element('span', 'charinfo-group-title', label), list);
         section.appendChild(row);
     }
-    if (!groups.size && !facts.size) {
+    if (!groups.size && !facts.size && !sexButton) {
         section.appendChild(element('div', 'charinfo-hint', '暂无素质'));
         return;
     }

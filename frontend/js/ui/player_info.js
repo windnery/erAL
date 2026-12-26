@@ -12,11 +12,7 @@ export function showPlayerInfo(player, ablDefs, expDefs) {
     const content = document.createElement('div');
     content.className = 'charinfo-content';
 
-    const name = document.createElement('div');
-    name.className = 'charinfo-info-row';
-    name.textContent = player.name || '指挥官';
-    content.appendChild(name);
-    appendTalents(content, player);
+    appendTalents(content, player.name ? player : { ...player, name: '指挥官' });
 
     // ---- 能力（abl）块 ----
     appendStatsSection(content, '能力', player.abl, ablDefs, true);

@@ -63,11 +63,95 @@
     overflow-wrap: anywhere;
 }
 
-.charinfo-bar-row {
+.charinfo-identity {
     display: flex;
     align-items: center;
-    gap: 8px;
-    margin-bottom: 8px;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    min-width: 0;
+}
+
+.charinfo-name {
+    font-size: 19px;
+    line-height: 1.4;
+    color: var(--color-text-main);
+    overflow-wrap: anywhere;
+}
+
+.charinfo-identity [data-sex="female"] {
+    --badge-bg: #37222e;
+    --badge-line: #a35e7c;
+    --badge-ink: #ffabc9;
+}
+
+.charinfo-identity [data-sex="male"] {
+    --badge-bg: #172c43;
+    --badge-line: #497faa;
+    --badge-ink: #94ccff;
+}
+
+.charinfo-identity [data-sex] .charinfo-talent-name::before {
+    font-family: "Segoe UI Symbol", sans-serif;
+    font-size: 16px;
+    font-weight: bold;
+    line-height: 1;
+    margin-right: 5px;
+    vertical-align: -1px;
+}
+
+.charinfo-identity [data-sex="female"] .charinfo-talent-name::before { content: '♀'; }
+.charinfo-identity [data-sex="male"] .charinfo-talent-name::before { content: '♂'; }
+
+.charinfo-bar-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: end;
+    gap: 10px 24px;
+    margin: 12px 0 14px;
+}
+
+.charinfo-meter {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 5px;
+    line-height: 1.35;
+    font-variant-numeric: tabular-nums;
+}
+
+.charinfo-meter[data-stat="favor"] { --meter-color: #ffa3c4; }
+.charinfo-meter[data-stat="trust"] { --meter-color: #8dcfff; }
+.charinfo-meter[data-stat="stamina"] { --meter-color: var(--color-stamina); }
+.charinfo-meter[data-stat="energy"] { --meter-color: var(--color-energy); }
+
+.charinfo-bar-label { color: var(--meter-color); }
+.charinfo-bar-text { color: var(--color-text-main); white-space: nowrap; }
+.charinfo-bar-limit { color: var(--color-text-dim); }
+
+.charinfo-bar-track {
+    flex: 0 0 100%;
+    position: relative;
+    height: 10px;
+    overflow: hidden;
+    border-radius: 4px;
+    background-color: #282d34;
+    box-shadow: inset 0 0 0 1px var(--color-border-divider);
+}
+
+.charinfo-bar-fill {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #14151740, transparent) var(--meter-color);
+}
+
+/* 细刻度保留连续的条长，方便比较四项的进度。 */
+.charinfo-bar-track::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(90deg, transparent 0 calc(25% - 1px), #14151780 calc(25% - 1px) 25%);
 }
 
 .charinfo-section-divider {
@@ -240,26 +324,27 @@
     .charinfo-talent-item { min-height: 38px; }
 }
 
+@media (min-width: 761px) and (max-width: 820px) {
+    .charinfo-bar-row { column-gap: 12px; }
+}
+
 @media (max-width: 760px) {
     .charinfo-tabbar { gap: 4px; }
     .charinfo-tab { padding-inline: 5px; }
     .charinfo-avatar { width: 84px; }
     .charinfo-profile { gap: 8px 14px; }
-    /* 头像旁放姓名和资源，素质横跨整行。 */
-    .charinfo-summary { display: contents; }
+    /* 姓名和基础资料跟随头像，进度条与素质占满下一行。 */
+    .charinfo-summary, .charinfo-profile .charinfo-talents { display: contents; }
     .charinfo-portrait-button { grid-row: 1 / 3; }
-    .charinfo-info-row, .charinfo-bar-row { min-width: 0; }
-    .charinfo-profile .charinfo-info-row { align-self: end; margin: 0; }
+    .charinfo-profile .charinfo-identity { align-self: end; }
     .charinfo-bar-row {
-        display: grid;
-        grid-template-columns: auto minmax(12px, 1fr) auto;
-        gap: 2px 6px;
+        grid-column: 1 / -1;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 16px;
+        margin: 2px 0 4px;
     }
-    .charinfo-bar-row .charinfo-bar-track { width: 100%; }
-    .charinfo-bar-row .charinfo-bar-text { margin: 0; }
-    .charinfo-talents { display: contents; }
-    .charinfo-profile .charinfo-bar-row { grid-area: 2 / 2; margin: 0; }
-    .charinfo-facts, .charinfo-talent-group, .charinfo-talent-detail, .charinfo-talents .charinfo-hint {
+    .charinfo-facts { margin: 0; }
+    .charinfo-talent-group, .charinfo-talent-detail, .charinfo-talents .charinfo-hint {
         grid-column: 1 / -1;
         margin: 0;
     }
@@ -271,12 +356,12 @@
     .talent-description { display: block; margin: 2px 0 0; }
 }
 
-@media (max-width: 450px) {
+@media (max-width: 480px) {
     .charinfo-profile .charinfo-facts {
         display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+        grid-template-columns: repeat(2, max-content);
     }
-    .charinfo-profile .charinfo-fact-empty:last-child { grid-area: 1 / 3 / 3; }
+    .charinfo-profile .charinfo-fact-empty { text-align: center; }
 }
 
 .charinfo-stats-grid {
@@ -303,31 +388,6 @@
 .charinfo-stats-value {
     color: var(--color-text-main);
     font-weight: bold;
-}
-
-.charinfo-bar-label {
-    color: var(--color-text-main);
-    font-size: 14px;
-}
-
-.charinfo-bar-track {
-    display: inline-block;
-    width: 120px;
-    height: 12px;
-    background-color: var(--color-bg-track);
-    vertical-align: middle;
-}
-
-.charinfo-bar-fill {
-    display: inline-block;
-    height: 100%;
-    vertical-align: top;
-}
-
-.charinfo-bar-text {
-    color: var(--color-text-main);
-    font-size: 14px;
-    margin-right: 16px;
 }
 
 .charinfo-hint {

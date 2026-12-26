@@ -105,26 +105,15 @@ function renderAbilityTab(content, npc, ablDefs, expDefs) {
     profile.className = 'charinfo-profile';
     const summary = document.createElement('div');
     summary.className = 'charinfo-summary';
-    const infoRow = document.createElement('div');
-    infoRow.className = 'charinfo-info-row';
-    infoRow.appendChild(document.createTextNode(`${npc.name}　好感度 ${npc.favor ?? 0}　信赖度 ${npc.trust ?? 0}`));
-    if (npc.mood_label) {
-        const moodColors = {
-            '幸福': '#ffd400',
-            '好心情': '#66ccff',
-            '愤怒': '#ff0000'
-        };
-        const moodSpan = document.createElement('span');
-        moodSpan.style.color = npc.mood_color || moodColors[npc.mood_label] || '#66ccff';
-        moodSpan.textContent = `  ${npc.mood_label}`;
-        infoRow.appendChild(moodSpan);
-    }
-    summary.appendChild(infoRow);
 
     const barRow = document.createElement('div');
     barRow.className = 'charinfo-bar-row';
-    appendBar(barRow, '体力', base.stamina, base.max_stamina, 'var(--color-stamina)');
-    appendBar(barRow, '气力', base.energy, base.max_energy, 'var(--color-energy)');
+    const ref = npc.relationship_reference;
+    const hint = ref ? `以「${ref.name}」的门槛为参考，数值可继续增长。该阶段还需要亲密达到 ${ref.intimacy_abl} 级。` : '';
+    appendBar(barRow, '好感度', npc.favor, ref?.favor, 'favor', hint);
+    appendBar(barRow, '信赖度', npc.trust, ref?.trust, 'trust', hint);
+    appendBar(barRow, '体力', base.stamina, base.max_stamina, 'stamina');
+    appendBar(barRow, '气力', base.energy, base.max_energy, 'energy');
     appendTalents(summary, npc, { ship: true, barRow });
 
     const portraitButton = document.createElement('button');
@@ -397,26 +386,42 @@ function renderCharinfoBottomBar(el, npc) {
 
 // ---------- 通用 ----------
 
-export function appendBar(row, label, value, max, color) {
+// 仅限制色条宽度。关系值可以为负或高于参考门槛，数字保留原值。
+export function appendBar(row, label, value, max, kind, hint = '') {
+    const meter = document.createElement('div');
+    meter.className = 'charinfo-meter';
+    meter.dataset.stat = kind;
+    if (hint) meter.title = hint;
+
     const lab = document.createElement('span');
     lab.className = 'charinfo-bar-label';
     lab.textContent = label;
-    row.appendChild(lab);
+    const txt = document.createElement('span');
+    txt.className = 'charinfo-bar-text';
+    txt.textContent = String(value ?? 0);
+    if (max != null) {
+        const reference = document.createElement('span');
+        reference.className = 'charinfo-bar-limit';
+        reference.textContent = ' / ' + max;
+        txt.appendChild(reference);
+    }
 
     const track = document.createElement('span');
     track.className = 'charinfo-bar-track';
     const fill = document.createElement('span');
     fill.className = 'charinfo-bar-fill';
-    fill.style.background = color;
-    const pct = max ? Math.max(0, Math.min(100, (value / max) * 100)) : 0;
-    fill.style.width = pct + '%';
+    const ratio = max > 0 ? (value ?? 0) / max : 0;
+    const percent = Math.max(0, Math.min(100, ratio * 100));
+    fill.style.width = percent + '%';
     track.appendChild(fill);
-    row.appendChild(track);
-
-    const txt = document.createElement('span');
-    txt.className = 'charinfo-bar-text';
-    txt.textContent = `${value ?? 0}/${max ?? 0}`;
-    row.appendChild(txt);
+    meter.setAttribute('role', 'meter');
+    meter.setAttribute('aria-label', label);
+    meter.setAttribute('aria-valuemin', '0');
+    meter.setAttribute('aria-valuemax', '100');
+    meter.setAttribute('aria-valuenow', String(percent));
+    meter.setAttribute('aria-valuetext', txt.textContent + (hint ? '，' + hint : ''));
+    meter.append(lab, txt, track);
+    row.appendChild(meter);
 }
 
 export function hideCharacterInfo() {

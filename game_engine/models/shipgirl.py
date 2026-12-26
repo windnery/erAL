@@ -1,8 +1,10 @@
 from dataclasses import dataclass, field
 from typing import Any, ClassVar
 
+from config.attr_defs import ATTR_DEFS
 from config.base_config import MAX_EMOTION, MAX_RATIONALITY, MIN_EMOTION
 from config.mood_config import MOOD_BAD, MOOD_BLISS, MOOD_COLORS, MOOD_LABELS
+from config.talent_config import RELATIONSHIP
 from game_engine.models.character import Character
 
 
@@ -39,6 +41,14 @@ class ShipGirl(Character):
         # 身体槽位
         self.body_slots = deepcopy(self.DEFAULT_BODY_SLOTS)
 
+    def _relationship_reference(self) -> dict[str, str | int]:
+        """资料页参考下一阶段门槛，达到爱或誓约后沿用最高自动阶段。"""
+        names = ATTR_DEFS['talent']['relationship']['value']
+        raw = str(self.talent.get('relationship', '0'))
+        current = int(raw) if raw in names else 0
+        target = str(min(current + 1, max(map(int, RELATIONSHIP))))
+        return {'name': names[target], **RELATIONSHIP[target]}
+
     def get_state(self):
         """返回舰娘状态"""
         return {
@@ -47,6 +57,7 @@ class ShipGirl(Character):
             "color": self.color,
             "favor": self.favor,
             "trust": self.trust,
+            "relationship_reference": self._relationship_reference(),
             "base": self.base,
             "abl": self.abl,
             "cflag": self.cflag if not self.meal_trip else {
