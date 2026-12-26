@@ -130,43 +130,28 @@
     gap: 7px 8px;
 }
 
-/* 两个切角勾出标签的外框，内部色块和外沿分别着色。 */
 .charinfo-talent-item {
-    --badge-shape: polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px);
-    --badge-fill: #192737;
-    position: relative;
-    isolation: isolate;
-    clip-path: var(--badge-shape);
-    padding: 4px 13px;
-    background-color: #466c90;
+    border: 1px solid #466c90;
+    border-radius: 999px;
+    padding: 3px 12px;
+    background-color: #192737;
     color: #bddeff;
     font-size: 14px;
     line-height: 1.6;
     white-space: nowrap;
-    transition: background-color .12s, color .12s;
-}
-
-.charinfo-talent-item::before {
-    content: '';
-    position: absolute;
-    inset: 1px;
-    clip-path: var(--badge-shape);
-    background-color: var(--badge-fill);
-    z-index: -1;
+    transition: border-color .12s, background-color .12s, color .12s;
 }
 
 .charinfo-talent-item[aria-pressed="true"] {
-    --badge-fill: #235482;
-    background-color: #9cd3ff;
+    border-color: #9cd3ff;
+    background-color: #235482;
     color: white;
 }
 
 .charinfo-talent-item:is(:hover, :focus-visible) {
-    background-color: var(--color-hover);
+    border-color: currentColor;
     color: var(--color-hover);
 }
-
-.charinfo-talent-item:focus-visible::before { inset: 2px; }
 
 .charinfo-talent-detail {
     margin-top: 10px;
@@ -203,7 +188,7 @@
     .charinfo-bar-track { width: 100%; }
     .charinfo-bar-text { margin: 0; }
     .charinfo-talents { grid-column: 1 / -1; }
-    .charinfo-talent-item { padding-inline: 10px; }
+    .charinfo-talent-item { padding-inline: 9px; }
     .charinfo-talent-list { gap: 6px; }
     .talent-description { display: block; margin: 2px 0 0; }
 }
