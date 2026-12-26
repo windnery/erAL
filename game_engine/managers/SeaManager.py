@@ -6,12 +6,12 @@ from itertools import count
 from config.battle_config import ROWS, ROW_SIZE, SKILLS
 from config.sea_config import (
     BUILD_MINUTES, DANGER_STEPS, MATERIALS, MINUTES_PER_WAVE, OCCUPY_MINUTES,
-    FLAGSHIP_SUPPLIES, OIL_FIELDS, RESCUE_MINUTES, STARTER_DESIGNS, VICTORY_MONEY,
+    FLAGSHIP_SUPPLIES, OIL_FIELDS, RESCUE_MINUTES, STARTER_DESIGNS,
 )
 from game_engine.character_sheet import sortie_oil
 from game_engine.blueprints import POOLS
 from game_engine.models.port_calendar import port_date
-from game_engine.models.sea_chart import ORDER, SeaChart, next_month
+from game_engine.models.sea_chart import ORDER, SeaChart, next_month, victory_money_range
 from game_engine.sea_battle import STAGES
 from game_engine.sea_contracts import escort_contracts, fleet_totals
 from game_engine.sea_sortie import SeaSortie
@@ -45,7 +45,7 @@ class SeaManager:
         # 起床时间和咖啡效果会改变长行动的疲倦预估，体力不足还会触发额外休息和日结。
         fatigue = (player.wake_time['hour'], player.wake_time['minute'], player.get_stamina(),
                    player.get_energy(), *(bool(player.cflag.get(k)) for k in ('sleeping', 'resting', 'caffeine')))
-        stamp = (self.now, self.fleet.revision, player.oil, player.money, loadouts, fatigue)
+        stamp = (self.now, self.fleet.revision, player.oil, player.money, self.world.port_manager.cubes, loadouts, fatigue)
         if self._stamp != stamp:
             self._stamp = stamp
             self._revision = next(_REVISIONS)
@@ -123,7 +123,8 @@ class SeaManager:
     def snapshot(self, stage_id=None, ids=None):
         player = self.world.player
         common = {'revision': self.revision, 'now': self.now, 'oil': player.oil,
-                  'money': player.money, 'diamonds': player.diamonds, 'summary': deepcopy(self.summary)}
+                  'money': player.money, 'diamonds': player.diamonds, 'cubes': self.world.port_manager.cubes,
+                  'summary': deepcopy(self.summary)}
         if self.sortie:
             battle = self.sortie.battle
             return {**common, **self.fleet.commander(), 'skills': deepcopy(SKILLS),
@@ -147,7 +148,6 @@ class SeaManager:
         islands = [z['island'] for z in zones if z['island'] and z['island']['status'] == 'built']
         last = self.chart.last_trade
         stock = self.chart.supplies(key, self.clock.day) if stage['known'] else {}
-        low, high = VICTORY_MONEY[stage['chapter']]
         minutes = {'occupy': OCCUPY_MINUTES, 'build': BUILD_MINUTES,
                    'rescue': RESCUE_MINUTES, 'start': stage.get('waves', 0) * MINUTES_PER_WAVE}
         contracts = self._contracts(key, ids)
@@ -162,7 +162,8 @@ class SeaManager:
             'quote': quote, 'can_rescue': self._can_rescue(key, quote),
             'notices': list(self.notices),
             'drops': self._stock({k: stock.get(k, 0) for k in MATERIALS}),
-            'victory_money': {'min': low, 'max': high} if stage['known'] else None,
+            'victory_money': victory_money_range(key) if stage['known'] else None,
+            'first_clear': self.chart.first_clear(key),
             'random_design': stage['known'] and key in STARTER_DESIGNS,
             'designs': self.world.research_manager.blueprints.preview(key) if stage['known'] else [],
             'design_target': self.chart.design_target(key) if stage['known'] else None,
@@ -206,11 +207,19 @@ class SeaManager:
             self._report(key, '出击战败', costs, '未取得战利品，危险度不变。')
             return
         before = self.chart.danger[key]
-        designs, rewards, money = self.chart.victory(key, sortie.departure_day)
+        # 必须在危险度下降前判断首通。出发时已扣足全额油耗，首通补给只在胜利后到账。
+        first = self.chart.first_clear(key)
+        designs, rewards, battle_money = self.chart.victory(key, sortie.departure_day)
         player = self.world.player
+        money = battle_money + (first['money'] if first else 0)
         player.set_money(player.money + money)
         after = self.chart.danger[key]
-        lines = [costs, f'危险度 {before} → {after}', f'资金 +{money}　余额 {player.money}']
+        lines = [costs, f'危险度 {before} → {after}', f'战斗掉落　资金 +{battle_money}']
+        if first:
+            player.set_oil(player.oil + first['oil'])
+            self.world.port_manager.cubes += first['cubes']
+            lines.append(f"首通额外　资金 +{first['money']}　石油 +{first['oil']}　心智魔方 +{first['cubes']}")
+        lines.append(f'资金余额 {player.money}　剩余石油 {player.oil}')
         lines.extend(self.world.research_manager.blueprints.gain(designs))
         # 次日返港或回看旧战报时，明确是哪一天的首胜，避免和海图的新额度混淆。
         day_label = f'出发日第 {sortie.departure_day} 天'
@@ -220,14 +229,14 @@ class SeaManager:
             lines.append(f'{day_label} · 首胜　' + '　'.join(f"{r['name']} +{r['count']}" for r in self._stock(rewards)))
         elif key in FLAGSHIP_SUPPLIES:
             lines.append(f'{day_label} · 本关研发原料已领取。')
-        if before == DANGER_STEPS[0]:
+        if first:
             lines.append('护航与贸易航线已开通。' + (f'已开放 {ORDER[ORDER.index(key) + 1]}，可直接出击。'
                            if key != ORDER[-1] else '已打通全部海域。'))
         if before and after == 0 and key in OIL_FIELDS:
             lines.append(f'{OIL_FIELDS[key][0]}已安全，可占领资源岛。')
-        self._report(key, '海域首通' if before == DANGER_STEPS[0] else '清剿胜利', *lines,
+        self._report(key, '海域首通' if first else '清剿胜利', *lines,
                      outcome=f'资金 +{money}　图纸 +{sum(designs.values())}')
-        self.summary.update(victory_money=money, designs=designs)
+        self.summary.update(victory_money=money, battle_money=battle_money, first_clear=first, designs=designs)
 
     def _battle_action(self, action, key):
         if action == 'leave':

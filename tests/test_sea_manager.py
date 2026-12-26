@@ -77,7 +77,7 @@ def test_chart_locks_real_fleet_and_old_open_window(game):
         send(game, action, valid=False)
     for key in ('1-2', '6-4'):
         locked = view(game, key)
-        assert not locked['designs'] and locked['victory_money'] is None
+        assert not locked['designs'] and locked['victory_money'] is None and locked['first_clear'] is None
         for action in ('explore', 'start', 'sweep'):
             send(game, action, key, valid=False)
     for ids in ([], ['drill_前排', 'enterprise'], ['Z23', 'Z23', 'enterprise'], ['enterprise'], [{}], 'Z23'):
@@ -112,19 +112,29 @@ def test_direct_start_and_every_victory_grants_funds_and_blueprints(game):
     for action, danger in [('start', 60), ('sweep', 30), ('start', 0), ('sweep', 0)]:
         before = view(game)
         amounts = before['victory_money']
+        first = {'money': 300, 'oil': 50, 'cubes': 1} if danger == 60 else None
+        assert before['first_clear'] == first
+        assert amounts == {'min': 65, 'max': 93}
         old = dict(stock.pieces)
-        paid = send(game, action, design_target=None, money=9999, blueprints={'equip_21340': 999})
+        paid = send(game, action, design_target=None, money=9999, blueprints={'equip_21340': 999},
+                    first_clear={'money': 10000, 'oil': 10000, 'cubes': 10000})
         assert paid['now'] == before['now'] + 20
         assert paid['oil'] == before['oil'] - before['quote']['cost']
         if action == 'start':
             assert not paid['battle']['result'] and paid['money'] == before['money']
+            assert paid['cubes'] == before['cubes']
             assert stock.pieces == old and world.sea_manager.chart.danger['1-1'] == before['stage']['danger']
             result = send(game, 'simulate')
         else:
             result = paid
         assert result['battle']['result'] == '胜利'
         gain = result['money'] - before['money']
-        assert 0 < amounts['min'] <= gain <= amounts['max']
+        assert result['summary']['first_clear'] == first
+        assert gain == result['summary']['battle_money'] + (300 if first else 0)
+        assert 0 < amounts['min'] <= result['summary']['battle_money'] <= amounts['max']
+        assert result['oil'] == paid['oil'] + (50 if first else 0)
+        assert result['cubes'] == before['cubes'] + (1 if first else 0) == world.port_manager.cubes
+        assert ('首通额外' in ''.join(result['summary']['lines'])) == bool(first)
         assert sum(stock.pieces.values()) == sum(old.values()) + 1
         assert f'资金 +{gain}' in result['summary']['outcome'] and '图纸 +1' in result['summary']['outcome']
         row = next(r for r in before['designs'] if stock.pieces.get(r['id'], 0) == r['pieces'] + 1)
@@ -135,7 +145,8 @@ def test_direct_start_and_every_victory_grants_funds_and_blueprints(game):
         assert send(game, action, valid=False, revision=before['revision']) == result
         returned = send(game, 'leave')
         assert returned['stage']['danger'] == danger and returned['money'] == result['money']
-        assert stock.pieces == won and returned['now'] == paid['now'] and returned['oil'] == paid['oil']
+        assert stock.pieces == won and returned['now'] == paid['now'] and returned['oil'] == result['oil']
+        assert returned['first_clear'] is None and returned['cubes'] == result['cubes']
 
 
 def test_legacy_scouted_stage_starts_immediately_without_free_clear(game):
@@ -149,8 +160,24 @@ def test_legacy_scouted_stage_starts_immediately_without_free_clear(game):
     send(game, 'sweep', valid=False)
     won = clear(game)
     assert won['now'] == initial['now'] + initial['minutes']['start']
+    assert won['summary']['first_clear'] == {'money': 300, 'oil': 50, 'cubes': 1}
     assert won['zones'][1]['known'] and won['zones'][1]['danger'] == 100
     assert world.sea_manager.chart.danger == {'1-1': 60}
+
+
+def test_old_cleared_stage_without_design_history_never_gets_a_second_first_clear(game):
+    """老档只有危险度记录时，首通过的关卡仍可刷常规奖励。"""
+    world = game.managers['world']
+    saved = deepcopy(world.save_manager.serialize_world())
+    saved['data']['sea'] = {'danger': {'1-1': 60}, 'selected': '1-1'}
+    assert world.save_manager.deserialize_world(saved) is None
+    before = view(game)
+    assert before['first_clear'] is None and not world.sea_manager.chart.design_wins
+    won = sweep(game)
+    assert won['summary']['first_clear'] is None
+    assert won['money'] - before['money'] == won['summary']['battle_money']
+    assert won['oil'] == before['oil'] - before['quote']['cost'] and won['cubes'] == before['cubes']
+    assert view(game, '1-2')['first_clear'] == {'money': 300, 'oil': 50, 'cubes': 1}
 
 
 def test_early_stages_unlock_routes_without_farming_gear_lab_materials(game):
@@ -231,11 +258,15 @@ def test_normal_wins_compose_a_gun_and_equip_it_without_research_supplies(game):
         assert view(game, key) == initial
         before = sum(world.research_manager.blueprints.pieces.values())
         won = clear(game, key)
-        gain = won['money'] - initial['money']
+        assert initial['first_clear'] == {'money': 300, 'oil': 50, 'cubes': 1}
+        gain = won['money'] - initial['money'] - 300
         assert 0 < initial['victory_money']['min'] <= gain <= initial['victory_money']['max']
         assert sum(world.research_manager.blueprints.pieces.values()) == before + 1
     assert not world.item_manager.items and sum(world.research_manager.blueprints.pieces.values()) == 3
     preview = view(game, '1-4')
+    # 两艘旗舰同属一支旗舰队，章末奖励也只收一份。
+    assert preview['victory_money'] == {'min': 88, 'max': 133}
+    assert preview['first_clear'] == {'money': 1000, 'oil': 150, 'cubes': 2}
     assert not preview['random_design']
     target = 'equip_21340'
     assert preview['design_target'] == target
@@ -245,7 +276,11 @@ def test_normal_wins_compose_a_gun_and_equip_it_without_research_supplies(game):
         assert view(game, '1-4') == preview
     send(game, 'start', '1-4')
     assert send(game, 'simulate', '1-4')['battle']['result'] == '胜利'
-    send(game, 'leave', '1-4')
+    won = send(game, 'leave', '1-4')
+    assert won['summary']['first_clear'] == preview['first_clear'] and won['first_clear'] is None
+    assert 1088 <= won['money'] - preview['money'] <= 1133
+    assert won['oil'] == preview['oil'] - preview['quote']['cost'] + 150
+    assert won['cubes'] == preview['cubes'] + 2
     sweep(game, '1-4')
     after = sweep(game, '1-4')
     assert after['stage']['danger'] == 0
@@ -312,10 +347,14 @@ def test_flagship_supplies_by_departure_day_survive_midnight_and_reload(game):
     first = send(game, 'leave', key)
     assert [item['owned'] for item in first['drops']] == [2, 2, 2, 0, 0, 0]
     assert first['money'] - ready['money'] == first['summary']['victory_money'] > 0
+    assert first['summary']['first_clear'] == {'money': 1000, 'oil': 150, 'cubes': 2}
+    assert first['cubes'] == ready['cubes'] + 2
     assert any(f'出发日第 {day} 天 · 首胜' in line for line in first['summary']['lines'])
     assert not first['supplies_claimed']
     assert world.sea_manager.chart.supply_days[key] == day
     second = sweep(game, key)
+    assert second['summary']['first_clear'] is None and second['cubes'] == first['cubes']
+    assert second['oil'] == first['oil'] - first['quote']['cost']
     assert second['supplies_claimed'] and not any(r['count'] for r in second['drops'])
     assert [item['owned'] for item in second['drops']] == [4, 4, 4, 0, 0, 0]
     game.call('save_manager', 'save_game', 6)
@@ -371,7 +410,8 @@ def test_wells_use_real_minutes_keep_fraction_stop_at_capacity_and_survive_load(
     for _ in range(2):
         sweep(game, '2-2')
     send(game, 'occupy', '2-2')
-    send(game, 'build', '2-2', valid=False)
+    world.player.set_money(199)
+    assert send(game, 'build', '2-2', valid=False)['money'] == 199
     world.player.set_money(200)
     assert send(game, 'build', '2-2')['money'] == 0
     clock.advance_time(60)
@@ -554,8 +594,9 @@ def test_choice_due_during_sortie_waits_for_return_even_after_load(game, monkeyp
     assert loaded['sea_underway'] and loaded['pending_choice']
     assert not game.call('event_manager', 'choose_option', 'reject')['ok']
     assert send(game, 'simulate')['battle']['result'] == '胜利'
-    assert send(game, 'leave')['port_choice']
-    assert send(game, 'sweep', valid=False)['oil'] == state['oil']
+    returned = send(game, 'leave')
+    assert returned['port_choice'] and returned['oil'] == state['oil'] + 50
+    assert send(game, 'sweep', valid=False)['oil'] == returned['oil']
     assert game.call('event_manager', 'choose_option', 'reject')
     assert not view(game)['port_choice'] and not game.call('world', 'get_state')['pending_choice']
 
@@ -587,7 +628,11 @@ def test_zero_oil_newcomer_safety_net_and_old_save_reset(game):
     send(game, 'start', ids=duo)
     assert send(game, 'simulate')['battle']['result'] == '胜利'
     after = send(game, 'leave', ids=duo)
-    assert not after['can_rescue'] and after['oil'] == 0
+    assert not after['can_rescue'] and after['oil'] == 50
+    # 将首通补给用于再次出击后撤退，保持海域未安全，验证救援仍按天限领。
+    for remaining in (30, 10):
+        send(game, 'start', ids=duo)
+        assert send(game, 'leave', ids=duo)['oil'] == remaining
     send(game, 'rescue', ids=duo, valid=False)
     w.time_manager.advance_time(1440)
     assert send(game, 'rescue', ids=duo)['oil'] == 20

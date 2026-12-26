@@ -246,32 +246,37 @@ test('翻章优先定位可进且未通关的海域，采油岛按当前状态�
 });
 
 // 通过海图弹窗与确认框检查实际提交的操作。战斗内的界面另由 sea_battle.test.mjs 覆盖。
-async function openMap(t, id, cleared = false) {
+async function openMap(t, id, {cleared = false, open = true, oil = 6000} = {}) {
     scene(t);
     const body = document.body;
     document.querySelector = selector => body.querySelector(selector);
     document.getElementById = key => key === 'open_drill' ? { addEventListener() {} } : null;
     const {openSeaMap} = await import('../frontend/js/ui/sea_map.js');
-    const index = chapters[0].stages.findIndex(row => row.id === id);
-    const definition = chapters[0].stages[index];
-    const stage = { ...zones[index], ...definition, cleared, previous: zones[index - 1]?.id,
+    const index = zones.findIndex(row => row.id === id);
+    const definition = chapters.flatMap(chapter => chapter.stages)[index];
+    const stage = { ...zones[index], ...definition, cleared, open, known: open, previous: zones[index - 1]?.id,
+        danger: !open ? null : cleared ? 60 : 100,
         boss: definition.bosses.join('、'), waves: definition.encounters.length + 1 };
-    const random = id === '1-1';
-    if (cleared) Object.assign(stage, { open: true, known: true, danger: 60 });
     if (!stage.open) stage.name = '未知海域';
     const design = {
-        id: random ? 'equip_41040' : 'equip_21340', name: random ? '单装127mm主炮T3' : '120mm单装炮(皇家)T3',
-        rarity: '稀有', pieces: 0, count: 5, target_yield: random ? 0 : 2,
-    };
+        '1-1': {id: 'equip_41040', name: '单装127mm主炮T3', rarity: '稀有', pieces: 0, count: 5, target_yield: 0},
+        '1-4': {id: 'equip_21340', name: '120mm单装炮(皇家)T3', rarity: '稀有', pieces: 0, count: 5, target_yield: 2},
+        '2-4': {id: 'equip_42040', name: '单装SKC28式150mm主炮T3', rarity: '精锐', pieces: 0, count: 10, target_yield: 2},
+    }[id];
+    const ranges = {'1-1': {min: 65, max: 93}, '1-4': {min: 88, max: 133}, '2-4': {min: 91, max: 137}};
+    const bonus = id.endsWith('-4') ? {money: 1000, oil: 150, cubes: 2} : {money: 300, oil: 50, cubes: 1};
     const state = {
         revision: 9, stage, zones: zones.map(row => row.id === id ? stage : row),
-        money: 100, oil: 6000, diamonds: 0, now: 420, formation: ['Z23', 'akashi'],
-        quote: {ok: true, cost: 20}, rows: ['前排', '后排'], capacity: 1,
+        money: 100, oil, diamonds: 0, now: 420, formation: ['Z23', 'akashi'],
+        quote: {ok: oil >= 20, cost: 20, message: oil < 20 ? '石油不足' : ''}, rows: ['前排', '后排'], capacity: 1,
         roster: [{id: 'Z23', row: '前排', name: 'Z23', type: '驱逐', level: 1, oil: 9},
             {id: 'akashi', row: '后排', name: '明石', type: '维修', level: 1, oil: 11}],
-        minutes: {start: stage.waves * 10}, fatigue: {}, victory_money: stage.open ? {min: 10, max: 15} : null,
-        designs: stage.open ? [design] : [], design_target: random ? null : design.id, random_design: random,
-        drops: [], rate: 0, stored: 0, monthly: 0,
+        minutes: {start: stage.waves * 10}, fatigue: {},
+        victory_money: open ? ranges[id] : null, first_clear: open && !cleared ? bonus : null,
+        designs: open ? [design] : [], design_target: open && design.target_yield ? design.id : null,
+        random_design: open && !design.target_yield,
+        drops: id === '2-4' ? [{name: '普通钢材', count: 2, owned: 0}] : [],
+        rate: 0, stored: 0, monthly: 0,
     };
     const requests = [];
     const previous = globalThis.window;
@@ -292,13 +297,17 @@ async function openMap(t, id, cleared = false) {
     return {body, button, requests};
 }
 
-test('首次进入 1-1 可直接确认出击，仅预览随机蓝图，取消不发送请求', async t => {
+test('1-1 首通奖励和普通掉落分行预览，确认时先扣油，不提交奖励数额', async t => {
     const {body, button, requests} = await openMap(t, '1-1');
-    assert.match(body.text, /每次胜利.*资金 10～15.*随机蓝色图纸 ×1/);
+    assert.match(body.text, /每次胜利.*资金 65～93.*随机蓝色图纸 ×1/);
+    assert.match(body.text, /首通额外.*资金 300.*石油 50.*心智魔方 1/);
     assert.ok(button('出击') && !button('扫荡'));
     assert.ok(!body.find(el => el.tag === 'select'));
     const cancel = button('出击').click();
-    assert.match(body.children.at(-1).text, /消耗 20 石油.*用时 20 分钟.*资金 10～15.*随机蓝色图纸/);
+    const text = body.children.at(-1).text;
+    assert.match(text, /用时 20 分钟\n出发时先消耗 20 石油，剩余 5980/);
+    assert.match(text, /\n每次胜利　资金 65～93.*随机蓝色图纸/);
+    assert.match(text, /\n首通额外　资金 300.*石油 50.*心智魔方 1/);
     button('取消').click();
     await cancel;
     assert.deepEqual(requests, []);
@@ -308,12 +317,37 @@ test('首次进入 1-1 可直接确认出击，仅预览随机蓝图，取消不
     assert.deepEqual(requests, [['start', {stage_id: '1-1', revision: 9, ids: ['Z23', 'akashi'], cost: 20}]]);
 });
 
-test('已通关的 1-4 扫荡显示资金和目标图纸，确认时保留所选装备', async t => {
-    const {body, button, requests} = await openMap(t, '1-4', true);
-    assert.match(body.text, /每次胜利.*资金 10～15.*装备图纸 ×3/);
+test('首通奖励不能抵扣出击所需的石油', async t => {
+    const {body, button, requests} = await openMap(t, '1-1', {oil: 19});
+    assert.match(body.text, /首通额外.*石油 50.*石油不足/);
+    assert.equal(button('出击').disabled, true);
+    button('出击').click();
+    assert.ok(!button('确认出击'));
+    assert.deepEqual(requests, []);
+});
+
+test('2-4 同时显示章末首通与今日首胜的不同奖励', async t => {
+    const {body, button} = await openMap(t, '2-4');
+    assert.match(body.text, /每次胜利.*资金 91～137.*首通额外.*资金 1000.*石油 150.*心智魔方 2/);
+    assert.match(body.text, /今日首胜 · 研发原料.*普通钢材.*\+2/);
+    const launch = button('出击').click();
+    assert.match(body.children.at(-1).text, /\n首通额外　资金 1000.*石油 150.*心智魔方 2/);
+    button('取消').click();
+    await launch;
+});
+
+test('已通关的 1-4 重打和扫荡不再显示首通奖，确认时保留所选装备', async t => {
+    const {body, button, requests} = await openMap(t, '1-4', {cleared: true});
+    assert.match(body.text, /每次胜利.*资金 88～133.*装备图纸 ×3/);
+    assert.doesNotMatch(body.text, /首通额外|心智魔方/);
     assert.ok(body.find(el => el.tag === 'select'));
+    const replay = button('出击').click();
+    assert.doesNotMatch(body.children.at(-1).text, /首通额外|心智魔方/);
+    button('取消').click();
+    await replay;
     const launch = button('扫荡').click();
-    assert.match(body.children.at(-1).text, /资金 10～15.*120mm单装炮\(皇家\)T3图纸至少 2 张/);
+    assert.match(body.children.at(-1).text, /资金 88～133.*\n其中120mm单装炮\(皇家\)T3图纸至少 2 张/);
+    assert.doesNotMatch(body.children.at(-1).text, /首通额外|心智魔方/);
     button('确认扫荡').click();
     await launch;
     assert.equal(requests.length, 1);
@@ -322,9 +356,9 @@ test('已通关的 1-4 扫荡显示资金和目标图纸，确认时保留所选
 });
 
 test('尚未开放的海域只提示前置关卡，不显示战利品或作战按钮', async t => {
-    const {body, button, requests} = await openMap(t, '1-2');
+    const {body, button, requests} = await openMap(t, '1-2', {open: false});
     assert.match(body.text, /通关 1-1 后可在这里出击/);
-    assert.doesNotMatch(body.text, /每次胜利|目标图纸/);
+    assert.doesNotMatch(body.text, /每次胜利|首通额外|目标图纸/);
     assert.ok(button('前往 1-1') && !button('出击') && !button('扫荡'));
     assert.deepEqual(requests, []);
 });

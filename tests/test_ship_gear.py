@@ -85,6 +85,7 @@ def test_box_shop_catalog_matches_usable_items(api):
     profiles = [p for ship in GEAR['ships'].values() for p in ship.values()]
     for box in boxes.values():
         assert box['box_faction'] == brands[box['brand']]
+        assert box['price'] == {1: 80, 2: 400, 3: 2000, 4: 5000}[box['tier']]
         assert box['pools'].keys() == box['rates'].keys()
         for grade, pool in box['pools'].items():
             assert pool and len(pool) == len(set(pool))
@@ -151,10 +152,10 @@ def test_self_service_retrofit_parts_follow_open_factions(api):
 
 
 @pytest.mark.parametrize(('tier', 'price', 'rates'), [
-    (1, 8, {'普通': 100}),
-    (2, 40, {'稀有': 40, '普通': 60}),
-    (3, 200, {'精锐': 25, '稀有': 75}),
-    (4, 500, {'超稀有': 15, '精锐': 85}),
+    (1, 80, {'普通': 100}),
+    (2, 400, {'稀有': 40, '普通': 60}),
+    (3, 2000, {'精锐': 25, '稀有': 75}),
+    (4, 5000, {'超稀有': 15, '精锐': 85}),
 ])
 def test_open_boxes_all_percentiles_and_roundtrip(api, tier, price, rates):
     game = api.managers['world']
@@ -162,9 +163,14 @@ def test_open_boxes_all_percentiles_and_roundtrip(api, tier, price, rates):
     setup = {'mode': 'new', 'faction': '北方联合', 'ship_ids': []}
     assert api.call('setting_manager', 'apply_initial_settings', '测试指挥官', 2150, 2200, setup)['success']
     assert not game.port_manager.is_open('白鹰')
-    game.player.money = price * 100
+    game.player.money = price * 99 - 1
     now = game.time_manager.get_total_minutes()
+    result = execute(api, 'buy', key, count=99, price=price // 10)
+    assert not result['ok'] and '资金不足' in result['message']
+    assert result['state']['money'] == price * 99 - 1 and not game.item_manager.items
+    game.player.money = price * 100
     buy(api, key, 99)
+    assert game.player.money == price and game.item_manager.items == {key: 99}
     buy(api, key)
     assert game.player.money == 0 and game.item_manager.items == {key: 100}
     assert game.item_manager.get_state()[key]['is_tech_box']
@@ -175,6 +181,7 @@ def test_open_boxes_all_percentiles_and_roundtrip(api, tier, price, rates):
     assert api.call('save_manager', 'load_game', 1) is None
     box = snapshot(api)['items'][key]
     assert box['rates'] == rates and box['owned'] == 100 and box['price'] == price
+    assert api.call('item_manager', 'get_state')[key]['price'] == price
     # 穷举所有百分位，兼顾单开、批量、重复装备叠放及不足时整批拒绝。
     with patch('game_engine.gear_boxes.randrange', side_effect=range(100)), \
             patch('game_engine.gear_boxes.choice', side_effect=lambda pool: pool[0]):
@@ -187,10 +194,30 @@ def test_open_boxes_all_percentiles_and_roundtrip(api, tier, price, rates):
     assert game.player.money == 0 and game.time_manager.get_total_minutes() == now
 
 
+def test_old_box_stock_keeps_quantity_and_uses_current_price(api):
+    save = api.managers['save_manager']
+    key = 'box_hms_t4'
+    # 旧档只记录箱子的编号和数量，不补扣差价。旧价购买请求不能绕过当前柜台报价。
+    old = save.serialize_world()
+    old['data']['items'] = {key: 2, 'box_ijn_t2': 1}
+    old['data']['player']['money'] = 500
+    assert save.deserialize_world(old) is None
+    state = snapshot(api)
+    assert state['money'] == 500 and state['items'][key]['owned'] == 2
+    assert state['items'][key]['price'] == 5000 and state['items']['box_ijn_t2']['price'] == 400
+    assert not execute(api, 'buy', key, count=1, price=500)['ok']
+    opened = execute(api, 'open_box', key, count=2)
+    assert opened['ok'] and sum(opened['drops'].values()) == 2
+    assert opened['state']['money'] == 500 and opened['state']['items'][key]['owned'] == 0
+    bought = execute(api, 'buy', 'box_ijn_t2', count=1, price=40)
+    assert bought['ok'] and bought['state']['money'] == 100
+    assert bought['state']['items']['box_ijn_t2']['owned'] == 2
+
+
 def test_box_invalid_requests_and_concurrent_open(api):
     game = api.managers['world']
     key = 'box_kms_t4'
-    game.player.money = 999
+    game.player.money = 9999
     assert not execute(api, 'buy', key, count=2)['ok']
     buy(api, key)
     for action in ['buy', 'open_box']:
@@ -199,7 +226,7 @@ def test_box_invalid_requests_and_concurrent_open(api):
         for invalid in ['box_kms_t5', BASE, []]:
             assert not execute(api, action, invalid, count=1)['ok']
     assert not execute(api, 'open_box', key, count=2)['ok']
-    assert game.player.money == 499 and game.item_manager.items == {key: 1}
+    assert game.player.money == 4999 and game.item_manager.items == {key: 1}
     with ThreadPoolExecutor(2) as pool:
         results = list(pool.map(lambda _: execute(api, 'open_box', key, count=1), range(2)))
     assert sum(r['ok'] for r in results) == 1
@@ -237,13 +264,13 @@ def test_tree_crafting_equipped_inputs_and_roundtrip(api):
     game = api.managers['world']
     bag = game.item_manager.items
     start = game.time_manager.get_total_minutes()
-    game.player.money = 490
+    game.player.money = 850
     missing = {'steel_basic': 12, 'explosive_basic': 9, 'rubber_natural': 9}
     assert not execute(api, 'buy_missing', EARLY, missing={**missing, BASE: 1})['ok']
     assert not execute(api, 'buy_missing', EARLY, missing=missing)['ok']
     assert not execute(api, 'buy', BASE, count=1)['ok']
     assert not execute(api, 'buy', EARLY, count=1)['ok'] and not bag
-    assert game.player.money == 490
+    assert game.player.money == 850
     unbox(api, BASE)
     assert bag == {BASE: 1} and game.player.money == 450
     for request in (missing, {**missing, BASE: True}, {BASE: 1}):

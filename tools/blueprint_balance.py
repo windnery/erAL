@@ -59,12 +59,14 @@ class BlueprintCampaign(Campaign):
         pieces = self.world.research_manager.blueprints.pieces
         before = sum(pieces.values())
         battle = self.dispatch(stage, 'sweep')['battle']
-        money, designs = self.finish_sortie(stage, battle)
+        summary = self.finish_sortie(stage, battle)
         if battle['result'] != '胜利':
             raise RuntimeError(f"{stage} 扫荡失败，{battle['log'][-1]}")
-        if sum(pieces.values()) - before != sum(designs.values()):
+        if summary['first_clear']:
+            raise RuntimeError(f'{stage} 扫荡重复领取首通奖励')
+        if sum(pieces.values()) - before != sum(summary['designs'].values()):
             raise RuntimeError(f'{stage} 扫荡战报和图纸入库张数不一致')
-        return money
+        return summary['victory_money']
 
     def work_and_sleep(self):
         self.travel('office', 'desk')
@@ -147,7 +149,9 @@ def run(directory):
     start = report['starting']
     sweep_pieces = sum(pieces.values()) + cost['count'] - report['blueprints']
     print(f"追加扫荡 {wins - report['wins']} 场，获得 {sweep_money} 资金、{sweep_pieces} 张图纸。")
-    print(f"累计 {wins} 胜，经过 {game.clock() - start['clock']} 分钟，含护航耗油 {start['oil'] - game.player.oil}，"
+    oil = start['oil'] + report['first_clear']['oil'] - game.player.oil
+    print(f"累计 {wins} 胜，经过 {game.clock() - start['clock']} 分钟，含护航耗油 {oil}，"
+          f"首通补给 {report['first_clear']['oil']} 油、{report['first_clear']['cubes']} 魔方，"
           f"剩余 {game.player.money} 资金、{game.player.oil} 油。")
 
 

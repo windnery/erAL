@@ -31,6 +31,9 @@ function victoryLoot(state) {
     const funds = min === max ? String(min) : min + '～' + max;
     return '资金 ' + funds + '　' + (state.random_design ? '随机蓝色图纸 ×1' : '装备图纸 ×3');
 }
+function firstClearLoot({money, oil, cubes}) {
+    return '资金 ' + money + '　石油 ' + oil + '　心智魔方 ' + cubes;
+}
 function gauge(label, amount, max, tone) {
     const track = node('div', 'sr-track ' + tone);
     const fill = node('div');
@@ -193,16 +196,17 @@ export async function openSeaMap(refresh, initialTab = 'sortie') {
     async function confirm(op, label, text, minutes, args = {}) {
         if (busy) return;
         if (op === 'start' || op === 'sweep') {
-            text += ' 胜利可得' + victoryLoot(state) + '。';
+            text += '\n\n每次胜利　' + victoryLoot(state);
             const target = !state.random_design && state.designs.find(row => row.id === state.design_target);
             if (target) {
                 args.design_target = target.id;
-                text += ' 其中' + target.name + '图纸至少 ' + target.target_yield + ' 张。';
+                text += '\n其中' + target.name + '图纸至少 ' + target.target_yield + ' 张。';
             }
+            if (state.first_clear) text += '\n首通额外　' + firstClearLoot(state.first_clear);
         }
         const tired = state.fatigue[minutes] || 0;
         if (tired) {
-            text += ' 疲倦将消耗体力、气力各 ' + tired + '。';
+            text += '\n疲倦将消耗体力、气力各 ' + tired + '。';
             if (tired >= state.stamina) text += ' 体力将耗尽，随后会强制休息并结算当日工作。';
         }
         if (await confirmCost(text, label)) await send(op, args, op === 'start');
@@ -303,7 +307,8 @@ export async function openSeaMap(refresh, initialTab = 'sortie') {
             if (first) panel.append(btn('前往 ' + first.id, () => select(first.id, 'sortie'), true));
             return;
         }
-        panel.append(stat('每次胜利', victoryLoot(state), 'sr-mint'));
+        panel.append(stat('每次胜利', victoryLoot(state), 'sr-mint sr-loot'));
+        if (state.first_clear) panel.append(stat('首通额外', firstClearLoot(state.first_clear), 'sr-amber sr-loot'));
         const waves = node('div', 'sr-waves');
         for (let i = 1; i <= s.waves; i++) {
             waves.append(node('span', i === s.waves ? 'sr-boss' : '', i === s.waves ? '旗舰' : '第 ' + i + ' 波'));
@@ -319,14 +324,14 @@ export async function openSeaMap(refresh, initialTab = 'sortie') {
         fleetWarning(panel);
         const minutes = state.minutes.start;
         const cost = state.quote.cost;
-        const text = s.id + ' ' + s.name + '，消耗 ' + cost + ' 石油，剩余 ' + (state.oil - cost) +
-            '。用时 ' + minutes + ' 分钟，战败或撤退不退还消耗。';
+        const text = s.id + ' ' + s.name + ' · 用时 ' + minutes + ' 分钟\n出发时先消耗 ' + cost +
+            ' 石油，剩余 ' + (state.oil - cost) + '。\n战败或撤退不退还消耗。';
         const commands = node('div', 'sr-actions');
         const start = btn('出击', () => confirm('start', '确认出击', text, minutes), !s.cleared);
         start.disabled = !state.quote.ok;
         commands.append(start);
         if (s.cleared) {
-            const sweep = btn('扫荡', () => confirm('sweep', '确认扫荡', text + ' 自动战斗不会使用主动战术。', minutes), true);
+            const sweep = btn('扫荡', () => confirm('sweep', '确认扫荡', text + '\n自动战斗不会使用主动战术。', minutes), true);
             sweep.disabled = !state.quote.ok;
             commands.append(sweep);
         }

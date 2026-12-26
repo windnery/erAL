@@ -6,8 +6,11 @@ from datetime import date
 from pathlib import Path
 
 from config.sea_contracts import ESCORTS
+from config.sea_config import FLEET_MONEY, FLAGSHIP_MONEY
+from game_engine.gear_boxes import BOXES
+from game_engine.models.sea_chart import SeaChart, victory_money_range
 from game_engine.models.shop_stock import OFFER_COUNT, OFFER_END_HOURS, OFFER_RATES, OFFER_WEIGHTS
-from game_engine.sea_battle import STAGES
+from game_engine.sea_battle import STAGES, normal_fleet_sizes
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -17,7 +20,7 @@ RECORDS = [json.loads(line) for line in (REFERENCE / 'sources.jsonl').read_text(
 
 
 def test_wiki_reference_records_are_traceable():
-    assert len({row['id'] for row in RECORDS}) == len(RECORDS) == 27
+    assert len({row['id'] for row in RECORDS}) == len(RECORDS) == 30
     for row in RECORDS:
         assert row['realm'] == 'reference' and row['status'] == 'confirmed'
         assert row['url'].startswith('https://wiki.biligame.com/blhx/') and row['url'] in README
@@ -71,3 +74,39 @@ def test_level_commission_and_shop_references_keep_local_rules_separate():
     assert shop['eral']['items_per_period'] == OFFER_COUNT
     assert tuple(shop['eral']['rates']) == OFFER_RATES
     assert tuple(shop['eral']['weights']) == OFFER_WEIGHTS
+
+
+def test_all_stages_use_wiki_clear_awards_and_per_fleet_means():
+    sources = {row['topic']: row for row in RECORDS}
+    waves = sources['battle_money']
+    sizes = waves['eral']['fleet_size']
+    ranges = {**{k: FLEET_MONEY[n] for k, n in sizes.items()}, 'flagship': FLAGSHIP_MONEY}
+    for group, limits in ranges.items():
+        assert list(limits) == waves['eral']['ranges'][group]
+        assert sum(limits) / 2 == waves['facts'][group]
+
+    clear = sources['first_clear']
+    chart = SeaChart({}, 0)
+    totals = {'money': 0, 'oil': 0, 'cubes': 0}
+    expected = 0
+    for key, stage in STAGES.items():
+        assert stage['chapter'] in clear['facts']['chapters']
+        last = int(key.split('-')[1]) == clear['eral']['final_stage']
+        award = chart.first_clear(key)
+        assert award == clear['facts']['final' if last else 'normal']
+        for k in totals:
+            totals[k] += award[k]
+        assert len(normal_fleet_sizes(key)) + 1 == stage['waves']
+        preview = victory_money_range(key)
+        expected += (preview['min'] + preview['max']) / 2
+        chart.danger[key] = 100
+        for _ in range(4):
+            _, _, cash = chart.victory(key, 1)
+            assert preview['min'] <= cash <= preview['max']
+            assert chart.first_clear(key) is None
+    assert expected == 2827
+    assert totals == {'money': 11400, 'oil': 1800, 'cubes': 30}
+
+    prices = sources['box_price']['facts']['prices']
+    assert len(BOXES) == 16
+    assert all(box['price'] == prices[box['tier'] - 1] for box in BOXES.values())

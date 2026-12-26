@@ -58,7 +58,7 @@ def difference(game, before):
 
 def loot(game):
     world = game.managers['world']
-    return world.player.money, dict(world.research_manager.blueprints.pieces)
+    return world.player.money, dict(world.research_manager.blueprints.pieces), world.port_manager.cubes
 
 
 def test_paid_sortie_restores_across_waves_with_zero_oil_and_real_orders(game, tmp_path):
@@ -119,7 +119,9 @@ def test_paid_sortie_restores_across_waves_with_zero_oil_and_real_orders(game, t
     outcome = send(restored, 'simulate')
     assert outcome['battle'] == expected['battle']
     assert outcome['summary'] == expected['summary'] and loot(restored) == claimed
-    assert outcome['now'] == current['now'] and outcome['oil'] == 0
+    assert outcome['now'] == current['now'] and outcome['oil'] == 50
+    assert outcome['cubes'] == current['cubes'] + 1
+    assert outcome['summary']['first_clear'] == {'money': 300, 'oil': 50, 'cubes': 1}
     assert difference(restored, balance) == (0,) * 6
     assert not restored.call('world', 'get_state')['sea_underway']
     for action in ('tick', 'simulate', 'cast'):
@@ -128,6 +130,7 @@ def test_paid_sortie_restores_across_waves_with_zero_oil_and_real_orders(game, t
     assert restored.call('save_manager', 'load_game', 3) is None
     assert snapshot(restored)['battle'] is None
     assert snapshot(restored)['stage']['danger'] == 60
+    assert snapshot(restored)['first_clear'] is None and snapshot(restored)['oil'] == 50
     assert difference(restored, balance) == (0,) * 6
     assert loot(restored) == claimed
     assert restored.managers['sea_manager'].chart.design_wins == {'1-1': 1}

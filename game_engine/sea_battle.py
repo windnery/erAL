@@ -26,6 +26,11 @@ STAGES = {
 _ROUTES = {stage['id']: stage for chapter in _DATA['chapters'] for stage in chapter['stages']}
 
 
+def normal_fleet_sizes(key):
+    """按实际交战顺序列出普通波的编制，不把旗舰的护卫另算一队。"""
+    return tuple(len(_DATA['formations'][name]) for name in _ROUTES[key]['encounters'])
+
+
 def _allies(world, ids):
     """遵守演习前后排顺序，剔除借用舰。面板已包含舰装和改造加成。"""
     manager = world.battle_manager

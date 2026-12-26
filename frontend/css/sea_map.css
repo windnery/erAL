@@ -41,6 +41,7 @@
 .sr-diamonds { color: #ff99a6; }
 .sr-warn { color: #ff9581; }
 .sr-mint { color: #80dbb8; }
+.sea-console[open] ~ .port-confirm > p { white-space: pre-line; }
 .sr-body {
     display: grid;
     grid-template-columns: minmax(0, 1.58fr) minmax(370px, 1fr);
@@ -111,6 +112,7 @@
 .sr-stat { justify-content: space-between; }
 .sr-stat span { color: #becddd; }
 .sr-stat b { font-weight: normal; text-align: right; }
+.sr-stat .sr-loot { flex: 1; word-break: keep-all; }
 .sr-drops { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px 16px; font-size: .94em; margin-bottom: 4px; }
 .sr-drops .sr-stat { gap: 2px; }
 .sr-design-target { display: grid; grid-template-columns: auto minmax(0,1fr); align-items: center; gap: 12px; }

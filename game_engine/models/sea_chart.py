@@ -3,15 +3,34 @@
 from copy import deepcopy
 from random import Random
 
-from config.sea_config import DANGER_STEPS, FLAGSHIP_SUPPLIES, MATERIALS, OIL_FIELDS, TANK_HOURS, VICTORY_MONEY
+from config.sea_config import (
+    CHAPTER_CLEAR, DANGER_STEPS, FIRST_CLEAR, FLAGSHIP_MONEY, FLAGSHIP_SUPPLIES,
+    FLEET_MONEY, MATERIALS, OIL_FIELDS, TANK_HOURS,
+)
 from game_engine.blueprints import POOLS, default_design, victory_designs
 from game_engine.models.port_calendar import MONTH_DAYS, port_date
-from game_engine.sea_battle import STAGES
+from game_engine.sea_battle import STAGES, normal_fleet_sizes
 from game_engine.sea_contracts import trade_income
 
 
 ORDER = tuple(STAGES)
 PREVIOUS = dict(zip(ORDER, (None, *ORDER[:-1])))
+_MONEY_ROLLS = {
+    key: tuple(FLEET_MONEY[size] for size in normal_fleet_sizes(key)) + (FLAGSHIP_MONEY,)
+    for key in ORDER
+}
+
+
+def victory_money_range(key):
+    """海图展示每胜可得的战斗资金，另列一次性的首通奖励。"""
+    lows, highs = zip(*_MONEY_ROLLS[key])
+    return {'min': sum(lows), 'max': sum(highs)}
+
+
+def battle_money(key, wins):
+    """按本关已胜场次独立抽取每波资金，手动、扫荡和读档重演得到同样的结果。"""
+    rng = Random(f'{key}:money:{wins}')
+    return sum(rng.randint(low, high) for low, high in _MONEY_ROLLS[key])
 
 
 def next_month(day):
@@ -81,6 +100,12 @@ class SeaChart:
     def accessible(self, key):
         return PREVIOUS[key] is None or self.cleared(PREVIOUS[key])
 
+    def first_clear(self, key):
+        """用原存档的通关进度判断资格，旧档即使没有图纸胜场计数也不能重复领取。"""
+        if not self.accessible(key) or self.cleared(key):
+            return None
+        return (CHAPTER_CLEAR if key.endswith('-4') else FIRST_CLEAR).copy()
+
     def design_target(self, key):
         return self.targets.get(key) or default_design(key)
 
@@ -93,8 +118,7 @@ class SeaChart:
         """出击和扫荡共用一次结算，战败与撤退不移动掉落次序或占用当日首胜。"""
         wins = self.design_wins.get(key, 0)
         designs = victory_designs(key, wins, self.design_target(key))
-        # 按本关已胜场次独立取值，暂停、读档和切换手动或扫荡都不会重抽。
-        money = Random(f'{key}:money:{wins}').randint(*VICTORY_MONEY[STAGES[key]['chapter']])
+        money = battle_money(key, wins)
         supplies = self.supplies(key, day)
         index = DANGER_STEPS.index(self.danger[key])
         self.danger[key] = DANGER_STEPS[min(index + 1, len(DANGER_STEPS) - 1)]
