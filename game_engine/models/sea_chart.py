@@ -2,7 +2,8 @@
 
 from copy import deepcopy
 
-from config.sea_config import CHAPTER_DROPS, DANGER_STEPS, MATERIALS, OIL_FIELDS, TANK_HOURS
+from config.sea_config import DANGER_STEPS, FLAGSHIP_SUPPLIES, MATERIALS, OIL_FIELDS, TANK_HOURS
+from game_engine.blueprints import POOLS, default_design, victory_designs
 from game_engine.models.port_calendar import MONTH_DAYS, port_date
 from game_engine.sea_battle import STAGES
 from game_engine.sea_contracts import trade_income
@@ -17,10 +18,6 @@ def next_month(day):
     return day + MONTH_DAYS[date.month - 1] - date.date + 1
 
 
-def drops(key):
-    return {item: n for item, n in zip(MATERIALS, CHAPTER_DROPS[STAGES[key]['chapter']]) if n}
-
-
 def _valid(value, high):
     return type(value) is int and 0 <= value <= high
 
@@ -31,6 +28,9 @@ class SeaChart:
         day = now // 1440 + 1
         self.danger = {}
         self.islands = {}
+        self.design_wins = {}
+        self.targets = {}
+        self.supply_days = {}
         self.escort_day = day if type(data.get('escort_day')) is int and data['escort_day'] == day else 0
         self.rescue_day = day if type(data.get('rescue_day')) is int and data['rescue_day'] == day else 0
         self.last_trade = None
@@ -42,14 +42,23 @@ class SeaChart:
         # 进度只能是连续的已通关区域加上至多一处已探索区域，旧档从第一关开始。
         danger = data.get('danger')
         islands = data.get('islands')
+        wins = data.get('design_wins')
+        targets = data.get('targets')
+        supply = data.get('supply_days')
         if isinstance(danger, dict):
             for key in ORDER:
                 value = danger.get(key)
                 if type(value) is not int or value not in DANGER_STEPS:
                     break
                 self.danger[key] = value
+                if isinstance(targets, dict) and targets.get(key) in POOLS[key]:
+                    self.targets[key] = targets[key]
                 if not self.cleared(key):
                     break
+                if POOLS.get(key) and isinstance(wins, dict) and _valid(wins.get(key), 10**12):
+                    self.design_wins[key] = wins[key]
+                if key in FLAGSHIP_SUPPLIES and isinstance(supply, dict) and _valid(supply.get(key), day):
+                    self.supply_days[key] = supply[key]
                 if value or key not in OIL_FIELDS or not isinstance(islands, dict):
                     continue
                 well = islands.get(key)
@@ -62,6 +71,7 @@ class SeaChart:
 
     def save(self):
         return deepcopy({'danger': self.danger, 'islands': self.islands, 'escort_day': self.escort_day,
+                         'targets': self.targets, 'design_wins': self.design_wins, 'supply_days': self.supply_days,
                          'rescue_day': self.rescue_day, 'last_trade': self.last_trade})
 
     def cleared(self, key):
@@ -70,9 +80,26 @@ class SeaChart:
     def accessible(self, key):
         return PREVIOUS[key] is None or self.cleared(PREVIOUS[key])
 
-    def victory(self, key):
+    def design_target(self, key):
+        return self.targets.get(key) or default_design(key)
+
+    def supplies(self, key, day):
+        if self.supply_days.get(key, 0) >= day:
+            return {}
+        return {item: n for item, n in zip(MATERIALS, FLAGSHIP_SUPPLIES.get(key, ())) if n}
+
+    def victory(self, key, day):
+        """出击和扫荡共用一次结算，战败与撤退不移动掉落次序或占用当日首胜。"""
+        wins = self.design_wins.get(key, 0)
+        designs = victory_designs(key, wins, self.design_target(key))
+        supplies = self.supplies(key, day)
         index = DANGER_STEPS.index(self.danger[key])
         self.danger[key] = DANGER_STEPS[min(index + 1, len(DANGER_STEPS) - 1)]
+        if designs:
+            self.design_wins[key] = wins + 1
+        if supplies:
+            self.supply_days[key] = day
+        return designs, supplies
 
     def income(self, key):
         return trade_income(STAGES[key]['chapter'], self.danger.get(key), DANGER_STEPS[0],

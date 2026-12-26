@@ -97,7 +97,7 @@ def test_paid_sortie_restores_across_waves_with_zero_oil_and_real_orders(game, t
     game.call('save_manager', 'save_game', 2)
     expected = send(game, 'simulate')
     assert expected['battle']['result'] == '胜利'
-    assert difference(game, balance) == (4, 3, 3, 0, 0, 0)
+    assert difference(game, balance) == (0,) * 6
 
     # 换一个全新的世界读档，确保冷却、装备、编队及波次都来自存档。
     restored = bridge(tmp_path)
@@ -111,7 +111,7 @@ def test_paid_sortie_restores_across_waves_with_zero_oil_and_real_orders(game, t
     outcome = send(restored, 'simulate')
     assert outcome['battle'] == expected['battle']
     assert outcome['now'] == current['now'] and outcome['oil'] == 0
-    assert difference(restored, balance) == (4, 3, 3, 0, 0, 0)
+    assert difference(restored, balance) == (0,) * 6
     assert not restored.call('world', 'get_state')['sea_underway']
     for action in ('tick', 'simulate', 'cast'):
         send(restored, action, key='heal', ok=False)
@@ -119,7 +119,7 @@ def test_paid_sortie_restores_across_waves_with_zero_oil_and_real_orders(game, t
     assert restored.call('save_manager', 'load_game', 3) is None
     assert snapshot(restored)['battle'] is None
     assert snapshot(restored)['stage']['danger'] == 60
-    assert difference(restored, balance) == (4, 3, 3, 0, 0, 0)
+    assert difference(restored, balance) == (0,) * 6
 
 
 def test_early_leave_and_late_requests_never_charge_twice(game):
@@ -167,7 +167,7 @@ def test_sweep_matches_full_manual_replay_and_requires_a_previous_victory(game):
         if manual['battle']['result']:
             break
     assert manual['battle']['result'] == '胜利'
-    assert difference(game, balance) == (4, 3, 3, 0, 0, 0)
+    assert difference(game, balance) == (0,) * 6
     assert send(game, 'leave')['stage']['danger'] == 30
     assert game.call('save_manager', 'load_game', 1) is None
     assert stock(game) == balance
@@ -176,7 +176,7 @@ def test_sweep_matches_full_manual_replay_and_requires_a_previous_victory(game):
     assert swept['oil'] == manual['oil'] == cleared['oil'] - cleared['quote']['cost']
     assert swept['now'] == manual['now'] == cleared['now'] + cleared['minutes']['start']
     assert swept['summary']['title'] == manual['summary']['title']
-    assert difference(game, balance) == (4, 3, 3, 0, 0, 0)
+    assert difference(game, balance) == (0,) * 6
     assert send(game, 'leave')['stage']['danger'] == 30
 
 

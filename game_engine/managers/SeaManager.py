@@ -6,11 +6,12 @@ from itertools import count
 from config.battle_config import ROWS, ROW_SIZE, SKILLS
 from config.sea_config import (
     BUILD_MINUTES, DANGER_STEPS, EXPLORE_MINUTES, MATERIALS, MINUTES_PER_WAVE, OCCUPY_MINUTES,
-    OIL_FIELDS, RESCUE_MINUTES,
+    FLAGSHIP_SUPPLIES, OIL_FIELDS, RESCUE_MINUTES,
 )
 from game_engine.character_sheet import sortie_oil
+from game_engine.blueprints import POOLS
 from game_engine.models.port_calendar import port_date
-from game_engine.models.sea_chart import ORDER, SeaChart, drops, next_month
+from game_engine.models.sea_chart import ORDER, SeaChart, next_month
 from game_engine.sea_battle import STAGES
 from game_engine.sea_contracts import escort_contracts, fleet_totals
 from game_engine.sea_sortie import SeaSortie
@@ -145,7 +146,7 @@ class SeaManager:
         quote = self.fleet.sortie_quote(ids)
         islands = [z['island'] for z in zones if z['island'] and z['island']['status'] == 'built']
         last = self.chart.last_trade
-        stock = drops(key) if stage['known'] else {}
+        stock = self.chart.supplies(key, self.clock.day) if stage['known'] else {}
         minutes = {'explore': EXPLORE_MINUTES, 'occupy': OCCUPY_MINUTES, 'build': BUILD_MINUTES,
                    'rescue': RESCUE_MINUTES, 'start': stage.get('waves', 0) * MINUTES_PER_WAVE}
         contracts = self._contracts(key, ids)
@@ -160,6 +161,9 @@ class SeaManager:
             'quote': quote, 'can_rescue': self._can_rescue(key, quote),
             'notices': list(self.notices),
             'drops': self._stock({k: stock.get(k, 0) for k in MATERIALS}),
+            'designs': self.world.research_manager.blueprints.preview(key) if stage['known'] else [],
+            'design_target': self.chart.design_target(key) if stage['known'] else None,
+            'supplies_claimed': stage['known'] and key in FLAGSHIP_SUPPLIES and not stock,
             'contracts': contracts, 'escort_done': self.chart.escort_day == self.clock.day,
             'stored': sum(well['stored'] for well in islands), 'rate': sum(well['rate'] for well in islands),
             'monthly': sum(z['income'] for z in zones),
@@ -199,12 +203,18 @@ class SeaManager:
             self._report(key, '出击战败', costs, '未取得战利品，危险度不变。')
             return
         before = self.chart.danger[key]
-        self.chart.victory(key)
+        designs, rewards = self.chart.victory(key, sortie.departure_day)
         after = self.chart.danger[key]
-        rewards = self._stock(drops(key))
-        for item in rewards:
-            self.world.item_manager.gain_items(item['key'], item['count'])
-        lines = [costs, f'危险度 {before} → {after}', '　'.join(f"{r['name']} +{r['count']}" for r in rewards)]
+        lines = [costs, f'危险度 {before} → {after}']
+        lines.extend(self.world.research_manager.blueprints.gain(designs))
+        # 次日返港或回看旧战报时，明确是哪一天的首胜，避免和海图的新额度混淆。
+        day_label = f'出发日第 {sortie.departure_day} 天'
+        if rewards:
+            for item, amount in rewards.items():
+                self.world.item_manager.gain_items(item, amount)
+            lines.append(f'{day_label} · 首胜　' + '　'.join(f"{r['name']} +{r['count']}" for r in self._stock(rewards)))
+        elif key in FLAGSHIP_SUPPLIES:
+            lines.append(f'{day_label} · 本关研发原料已领取。')
         if before == DANGER_STEPS[0]:
             lines.append('护航与贸易航线已开通。' + (f'可探索 {ORDER[ORDER.index(key) + 1]}。'
                            if key != ORDER[-1] else '已打通全部海域。'))
@@ -252,6 +262,9 @@ class SeaManager:
                 return '请选择编队达标的护航委托。'
         else:
             # 编队、路线和战斗数据先构建完，再一次性扣费。扫荡与手动完全共用战斗逻辑。
+            target = payload.get('design_target', self.chart.design_target(key))
+            if (POOLS[key] and target not in POOLS[key]) or (not POOLS[key] and target is not None):
+                return '请选择本关掉落的装备图纸。'
             sortie = SeaSortie(self.world, key, ids, cost)
         charge = self.fleet.charge_sortie_oil(ids, quote['revision'])
         if not charge['ok']:
@@ -268,6 +281,8 @@ class SeaManager:
                          rewards, outcome=rewards)
             return ''
         self.sortie = sortie
+        if target:
+            self.chart.targets[key] = target
         self.summary = None
         self._advance(sortie.minutes)
         if action == 'sweep':

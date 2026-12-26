@@ -1,7 +1,9 @@
 // 脱下与换装都经过服务端库存校验，待选清单也只接收当前栏位确实能用的型号。
 import { call } from '../api.js';
 import { action, node } from './port_controls.js';
-import { openResearch, gearStats } from './research.js';
+import { openResearch } from './research.js';
+import { gearStats } from './gear_stats.js';
+import { openBlueprints } from './blueprints.js';
 
 export async function renderShipGearTab(content, npc, onChanged) {
     const pane = node('section', 'gear-pane');
@@ -83,10 +85,14 @@ export async function renderShipGearTab(content, npc, onChanged) {
             } else if (item.owned) {
                 controls.append(action(row.item ? '替换' : '装上', () => equip(key), 'port-btn port-primary'));
             } else {
-                const visit = page => openResearch(async () => {
+                const updateStock = async () => {
                     await reload();
                     await onChanged?.(npc.id, true);
-                }, null, key, page);
+                };
+                const visit = page => openResearch(updateStock, null, key, page);
+                if (item.blueprint) {
+                    controls.append(action('图纸合成', () => openBlueprints(updateStock, key), 'port-btn port-primary'));
+                }
                 if (item.researchable) controls.append(action('去研发', () => visit('weapons')));
                 if (item.boxes?.length) {
                     controls.append(action('找科技箱', () => visit('boxes')));
@@ -94,7 +100,7 @@ export async function renderShipGearTab(content, npc, onChanged) {
                         ? '四个品牌均可开出 · ' + [...new Set(item.boxes.map(name => name.slice(-2)))].join(' / ')
                         : item.boxes.join('、');
                     info.append(node('div', 'gear-muted', '随机获取 · ' + sources));
-                } else if (!item.researchable) {
+                } else if (!item.researchable && !item.blueprint) {
                     info.append(node('div', 'gear-muted', '暂未开放获取途径'));
                 }
             }

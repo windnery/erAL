@@ -10,6 +10,7 @@
 import { call } from '../api.js';
 import { showToast } from './daily_shop.js';
 import { openTechBoxes } from './research.js';
+import { openBlueprints } from './blueprints.js';
 
 let inventoryItems = [];   // [{item_id, name, num, desc, is_consumable, is_usable, price}]
 let selectedItemId = null; // 当前选中的道具 id
@@ -194,6 +195,16 @@ function renderBottomBar(el) {
         };
     }
     actionRow.appendChild(useTargetBtn);
+
+    // 图纸有独立的分件清单，空背包也能查合成要求和可掉落的海域。
+    const designs = document.createElement('button');
+    designs.className = 'inv-action';
+    designs.textContent = '装备图纸';
+    designs.onclick = () => openBlueprints(async () => {
+        await loadInventory();
+        await invCallbacks?.refresh?.();
+    });
+    actionRow.appendChild(designs);
 
     // 返回
     const backBtn = document.createElement('span');

@@ -6,8 +6,9 @@ from copy import deepcopy
 from functools import lru_cache
 
 from config.attr_defs import ATTR_DEFS
-from config.sea_config import CHAPTER_DROPS, MATERIALS
+from config.sea_config import FLAGSHIP_SUPPLIES, MATERIALS
 from data.data_loader import DATA_DIR, load_shipgirls
+from game_engine.blueprints import BlueprintStock, COSTS, SOURCES
 from game_engine.gear_boxes import BOXES, BOX_SOURCES, open_boxes
 from game_engine.research_ships import research_projects
 from game_engine.ship_gear import GEAR, ShipGear
@@ -78,16 +79,19 @@ class ResearchManager:
         self.projects = {p['id']: p for p in research_projects()}
         self.products = deepcopy(WORKSHOP['supplies'])
         for i, key in enumerate(MATERIALS):
-            self.products[key]['sea_chapter'] = min(ch for ch, drops in CHAPTER_DROPS.items() if drops[i])
+            stages = '、'.join(k for k, rewards in FLAGSHIP_SUPPLIES.items() if rewards[i])
+            self.products[key]['sea_source'] = f'{stages} 各关每日首次胜利可获得，按出发日计算。'
         self.products.update(BOXES)
         self.gear = ShipGear(self)
         for key, info in GEAR['items'].items():
             self.products[key] = {**info, 'boxes': BOX_SOURCES.get(key, []),
                                   'researchable': key in WORKSHOP['recipes']}
+            if key in SOURCES:
+                self.products[key]['blueprint'] = COSTS[key]['count']
         for item, info in self.products.items():
             desc = '在科研区用于研发或改造。'
-            if 'sea_chapter' in info:
-                desc += f"海域开拓第 {info['sea_chapter']} 章起，出击或扫荡胜利可获得。"
+            if 'sea_source' in info:
+                desc += info['sea_source']
             elif item in GEAR['items']:
                 desc = info['category'] + '，在角色信息的「舰装」页安装。'
             elif item in BOXES:
@@ -129,7 +133,8 @@ class ResearchManager:
 
     def save(self):
         return {'combat_level': dict(self.combat_level), 'retrofits': dict(self.retrofits),
-                'jobs': deepcopy(self.jobs), 'loadouts': self.gear.save()}
+                'jobs': deepcopy(self.jobs), 'loadouts': self.gear.save(),
+                'blueprints': dict(self.blueprints.pieces)}
 
     def load(self, data):
         """进度按已开始的阶段存档。条件检查和下一笔付款只由玩家确认触发。"""
@@ -137,6 +142,7 @@ class ResearchManager:
         self.combat_level = _balances(data.get('combat_level'), self._ships, TRAINING['max_level'])
         self.retrofits = _balances(data.get('retrofits'), self._ships.keys() & RETROFITS.keys(), len(RETROFIT_STEPS))
         self.gear.load(data.get('loadouts'))
+        self.blueprints = BlueprintStock(data.get('blueprints'))
         self.jobs = {}
         jobs = data.get('jobs')
         if isinstance(jobs, dict):
@@ -220,6 +226,9 @@ class ResearchManager:
                 'finish': job.get('finish'), 'reason': reason, 'people': people[faction], 'minimum': minimum,
                 'veterans': veterans[faction], 'high': high, 'cubes': cubes, 'money': cost}
 
+    def blueprint_catalog(self):
+        return self.blueprints.catalog(self.world)
+
     def snapshot(self, ship_id=None):
         if ship_id is not None:
             return self.gear.snapshot(ship_id)
@@ -295,7 +304,7 @@ class ResearchManager:
     def _buy_box(self, key, count):
         info = BOXES.get(key)
         if key in GEAR['items']:
-            return False, '成品舰装不能直接购买，请通过开箱或研发获得'
+            return False, '成品舰装不能直接购买。请按型号查看装备图纸、科技箱或进阶研发。'
         if not info:
             return False, '科研区仅出售科技箱'
         if type(count) is not int or not 1 <= count <= 99:
@@ -346,6 +355,9 @@ class ResearchManager:
 
     def execute(self, action, payload):
         """只接受对象编号和选择。阶段、资格、价格和到期时间都在当前世界重新核验。"""
+        if action == 'compose':
+            ok, message = self.blueprints.compose(self.world, payload if isinstance(payload, dict) else {})
+            return {'ok': ok, 'message': message, 'state': self.blueprint_catalog()}
         if not isinstance(payload, dict) or not isinstance(payload.get('id'), str):
             result = False, '请求无效'
         else:

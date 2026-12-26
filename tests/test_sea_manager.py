@@ -106,11 +106,12 @@ def test_chart_locks_real_fleet_and_old_open_window(game):
     send(game, 'explore', valid=False, revision=state['revision'])
 
 
-def test_three_wins_supply_real_recipe_and_open_next_stage(game):
+def test_early_stages_unlock_routes_without_farming_gear_lab_materials(game):
     world = game.managers['world']
     products = game.call('research_manager', 'snapshot')['items']
-    assert [products[k]['sea_chapter'] for k in MATERIALS] == [1, 1, 1, 2, 2, 2]
-    assert 'sea_chapter' not in products['gold_bulin']
+    assert all('2-4、3-4' in products[k]['sea_source'] for k in MATERIALS[:3])
+    assert all('4-4、5-4、6-4' in products[k]['sea_source'] for k in MATERIALS[3:])
+    assert 'sea_source' not in products['gold_bulin']
     first = clear(game)
     assert first['stage']['danger'] == 60 and first['monthly'] == 36
     assert first['zones'][1]['open'] and not first['zones'][2]['open']
@@ -122,21 +123,23 @@ def test_three_wins_supply_real_recipe_and_open_next_stage(game):
     assert [c['money'] for c in cleaned['contracts']] == [81, 181, 375]
     assert all(k not in world.item_manager.get_shop_items() for k in (*MATERIALS, 'gold_bulin'))
     bag = world.item_manager
-    assert [bag.items.get(k, 0) for k in MATERIALS] == [12, 9, 9, 0, 0, 0]
+    assert not cleaned['designs'] and not any(r['count'] for r in cleaned['drops'])
+    assert not any(bag.items.get(k, 0) for k in MATERIALS)
     bag.gain_items('equip_11040')
-    assert game.call('research_manager', 'execute', 'craft', {'id': 'equip_11060'})['ok']
-    assert bag.items['equip_11060'] == 1 and not bag.has_item('gold_bulin')
+    assert not game.call('research_manager', 'execute', 'craft', {'id': 'equip_11060'})['ok']
+    assert bag.items['equip_11040'] == 1 and not bag.has_item('gold_bulin')
     assert all(not bag.has_item(k) for k in MATERIALS)
     for key in ORDER[1:5]:
         clear(game, key)
-    assert [bag.items.get(k, 0) for k in MATERIALS] == [17, 13, 13, 2, 1, 1]
+    assert sum(world.research_manager.blueprints.pieces.values()) == 6
+    assert not any(bag.items.get(k, 0) for k in MATERIALS)
     assert not bag.has_item('gold_bulin') and not view(game, '2-1')['stage']['island']
     assert sweep(game)['stage']['danger'] == 0
-    assert bag.items['steel_basic'] == 21
+    assert not bag.has_item('steel_basic')
 
 
-def test_loot_alone_funds_two_stage_gun_research_and_changes_actual_fleet(game):
-    """从空背包开始，使用前两章战利品连续研发、装备和接单，全程不注入资源。"""
+def test_saved_supplies_still_fund_two_stage_research_and_change_actual_fleet(game):
+    """之前已拿到的库存可以继续研发、换装和接单，不强制转为图纸或清空。"""
     def research(action, key, **args):
         return game.call('research_manager', 'execute', action, {'id': key, **args})['ok']
 
@@ -146,14 +149,14 @@ def test_loot_alone_funds_two_stage_gun_research_and_changes_actual_fleet(game):
     bag = game.managers['world'].item_manager
     assert not bag.items
     safe(game)
+    for key, amount in zip(MATERIALS, (12, 9, 9, 30, 15, 15)):
+        bag.gain_items(key, amount)
+    game.call('save_manager', 'save_game', 1)
+    assert game.call('save_manager', 'load_game', 1) is None
     before = gunnery()
     assert research('craft', 'equip_95460')
     assert research('change_gear', 'Z23', slot=0, item='equip_95460', expected=None)
     assert gunnery() == before + 12
-    for key in ORDER[1:5]:
-        clear(game, key)
-    for _ in range(14):
-        sweep(game, '2-1')
     assert [bag.items[k] for k in MATERIALS[3:]] == [30, 15, 15]
     # 已穿戴的前置装备不能直接消耗，失败时不扣任一原料。
     inventory = dict(bag.items)
@@ -165,6 +168,110 @@ def test_loot_alone_funds_two_stage_gun_research_and_changes_actual_fleet(game):
     assert [bag.items.get(k, 0) for k in MATERIALS[3:]] == [12, 0, 0]
     assert view(game)['money'] == 1050 and not bag.has_item('gold_bulin')
     assert send(game, 'escort', contract='medium')['money'] == 1231
+
+
+def test_normal_wins_compose_a_gun_and_equip_it_without_research_supplies(game):
+    """从新局空背包出发，三胜 1-4 合成驱逐主炮，实装后护航读取新属性。"""
+    world = game.managers['world']
+    for key in ORDER[:3]:
+        clear(game, key)
+    assert not world.item_manager.items and not world.research_manager.blueprints.pieces
+    assert not view(game, '1-4')['designs']
+    preview = send(game, 'explore', '1-4')
+    target = 'equip_21340'
+    assert preview['design_target'] == target
+    assert {row['id'] for row in preview['designs']} >= {target, 'equip_41040'}
+    for bad in ('equip_1740', 'steel_basic', True, None, [], {}):
+        send(game, 'start', '1-4', valid=False, design_target=bad)
+        assert view(game, '1-4') == preview
+    send(game, 'start', '1-4')
+    assert send(game, 'simulate', '1-4')['battle']['result'] == '胜利'
+    send(game, 'leave', '1-4')
+    sweep(game, '1-4')
+    after = sweep(game, '1-4')
+    assert after['stage']['danger'] == 0
+    assert sum(row['pieces'] for row in after['designs']) == 9
+    assert not world.item_manager.items
+    value = next(c['current'] for c in after['contracts'] if c['stat'] == 'firepower')
+    catalog = game.call('research_manager', 'blueprint_catalog')
+    count = next(row['pieces'] for row in catalog['items'] if row['id'] == target)
+    assert count >= 6
+    made = game.call('research_manager', 'execute', 'compose',
+                     {'id': target, 'count': 1, 'revision': catalog['revision']})
+    assert made['ok'] and world.item_manager.items == {target: 1}
+    assert world.research_manager.blueprints.pieces[target] == count - 5
+    assert game.call('research_manager', 'execute', 'change_gear',
+                     {'id': 'Z23', 'slot': 0, 'item': target, 'expected': None})['ok']
+    current = view(game, '1-4')
+    assert current['money'] == after['money'] - 60 and current['now'] == after['now']
+    assert next(c['current'] for c in current['contracts'] if c['stat'] == 'firepower') == value + 12
+    assert not world.item_manager.items
+
+
+def test_target_and_draw_sequence_survive_reload_sweep_and_retreat(game):
+    world = game.managers['world']
+    for key in ORDER[:4]:
+        clear(game, key)
+    target, stage = 'equip_41040', '1-4'
+    before = dict(world.research_manager.blueprints.pieces)
+    game.call('save_manager', 'save_game', 1)
+    send(game, 'start', stage, design_target=target)
+    send(game, 'tick', stage)
+    game.call('save_manager', 'save_game', 2)
+    send(game, 'leave', stage)
+    assert world.research_manager.blueprints.pieces == before
+    assert game.call('save_manager', 'load_game', 2) is None
+    assert send(game, 'simulate', stage)['battle']['result'] == '胜利'
+    assert send(game, 'leave', stage)['design_target'] == target
+    expected = dict(world.research_manager.blueprints.pieces)
+    assert expected[target] >= before.get(target, 0) + 2
+    assert sum(expected.values()) == sum(before.values()) + 3
+    assert game.call('save_manager', 'load_game', 1) is None
+    assert send(game, 'sweep', stage, design_target=target)['battle']['result'] == '胜利'
+    assert send(game, 'leave', stage)['design_target'] == target
+    assert world.research_manager.blueprints.pieces == expected
+
+
+def test_flagship_supplies_by_departure_day_survive_midnight_and_reload(game):
+    world = game.managers['world']
+    for key in ORDER[:7]:
+        clear(game, key)
+    key = '2-4'
+    ready = send(game, 'explore', key)
+    assert [row['count'] for row in ready['drops']] == [2, 2, 2, 0, 0, 0]
+    send(game, 'start', key)
+    send(game, 'leave', key)
+    assert view(game, key)['drops'] == ready['drops']
+    assert not any(k in world.item_manager.items for k in MATERIALS)
+    world.time_manager.hour, world.time_manager.minute = 23, 50
+    day = world.time_manager.day
+    send(game, 'start', key)
+    assert world.time_manager.day == day + 1
+    game.call('save_manager', 'save_game', 5)
+    assert game.call('save_manager', 'load_game', 5) is None
+    assert send(game, 'simulate', key)['battle']['result'] == '胜利'
+    first = send(game, 'leave', key)
+    assert [item['owned'] for item in first['drops']] == [2, 2, 2, 0, 0, 0]
+    assert any(f'出发日第 {day} 天 · 首胜' in line for line in first['summary']['lines'])
+    assert not first['supplies_claimed']
+    assert world.sea_manager.chart.supply_days[key] == day
+    second = sweep(game, key)
+    assert second['supplies_claimed'] and not any(r['count'] for r in second['drops'])
+    assert [item['owned'] for item in second['drops']] == [4, 4, 4, 0, 0, 0]
+    game.call('save_manager', 'save_game', 6)
+    assert game.call('save_manager', 'load_game', 6) is None
+    before = sum(world.research_manager.blueprints.pieces.values())
+    third = sweep(game, key)
+    assert third['supplies_claimed'] and third['drops'] == second['drops']
+    assert sum(world.research_manager.blueprints.pieces.values()) == before + 3
+    # 本日已领，再跨夜扫荡。战报显示出发日已领，返航海图仍能预览新一天的份额。
+    world.time_manager.hour, world.time_manager.minute = 23, 50
+    again = sweep(game, key)
+    assert world.time_manager.day == day + 2
+    assert f'出发日第 {day + 1} 天 · 本关研发原料已领取。' in again['summary']['lines']
+    assert not again['supplies_claimed']
+    assert [row['count'] for row in again['drops']] == [2, 2, 2, 0, 0, 0]
+    assert [row['owned'] for row in again['drops']] == [4, 4, 4, 0, 0, 0]
 
 
 def test_wells_use_real_minutes_keep_fraction_stop_at_capacity_and_survive_load(game):
@@ -335,7 +442,8 @@ def test_paused_save_checks_both_the_battle_and_the_slot_then_resumes_once(game,
     assert save(restored['revision'], 4, slots[3]['version'])['ok']
     assert not save(restored['revision'], 4, slots[3]['version'])['ok']
     assert send(game, 'simulate')['battle']['result'] == '胜利'
-    assert send(game, 'leave')['drops'][0]['owned'] == 4
+    after = send(game, 'leave')
+    assert after['stage']['danger'] == 60 and not any(r['owned'] for r in after['drops'])
 
 
 def test_choice_due_during_sortie_waits_for_return_even_after_load(game, monkeypatch):

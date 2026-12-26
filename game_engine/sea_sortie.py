@@ -9,6 +9,7 @@ class SeaSortie:
         self.battle = SeaBattle(world, key, ids)
         self.ids = list(ids)
         self.cost = cost
+        self.departure_day = world.time_manager.day
         self.minutes = self.battle.waves * MINUTES_PER_WAVE
         self.orders = []
 
@@ -36,6 +37,7 @@ class SeaSortie:
         if self.battle.result:
             return None
         return {'stage_id': self.battle.stage_id, 'ids': list(self.ids), 'cost': self.cost,
+                'departure_day': self.departure_day,
                 'elapsed': self.battle.elapsed, 'orders': [dict(order) for order in self.orders]}
 
     @classmethod
@@ -50,6 +52,11 @@ class SeaSortie:
         if not quote['cost'] or type(data.get('cost')) is not int or quote['cost'] != data['cost']:
             return None
         sortie = cls(world, stage, ids, quote['cost'])
+        # 出发后扣时，战斗可能在次日才读档。首胜额度仍归到当初确认出击的那一天。
+        day = data.get('departure_day', sortie.departure_day)
+        if type(day) is not int or not max(1, sortie.departure_day - 1) <= day <= sortie.departure_day:
+            return None
+        sortie.departure_day = day
         elapsed, orders = data.get('elapsed'), data.get('orders')
         if (type(elapsed) is not int or not 0 <= elapsed < sortie.battle.limit
                 or not isinstance(orders, list) or len(orders) > elapsed + 1):
