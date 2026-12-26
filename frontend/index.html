@@ -27,7 +27,11 @@
                 <span>er<b>AL</b></span>
             </h1>
             <img class="title-art" src="assets/menu.webp" alt="">
-            <div id="menu_options">
+            <div id="startup_status">
+                <span id="startup_message" role="status">正在加载游戏…</span>
+                <button type="button" id="startup_retry" class="menu-option" hidden>重新加载</button>
+            </div>
+            <div id="menu_options" hidden>
                 <button type="button" id="new_game_btn" class="menu-option" title="新的游戏 · 选择开局、阵营与舰娘">初入港区</button>
                 <button type="button" id="continue_game_btn" class="menu-option">继续经营</button>
             </div>
@@ -169,7 +173,7 @@
     <!-- 港区战术终端（啾信平板） -->
     <div id="juus_screen" style="display: none;"></div>
 
-    <script type="module" src="js/main.js"></script>
+    <script src="js/startup.js"></script>
     
 </body>
 

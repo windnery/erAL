@@ -350,9 +350,27 @@ function new_game() {
 }
 
 async function load_game() {
-    const slots = await getSaveList();
     const title = document.getElementById('main_menu');
     title.style.display = 'none';
+    const back = { key: 'back', name: '返回主菜单' };
+    function returnToTitle() {
+        title.style.display = 'flex';
+        document.getElementById('continue_game_btn').focus();
+    }
+    // 先给出反馈，避免读取期间重复点击或切换到新游戏。
+    showFullscreenOptions([], null, '正在读取存档列表…');
+    let slots;
+    try {
+        slots = await getSaveList();
+        if (!Array.isArray(slots)) throw new Error('存档列表格式异常');
+    } catch (error) {
+        showFullscreenOptions([{ key: 'retry', name: '重新读取' }, back], opt => {
+            if (opt.key === 'retry') return load_game();
+            returnToTitle();
+        }, '无法读取存档列表，请重试。');
+        void reportFrontendError({ source: 'getSaveList', message: String(error), stack: error?.stack });
+        return;
+    }
     const options = slots.map(s => {
         const timeInfo = s.saved_at ? ` [${s.saved_at}]` : '';
         return {
@@ -363,16 +381,18 @@ async function load_game() {
                 : `槽位${s.slot}：空`,
         };
     });
-    options.push({ key: 'back', name: '返回主菜单' });
+    options.push(back);
     showFullscreenOptions(options, async (opt) => {
-        if (opt.key === 'back') {
-            title.style.display = 'flex';
-            document.getElementById('continue_game_btn').focus();
-            return;
+        if (opt.key === 'back') return returnToTitle();
+        showFullscreenOptions([], null, '正在载入存档…');
+        let err;
+        try {
+            err = await doLoad(opt.key);
+        } catch (error) {
+            err = '未能载入存档，请返回列表重试。';
+            void reportFrontendError({ source: 'doLoad', message: String(error), stack: error?.stack });
         }
-        const err = await doLoad(opt.key);
         if (err) {
-            document.getElementById('fullscreen_options').style.display = 'none';
             showFullscreenOptions([{ name: '返回读档列表' }], load_game, String(err));
             return;
         }

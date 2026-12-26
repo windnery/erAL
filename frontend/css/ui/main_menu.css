@@ -49,13 +49,19 @@
     border-radius: 4px;
 }
 
-#menu_options {
+#menu_options:not([hidden]), #startup_status:not([hidden]) {
     margin-top: 24px;
     padding-top: 22px;
     border-top: 1px solid var(--ui-button-border);
     display: flex;
     justify-content: center;
     gap: clamp(12px, 2.6vw, 28px);
+}
+
+#startup_status {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
 }
 
 .menu-option {
@@ -90,6 +96,6 @@
 @media (max-height: 550px) {
     #main_menu { padding-block: 10px; }
     #menu_title { font-size: 26px; margin-bottom: 10px; }
-    #menu_options { margin-top: 10px; padding-top: 10px; }
+    #menu_options:not([hidden]), #startup_status:not([hidden]) { margin-top: 10px; padding-top: 10px; }
     .menu-option { min-height: 38px; font-size: 16px; }
 }
