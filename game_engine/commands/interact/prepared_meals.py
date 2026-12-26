@@ -90,12 +90,17 @@ def serve_dish(world, option, target):
                      energy + chara.get_max_energy() * bonus // 100)
     with manager.host(*(g.id for g in guests)):
         ctx.advance_time(minutes)
+    # 开餐前已核实所有人的全程日程，席位固定，只统计实际领取餐食的参与者。
+    extra_guest_minutes = max(0, len(people) - 2) * minutes
     for chara in people:
         chara.hungry = 0
         if chara is not world.player:
             if slot is not None:
                 manager.meal_history[chara.id] = slot
             manager.last_activities[chara.id] = 'eat'
-        settle_source(ctx, chara, happiness_source=(3 + quality) * minutes,
-                      passivity_source=minutes if guests and chara is not world.player else 0)
+        # 以同一位用餐者的家常档保底，额外品质不改变原有的共同用餐来源。
+        passive = minutes if guests and chara is not world.player else 0
+        settle_source(ctx, chara, extra_guest_minutes=extra_guest_minutes,
+                      baseline={'happiness_source': 3 * minutes, 'passivity_source': passive},
+                      happiness_source=(3 + quality) * minutes, passivity_source=passive)
     return ctx.result()

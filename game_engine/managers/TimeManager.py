@@ -1,8 +1,12 @@
+from game_engine.activities.outing import Cinema
 from game_engine.dialogue import get_scene
 from game_engine.managers.MapManager import MapManager
 from game_engine.managers.NpcManager import NpcManager
 from game_engine.models.activity_progress import summarize_progress
 from game_engine.models.player import Player
+from game_engine.models.port_calendar import (
+    MONTH_DAYS, WARNINGS, daily_weather, date_summary, forecast, port_date,
+)
 from game_engine.utils.text_color import c_chara, c_dialogue, c_loc
 
 
@@ -14,6 +18,7 @@ class TimeManager:
         self.day = 1
         self.hour = 7
         self.minute = 0
+        self.calendar_notes: dict[int, str] = {}
         self.player = player
         self.npc_manager = npc_manager
         self.map_manager = map_manager
@@ -51,13 +56,68 @@ class TimeManager:
         else:
             return {'key': 'night', 'name': '深夜'}
 
+    @property
+    def weather(self) -> str:
+        return daily_weather(self.day)[self.hour // 6]
+
+    @property
+    def season(self) -> str:
+        return port_date(self.day).season
+
+    def get_calendar(self, day: int = 0) -> dict:
+        """按选中日查看整月，天气预报始终只显示游戏中的今天和明天。"""
+        day = day if type(day) is int and day > 0 else self.day
+        date = port_date(day)
+        first = day - date.date + 1
+        dates = [date_summary(d, self.calendar_notes)
+                 for d in range(first, first + MONTH_DAYS[date.month - 1])]
+        wake = self.player.wake_time
+        schedule = [f"{wake['hour']:02d}:{wake['minute']:02d} 指挥官起床"]
+        # 只展示公开的固定班次，不泄漏角色的私人安排或把临时到场误认为排班。
+        for npc in self.npc_manager.get_all_npcs():
+            for shift in npc.schedule.get('works') or ():
+                start, end = shift['time']['start'], shift['time']['end']
+                loc = shift['location']
+                name = self.map_manager.get_node_name(loc['region'], loc['node'])
+                schedule.append(f'{start[0]:02d}:{start[1]:02d}–{end[0]:02d}:{end[1]:02d} {name} · {npc.name}值班')
+        # 电影依据开始日期轮换，翻看未来排片不创建预约或消耗游戏时间。
+        film = Cinema('cinema', (day - 1) * 1440)
+        schedule.append(f'全天 电影院 · {film.detail()}')
+        return {
+            'today': self.day, 'selected': day, 'dates': dates, 'schedule': sorted(schedule),
+            'forecast': [forecast(self.day), forecast(self.day + 1)],
+        }
+
+    def set_calendar_note(self, day: int, text: str) -> bool:
+        """写入或清空一天的备忘，拒绝无效输入且不推进游戏时间。"""
+        if type(day) is not int or day < 1 or not isinstance(text, str) or len(text) > 80:
+            return False
+        text = text.strip()
+        if text:
+            self.calendar_notes[day] = text
+        else:
+            self.calendar_notes.pop(day, None)
+        return True
+
+    def restore_calendar_notes(self, notes) -> None:
+        """旧档没有备忘时清空当前数据，逐条跳过损坏的日期或文本。"""
+        self.calendar_notes.clear()
+        if isinstance(notes, dict):
+            for key, text in notes.items():
+                if type(key) is int or (isinstance(key, str) and len(key) <= 16 and key.isdecimal()):
+                    self.set_calendar_note(int(key), text)
+
     def get_state(self):
         # 获取当前时间状态
         return {
             'day': self.day,
             'hour': self.hour,
             'minute': self.minute,
-            'period': self.get_period()
+            'period': self.get_period(),
+            'calendar': {
+                **date_summary(self.day, self.calendar_notes),
+                'weather': self.weather, 'warning': WARNINGS.get(self.weather, ''),
+            },
         }
 
     def get_sleep_time(self):

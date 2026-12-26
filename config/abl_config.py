@@ -35,8 +35,12 @@ EXP_LV: dict[int, int] = {
 }
 
 EXP2ABL: set[str] = {
-    'talk_exp', 'work_exp', 'cooking_exp'
+    'talk_exp', 'work_exp', 'cooking_exp', 'singing_exp', 'fishing_exp'
 }
+
+# 唱歌和垂钓各自累计练习时长，能力只加成本人实际参与的对应指令。
+PRACTICE_MINUTES_PER_EXP = 10
+PRACTICE_BONUS_PERCENT = 5
 
 ABL2SRC_WEIGHTS = {
     # abl对source的加成权重

@@ -21,7 +21,7 @@ from game_engine.commands._common import (
     say_chara_line,
     source_proc,
 )
-from game_engine.data_pipeline.common_src_modify import common_src_modify
+from game_engine.data_pipeline.common_src_modify import command_source
 from game_engine.data_pipeline.mood.mood_calc import apply_activity_completion_mood
 from game_engine.utils.text_color import c_resource_delta
 
@@ -40,9 +40,9 @@ def _at_location(chara: Character, locations) -> bool:
     return loc['node'] in locations.get(loc['region'], [])
 
 
-def _solo_source(ctx: CommandContext, base: dict):
+def _solo_source(ctx: CommandContext, base: dict, minutes: int):
     player = ctx.world.player
-    source = common_src_modify(new_source(base), player)
+    source = command_source(new_source(base), player, player, minutes)
     ctx.say_source(source, player.name)
     source_proc(source, player, player, ctx)
 
@@ -79,7 +79,7 @@ def workout(world: World, option=None):
     if player.location != location:
         ctx.say('锻炼被打断了。')
         return ctx.result()
-    _solo_source(ctx, {'achievement_source': 100, 'happiness_source': 60})
+    _solo_source(ctx, {'achievement_source': 100, 'happiness_source': 60}, WORKOUT_MINUTES)
     _show_growth(ctx, player)
     return ctx.result()
 
@@ -147,11 +147,13 @@ def workout_together(world: World, option: str):
     ):
         ctx.say('共同锻炼被打断了。')
         return ctx.result()
-    source = common_src_modify(
+    source = command_source(
         new_source({
             'achievement_source': 200 * minutes // WORKOUT_MINUTES,
             'happiness_source': 120 * minutes // WORKOUT_MINUTES,
-        }), npc
+        }), npc, player, minutes, social=True,
+        baseline={'achievement_source': 100 * minutes // WORKOUT_MINUTES,
+                  'happiness_source': 60 * minutes // WORKOUT_MINUTES},
     )
     ctx.say_source(source, npc.name)
     # 心情由活动完成判定统一结算一次，避免 source 概率再次叠加。
@@ -178,7 +180,7 @@ def sea_watch(world: World, option=None):
     energy = SeaWatch.resource_totals(player)[1]
     ctx.recover(energy=energy)
     ctx.say_block('stamina', f'{player.name} {c_resource_delta("气力", energy)}')
-    _solo_source(ctx, {'happiness_source': 100, 'passivity_source': 30})
+    _solo_source(ctx, {'happiness_source': 100, 'passivity_source': 30}, SEA_WATCH_MINUTES)
     ctx.advance_time(SEA_WATCH_MINUTES)
     return ctx.result()
 

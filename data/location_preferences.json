@@ -13,5 +13,15 @@
   "hood": {"shop_street": {"cafe": 2.0}, "seaside": {"viewpoint": 1.6}},
   "cleveland": {"sports_area": {"basketball_court": 2.8}},
   "takao": {"sports_area": {"swimming_pool": 2.2}},
-  "javelin": {"sports_area": {"sports_field": 1.8}}
+  "javelin": {"sports_area": {"sports_field": 1.8}},
+  "london": {"library": {"reading_room": 2.3}},
+  "norfolk": {"royal_dorm": {"lounge": 1.7}, "library": {"reading_room": 1.7}},
+  "illustrious": {"shop_street": {"cafe": 2.0, "dessert_shop": 1.5}},
+  "souryuu": {"entertainment_center": {"tabletop": 2.4}},
+  "warspite": {"sports_area": {"sports_field": 2.2}},
+  "enterprise": {"sports_area": {"gym": 1.9}},
+  "yorktown": {"seaside": {"viewpoint": 2.3}},
+  "akagi": {"public_bath": {"bath_pool": 2.35}},
+  "eldridge": {"public_bath": {"bath_pool": 1.9}},
+  "achilles": {"park": {"pavilion": 1.85}}
 }

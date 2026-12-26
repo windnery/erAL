@@ -141,6 +141,16 @@
       "default": 0,
       "group": 4
     },
+    "singing_abl": {
+      "name": "歌唱",
+      "default": 0,
+      "group": 4
+    },
+    "fishing_abl": {
+      "name": "钓鱼",
+      "default": 0,
+      "group": 4
+    },
     "work_abl": {
       "name": "工作",
       "default": 0,
@@ -390,6 +400,16 @@
     },
     "cooking_exp": {
       "name": "料理经验",
+      "default": 0,
+      "group": 2
+    },
+    "singing_exp": {
+      "name": "歌唱经验",
+      "default": 0,
+      "group": 2
+    },
+    "fishing_exp": {
+      "name": "钓鱼经验",
       "default": 0,
       "group": 2
     },

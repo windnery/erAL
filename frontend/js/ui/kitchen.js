@@ -1,3 +1,5 @@
+import { showGuestPicker } from './guest_picker.js';
+
 // 料理和泡茶共用全屏文字菜单。人数配置只影响自制餐点，普通用餐保持原有行为。
 const labels = {
     cook: '选择菜谱', cook_together: '选择菜谱',
@@ -43,32 +45,16 @@ export async function openKitchenMenu(cmd, callbacks) {
         callbacks.showFullscreenOptions(options, row => {
             if (row.key === 'return') return callbacks.refresh();
             if (row.disabled) return;
-            if (target && row.guests?.length) return invite(row, new Set());
+            if (target && row.guests?.length) {
+                return showGuestPicker(callbacks, {
+                    title: row.name, confirm: '确认用餐', time: row.time,
+                    fixed: [row.player_name || '指挥官', target.name],
+                    limit: row.servings, guests: row.guests, onReturn: menu,
+                    onConfirm: ids => submit({ ...row.value, guest_ids: ids }),
+                });
+            }
             return submit(row.value);
         }, title);
-    }
-    function invite(row, extra) {
-        const people = [row.player_name || '指挥官', target.name,
-                        ...row.guests.filter(g => extra.has(g.id)).map(g => g.name)];
-        const remaining = row.servings - people.length;
-        const guests = row.guests.map(({ id, name }) => ({
-            key: 'guest', id, name: (extra.has(id) ? '取消邀请　' : '邀请　') + name,
-            disabled: !extra.has(id) && remaining <= 0,
-        }));
-        const choices = [
-            { key: 'confirm', name: '确认用餐', time: row.time },
-            { key: 'return', name: '返回' },
-            ...guests,
-        ];
-        callbacks.showFullscreenOptions(choices, choice => {
-            if (choice.disabled) return;
-            if (choice.key === 'return') return menu();
-            if (choice.key === 'confirm') return submit({ ...row.value, guest_ids: [...extra] });
-            if (extra.has(choice.id)) extra.delete(choice.id);
-            else if (remaining > 0) extra.add(choice.id);
-            invite(row, extra);
-        }, row.name + '　' + people.join('、') + '　共' + people.length + '人，可再邀请' +
-           Math.min(remaining, row.guests.length - extra.size) + '人');
     }
     menu();
 }

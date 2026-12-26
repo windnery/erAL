@@ -12,7 +12,7 @@ from game_engine.commands._common import (
     source_proc,
 )
 from game_engine.commands._context import CommandContext
-from game_engine.data_pipeline.common_src_modify import common_src_modify
+from game_engine.data_pipeline.common_src_modify import command_source
 from game_engine.data_pipeline.exp_calc import exp_calc
 from game_engine.managers.NpcManager import NpcManager
 from game_engine.models.shipgirl import ShipGirl
@@ -103,7 +103,7 @@ def finger_insert_i(world: World, option: str):
     pain_check_v(source, npc)
 
     # 通用source修正
-    source = common_src_modify(source, npc)
+    source = command_source(source, npc, world.player, ctx.elapsed_minutes)
 
     ctx.say_source(source)
 

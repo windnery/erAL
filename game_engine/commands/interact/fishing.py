@@ -12,7 +12,8 @@ from game_engine.activities.fishing import (
     fishing_ready,
 )
 from game_engine.commands._common import favor_trust_proc, new_source, source_proc
-from game_engine.data_pipeline.common_src_modify import common_src_modify
+from game_engine.data_pipeline.common_src_modify import command_source
+from game_engine.data_pipeline.practice import apply_practice_bonus, practice
 from game_engine.models.fishing import FISH, SPOT_NAMES, roll_catches
 
 from .._commands import register_cmd
@@ -33,6 +34,17 @@ def can_fish(world: World) -> bool:
     return _at_spot(world) and not world.is_training() and fishing_ready(world.player)
 
 
+def _fishing_source(world: World, chara, minutes: int, catch_count: int) -> dict[str, int]:
+    """玩家和舰娘各自结算本段的渔获与钓鱼能力，空手也有练习收益。"""
+    source = command_source(new_source({
+        'happiness_source': 3 * minutes,
+        'achievement_source': 25 * catch_count,
+    }), chara, world.player, minutes, social=chara is not world.player,
+        baseline={'happiness_source': 3 * minutes})
+    apply_practice_bonus(source, chara, 'fishing')
+    return source
+
+
 def _settle_player_fishing(
     ctx: CommandContext,
     world: World,
@@ -51,13 +63,9 @@ def _settle_player_fishing(
         first = world.collection.record_fish(fish_id, size, start_time + offset, spot)
         name = FISH[fish_id]['name']
         ctx.say(f'钓到了{name}（{size} cm）。' + ('首次收录！' if first else ''))
-    source = common_src_modify(
-        new_source({
-            'happiness_source': 3 * minutes,
-            'achievement_source': 25 * len(catches),
-        }),
-        world.player,
-    )
+    _, message = practice(world.player, 'fishing', minutes)
+    ctx.say_exp(message)
+    source = _fishing_source(world, world.player, minutes, len(catches))
     ctx.say_source(source, world.player.name)
     source_proc(source, world.player, world.player, ctx, apply_mood=False)
 
@@ -117,13 +125,7 @@ def fishing_together(world: World, option: str):
     ctx.consume(-stamina, -energy)
     ctx.advance_time(minutes)
     _settle_player_fishing(ctx, world, spot, start_time, minutes, upgraded)
-    npc_source = common_src_modify(
-        new_source({
-            'happiness_source': 3 * minutes,
-            'achievement_source': 25 * len(npc_catches),
-        }),
-        npc,
-    )
+    npc_source = _fishing_source(world, npc, minutes, len(npc_catches))
     ctx.say_source(npc_source, npc.name)
     source_proc(npc_source, npc, npc, ctx, apply_mood=False)
     favor_trust_proc(npc_source, npc, ctx)

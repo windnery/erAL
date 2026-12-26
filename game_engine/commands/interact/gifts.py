@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING
 from game_engine.commands._commands import register_cmd
 from game_engine.commands._common import favor_trust_proc, new_source, say_chara_line, source_proc
 from game_engine.commands._context import CommandContext
-from game_engine.data_pipeline.common_src_modify import common_src_modify
+from game_engine.data_pipeline.common_src_modify import command_source
 from game_engine.managers.MapManager import MapManager
 from game_engine.models.schedule import first_schedule_offset
 from game_engine.utils.text_color import c_dialogue
@@ -130,7 +130,10 @@ def give_gift(world: World, option=None):
 
     # 展示、参数与关系共用同一份修正结果，送礼不另行判定心情。
     preference = get_preference(npc.id, item_id)
-    source = common_src_modify(new_source(GIFT_SOURCES[preference]), npc)
+    # 喜欢的礼物保留相对普通礼物的额外收益；不喜欢的礼物仍只有原有负面影响。
+    baseline = GIFT_SOURCES['neutral'] if preference == 'like' else None
+    source = command_source(new_source(GIFT_SOURCES[preference]), npc, player, 1,
+                            social=True, baseline=baseline)
     ctx.say_source(source, npc.name)
     source_proc(source, player, npc, ctx, apply_mood=False)
     favor_trust_proc(source, npc, ctx)

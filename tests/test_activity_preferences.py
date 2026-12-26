@@ -5,6 +5,8 @@ import pytest
 import game_engine.managers.activity_manager as activity_mod
 from game_engine.managers import ACTIVITY_REGISTRY
 from game_engine.models.activity_preferences import ACTIVITY_PREFERENCES, get_base_weight
+from game_engine.models.activity_route import is_activity_location
+from game_engine.models.location_preferences import get_location_weight
 
 
 def test_preference_config_uses_actual_character_and_activity_ids(world):
@@ -119,3 +121,49 @@ def test_static_activity_preferences_survive_save_roundtrip(world):
     assert world.save_manager.deserialize_world(saved) is None
     z23 = world.npc_manager.shipgirls['Z23']
     assert ACTIVITY_REGISTRY['read'].get_weight(z23, 10) == 2.5
+
+
+@pytest.mark.parametrize('npc_id,activity,region,node', [
+    ('london', 'read', 'library', 'reading_room'),
+    ('norfolk', 'read', 'library', 'reading_room'),
+    ('norfolk', 'nap', 'royal_dorm', 'lounge'),
+    ('illustrious', 'refreshment_black_tea', 'shop_street', 'cafe'),
+    ('illustrious', 'refreshment_cake', 'shop_street', 'dessert_shop'),
+    ('souryuu', 'tabletop', 'entertainment_center', 'tabletop'),
+    ('warspite', 'workout', 'sports_area', 'sports_field'),
+    ('enterprise', 'workout', 'sports_area', 'gym'),
+    ('yorktown', 'sea_watch', 'seaside', 'viewpoint'),
+    ('akagi', 'public_bath', 'public_bath', 'bath_pool'),
+    ('eldridge', 'public_bath', 'public_bath', 'bath_pool'),
+    ('achilles', 'canteen_chat', 'park', 'pavilion'),
+])
+def test_preferred_activity_reachable_from_home(world, monkeypatch, npc_id, activity, region, node):
+    """从真实住所沿允许通行的路线能到达，地点标签匹配，偏好在对应活动中实际生效。"""
+    manager = world.npc_manager
+    npc = manager.shipgirls[npc_id]
+    home = manager.shipgirls_db[npc_id]['location']
+    path = world.map_manager.find_path(home['region'], home['node'], region, node)
+    assert path and (path[-1]['region'], path[-1]['node']) == (region, node)
+    assert not any(manager.locked_home_owner(npc, step['region'], step['node'], True) for step in path)
+    assert get_location_weight(npc_id, region, node) > 1
+    manager.set_loc(npc_id, region, node)
+    npc.hungry = 100
+    cls = ACTIVITY_REGISTRY[activity]
+    assert is_activity_location(npc, cls)
+    weight = cls.get_weight(npc, 15)
+    monkeypatch.delitem(ACTIVITY_PREFERENCES[npc_id], activity)
+    assert weight > cls.get_weight(npc, 15)
+
+
+def test_bath_and_chat_preferences_respect_existing_conditions(world):
+    """爱泡澡仍有冷却，喜欢聊天也得有同室伙伴。"""
+    world.time_manager.hour = 19
+    manager = world.activity_manager
+    akagi = world.npc_manager.shipgirls['akagi']
+    assert manager.activity_weights(akagi.id)['public_bath'] > 0
+    akagi.set_cmd_cooldown('bathe', world.time_manager.get_total_minutes() + 10)
+    assert manager.activity_weights(akagi.id)['public_bath'] == 0
+    world.npc_manager.set_loc('achilles', 'park', 'pavilion')
+    assert manager.activity_weights('achilles')['canteen_chat'] == 0
+    world.npc_manager.set_loc('ajax', 'park', 'pavilion')
+    assert manager.activity_weights('achilles')['canteen_chat'] > 0

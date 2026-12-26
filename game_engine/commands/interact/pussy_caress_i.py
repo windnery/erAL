@@ -11,7 +11,7 @@ from game_engine.commands._common import (
     source_proc,
 )
 from game_engine.commands._context import CommandContext
-from game_engine.data_pipeline.common_src_modify import common_src_modify
+from game_engine.data_pipeline.common_src_modify import command_source
 from game_engine.data_pipeline.exp_calc import exp_calc
 from game_engine.managers.NpcManager import NpcManager
 from game_engine.models.shipgirl import ShipGirl
@@ -84,7 +84,7 @@ def pussy_caress_i(world: World, option: str):
         ctx.say(c_notice(f"有旁人在场，{npc.name}似乎有些害羞……"))
 
     # 通用source修正
-    source = common_src_modify(source, npc)
+    source = command_source(source, npc, world.player, ctx.elapsed_minutes)
 
     ctx.say_source(source)
 

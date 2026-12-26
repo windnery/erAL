@@ -10,6 +10,7 @@ from game_engine.activities.free import Free
 from game_engine.activities.entertainment import Tabletop
 from game_engine.activities.fishing import FISHING_MINUTES, Fishing
 from game_engine.activities.leisure import Workout
+from game_engine.activities.outing_conditions import adjust_outing_weights, outing_restriction
 from game_engine.activities.refreshment import RefreshmentActivity
 from game_engine.managers import ACTIVITY_REGISTRY
 from game_engine.managers.chat_groups import ChatGroups
@@ -141,6 +142,8 @@ class ActivityManager:
             return True
         sg = self.npc_manager.get_npc_by_id(sg_id)
         hour = self.time_manager.hour
+        if outing_restriction(will_id, sg, self.time_manager):
+            return False
         if issubclass(ACTIVITY_REGISTRY[will_id], Bathing):
             return not sg.is_cmd_cooling_down('bathe', self.time_manager.get_total_minutes())
         if will_id.startswith("refreshment_"):
@@ -201,6 +204,9 @@ class ActivityManager:
                     self.last_activities[member_id] = "canteen_chat"
             return messages
         sg = self.npc_manager.get_npc_by_id(sg_id)
+        if outing_restriction(activity_id, sg, self.time_manager):
+            self.reset_will_activity(sg_id)
+            return []
         activity = ACTIVITY_REGISTRY[activity_id](
             activity_id, self.time_manager.get_total_minutes()
         )
@@ -373,6 +379,7 @@ class ActivityManager:
             and last not in ("free", "queue_for_food", "home_eat", "eat")
         ):
             weights[last] *= 0.2
+        adjust_outing_weights(weights, sg, self.time_manager)
         return weights
 
     def roll_activity(self, sg_id: str):

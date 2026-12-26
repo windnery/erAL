@@ -24,6 +24,7 @@ class Character:
     cmd_cooldowns: dict[str, int] = field(default_factory=dict)
     move_steps: list[dict[str, Any]] = field(default_factory=list)
     hungry: int = 0  # 饥饿度（每游戏分钟增1，上限1440）
+    practice_minutes: dict[str, int] = field(default_factory=dict)  # 各项练习尚未折算成经验的分钟
     DEFAULT_BODY_SLOTS: ClassVar[dict[str, int]] = {}
 
     def __post_init__(self):

@@ -59,7 +59,7 @@ class Collection:
         entry['count'] += 1
         return False
 
-    def get_state(self) -> dict:
+    def get_state(self, season: str | None = None) -> dict:
         """返回全部收藏状态（包括未发现项）。"""
         fish = []
         for fish_id, info in FISH.items():
@@ -90,7 +90,7 @@ class Collection:
                 'id': species_id,
                 'name': info.get('name') if entry else '???',
                 'category': info.get('category'),
-                'hint': nature_hint(species_id),
+                'hint': nature_hint(species_id, season),
                 'count': entry.get('count', 0),
                 'first_minute': entry.get('first_minute'),
                 'first_spot': entry.get('first_spot'),

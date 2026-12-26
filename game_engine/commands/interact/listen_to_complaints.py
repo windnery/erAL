@@ -14,7 +14,7 @@ from game_engine.commands._common import (
     source_proc,
 )
 from game_engine.commands._context import CommandContext
-from game_engine.data_pipeline.common_src_modify import common_src_modify
+from game_engine.data_pipeline.common_src_modify import command_source
 from game_engine.models.shipgirl import ShipGirl
 
 if TYPE_CHECKING:
@@ -81,7 +81,8 @@ def listen_to_complaints(world: World, option: str):
             npc.set_mood(npc.get_mood() + 2)
 
     # 通用source修正
-    source = common_src_modify(source, npc)
+    source = command_source(source, npc, world.player, ctx.elapsed_minutes, social=True,
+                            baseline={'happiness_source': 400})
 
     ctx.say_source(source)
 

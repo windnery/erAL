@@ -12,6 +12,11 @@
     margin-top: 8px;
 }
 
+.outing-notice {
+    margin-left: 2em;
+    color: var(--color-text-sub);
+}
+
 /* 分界线标签：左侧文字 + 右侧横线 */
 .section-divider {
     display: flex;

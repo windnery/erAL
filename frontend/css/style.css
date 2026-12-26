@@ -9,6 +9,7 @@
 /* 2. 界面公共组件与状态栏 */
 @import 'ui/main_menu.css';
 @import 'ui/status_bar.css';
+@import 'ui/calendar.css';
 @import 'ui/fullscreen_dialog.css';
 @import 'ui/menu_screen.css';
 

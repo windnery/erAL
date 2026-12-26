@@ -8,7 +8,8 @@ from game_engine.commands._common import (
 )
 from game_engine.commands._context import CommandContext
 from game_engine.commands.interact.participation import available_companion
-from game_engine.data_pipeline.common_src_modify import common_src_modify
+from game_engine.data_pipeline.common_src_modify import command_source
+from game_engine.data_pipeline.social_source import with_group_source
 from game_engine.data_pipeline.exp_calc import exp_calc
 from game_engine.data_pipeline.mood.mood_calc import apply_activity_completion_mood
 from game_engine.models.cooking import DISHES, RECIPES, dish_quality, plan_ingredients
@@ -122,10 +123,11 @@ def kitchen_options(world, command, target_id=None):
     return [*choices(world, npc), {'key': 'return', 'name': '返回'}]
 
 
-def settle_source(ctx, chara, **effects):
+def settle_source(ctx, chara, *, extra_guest_minutes=0, baseline=None, **effects):
     """每个参与人独立结算，舰娘关系从同一份来源转换，正常完成只判定一次心情。"""
     player = ctx.world.player
-    source = common_src_modify(new_source(effects), chara)
+    source = command_source(new_source(effects), chara, player, ctx.elapsed_minutes, social=True, baseline=baseline)
+    source = with_group_source(source, extra_guest_minutes)
     ctx.say_source(source, chara.name)
     source_proc(source, player, chara, ctx, apply_mood=False)
     if chara is not player:
@@ -172,6 +174,7 @@ def _execute(world, command, option):
         for chara in participants:
             ctx.say_exp(exp_calc('cooking_exp', chara))
             settle_source(ctx, chara, achievement_source=recipe.minutes * 3,
+                          baseline={'achievement_source': recipe.minutes * 3, 'happiness_source': recipe.minutes},
                           happiness_source=recipe.minutes * (2 if npc else 1))
     else:
         tea_id = value['tea_id']
@@ -188,7 +191,8 @@ def _execute(world, command, option):
             preferred = chara.id in tea.preferred_ids
             if preferred:
                 ctx.say(f'{tea.name}很合{chara.name}的口味。')
-            settle_source(ctx, chara, happiness_source=tea.minutes * (5 if preferred else 3))
+            settle_source(ctx, chara, baseline={'happiness_source': tea.minutes * 3},
+                          happiness_source=tea.minutes * (5 if preferred else 3))
     return ctx.result()
 
 

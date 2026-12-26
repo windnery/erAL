@@ -303,7 +303,7 @@ async function refresh() {
             renderActivitiesStatus([]);
         } else {
             // 后端已按当前选中的舰娘过滤交互指令
-            renderCommands(state.act_com || [], 'act', callbacks);
+            renderCommands(state.act_com || [], 'act', callbacks, state.outing_notice);
             renderCommands(state.ex_com, 'ex', callbacks);
             renderPortrait(currentNearby, selectedNpcId, selectNpc);
             renderContinuousStatus([], callbacks);

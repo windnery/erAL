@@ -5,8 +5,8 @@ from game_engine.commands._common import say_chara_line
 from game_engine.utils.text_color import c_danger, c_notice
 from typing import TYPE_CHECKING
 
-from game_engine.commands._common import new_source, global_can, favor_trust_proc, source_proc
-from game_engine.data_pipeline.common_src_modify import common_src_modify
+from game_engine.commands._common import global_can, favor_trust_proc, source_proc
+from game_engine.data_pipeline.common_src_modify import talk_source
 from ...data_pipeline.exp_calc import exp_calc
 from ...models.shipgirl import ShipGirl
 
@@ -37,11 +37,6 @@ def talk(world: World, option: str):
     option: 指令对象"""
     ctx = CommandContext(world)
     npc = world.npc_manager.get_npc_by_id(option)
-    source: dict[str, int] = new_source({
-        'happiness_source': 200,  # 欢乐
-        'conquest_source': 100,  # 征服
-        'passivity_source': 100,  # 被动
-    })
     ctx.say(f'和{npc.name}聊了一会儿……')
 
     say_chara_line(npc, ctx, 'talk')
@@ -49,32 +44,7 @@ def talk(world: World, option: str):
     # 推进时间
     ctx.advance_time(COMMAND_TIME_DATA['talk'])
 
-    # abl对source修正
-    # abl: 亲密
-    if npc.abl['intimacy_abl'] <= 1:
-        source['happiness_source'] += npc.abl['intimacy_abl'] * 30
-    elif npc.abl['intimacy_abl'] <= 3:
-        source['happiness_source'] += 200 + npc.abl['intimacy_abl'] * 30
-    elif npc.abl['intimacy_abl'] <= 5:
-        source['happiness_source'] += 500 + npc.abl['intimacy_abl'] * 30
-    elif npc.abl['intimacy_abl'] <= 8:
-        source['happiness_source'] += 750 + npc.abl['intimacy_abl'] * 50
-    elif npc.abl['intimacy_abl'] <= 10:
-        source['happiness_source'] += 1000 + npc.abl['intimacy_abl'] * 50
-    else:
-        source['happiness_source'] += 1600 + npc.abl['intimacy_abl'] * 30
-
-    source['conquest_source'] += npc.abl['obedience_abl'] * 100
-    source['passivity_source'] += npc.abl['sadism_abl'] * 100
-
-    # abl: 话术
-    abl_multi_dict = {0: 0.2, 1: 0.4, 2: 0.7, 3: 1.0, 4: 1.2, 5: 1.5}
-    for k in source:
-        source[k] = int(source[k] * abl_multi_dict.get(world.player.abl['talk_abl'], 2.0))
-
-    # 通用source修正
-    source = common_src_modify(source, npc)
-
+    source = talk_source(world.player, npc)
     ctx.say_source(source, npc.name)
 
     # source转换过程统一处理

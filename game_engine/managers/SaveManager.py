@@ -3,14 +3,32 @@ from datetime import datetime
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from config.abl_config import EXP2ABL, PRACTICE_MINUTES_PER_EXP
 from game_engine.logging_config import get_app_root
 
 if TYPE_CHECKING:
+    from game_engine.models.character import Character
     from world import World
 
 SAVE_VERSION = 3
 SLOT_COUNT = 10
 MAX_SLOTS = 10
+
+
+def _restore_skills(chara: 'Character', state: dict) -> None:
+    """旧档中尚未引入的能力和经验从零开始，未满一份的练习分钟单独保留。"""
+    chara.abl = state['abl']
+    chara.exp = state['exp']
+    for exp_key in EXP2ABL:
+        chara.exp.setdefault(exp_key, 0)
+        chara.abl.setdefault(exp_key.removesuffix('_exp') + '_abl', 0)
+    progress = state.get('practice_minutes')
+    chara.practice_minutes = {}
+    if isinstance(progress, dict):
+        for skill in ('singing', 'fishing'):
+            minutes = progress.get(skill)
+            if type(minutes) is int and 0 <= minutes < PRACTICE_MINUTES_PER_EXP:
+                chara.practice_minutes[skill] = minutes
 
 
 class SaveManager:
@@ -35,6 +53,7 @@ class SaveManager:
                 'trust': sg.trust,
                 'abl': sg.abl,
                 'exp': sg.exp,
+                'practice_minutes': dict(sg.practice_minutes),
                 'juel': sg.juel,
                 'palam': sg.palam,
                 'cflag': sg.cflag,
@@ -60,6 +79,7 @@ class SaveManager:
                     'day': world.time_manager.day,
                     'hour': world.time_manager.hour,
                     'minute': world.time_manager.minute,
+                    'calendar_notes': dict(world.time_manager.calendar_notes),
                 },
                 'player': {
                     'location': player.location,
@@ -68,6 +88,7 @@ class SaveManager:
                     'wake_time': player.wake_time,
                     'abl': player.abl,
                     'exp': player.exp,
+                    'practice_minutes': dict(player.practice_minutes),
                     'juel': player.juel,
                     'palam': player.palam,
                     'talent': player.talent,
@@ -145,6 +166,7 @@ class SaveManager:
             self.world.time_manager.day = tm['day']
             self.world.time_manager.hour = tm['hour']
             self.world.time_manager.minute = tm['minute']
+            self.world.time_manager.restore_calendar_notes(tm.get('calendar_notes'))
 
             p = d['player']
             metadata = data.get('meta')
@@ -159,11 +181,7 @@ class SaveManager:
             self.world.player.base = player_base
             self.world.player.money = p['money']
             self.world.player.wake_time = p['wake_time']
-            self.world.player.abl = p['abl']
-            self.world.player.exp = p['exp']
-            # 旧存档未记录料理进度，和新开局一样从零开始。
-            self.world.player.abl.setdefault('cooking_abl', 0)
-            self.world.player.exp.setdefault('cooking_exp', 0)
+            _restore_skills(self.world.player, p)
             self.world.player.juel = p['juel']
             self.world.player.palam = p['palam']
             self.world.player.talent = p['talent']
@@ -187,10 +205,7 @@ class SaveManager:
                 sg.base = st['base']
                 sg.favor = st['favor']
                 sg.trust = st['trust']
-                sg.abl = st['abl']
-                sg.exp = st['exp']
-                sg.abl.setdefault('cooking_abl', 0)
-                sg.exp.setdefault('cooking_exp', 0)
+                _restore_skills(sg, st)
                 sg.juel = st['juel']
                 sg.palam = st['palam']
                 sg.cflag = st['cflag']

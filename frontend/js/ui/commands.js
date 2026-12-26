@@ -3,6 +3,7 @@ import { openClaw } from './claw.js';
 import { openLeaveSelector } from './map_panel.js';
 import { openCollections } from './collections.js';
 import { hasKitchenMenu, openKitchenMenu } from './kitchen.js';
+import { openTabletopMenu } from './guest_picker.js';
 
 const CAT_ORDER = ['日常', '亲昵', '性骚扰'];
 const TRAIN_CAT_ORDER = ['特殊', '爱抚', '交流', '性交', '道具'];
@@ -88,11 +89,12 @@ function makeCmdSpan(cmd, callbacks, type) {
             }
             return;
         }
-        if (hasKitchenMenu(cmd.key)) {
+        if (hasKitchenMenu(cmd.key) || cmd.key === 'tabletop') {
             if (span.getAttribute('aria-busy') === 'true') return;
             span.setAttribute('aria-busy', 'true');
             try {
-                return await openKitchenMenu(cmd, callbacks);
+                const openMenu = cmd.key === 'tabletop' ? openTabletopMenu : openKitchenMenu;
+                return await openMenu(cmd, callbacks);
             } finally {
                 span.removeAttribute('aria-busy');
             }
@@ -202,7 +204,7 @@ function renderActDivider(allCats, cmdPanel, groups, callbacks, type) {
     return divider;
 }
 
-export function renderCommands(commands, type, callbacks) {
+export function renderCommands(commands, type, callbacks, outingNotice = '') {
     const actDiv = document.getElementById('Act_COM');
     const exDiv = document.getElementById('Ex_COM');
     const menuDiv = document.getElementById('MENU_COM');
@@ -211,6 +213,12 @@ export function renderCommands(commands, type, callbacks) {
     if (type === 'act') {
         actDiv.innerHTML = '';
         renderActCommands(actDiv, commands, callbacks, 'act');
+        if (outingNotice) {
+            const note = document.createElement('div');
+            note.className = 'outing-notice';
+            note.textContent = outingNotice;
+            actDiv.appendChild(note);
+        }
     } else if (type === 'train') {
         trainDiv.innerHTML = '';
         renderActCommands(trainDiv, commands, callbacks, 'train');

@@ -5,8 +5,10 @@ from typing import TYPE_CHECKING
 
 from game_engine.activities.nature import NatureWatch, record_sightings
 from game_engine.activities.outing import OUTINGS, Karaoke, Outing
+from game_engine.activities.outing_conditions import outing_restriction
 from game_engine.commands._common import favor_trust_proc, new_source, source_proc
-from game_engine.data_pipeline.common_src_modify import common_src_modify
+from game_engine.data_pipeline.common_src_modify import command_source
+from game_engine.data_pipeline.practice import apply_practice_bonus, practice
 from game_engine.models.activity_route import is_activity_location
 from game_engine.utils.text_color import c_resource_delta
 
@@ -33,12 +35,16 @@ def _apply_resources(ctx: CommandContext, stamina_delta: int, energy_delta: int)
         ctx.say_block("stamina", f"{ctx.world.player.name} " + " ".join(parts))
 
 
-def _settle_source(ctx: CommandContext, chara, activity: Outing, minutes: int, *, is_npc: bool = False) -> None:
+def _settle_source(ctx: CommandContext, chara, activity: Outing, minutes: int, *,
+                   is_npc: bool = False, listener_only: bool = False) -> None:
     """按剩余时长比例结算互动来源。"""
     raw = {name: value * minutes // activity.total_duration for name, value in activity.source.items()}
     if is_npc:
         raw["love_source"] = raw.get("love_source", 0) + 2 * minutes
-    source = common_src_modify(new_source(raw), chara)
+    source = command_source(new_source(raw), chara, ctx.world.player, minutes,
+                            social=is_npc and not listener_only)
+    if activity.practice_skill and not listener_only:
+        apply_practice_bonus(source, chara, activity.practice_skill)
     label = f"{chara.name}（{minutes}分钟）" if is_npc and isinstance(activity, Karaoke) else chara.name
     ctx.say_source(source, label)
     source_proc(source, chara, chara, ctx, apply_mood=False)
@@ -66,13 +72,16 @@ def _participate(world: World, activity: Outing, npc: ShipGirl | None = None):
         ctx.advance_time(minutes)
     if isinstance(activity, NatureWatch):
         ctx.say(*record_sightings(world, spot, start, minutes))
+    if activity.practice_skill:
+        _, message = practice(world.player, activity.practice_skill, minutes)
+        ctx.say_exp(message)
     _settle_source(ctx, world.player, activity, minutes)
     if isinstance(activity, Karaoke):
         # 合唱对象也在同一份名单中，旁听不影响原活动、资源消耗或日程。
         for sg_id, heard in audience.items():
             if heard > 0:
                 listener = world.npc_manager.shipgirls[sg_id]
-                _settle_source(ctx, listener, activity, heard, is_npc=True)
+                _settle_source(ctx, listener, activity, heard, is_npc=True, listener_only=listener is not npc)
     elif npc is not None:
         _settle_source(ctx, npc, activity, minutes, is_npc=True)
     return ctx.result()
@@ -82,10 +91,13 @@ def register_outing(key: str, cls: type[Outing]) -> None:
     """注册单个外出活动的单人及共同指令。"""
     def can_solo(world: World) -> bool:
         return (not world.is_training() and is_activity_location(world.player, cls)
+                and not outing_restriction(key, world.player, world.time_manager)
                 and cls.can_start(world.player, world.time_manager.hour))
 
     def can_together(world: World, npc: ShipGirl) -> bool:
         if world.is_training() or not is_activity_location(world.player, cls):
+            return False
+        if outing_restriction(key, world.player, world.time_manager):
             return False
         if not _joinable(world, npc, key):
             return False

@@ -3,6 +3,7 @@ from typing import TYPE_CHECKING
 
 from game_engine.events._base import EVENT_REGISTRY, BaseEvent, PendingChoice, ChoiceOption
 from game_engine.events._enums import EventTrigger
+from game_engine.models.port_calendar import port_date
 
 if TYPE_CHECKING:
     from world import World
@@ -97,6 +98,10 @@ class EventManager:
         candidates: list[BaseEvent] = []
         for cls in event_classes:
             instance = cls()
+            if instance.calendar_dates:
+                date = port_date(self.world.time_manager.day)
+                if (date.month, date.date) not in instance.calendar_dates:
+                    continue
             # 角色特化过滤
             if instance.target_chara_id is not None and instance.target_chara_id != target_id:
                 continue

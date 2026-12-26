@@ -1,6 +1,7 @@
 from config.attr_defs import ATTR_DEFS
 from config.cflag_config import NOT_MAPPING
 from config.palam_config import PALAM_LV
+from game_engine.activities.outing_conditions import outing_notice
 from game_engine.data_pipeline.abl.abl_lv_check import abl_lv_process
 from game_engine.data_pipeline.juel.juel_calc import juel_calc
 from game_engine.data_pipeline.mood.mood_calc import roll_daily_mood
@@ -48,7 +49,7 @@ class World:
 
     def get_collections(self):
         """返回收藏状态"""
-        return self.collection.get_state()
+        return self.collection.get_state(self.time_manager.season)
 
     def get_state(self, selected_npc_id: str | None = None):
         """一次性返回前端需要的全部状态"""
@@ -65,6 +66,7 @@ class World:
             'player': self.player.get_state(),
             'location': self.map_manager.get_current_loc(self.player),
             'act_com': self.command_manager.get_act_com(selected_npc_id),
+            'outing_notice': outing_notice(self.player, self.time_manager),
             'ex_com': self.command_manager.get_ex_com(),
             'menu_com': self.command_manager.get_menu_com(),
             'menu_active': self.menu_active,

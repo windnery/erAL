@@ -3,6 +3,7 @@ import json
 import random
 
 from data.data_loader import DATA_DIR
+from game_engine.models.port_calendar import port_date
 
 # 地点节点 -> 中文名称
 NATURE_SPOTS = {
@@ -28,8 +29,8 @@ def _in_hours(hours: list, hour: int) -> bool:
     return hour >= start or hour < end
 
 
-def nature_hint(species_id: str) -> str:
-    """返回物种提示，如 '花园 / 草坪 · 06:00–18:00'。"""
+def nature_hint(species_id: str, season: str | None = None) -> str:
+    """按物种自己的出现条件给出地点、时段、季节和当前季节提示。"""
     info = NATURE.get(species_id)
     if not info:
         return ""
@@ -37,11 +38,15 @@ def nature_hint(species_id: str) -> str:
     hours = info.get("hours", [])
     if len(hours) != 2:
         return " / ".join(names)
-    return f"{' / '.join(names)} · {hours[0]:02d}:00–{hours[1]:02d}:00"
+    seasons = info.get("seasons")
+    period = "".join(seasons) if seasons else "全年"
+    if seasons and season and season not in seasons:
+        period += "（非当季）"
+    return f"{' / '.join(names)} · {hours[0]:02d}:00–{hours[1]:02d}:00 · {period}"
 
 
-def available_species(spot: str, hour: int) -> list[str]:
-    """返回指定地点与小时可出现的物种 ID 列表（左闭右开，支持跨午夜）。"""
+def available_species(spot: str, hour: int, season: str | None = None) -> list[str]:
+    """返回指定地点与小时可出现的物种。省略季节时查询全年候选。"""
     if spot not in NATURE_SPOTS:
         return []
     hour = hour % 24
@@ -49,6 +54,7 @@ def available_species(spot: str, hour: int) -> list[str]:
         species_id
         for species_id, info in NATURE.items()
         if spot in info.get("spots", []) and _in_hours(info.get("hours", []), hour)
+        and (not season or "seasons" not in info or season in info["seasons"])
     ]
 
 
@@ -63,9 +69,10 @@ def roll_sightings(spot: str, start_time: int, minutes: int, seed: int) -> list[
         if rng.random() >= 0.12:
             continue
         # 按该分钟结束时刻判定（绝对分钟 start_time + offset）
-        hour = ((start_time + offset) // 60) % 24
+        day, minute = divmod(start_time + offset, 1440)
+        season = port_date(day + 1).season
         candidates = [
-            sid for sid in available_species(spot, hour) if sid not in seen
+            sid for sid in available_species(spot, minute // 60, season) if sid not in seen
         ]
         if not candidates:
             continue

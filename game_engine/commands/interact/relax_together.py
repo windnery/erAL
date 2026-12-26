@@ -9,7 +9,7 @@ from game_engine.commands._common import (
     say_chara_line,
     source_proc,
 )
-from game_engine.data_pipeline.common_src_modify import common_src_modify
+from game_engine.data_pipeline.common_src_modify import command_source
 from game_engine.data_pipeline.mood.mood_calc import apply_activity_completion_mood
 from game_engine.utils.text_color import c_resource_delta
 
@@ -74,7 +74,8 @@ def relax_together(world: World, option: str):
     ctx.recover(stamina=stamina_recovery, energy=energy_recovery)
 
     # 通用source修正
-    source = common_src_modify(source, npc)
+    source = command_source(source, npc, world.player, minutes, social=True,
+                            baseline={'happiness_source': 10 * minutes, 'passivity_source': 5 * minutes})
 
     ctx.say_source(source, npc.name)
 

@@ -1,5 +1,6 @@
 """垂钓回归测试：单人、两人加入、存档与图鉴。"""
 import json
+import re
 from types import SimpleNamespace
 
 import pytest
@@ -83,6 +84,25 @@ def test_seed_zero_no_catch_and_collection_unlit(world):
     assert entries
     assert all(entry['count'] == 0 for entry in entries)
     assert all(entry['name'] == '???' for entry in entries)
+
+
+def test_fish_bonus_keeps_base_happiness_after_floor(world):
+    """同一开局分别空手、钓到一条和多条，收获增加达成，不挤掉原有欢乐。"""
+    _setup(world)
+    world.player.abl['talk_abl'] = 4
+    saved = json.dumps(world.save_manager.serialize_world())
+    results = []
+    for seed in (0, 9, 42):
+        assert world.save_manager.deserialize_world(json.loads(saved)) is None
+        fishing_cmd.random.getrandbits = lambda bits: seed
+        result = world.command_manager.do_cmd('fishing')
+        line, = next(b['lines'] for b in result.blocks if b['kind'] == 'source')
+        scores = {name: int(value) for name, value in re.findall(r'(欢乐|达成)\((\d+)\)', line)}
+        catches = sum(row['count'] for row in world.collection.serialize()['fish'].values())
+        assert scores.get('达成', 0) == 25 * catches
+        results.append((catches, scores['欢乐'], world.player.palam['kindness_palam']))
+    assert results[0][0] == 0 < results[1][0] < results[2][0]
+    assert results[0][1:] == results[1][1:] == results[2][1:]
 
 
 def _expected_fish(start, minutes):

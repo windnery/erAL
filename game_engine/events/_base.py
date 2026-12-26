@@ -45,6 +45,7 @@ class BaseEvent:
     exclusive: bool = True                     # 是否排他（触发后是否中断同一触发点的后续低优先级事件）
     once: bool = False                         # 是否为单次事件（触发一次后不再重复触发）
     target_chara_id: str | None = None         # 专属舰娘 ID（None 为通用事件，指定字符串时仅对该舰娘生效）
+    calendar_dates: tuple[tuple[int, int], ...] = ()  # 可触发的港区月日；空表示不限日期
 
     def can_trigger(
         self,

@@ -95,5 +95,37 @@
   },
   "unicorn": {
     "karaoke": 1.3
+  },
+  "london": {
+    "read": 2.3
+  },
+  "norfolk": {
+    "nap": 2.1,
+    "read": 1.5
+  },
+  "illustrious": {
+    "refreshment_black_tea": 0.3,
+    "refreshment_cake": 0.25
+  },
+  "souryuu": {
+    "tabletop": 2.4
+  },
+  "warspite": {
+    "workout": 2.2
+  },
+  "enterprise": {
+    "workout": 1.7
+  },
+  "yorktown": {
+    "sea_watch": 1.85
+  },
+  "akagi": {
+    "public_bath": 1.15
+  },
+  "eldridge": {
+    "public_bath": 0.95
+  },
+  "achilles": {
+    "canteen_chat": 1.75
   }
 }

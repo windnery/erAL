@@ -8,7 +8,7 @@ from game_engine.activities.bathing import (
 from game_engine.commands._commands import register_cmd
 from game_engine.commands._common import new_source, source_proc
 from game_engine.commands._context import CommandContext
-from game_engine.data_pipeline.common_src_modify import common_src_modify
+from game_engine.data_pipeline.common_src_modify import command_source
 from game_engine.models.activity_route import is_activity_location
 from game_engine.utils.text_color import c_resource_delta
 
@@ -50,7 +50,7 @@ def bathe(world, option=None):
     stamina, energy = cls.resources
     ctx.recover(stamina, energy)
     ctx.say_block('stamina', f'{player.name} {c_resource_delta("体力", stamina)} {c_resource_delta("气力", energy)}')
-    source = common_src_modify(new_source({'happiness_source': 3 * cls.duration_minutes}), player)
+    source = command_source(new_source({'happiness_source': 3 * cls.duration_minutes}), player, player, cls.duration_minutes)
     ctx.say_source(source, player.name)
     source_proc(source, player, player, ctx, apply_mood=False)
     ctx.advance_time(cls.duration_minutes)

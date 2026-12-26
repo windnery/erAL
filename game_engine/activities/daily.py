@@ -1,7 +1,9 @@
 import random
 from typing import ClassVar
 
+from config.attr_defs import ATTR_DEFS
 from config.mood_config import MOOD_GOOD, MOOD_BLISS
+from game_engine.data_pipeline.practice import practice
 from game_engine.managers import register_activity
 from game_engine.models.activity import Activity
 from game_engine.models.activity_progress import ActivityProgress
@@ -17,6 +19,7 @@ class DailyActivity(Activity):
 
     # 各类活动的持续时间(分钟)：整数为固定时长，(min, max) 元组则在区间内随机
     duration_minutes: ClassVar[int | tuple[int, int]] = 0
+    practice_skill: ClassVar[str | None] = None
 
     def __init__(self, id: str = "", start_time=None):
         super().__init__(id=id, start_time=start_time)
@@ -89,6 +92,11 @@ class DailyActivity(Activity):
                 changes[name] = delta
             elif actual < 0:
                 changes[name] = actual
+        # 自由活动、邀请和中途加入都由舰娘自己的活动时钟结算，指令侧只处理玩家。
+        if self.practice_skill:
+            gain, _ = practice(sg, self.practice_skill, minutes)
+            if gain:
+                changes[ATTR_DEFS['exp'][f'{self.practice_skill}_exp']['name']] = gain
         return self.progress_line(sg, changes)
 
     def progress_line(self, sg: ShipGirl, changes: dict[str, int]) -> ActivityProgress:

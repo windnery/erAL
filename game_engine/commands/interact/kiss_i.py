@@ -13,7 +13,7 @@ from game_engine.commands._common import (
     source_proc_batch,
 )
 from game_engine.commands._context import CommandContext
-from game_engine.data_pipeline.common_src_modify import common_src_modify
+from game_engine.data_pipeline.common_src_modify import command_source
 from game_engine.data_pipeline.exp_calc import exp_calc
 from game_engine.models.character import Character
 from game_engine.models.shipgirl import ShipGirl
@@ -171,12 +171,12 @@ def kiss_i(world: World, option: str):
     ctx.advance_time(COMMAND_TIME_DATA["kiss_i"])
 
     # 通用source修正
-    source = common_src_modify(source, npc)
+    source = command_source(source, npc, world.player, ctx.elapsed_minutes)
     ctx.say_source(source, npc.name)
     pairs: list[tuple[dict[str, int], Character, Character]] = [(source, world.player, npc)]
     
     if ok:
-        feedback_source = common_src_modify(feedback_source, world.player)
+        feedback_source = command_source(feedback_source, world.player, world.player, ctx.elapsed_minutes)
         pairs.append((feedback_source, npc, world.player))
         ctx.say_source(feedback_source, world.player.name)
 

@@ -92,8 +92,25 @@ class Tabletop(DailyActivity):
         self.player_joined = False
         self.player_minutes = 0
         self.shared_minutes: dict[str, int] = {}
+        self.extra_guest_minutes: dict[str, int] = {}
         self.finished = False
         self.winner_id: str | None = None
+
+    def record_shared_time(self, player_id: str, minutes: int, availability: dict[str, int]) -> None:
+        """统计本段与玩家同桌的时长，日程或气力导致段内离场时按各自重叠时间计数。"""
+        if minutes <= 0:
+            return
+        self.player_minutes += minutes
+        seated = {player_id: minutes}
+        for member_id, available in availability.items():
+            shared = min(available, minutes)
+            if shared > 0:
+                seated[member_id] = shared
+                self.shared_minutes[member_id] = self.shared_minutes.get(member_id, 0) + shared
+        # 各人的参与区间都从本段起点开始。扣除自己和一名基本对手，只留额外同桌的人分钟。
+        for member_id, shared in seated.items():
+            extra = sum(min(shared, span) for span in seated.values()) - self.min_players * shared
+            self.extra_guest_minutes[member_id] = self.extra_guest_minutes.get(member_id, 0) + extra
 
     @classmethod
     def can_start(cls, sg: ShipGirl, hour: int) -> bool:

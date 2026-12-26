@@ -28,10 +28,14 @@ class CommandContext:
         self._consumed: dict[str, dict[str, Any]] = {}
         self._exp_items: dict[tuple[str, str, str], int] = {}
         self._non_matching_exp: list[str] = []
+        # 各分区内连续的参数变化按角色归组，遇到结果事件或对白就另起一段。
+        self._palam_ends: dict[str, dict[str, int]] = {}
+        self.elapsed_minutes = 0
 
     def advance_time(self, minutes: int):
         """推进时间，自动记录 NPC 变动事件与度过时间消息"""
         self._npc_events = self.world.advance_time_with_events(minutes)
+        self.elapsed_minutes += minutes
         if minutes > 0:
             self.blocks['time'] = [f'度过了{minutes}分钟']
 
@@ -135,7 +139,25 @@ class CommandContext:
 
     def say_block(self, key: str, *msgs: str):
         """向指定分区添加消息"""
+        if msgs:
+            self._palam_ends.pop(key, None)
         self.blocks[key].extend(msgs)
+
+    def say_palam(self, chara: Character, messages: list[str], block: str = 'palam'):
+        """将原始算式插在该角色的末行之后，同名角色仍有各自的标题。"""
+        if len(messages) < 2:
+            return
+        lines = self.blocks[block]
+        ends = self._palam_ends.setdefault(block, {})
+        if chara.id not in ends:
+            lines.extend(messages)
+            ends[chara.id] = len(lines)
+            return
+        index = ends[chara.id]
+        lines[index:index] = messages[1:]
+        for chara_id, end in ends.items():
+            if end >= index:
+                ends[chara_id] += len(messages) - 1
 
     def result(self) -> MessageResult:
         """按语义分区组装消息，保留原有列表接口及分区内消息顺序。"""

@@ -145,6 +145,7 @@ class Karaoke(Outing):
 
     _GENRES = ("流行", "摇滚", "抒情", "民谣")
     key = "karaoke"
+    practice_skill = "singing"
     activity_name = "唱歌"
     loc_tags: ClassVar[list[str]] = ["CAN_KARAOKE_LOC"]
     duration_minutes = 20

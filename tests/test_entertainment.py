@@ -152,7 +152,7 @@ def test_tabletop_member_leaves_at_fixed_schedule(world, monkeypatch):
         return original_source_proc(source, actor, target, ctx, **kwargs)
 
     monkeypatch.setattr(command, 'source_proc', record_source)
-    monkeypatch.setattr(command, 'common_src_modify', lambda source, chara: source)
+    monkeypatch.setattr(command, 'command_source', lambda source, chara, player, minutes, **kwargs: source)
     monkeypatch.setattr(ShipGirl, 'mood_natural_change', lambda self, minutes: None)
     monkeypatch.setattr(mood_calc, 'random', lambda: 0.1)
     assert world.command_manager.do_cmd('tabletop', first.id)
@@ -163,8 +163,9 @@ def test_tabletop_member_leaves_at_fixed_schedule(world, monkeypatch):
     assert first.get_energy() == second.get_energy() == 970
     assert first.get_mood() == second.get_mood() == 1
     assert world.player.get_energy() == 970
+    # 前10分钟四人同桌，每人多20点欢乐，之后三人同桌再多20点。
     assert sorted(source_calls) == sorted([
-        (world.player.id, 100), (first.id, 100), (second.id, 100), (leaving.id, 33),
+        (world.player.id, 100 + 40), (first.id, 100 + 40), (second.id, 100 + 40), (leaving.id, 33 + 20),
     ])
 
 

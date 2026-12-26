@@ -1,6 +1,8 @@
 """备菜、协助、茶会与成品聚餐通过实际指令和库存结算。"""
 import json
+import re
 from copy import deepcopy
+from dataclasses import replace
 
 import pytest
 
@@ -41,6 +43,66 @@ def _schedule_soon(npc):
         'time': {'start': [11, 30], 'end': [12, 0]},
         'location': {'region': 'office', 'node': 'desk'}, 'desc': '值班',
     }]
+
+
+def _happiness(result, chara):
+    lines = next(block['lines'] for block in result.blocks if block['kind'] == 'source')
+    row = next(line for line in lines if line.startswith(chara.name + ' '))
+    return int(re.search(r'欢乐\((\d+)\)', row).group(1)), chara.palam['kindness_palam']
+
+
+def test_dish_quality_preserved_for_every_diner(world):
+    target, other, _ = _place(world)
+    world.player.abl['talk_abl'] = 4
+    saved = json.dumps(world.save_manager.serialize_world())
+    scores = []
+    for quality in range(3):
+        assert world.save_manager.deserialize_world(json.loads(saved)) is None
+        dish = f'dish_picnic_box_{quality}'
+        world.item_manager.items = {dish: 3}
+        order = _choice(world, 'eat_together', dish, target.id)['value']
+        order['guest_ids'] = [other.id]
+        result = world.command_manager.do_cmd('eat_together', order)
+        people = (world.player, world.npc_manager.shipgirls[target.id], world.npc_manager.shipgirls[other.id])
+        scores.append([_happiness(result, chara) for chara in people])
+    for basic, good, best in zip(*scores):
+        assert basic[0] < good[0] < best[0]
+        assert basic[1] < good[1] < best[1]
+
+
+def test_tea_preference_keeps_personal_bonus_after_floor(world, monkeypatch):
+    from game_engine.commands.interact.kitchen import TEAS
+
+    _, npc, _ = _place(world)
+    world.player.abl['talk_abl'] = 4
+    world.item_manager.items = {'tea_black': 2}
+    saved = json.dumps(world.save_manager.serialize_world())
+    tea = TEAS['tea_black']
+    assert npc.id in tea.preferred_ids
+    scores = []
+    for product in (replace(tea, preferred_ids=()), tea):
+        assert world.save_manager.deserialize_world(json.loads(saved)) is None
+        monkeypatch.setitem(TEAS, 'tea_black', product)
+        order = _choice(world, 'brew_tea_together', 'tea_black', npc.id)['value']
+        result = world.command_manager.do_cmd('brew_tea_together', order)
+        scores.append((_happiness(result, world.player), _happiness(result, world.npc_manager.shipgirls[npc.id])))
+    assert scores[0][0] == scores[1][0]
+    assert all(a < b for a, b in zip(scores[0][1], scores[1][1]))
+
+
+def test_cooking_together_preserves_cooperation_bonus(world):
+    target, *_ = _place(world)
+    recipe = RECIPES['rice_box']
+    world.item_manager.items = dict(recipe.ingredients)
+    saved = json.dumps(world.save_manager.serialize_world())
+    solo = world.command_manager.do_cmd('cook', _choice(world, 'cook', recipe.id)['value'])
+    solo_score = _happiness(solo, world.player)
+    assert world.save_manager.deserialize_world(json.loads(saved)) is None
+    order = _choice(world, 'cook_together', recipe.id, target.id)['value']
+    joint = world.command_manager.do_cmd('cook_together', order)
+    joint_score = _happiness(joint, world.player)
+    assert joint_score[0] == solo_score[0] + recipe.minutes
+    assert joint_score[1] > solo_score[1]
 
 
 @pytest.mark.parametrize('recipe_id', RECIPES)

@@ -1,3 +1,5 @@
+import { renderCalendarButton } from './calendar.js';
+
 export function renderStatusBar(location, time, player, cflagDefs) {
     const dayElement = document.getElementById('day');
     const timeElement = document.getElementById('time');
@@ -5,7 +7,7 @@ export function renderStatusBar(location, time, player, cflagDefs) {
     const locElement = document.getElementById('loc');
     const moneyElement = document.getElementById('money');
 
-    dayElement.textContent = `第${time.day}天`;
+    renderCalendarButton(dayElement, time);
     timeElement.textContent = `${time.hour}:${String(time.minute).padStart(2, '0')}`;
     periodElement.textContent = `(${time.period.name})`;
     locElement.textContent = `${location}`;

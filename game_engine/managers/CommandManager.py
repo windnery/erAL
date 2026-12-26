@@ -89,6 +89,9 @@ class CommandManager:
         if command in ('eat', 'eat_together'):
             from game_engine.commands.interact.prepared_meals import meal_options
             return meal_options(self.world, command, target_id)
+        if command == 'tabletop':
+            from game_engine.commands.interact.tabletop import tabletop_options
+            return tabletop_options(self.world, target_id)
         if command == 'give_gift':
             from game_engine.commands.interact.gifts import get_gift_options
             npc = self.world.npc_manager.shipgirls.get(target_id) if isinstance(target_id, str) else None
@@ -236,7 +239,7 @@ class CommandManager:
             # 带商品或小游戏操作的选项从字典中提取目标，统一校验资格。
             target_id = option
             if command in ('treat_refreshment', 'give_gift', 'claw_together', 'cook_together',
-                           'brew_tea_together', 'eat_together') and isinstance(option, dict):
+                           'brew_tea_together', 'eat_together', 'tabletop') and isinstance(option, dict):
                 target_id = option.get('target_id')
             if not isinstance(target_id, str) or not target_id:
                 return ''

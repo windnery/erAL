@@ -10,7 +10,7 @@ from config.time_config import DATING_END_TIME
 from data.time.time_data import COMMAND_TIME_DATA
 from game_engine.commands._common import favor_trust_proc, new_source, source_proc
 from game_engine.commands._context import CommandContext
-from game_engine.data_pipeline.common_src_modify import common_src_modify
+from game_engine.data_pipeline.common_src_modify import command_source
 from game_engine.data_pipeline.mood.mood_calc import apply_activity_completion_mood
 from game_engine.managers.MapManager import MapManager
 from game_engine.models.collection import PLUSH
@@ -194,16 +194,19 @@ def _settle(world: World, option, together: bool) -> list:
     else:
         ctx.say('抓手落在了空位上。')
 
-    base = {'achievement_source': 60 if hit else 10, 'happiness_source': 40 if hit else 20}
-    player_source = common_src_modify(new_source(base), player)
+    # 以落空时的来源保底，命中和实现心愿各保留原有增量。
+    baseline = {'achievement_source': 10, 'happiness_source': 20}
+    base = {'achievement_source': 60, 'happiness_source': 40} if hit else baseline
+    player_source = command_source(new_source(base), player, player, CLAW_MINUTES, baseline=baseline)
     ctx.say_source(player_source, player.name)
     source_proc(player_source, player, player, ctx, apply_mood=False)
     if npc is not None:
+        npc_baseline = baseline | {'love_source': 10}
+        npc_base = base | {'love_source': 20} if hit else npc_baseline
         if wish_hit:
-            base = {'achievement_source': 80, 'happiness_source': 50, 'love_source': 30}
-        else:
-            base['love_source'] = 20 if hit else 10
-        npc_source = common_src_modify(new_source(base), npc)
+            npc_base = {'achievement_source': 80, 'happiness_source': 50, 'love_source': 30}
+        npc_source = command_source(new_source(npc_base), npc, player, CLAW_MINUTES,
+                                    social=True, baseline=npc_baseline)
         ctx.say_source(npc_source, npc.name)
         source_proc(npc_source, player, npc, ctx, apply_mood=False)
         favor_trust_proc(npc_source, npc, ctx, ex_favor=5 if wish_hit else 0, ex_trust=2 if wish_hit else 0)

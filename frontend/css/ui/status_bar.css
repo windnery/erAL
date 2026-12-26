@@ -9,7 +9,16 @@
 }
 
 #day {
-    color: var(--color-border-blue);
+    font-size: inherit;
+    color: #94c9ff;
+}
+
+#day:hover, #day:focus-visible {
+    color: var(--color-hover);
+}
+
+#day:focus-visible {
+    outline: 1px solid currentColor;
 }
 
 #period {

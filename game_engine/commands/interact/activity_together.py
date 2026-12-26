@@ -9,7 +9,7 @@ from game_engine.commands._common import (
     say_chara_line,
     source_proc,
 )
-from game_engine.data_pipeline.common_src_modify import common_src_modify
+from game_engine.data_pipeline.common_src_modify import command_source
 from game_engine.managers.MapManager import MapManager
 from game_engine.models.schedule import first_schedule_offset
 from game_engine.utils.text_color import c_resource_delta
@@ -67,7 +67,7 @@ def _finish(ctx: CommandContext, npc: ShipGirl, minutes: int):
     source = new_source(
         {"happiness_source": 80 * minutes // 10, "passivity_source": 30 * minutes // 10}
     )
-    source = common_src_modify(source, npc)
+    source = command_source(source, npc, ctx.world.player, minutes, social=True)
     ctx.say_source(source, npc.name)
     # 底层日常活动正常完成时统一结算一次心情，这里不再叠加 source 概率判定。
     source_proc(source, ctx.world.player, npc, ctx, apply_mood=False)

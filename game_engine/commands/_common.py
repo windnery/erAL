@@ -11,7 +11,7 @@ from config.palam_config import EJACULATION_VITALITY_COST, SEMEN_SOURCES, ORGASM
 from config.source_config import ALL_SOURCE_KEYS
 from game_engine.commands._context import CommandContext
 from game_engine.data_pipeline.base.emo_rat_calc import emotion_rationality_calc
-from game_engine.data_pipeline.common_src_modify import common_src_modify
+from game_engine.data_pipeline.common_src_modify import apply_talk_floor, common_src_modify
 from game_engine.data_pipeline.favor.favor_calc import favor_calc
 from game_engine.data_pipeline.initiative_calc import (
     initiative_ejaculation_proc,
@@ -69,9 +69,9 @@ def source_proc(source: dict[str, int], actor: Character, target: Character, ctx
     # source->palam
     mes_source, mes_target, _ = palam_calc(source, actor, target)
     if mes_source:
-        ctx.say_block(block, *mes_source)
+        ctx.say_palam(actor, mes_source, block)
     if mes_target:
-        ctx.say_block(block, *mes_target)
+        ctx.say_palam(target, mes_target, block)
     # 绝顶判定
     if isinstance(target, ShipGirl):
         orgasm_mes = orgasm_check(target, drain_fn=ctx.consume)
@@ -150,7 +150,7 @@ def source_proc_batch(pairs: list[tuple[dict[str, int], Character, Character]], 
                 f'{ATTR_DEFS["palam"][palam]["name"]} {chara.palam[palam]} + {delta} = {chara.palam[palam] + delta}')
             chara.palam[palam] += delta
         if len(mes) > 1:
-            ctx.say_block('palam', *mes)
+            ctx.say_palam(chara, mes)
 
     # 2. 基础 palam 之后、绝顶之前进行射精处理
     if ejaculation_position:
@@ -360,6 +360,24 @@ def process_train_turn(
             target_totals[tid][1][k] = target_totals[tid][1].get(k, 0) + int(v)
 
     final_pairs = list(merged_pairs_map.values())
+
+    # 同一回合叠加的持续动作共用时间。每位接收者只保底一次，再把差额按原来源分回各对。
+    for tid, (chara, total) in target_totals.items():
+        adjusted = apply_talk_floor(total, chara, world.player, ctx.elapsed_minutes)
+        if adjusted == total:
+            continue
+        for key, value in adjusted.items():
+            if value <= total[key]:
+                continue
+            positive_pairs = [pair_src for pair_src, _, receiver in final_pairs
+                              if id(receiver) == tid and pair_src[key] > 0]
+            positive_sum = sum(src[key] for src in positive_pairs)
+            increase = value - total[key]
+            seen = 0
+            for pair_src in positive_pairs:
+                start, seen = seen, seen + pair_src[key]
+                pair_src[key] += seen * increase // positive_sum - start * increase // positive_sum
+            total[key] = value
 
     # 输出所有收到 Source 的角色摘要，包括目标对调教方的反馈。
     # 反馈 Source 仍然会参与后续结算，不能因为角色当前不在 targets 列表就隐藏摘要。
@@ -731,7 +749,7 @@ def ejaculation_proc(ctx: CommandContext, position: str = '身体', check_orgasm
         mes_source, mes_target, _ = palam_calc(source, player, chara,
                                                self_initiative=ctx.world.train_manager.initiative_cmp(player.id, chara.id))
         if mes_target:
-            ctx.say_block('palam', *mes_target)
+            ctx.say_palam(chara, mes_target)
         if check_orgasm:
             orgasm_mes, org_lv, org_num = orgasm_check_parts(chara, drain_fn=ctx.consume)
             if orgasm_mes:

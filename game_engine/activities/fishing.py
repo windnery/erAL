@@ -28,6 +28,7 @@ class Fishing(DailyActivity):
     """垂钓：固定时长，逐段扣除资源并报告新增渔获。"""
 
     activity_name = '垂钓'
+    practice_skill = 'fishing'
     loc_tags: ClassVar[list[str]] = ['CAN_FISH_LOC']
     duration_minutes = FISHING_MINUTES
 
