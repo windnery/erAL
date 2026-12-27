@@ -1,4 +1,5 @@
 // 登记只保存本次草稿。确认购买的永久名额单独写入玩家档案。
+import { imagesEnabled } from './game_media.js';
 import { call } from '../api.js';
 import { node, action, tab, confirmCost } from './port_controls.js';
 
@@ -9,6 +10,14 @@ export async function createRegistration() {
     ]);
     let faction = setup.factions[0].id;
     let mode = 'new';
+    const starters = setup.secretaries || [];
+    let veteran = starters[0];
+    const starter = () => mode === 'new' ? starters.find(s => s.faction === faction) : veteran;
+    const secretary = node('div','port-secretary');
+    const skip = node('input');
+    skip.type = 'checkbox';
+    const skipLabel = node('label','port-help');
+    skipLabel.append(skip, node('span','',' 跳过到港指引'));
     let limit = codex.ssr_limit ?? setup.ssr_limit;
     let points = codex.points;
     let cost = codex.next_cost;
@@ -24,7 +33,12 @@ export async function createRegistration() {
         return drafts.get(key);
     }
     function payload() {
-        return { mode, faction, ship_ids: [...selected()] };
+        const result = { mode, faction, ship_ids: [...selected()] };
+        if (starter()) {
+            result.secretary_id = starter().id;
+            result.orientation = mode === 'new' || !skip.checked;
+        }
+        return result;
     }
     function maxCount() { return mode === 'new' ? 6 : 18; }
     function usedSSR() { return [...selected()].filter(id => byId.get(id).rarity === 'SSR').length; }
@@ -38,7 +52,7 @@ export async function createRegistration() {
     const warning = node('div','port-message');
     warning.setAttribute('role','status');
     warning.textContent = codex.warning || '';
-    settings.append(node('h2','','选择开局'), modes, description, factions, budget, warning);
+    settings.append(node('h2','','选择开局'), modes, description, factions, secretary, skipLabel, budget, warning);
 
     const crew = node('section','port-crew');
     const tools = node('div','port-roster-head');
@@ -99,7 +113,7 @@ export async function createRegistration() {
         const remaining = limit - usedSSR();
         tally.textContent = `已选 ${chosen.size}/${maxCount()}　SSR 剩余 ${remaining}/${limit}`;
         clear.disabled = !chosen.size;
-        finish.textContent = tickets() ? '领取 20 张券并入港' : `确认入港 · ${chosen.size + (guaranteed ? 1 : 0)} 人`;
+        finish.textContent = tickets() ? '领取 20 张券并入港' : `确认入港 · ${chosen.size + (guaranteed ? 1 : 0) + (starter() ? 1 : 0)} 人`;
         for (const {ship, btn} of visible) {
             const active = chosen.has(ship.id);
             const disabled = !active && (chosen.size >= maxCount() || (ship.rarity === 'SSR' && !remaining));
@@ -126,7 +140,7 @@ export async function createRegistration() {
 
     function showList() {
         const keyword = search.value.trim().toLowerCase();
-        const candidates = optional.filter(ship =>
+        const candidates = optional.filter(ship => ship.id !== starter()?.id &&
             (mode === 'veteran' || ship.faction === faction) &&
             [ship.name, ship.ship_type, ship.faction, ship.rarity, ship.id]
                 .some(value => String(value).toLowerCase().includes(keyword)));
@@ -140,7 +154,7 @@ export async function createRegistration() {
                 updateSelection();
             },'port-ship');
             btn.dataset.id = ship.id;
-            if (ship.avatar) {
+            if (ship.avatar && imagesEnabled()) {
                 const avatar = node('img');
                 avatar.alt = '';
                 avatar.src = ship.avatar.replace(/^frontend\//, '');
@@ -154,7 +168,7 @@ export async function createRegistration() {
             visible.push({ship,btn});
             list.append(btn);
         }
-        if (!candidates.length) list.append(node('p','port-help','没有符合条件的舰娘。'));
+        if (!candidates.length) list.append(node('p','port-help',!keyword && starter() ? '本阵营其余舰娘已随开局赠送，可以直接入港。' : '没有符合条件的舰娘。'));
         list.scrollTop = 0;
         updateSelection();
     }
@@ -178,8 +192,31 @@ export async function createRegistration() {
             : '开放全部阵营港区和宿舍，可跨阵营自选 0～18 人。功能房需要自行建设。';
         if (guaranteed) description.textContent += ` 额外赠送茗（${guaranteed.name}），不占自选人数和 SSR 名额。`;
         factions.hidden = !first;
+        secretary.replaceChildren();
+        skipLabel.hidden = first || !starter();
+        if (starter()) {
+            description.textContent = first ? '开放本阵营港区，可另选至多 6 人，留空领 20 张券。'
+                : '开放全部阵营港区，可另选至多 18 人。';
+            description.textContent += ' 初始秘书舰和茗免费入港，不占人数和 SSR 名额。';
+            secretary.append(node('strong','', first ? '初始秘书舰 · ' + starter().name : '选择初始秘书舰'));
+            if (!first) {
+                const choices = node('div','port-factions');
+                for (const ship of starters) {
+                    const btn = tab(ship.name, veteran === ship, () => {
+                        veteran = ship;
+                        selected().delete(ship.id);
+                        showModes();
+                        showList();
+                        secretary.querySelector('[aria-pressed="true"]').focus({preventScroll:true});
+                    });
+                    btn.title = ship.faction + ' · ' + ship.ship_type + ' · ' + ship.rarity;
+                    choices.append(btn);
+                }
+                secretary.append(choices);
+            }
+        }
         factions.replaceChildren(...setup.factions.map(f =>
-            tab(`${f.name} · ${f.count - (guaranteed?.faction === f.id ? 1 : 0)}`, faction === f.id, () => {
+            tab(`${f.name} · ${optional.filter(s => s.faction === f.id && !starters.some(t => t.id === s.id)).length}`, faction === f.id, () => {
                 changeMode('new', f.id);
                 factions.querySelector('[aria-pressed="true"]').focus({preventScroll:true});
             })));

@@ -2,7 +2,7 @@
   "home": {
     "name": "指挥官的家",
     "micro_map": "home.json",
-    "entry_node": "living_room"
+    "entry_node": "foyer"
   },
   "office": {
     "name": "指挥室",

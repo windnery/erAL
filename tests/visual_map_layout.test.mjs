@@ -36,7 +36,7 @@ const DORM_REGIONS = [
     ['royal_dorm', 47, 6],
     ['sakura_dorm', 26, 4],
     ['ironblood_dorm', 11, 1],
-    ['dragon_empiry_dorm', 6, 1],
+    ['dragon_empiry_dorm', 7, 1],
     ['northern_parliament_dorm', 5, 1],
 ];
 
@@ -261,7 +261,7 @@ test('按实际舰种查看六阵营小地图，房号、门洞和默认页与�
         assert.deepEqual(bedrooms.sort(), Object.keys(nodes).filter(id => id.endsWith('_room')).sort());
         count += bedrooms.length;
     }
-    assert.equal(count, 114);
+    assert.equal(count, 115);
 });
 
 test('员工房只在本局地图中出现并与茗的超市共用一道门', () => {
@@ -817,4 +817,21 @@ test('室内与露天共用墙的颜色不受房间绘制顺序影响', () => {
     assert.deepEqual(normal, colors([...rooms].reverse()));
     assert.equal(normal.get(key(3, 1)), 'outdoor');
     assert.equal(normal.get(key(3, 6)), 'indoor');
+});
+
+test('住宅八个房间的实际通路与墙体门洞一致，卧室相邻，餐厨远离厕所', () => {
+    const {lines, tokens, ...nodes} = JSON.parse(readFileSync(new URL('../data/maps/home.json', import.meta.url)));
+    const panel = getMapLayout({region:'home', nodes}).pages[0].panels[0];
+    const walls = new Set(getWallTiles(panel.rooms).map(tile => key(tile.x, tile.y)));
+    assert.equal(panel.rooms.length, 8);
+    for (const a of panel.rooms) {
+        for (const b of panel.rooms) {
+            if (a === b) continue;
+            const edge = sharedEdge(a,b);
+            const linked = Boolean(nodes[a.node].links[b.node]);
+            assert.equal(edge.filter(cell => !walls.has(cell)).length, linked ? 5 : 0, a.node + ' → ' + b.node);
+            if (a.node === 'bedroom' && b.node === 'secretary_room') assert.ok(edge.length > 0);
+            if (a.node === 'toilet' && b.node === 'kitchen') assert.equal(edge.length, 0);
+        }
+    }
 });

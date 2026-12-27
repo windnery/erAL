@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import re
+from itertools import groupby
 from typing import TYPE_CHECKING, Any
 
 from config.attr_defs import ATTR_DEFS
@@ -53,12 +54,14 @@ class CommandContext:
                 target_chara.set_stamina(target_chara.get_stamina() - stamina)
             if energy:
                 target_chara.set_energy(target_chara.get_energy() - energy)
-            # 调教中目标气力归零：陷入神志不清，主导权强制归0
+            # 调教中目标气力归零：陷入神志不清，主导权强制归0，并解除其命令方身份
             if energy and target_chara.get_energy() == 0 and self.world.is_training():
                 train = self.world.train_manager.train
                 if train and target_chara.id in train.targets and not target_chara.cflag.get('unconscious'):
                     target_chara.cflag['unconscious'] = True
                     train.initiative[target_chara.id] = 0
+                    if train.leader == target_chara.id:
+                        train.leader = ''
                     self._exhaustion_mes += c_notice(f'{target_chara.name}开始神志不清了……彻底失去了主导权！')
             # 体力归零：回家休息（调教中被强制结束调教）
             if stamina and target_chara.get_stamina() == 0 and not target_chara.cflag.get('sleeping') \
@@ -159,9 +162,13 @@ class CommandContext:
             if end >= index:
                 ends[chara_id] += len(messages) - 1
 
-    def result(self) -> MessageResult:
+    def result(self, *, split_narrative: bool = False) -> MessageResult:
         """按语义分区组装消息，保留原有列表接口及分区内消息顺序。"""
         sections = [(key, self.blocks[key]) for key in self.BLOCK_ORDER if key != 'time']
+        if split_narrative:
+            # 途中偶遇后继续移动和事件选项回执沿用移动消息的空行翻页规则。
+            pages = groupby(self.blocks['narrative'], bool)
+            sections[:1] = [('narrative', list(lines)) for visible, lines in pages if visible]
         sections.extend([
             ('npc_events', self._npc_events),
             ('time', self.blocks['time']),

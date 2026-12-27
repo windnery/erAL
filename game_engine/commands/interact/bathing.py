@@ -14,8 +14,8 @@ from game_engine.utils.text_color import c_resource_delta
 
 
 def facility(world):
-    """指挥官在家中厕所洗澡，公共地点根据地图标签判定。"""
-    if world.player.location == {'region': 'home', 'node': 'toilet'}:
+    """指挥官在家中浴室洗澡，公共地点根据地图标签判定。"""
+    if world.player.location == {'region': 'home', 'node': 'bathroom'}:
         return HomeBath
     for cls in (PublicBath, SportsShower):
         if is_activity_location(world.player, cls):

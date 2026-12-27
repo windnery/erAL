@@ -1,0 +1,71 @@
+/* 让资源清单和升级后的变化可以在一次确认前同时核对。 */
+.gu-dialog {
+    margin:auto; padding:0; width:min(720px,96vw); max-width:96vw; max-height:94vh; max-height:94dvh;
+    border:1px solid var(--ui-dialog-border); border-radius:var(--ui-radius-lg); background:var(--ui-bg);
+    color:var(--color-text-main); font:inherit; font-size:16px; line-height:1.5;
+    font-variant-numeric:tabular-nums; overflow:hidden;
+}
+.gu-dialog[open] { display:flex; flex-direction:column; }
+.gu-dialog::backdrop { background:var(--ui-backdrop); }
+.gu-dialog button { cursor:default; }
+.gu-dialog button[hidden], .no-game-images .gu-dialog .gear-art { display:none; }
+.gu-top, .gu-footer, .gu-info, .gu-cost, .gu-row, .gu-steps {
+    display:flex; gap:8px 14px; justify-content:space-between; align-items:center;
+}
+.gu-top, .gu-footer { padding:10px 18px; flex:none; }
+.gu-top { color:var(--ui-accent); border-bottom:1px solid var(--color-border-divider); }
+.gu-body { padding:16px 18px; overflow:auto; overscroll-behavior:contain; }
+.gu-body:empty { display:none; }
+.gu-info { margin-bottom:12px; }
+.gu-info .gear-art { flex:none; width:68px; height:68px; }
+.gu-info > div { flex:1; overflow-wrap:anywhere; }
+.gu-info strong { font-size:1.09em; }
+.gu-rank { white-space:nowrap; color:#ffd27f; }
+.gu-muted, .gu-source { color:var(--color-text-sub); font-size:.9em; }
+.gu-source { margin:4px 0 6px; color:var(--color-text-dim); }
+.gu-steps { margin:6px 0 16px; flex-wrap:wrap; justify-content:flex-start; gap:5px; }
+.gu-step { padding:6px; min-width:44px; }
+.gu-short:not([aria-pressed=true]) { color:var(--color-text-dim); border-style:dashed; }
+.gu-detail { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; }
+.gu-detail > section:only-child { grid-column:1 / -1; }
+.gu-detail > section { border-top:1px solid var(--color-border-divider); padding-top:12px; }
+.gu-row, .gu-cost { padding-top:5px; gap:6px; }
+.gu-row span:first-child { flex:1; }
+.gu-row span:nth-child(3) { color:var(--color-text-dim); }
+.gu-cost b, .gu-footer .port-btn { flex:none; }
+.gu-source-link { display:none; }
+.gu-good { color:var(--color-active-green); }
+.gu-footer { border-top:1px solid var(--color-border-divider); }
+.gu-status { color:var(--color-text-sub); font-size:.92em; max-height:4.5em; overflow:auto; }
+.gu-low { color:#ff9e89; }
+@media(max-width:590px) {
+    .gu-detail { grid-template-columns:1fr; gap:12px; }
+    .gu-footer { flex-wrap:wrap; }
+    .gu-footer .port-btn { width:100%; }
+}
+@media(max-height:500px), (max-width:760px) {
+    .gu-dialog { font-size:14px; max-height:98vh; max-height:98dvh; }
+    .gu-body, .gu-top, .gu-footer { padding:6px 12px; }
+    .gu-steps, .gu-info { margin-bottom:7px; }
+    .gu-info .gear-art { width:48px; height:48px; }
+    .gu-detail > section { padding-top:6px; }
+    .gu-cost, .gu-row { padding-top:2px; }
+    .gu-step { min-width:38px; }
+}
+/* 矮屏先列全扣费，再按各部件名称列出来源，保留确认和返回操作。 */
+@media(min-width:591px) and (max-height:500px) {
+    .gu-top, .gu-footer { padding-block:3px; }
+    .gu-body { padding-top:4px; }
+    .gu-target { display:none; }
+    .gu-steps { margin:4px 0; }
+    .gu-info { margin-bottom:4px; }
+    .gu-detail > section { padding-top:3px; }
+    .gu-costs { display:flex; flex-direction:column; }
+    .gu-cost { padding-top:0; line-height:1.4; }
+    .gu-costs .gu-source { order:1; margin:4px 0 0; }
+    .gu-costs .gu-source::before { content:attr(data-part) "　"; color:var(--color-text-sub); }
+    .gu-needed { display:flex; justify-content:space-between; align-items:center; }
+    .gu-source-link { display:block; border:0; background:none; padding:1px 5px; font:inherit; color:var(--ui-accent); }
+    .gu-source-link:hover { color:var(--color-hover); }
+    .gu-source-link:focus-visible { outline:2px solid var(--ui-accent); }
+}

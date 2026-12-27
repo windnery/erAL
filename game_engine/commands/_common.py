@@ -16,6 +16,7 @@ from game_engine.data_pipeline.favor.favor_calc import favor_calc
 from game_engine.data_pipeline.initiative_calc import (
     initiative_ejaculation_proc,
     initiative_grow_proc,
+    initiative_leader_steal_proc,
     initiative_orgasm_proc,
     pleasure_sum,
 )
@@ -386,6 +387,18 @@ def process_train_turn(
 
     # 统一执行一轮 source_proc_batch
     source_proc_batch(final_pairs, ctx, ejaculation_position=ejaculation_position)
+
+    # 主导权反夺判定（调教仍在进行且有主导权记录时）
+    active_train = world.train_manager.train
+    if active_train is not None and active_train.initiative:
+        chara_map = {}
+        for cid in active_train.participants:
+            entity = get_entity_by_id(world.player, cid)
+            if isinstance(entity, Character):
+                chara_map[cid] = entity
+        steal_mes = initiative_leader_steal_proc(active_train, chara_map)
+        if steal_mes:
+            ctx.say_block('palam', steal_mes)
 
     # 统一为每个被调教者结算一次好感度与信赖度
     for tid, (target_chara, total_src) in target_totals.items():

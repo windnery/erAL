@@ -50,7 +50,7 @@ class PrivateChats:
             return False
         tm = self.world.time_manager
         home = self.world.npc_manager.shipgirls_db[sg.id]['location']
-        return current_schedule(sg, home, tm.hour, tm.minute) is None
+        return current_schedule(sg, home, tm.hour, tm.minute, now=tm.get_total_minutes()) is None
 
     def unread_count(self, sg_id: str | None = None) -> int:
         threads = self.threads.values() if sg_id is None else (self.threads.get(sg_id, []),)
@@ -66,6 +66,38 @@ class PrivateChats:
             message['invitation'] = invitation
         self.threads.setdefault(sg_id, []).append(message)
         self.next_id += 1
+
+    def send_office_guide(self, sg_id: str, text: str):
+        self._append(sg_id, 'npc', text)
+        self.threads[sg_id][-1]['guide'] = 'office'
+
+    def _is_office_guide(self, sg, message):
+        if sg.id != self.world.port_manager.initial_secretary or message['sender'] != 'npc':
+            return False
+        if message.get('guide') == 'office':
+            return True
+        # 旧存档没有指引标记，只认初始秘书舰与原稿完全相符的第一条消息。
+        if message['id'] != self.threads[sg.id][0]['id']:
+            return False
+        from game_engine.events.orientation import ORIENTATIONS
+        from game_engine.dialogue._resolver import render_line
+        template = getattr(ORIENTATIONS.get(f'orientation_{sg.id}'), 'greeting_template', None)
+        return bool(template and message['text'] == render_line(template, sg, self.world.player.name))
+
+    def office_route(self):
+        world = self.world
+        if (world.is_training() or world.sea_manager.underway or world.event_manager.pending_choice
+                or world.movement_manager.session):
+            return {'disabled': True, 'label': '请先完成当前行动'}
+        loc = world.player.location
+        minutes = world.map_manager.get_travel_time(
+            loc['region'], loc['node'], 'office', 'desk', umbrella=world.item_manager.has_item('umbrella'))
+        return {'disabled': minutes == 0, 'label': f'前往办公桌 · 约 {minutes} 分钟' if minutes else '已在办公桌旁'}
+
+    def has_office_guide(self, sg_id, message_id):
+        sg = self._contact(sg_id)
+        return sg is not None and type(message_id) is int and any(
+            m['id'] == message_id and self._is_office_guide(sg, m) for m in self.threads.get(sg_id, ()))
 
     def _location_text(self, sg: ShipGirl) -> str:
         mm = self.world.map_manager
@@ -156,6 +188,8 @@ class PrivateChats:
                 message['read'] = True
         messages = deepcopy(thread)
         for message in messages:
+            if self._is_office_guide(sg, message):
+                message['office_route'] = self.office_route()
             if message.get('invitation'):
                 message['invitation_available'] = self._invitation_valid(sg, message['invitation'])
         cooldown = self._cooldown(sg_id)
@@ -229,6 +263,8 @@ class PrivateChats:
                             and set(invitation['location']) == {'region', 'node'}
                             and all(isinstance(value, str) for value in invitation['location'].values())):
                         restored['invitation'] = deepcopy(invitation)
+                    if message.get('guide') == 'office' and message['sender'] == 'npc':
+                        restored['guide'] = 'office'
                     valid.append(restored)
                     self.next_id = max(self.next_id, message['id'] + 1)
                 self.threads[sg_id] = valid

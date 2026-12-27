@@ -1,0 +1,110 @@
+{
+  "reference": {
+    "source": "https://wiki.biligame.com/blhx/章节关卡",
+    "stage_url": "https://wiki.biligame.com/blhx/{id}",
+    "fields": "取普通关卡名、敌舰等级、旗舰阵容与等级。每场旗舰出现前的必要战斗换算为一波普通敌舰。",
+    "adaptation": "普通编组、护航、战斗属性与强度由 erAL 配置。敌舰按舰种借用本地未改造面板；缺少对应舰时取同舰种参考值。"
+  },
+  "level_damage": {
+    "source": "https://wiki.biligame.com/blhx/公式合集",
+    "note": "参考普通伤害的等级压制。第一章作为入门海域免除该项，后续逐舰计算，不额外叠加安全海域修正。",
+    "from_chapter": 2,
+    "percent_per_level": 2,
+    "max_gap": 25
+  },
+  "ships": {
+    "驱逐": {"panel": "javelin", "type": "驱逐", "armor": "light"},
+    "轻巡": {"panel": "cleveland", "type": "轻巡", "armor": "light"},
+    "重巡": {"panel": "portland", "type": "重巡", "armor": "medium"},
+    "轻航": {"panel": "long_island", "type": "轻航", "armor": "medium"},
+    "战列": {"panel": "nevada", "type": "战列", "armor": "heavy"},
+    "航母": {"panel": "hornet", "type": "航母", "armor": "medium"},
+    "大黄蜂": {"panel": "hornet", "type": "航母", "armor": "medium"},
+    "利根": {"panel": "takao", "type": "重巡", "armor": "medium"},
+    "雾岛": {"panel": "renown", "type": "战巡", "armor": "medium"},
+    "赤城": {"panel": "akagi", "type": "航母", "armor": "medium"},
+    "加贺": {"panel": "kaga", "type": "航母", "armor": "medium"},
+    "青叶": {"panel": "furutaka", "type": "重巡", "armor": "medium"},
+    "瑞鹤": {"panel": "kaga", "type": "航母", "armor": "medium"},
+    "祥凤": {"panel": "shouhou", "type": "轻航", "armor": "medium"},
+    "翔鹤": {"panel": "akagi", "type": "航母", "armor": "medium"},
+    "苍龙": {"panel": "souryuu", "type": "航母", "armor": "medium"},
+    "飞龙": {"panel": "hiryuu", "type": "航母", "armor": "medium"},
+    "陆奥": {"panel": "queen_elizabeth", "type": "战列", "armor": "heavy"},
+    "古鹰": {"panel": "furutaka", "type": "重巡", "armor": "medium"},
+    "龙骧": {"panel": "shouhou", "type": "轻航", "armor": "medium"},
+    "妙高": {"panel": "takao", "type": "重巡", "armor": "medium"},
+    "衣笠": {"panel": "furutaka", "type": "重巡", "armor": "medium"},
+    "比叡": {"panel": "renown", "type": "战巡", "armor": "medium"},
+    "夕立": {"panel": "yuudachi", "type": "驱逐", "armor": "light"}
+  },
+  "formations": {
+    "哨戒队": ["驱逐", "驱逐"],
+    "巡逻队": ["驱逐", "轻巡"],
+    "侦察队": ["驱逐", "轻航"],
+    "雷击队": ["驱逐", "驱逐", "轻巡"],
+    "截击队": ["驱逐", "重巡", "轻航"],
+    "巡洋队": ["轻巡", "重巡", "轻巡"],
+    "炮击队": ["轻巡", "战列"],
+    "航空队": ["驱逐", "轻巡", "航母"],
+    "突击队": ["驱逐", "驱逐", "战列"],
+    "重炮队": ["驱逐", "重巡", "战列"],
+    "机动队": ["轻巡", "重巡", "轻航", "航母"]
+  },
+  "chapters": [
+    {
+      "name": "虎！虎！虎！", "normal_factor": 0.38, "boss_factor": 0.62,
+      "stages": [
+        {"id": "1-1", "name": "近海演习", "level": 1, "boss_level": 2, "bosses": ["大黄蜂"], "guards": [], "encounters": ["哨戒队"]},
+        {"id": "1-2", "name": "虎！虎！虎！", "level": 3, "boss_level": 4, "bosses": ["利根"], "guards": ["驱逐"], "encounters": ["哨戒队", "巡逻队"]},
+        {"id": "1-3", "name": "燃烧的军港", "level": 5, "boss_level": 6, "bosses": ["雾岛"], "guards": ["轻巡"], "encounters": ["巡逻队", "侦察队"]},
+        {"id": "1-4", "name": "来自东方的舰队", "level": 8, "boss_level": 10, "bosses": ["赤城", "加贺"], "guards": ["驱逐"], "encounters": ["哨戒队", "侦察队", "雷击队"]}
+      ]
+    },
+    {
+      "name": "珊瑚海首秀", "normal_factor": 0.45, "boss_factor": 0.78,
+      "stages": [
+        {"id": "2-1", "name": "支援图拉岛", "level": 11, "boss_level": 12, "bosses": ["青叶"], "guards": ["驱逐", "轻航"], "encounters": ["雷击队", "截击队"]},
+        {"id": "2-2", "name": "乌云蔽日", "level": 14, "boss_level": 15, "bosses": ["瑞鹤"], "guards": ["轻巡"], "encounters": ["巡逻队", "侦察队", "航空队"]},
+        {"id": "2-3", "name": "珊瑚海的首秀", "level": 17, "boss_level": 18, "bosses": ["祥凤"], "guards": ["驱逐", "重巡"], "encounters": ["雷击队", "巡洋队", "侦察队"]},
+        {"id": "2-4", "name": "救援约克城", "level": 20, "boss_level": 21, "bosses": ["翔鹤"], "guards": ["驱逐", "轻巡"], "encounters": ["侦察队", "截击队", "航空队"]}
+      ]
+    },
+    {
+      "name": "决战中途岛", "normal_factor": 0.5, "boss_factor": 0.86,
+      "stages": [
+        {"id": "3-1", "name": "决战中途岛！", "level": 23, "boss_level": 24, "bosses": ["加贺"], "guards": ["驱逐", "轻巡"], "encounters": ["雷击队", "炮击队", "航空队"]},
+        {"id": "3-2", "name": "命运的五分钟", "level": 26, "boss_level": 27, "bosses": ["赤城"], "guards": ["驱逐", "重巡"], "encounters": ["侦察队", "航空队", "突击队"]},
+        {"id": "3-3", "name": "背水一战", "level": 29, "boss_level": 30, "bosses": ["苍龙"], "guards": ["驱逐", "轻航"], "encounters": ["巡洋队", "截击队", "航空队"]},
+        {"id": "3-4", "name": "最后的反击", "level": 32, "boss_level": 33, "bosses": ["飞龙", "陆奥"], "guards": ["轻巡"], "encounters": ["雷击队", "重炮队", "航空队"]}
+      ]
+    },
+    {
+      "name": "所罗门的噩梦上", "normal_factor": 0.55, "boss_factor": 0.95,
+      "stages": [
+        {"id": "4-1", "name": "午夜惊魂", "level": 35, "boss_level": 36, "bosses": ["青叶"], "guards": ["重巡", "战列"], "encounters": ["雷击队", "突击队", "巡洋队"]},
+        {"id": "4-2", "name": "血色黎明", "level": 38, "boss_level": 39, "bosses": ["古鹰"], "guards": ["驱逐", "轻巡", "战列"], "encounters": ["哨戒队", "突击队", "重炮队"]},
+        {"id": "4-3", "name": "东所罗门的遭遇战", "level": 41, "boss_level": 42, "bosses": ["龙骧"], "guards": ["驱逐", "重巡", "轻航"], "encounters": ["侦察队", "截击队", "机动队"]},
+        {"id": "4-4", "name": "复仇之战", "level": 44, "boss_level": 45, "bosses": ["翔鹤"], "guards": ["轻巡", "重巡"], "encounters": ["哨戒队", "截击队", "炮击队", "航空队"]}
+      ]
+    },
+    {
+      "name": "所罗门的噩梦中", "normal_factor": 0.6, "boss_factor": 1.04,
+      "stages": [
+        {"id": "5-1", "name": "物资拦截战", "level": 47, "boss_level": 48, "bosses": ["妙高"], "guards": ["驱逐", "轻巡", "轻航"], "encounters": ["哨戒队", "突击队", "巡洋队", "截击队"]},
+        {"id": "5-2", "name": "圣克鲁斯的天空", "level": 50, "boss_level": 51, "bosses": ["利根"], "guards": ["驱逐", "轻航", "航母"], "encounters": ["侦察队", "雷击队", "航空队", "截击队"]},
+        {"id": "5-3", "name": "大黄蜂的陨落", "level": 53, "boss_level": 54, "bosses": ["翔鹤"], "guards": ["驱逐", "重巡", "轻航"], "encounters": ["雷击队", "巡洋队", "炮击队", "航空队"]},
+        {"id": "5-4", "name": "撤离战区", "level": 56, "boss_level": 57, "bosses": ["瑞鹤"], "guards": ["驱逐", "重巡", "航母"], "encounters": ["哨戒队", "航空队", "突击队", "机动队"]}
+      ]
+    },
+    {
+      "name": "所罗门的噩梦下", "normal_factor": 0.64, "boss_factor": 1.15,
+      "stages": [
+        {"id": "6-1", "name": "夜战精英", "level": 59, "boss_level": 60, "bosses": ["衣笠"], "guards": ["驱逐", "轻巡", "战列"], "encounters": ["巡逻队", "雷击队", "突击队", "重炮队"]},
+        {"id": "6-2", "name": "反攻", "level": 62, "boss_level": 63, "bosses": ["比叡"], "guards": ["轻巡", "重巡"], "encounters": ["哨戒队", "截击队", "航空队", "重炮队"]},
+        {"id": "6-3", "name": "巨炮最后的对决", "level": 65, "boss_level": 66, "bosses": ["雾岛"], "guards": ["驱逐", "重巡", "战列"], "encounters": ["雷击队", "炮击队", "突击队", "重炮队"]},
+        {"id": "6-4", "name": "所罗门的噩梦", "level": 68, "boss_level": 69, "bosses": ["夕立"], "guards": ["驱逐", "重巡", "战列", "轻航"], "encounters": ["哨戒队", "雷击队", "巡洋队", "截击队", "重炮队"]}
+      ]
+    }
+  ]
+}

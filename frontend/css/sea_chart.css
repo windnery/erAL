@@ -1,0 +1,309 @@
+/* 海图的航线和地形随面板缩放，地名、航标及可点范围保持可读尺寸。 */
+.sea-chart, .sc-world {
+    --sc-ink: #d9ebf4;
+    --sc-muted: #a2becf;
+    --sc-water: #10283a;
+    --sc-cyan: #85d7e6;
+    --sc-mint: #85dbb8;
+    --sc-focus: #ffda80;
+    --sc-edge: #385669;
+    font: 15px/1.4 'Sarasa Mono SC', 'Microsoft YaHei', monospace;
+    color: var(--sc-ink);
+    font-variant-numeric: tabular-nums;
+}
+.sea-chart {
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 225px;
+    max-height: 450px;
+    aspect-ratio: 1.75;
+    container-type: inline-size;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    background: var(--ui-surface);
+    border: 1px solid var(--color-border-divider);
+    border-radius: var(--ui-radius);
+    overflow: hidden;
+}
+
+.sea-chart .sc-nav,
+.sea-chart .sc-chapter {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-width: 0;
+    white-space: nowrap;
+}
+.sea-chart .sc-nav {
+    border-bottom: 1px solid var(--color-border-divider);
+    padding: 2px 5px;
+}
+.sea-chart .sc-chapter {
+    justify-content: center;
+    color: inherit;
+    font: inherit;
+    min-height: 36px;
+    cursor: default;
+    touch-action: manipulation;
+}
+.sea-chart .sc-chapter strong { overflow: hidden; text-overflow: ellipsis; }
+.sea-chart .sc-chapter > span { font-size: 13px; color: var(--sc-muted); }
+.sea-chart .sc-chapter .sc-count { color: var(--sc-mint); margin-left: 6px; }
+.sea-chart .sc-chapter .sc-world-link {
+    color: var(--sc-cyan);
+    border: 1px solid var(--sc-edge);
+    border-radius: 3px;
+    padding: 2px 6px;
+    background: #193445;
+}
+.sea-chart .sc-chapter:is(:hover, :focus-visible) .sc-world-link {
+    color: var(--color-hover);
+    border-color: currentColor;
+}
+.sea-chart .sc-switch {
+    flex: none;
+    font: inherit;
+    color: var(--ui-accent);
+    min-height: 36px;
+    padding: 0 8px;
+    cursor: default;
+    touch-action: manipulation;
+}
+.sea-chart .sc-switch:first-child::before,
+.sea-chart .sc-switch:last-child::after {
+    content: '';
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border: 1.5px solid currentColor;
+    border-width: 0 1.5px 1.5px 0;
+    transform: rotate(135deg);
+    margin: 0 6px 1px 0;
+}
+.sea-chart .sc-switch:last-child::after { transform: rotate(-45deg); margin: 0 0 1px 6px; }
+.sea-chart .sc-switch:enabled:hover { color: var(--color-hover); }
+.sea-chart .sc-switch:focus-visible { outline-offset: -2px; }
+.sea-chart .sc-empty { place-self: center; }
+
+.sc-chart-map {
+    --sc-mark: 44px;
+    position: relative;
+    min-width: 0;
+    min-height: 0;
+    isolation: isolate;
+    background:
+        radial-gradient(ellipse at 81% 18%, #23475c 0%, transparent 52%),
+        radial-gradient(ellipse at 9% 88%, #1e4659 0%, transparent 55%),
+        var(--sc-water);
+    container-type: size;
+}
+.sc-drawing {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+.sc-drawing path { vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.sc-deep { fill: #295f7538; stroke: #47768585; stroke-width: .8; }
+.sc-reef { fill: #417d8361; stroke: #77b3ac80; stroke-width: .8; }
+.sc-shore { fill: #577e78; stroke: #9bbbab; stroke-width: 1.2; }
+.sc-hills { fill: #426867; stroke: #719489; stroke-width: .7; }
+.sc-grid { stroke: #b7e3f41b; stroke-width: .8; }
+.sc-ticks { stroke: #a1c2d775; stroke-width: 1; }
+.sc-compass { fill: none; stroke: #cbdce5aa; stroke-width: 1.3; }
+.sc-compass .sc-needle { fill: #d2e8ed70; stroke-width: .8; }
+.sc-track, .sc-route { fill: none; stroke-linecap: round; }
+.sc-track { stroke: #0b1c29a8; stroke-width: 5; }
+.sc-route { stroke-width: 2; }
+.sc-route-cleared { stroke: var(--sc-mint); }
+.sc-route-open { stroke: var(--sc-cyan); stroke-dasharray: 7 6; }
+.sc-route-closed { stroke: #84a0b3; stroke-dasharray: 1 6; }
+.no-game-images .sc-terrain { display: none; }
+
+.sc-stop {
+    --sc-color: var(--sc-muted);
+    position: absolute;
+    transform: translateX(-50%);
+    width: min(35%, 184px);
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    font: inherit;
+    color: var(--sc-color);
+    cursor: default;
+    touch-action: manipulation;
+}
+.sc-stop.sc-above {
+    bottom: calc(100% - var(--sc-y) - var(--sc-mark) / 2);
+    flex-direction: column-reverse;
+}
+.sc-stop.sc-below { top: calc(var(--sc-y) - var(--sc-mark) / 2); }
+.sc-stop[data-state=open] { --sc-color: var(--sc-cyan); }
+.sc-stop[data-state=cleared] { --sc-color: var(--sc-mint); }
+.sc-stop[aria-pressed=true] { --sc-color: var(--sc-focus); }
+.sc-stop:hover, .sc-stop:focus-visible { color: var(--color-hover); }
+.sc-stop:focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 1px; }
+.sc-mark {
+    width: var(--sc-mark);
+    height: var(--sc-mark);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    filter: drop-shadow(0 1px 3px #08151f);
+}
+.sc-disc { fill: #0f2535; }
+.sc-stop[data-state=closed] .sc-disc { stroke-dasharray: 3 4; }
+.sc-stop[data-state=cleared] .sc-disc { fill: #16403e; }
+.sc-stop[data-state=open] .sc-symbol { fill: currentColor; }
+.sc-reticle { display: none; }
+.sc-stop[aria-pressed=true] .sc-reticle { display: block; }
+.sc-stop[aria-pressed=true] .sc-disc { fill: #463d26; stroke-dasharray: none; }
+.sc-caption {
+    display: grid;
+    justify-items: center;
+    max-width: 100%;
+    padding: 2px 5px;
+    background: #0c202eeb;
+    border-radius: 3px;
+    box-shadow: 0 0 7px #0c202e70;
+    line-height: 1.45;
+}
+.sc-name, .sc-meta, .sc-oil {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    gap: 6px;
+    white-space: nowrap;
+}
+.sc-name > span { overflow: hidden; text-overflow: ellipsis; color: var(--sc-ink); }
+.sc-stop[aria-pressed=true] .sc-name > span,
+.sc-stop:hover .sc-name > span,
+.sc-stop:focus-visible .sc-name > span { color: inherit; }
+.sc-meta { font-size: 12px; color: var(--sc-muted); }
+.sc-state { color: var(--sc-color); }
+.sc-risk { color: #ffc194; }
+.sc-safe { color: var(--sc-mint); }
+.sc-oil { gap: 3px; color: #83dee1; }
+.sc-oil svg { width: 10px; height: 13px; fill: currentColor; }
+
+@container (max-width: 500px) {
+    .sea-chart .sc-nav { gap: 3px; padding: 0 2px; font-size: 13px; }
+    .sea-chart .sc-chapter { gap: 6px; }
+    .sea-chart .sc-chapter .sc-count { display: none; }
+    .sea-chart .sc-switch { padding: 0 4px; }
+}
+@container (max-width: 500px) or (max-height: 225px) {
+    .sea-chart .sc-zone { --sc-mark: 34px; font-size: 13px; gap: 1px; }
+    .sc-caption { padding: 1px 3px; line-height: 1.3; }
+    .sc-name, .sc-meta { gap: 4px; }
+    .sc-meta { font-size: 12px; }
+    .sc-meta:has(.sc-oil) .sc-state { display: none; }
+}
+@container (max-width: 395px) {
+    .sea-chart .sc-chapter { gap: 3px; }
+    .sea-chart .sc-chapter .sc-world-link { padding: 2px 4px; }
+    .sea-chart .sc-zone { font-size: 12px; }
+    .sc-name { gap: 3px; }
+    .sc-caption { padding-inline: 2px; }
+}
+/* 极窄的分栏留足整行给长地名，编号可独占一行。 */
+@container (max-width: 345px) {
+    .sea-chart .sc-chapter strong { display: none; }
+    .sc-caption { grid-template-columns: minmax(0, 1fr); line-height: 1.15; }
+    .sc-name { flex-wrap: wrap; justify-content: center; row-gap: 0; }
+    .sc-meta { font-size: 11px; }
+}
+
+/* 总览也按每章原航标排布。窄横屏保留四个可点航标，缩短说明，完整情报仍可点开查看。 */
+.sc-world {
+    --sc-gap: clamp(5px, 1.2vw, 14px);
+    width: min(1170px, 97vw);
+    height: min(610px, 95vh);
+    height: min(610px, 95dvh);
+    max-width: 99vw;
+    max-height: 99dvh;
+    margin: auto;
+    padding: 0;
+    border: 1px solid var(--ui-dialog-border);
+    border-radius: var(--ui-radius-lg);
+    background: var(--ui-bg);
+    overflow: hidden;
+}
+.sc-world[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); }
+.sc-world::backdrop { background: var(--ui-backdrop); }
+.sc-world-header, .sc-world-stats, .sc-region-head {
+    display: flex;
+    align-items: center;
+    gap: var(--sc-gap);
+    white-space: nowrap;
+}
+.sc-world-header { padding: 8px var(--sc-gap); background: var(--ui-surface); border-bottom: 1px solid var(--color-border-divider); }
+.sc-world-header strong { font-size: 1.25em; color: var(--ui-accent); }
+.sc-world-stats { margin-right: auto; }
+.sc-world-hint { color: var(--color-text-dim); }
+.sc-wells { color: var(--sc-cyan); }
+.sc-world-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-rows: minmax(136px, 1fr);
+    gap: var(--sc-gap);
+    padding: var(--sc-gap);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+.sc-region {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    border: 1px solid var(--color-border-divider);
+    border-radius: var(--ui-radius);
+    overflow: hidden;
+    background: var(--ui-surface);
+}
+.sc-region:has([aria-pressed=true]) { border-color: var(--sc-focus); }
+.sc-region-head { padding: 6px 9px; gap: 8px; color: var(--sc-muted); }
+.sc-region-head strong { color: var(--sc-ink); overflow: hidden; text-overflow: ellipsis; }
+.sc-region-head .sc-count { margin-left: auto; color: var(--sc-mint); font-size: .93em; }
+.sc-world-stop { --sc-mark: 36px; font-size: 13px; gap: 1px; }
+.sc-world-stop:not(:first-of-type, :last-of-type) { width: 39%; }
+.sc-world-stop .sc-caption { padding: 1px 3px; line-height: 1.3; grid-template-columns: minmax(0, 1fr); }
+.sc-world-stop .sc-name, .sc-world-stop .sc-meta { gap: 4px; }
+.sc-world-stop .sc-name { flex-wrap: nowrap; max-width: 100%; }
+.sc-world-stop .sc-oil { gap: 2px; }
+@container (max-width: 355px) {
+    .sc-world-stop { font-size: 12px; }
+}
+@container (max-width: 324px) or (max-height: 180px) {
+    .sc-world-stop { --sc-mark: 28px; font-size: 12px; }
+    .sc-world-stop .sc-caption { display: flex; gap: 4px; padding: 1px 3px; }
+    .sc-world-stop .sc-name > span, .sc-world-stop .sc-oil > span { display: none; }
+    .sc-world-stop .sc-meta { font-size: 12px; gap: 2px; }
+}
+@container (max-height: 117px) {
+    .sc-world-stop { --sc-mark: 25px; gap: 2px; }
+}
+@media (max-width: 995px), (max-height: 500px) {
+    .sc-world { --sc-gap: 6px; width: 99vw; height: min(610px, 98dvh); font-size: 13px; }
+    .sc-world-header { padding-block: 3px; }
+    .sc-world-header .port-btn { min-height: 34px; padding: 4px 8px; }
+    .sc-region-head { padding: 4px 6px; gap: 5px; }
+}
+@media (max-width: 739px) {
+    .sc-world-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .sc-world-hint { display: none; }
+}
+@media (max-width: 490px) {
+    .sc-world { height: 98dvh; }
+    .sc-world-header { flex-wrap: wrap; }
+    .sc-world-header strong { margin-right: auto; }
+    .sc-world-stats { order: 1; width: 100%; justify-content: space-around; }
+    .sc-world-grid { grid-template-columns: minmax(0, 1fr); }
+}

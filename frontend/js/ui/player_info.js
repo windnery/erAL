@@ -4,6 +4,22 @@
 
 import { appendTalents, dismissTalentDetail } from './talent_badges.js';
 import { appendStatsSection } from './chara_info.js';
+import { call } from '../api.js';
+import { node } from './port_controls.js';
+
+async function showTactics(section) {
+    try {
+        const data = await call('battle_manager', 'commander');
+        if (!section.isConnected) return;
+        const progress = data.rank === data.max_rank ? '满级' : '经验 ' + data.xp + ' / ' + data.step;
+        section.append(node('h3', 'sheet-heading', '舰队指挥　Lv.' + data.rank),
+            node('div', '', progress + '　全队伤害 +' + data.bonus + '%　战术点 ' + data.points),
+            node('div', '', '主动指令　' + data.active_names.join('、')),
+            node('div', '', '被动战术　' + (data.passive_names.join('、') || '尚未学习')));
+    } catch {
+        section.textContent = '暂时无法读取指挥进度。';
+    }
+}
 
 export function showPlayerInfo(player, ablDefs, expDefs) {
     dismissTalentDetail();
@@ -14,6 +30,9 @@ export function showPlayerInfo(player, ablDefs, expDefs) {
     content.className = 'charinfo-content';
 
     appendTalents(content, player.name ? player : { ...player, name: '指挥官' });
+    const tactics = node('section');
+    content.append(tactics);
+    showTactics(tactics);
 
     // ---- 能力（abl）块 ----
     appendStatsSection(content, '能力', player.abl, ablDefs, true);

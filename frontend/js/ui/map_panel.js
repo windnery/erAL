@@ -1,4 +1,5 @@
 import { getMapView, doCmd } from '../api.js';
+import { imagesEnabled } from './game_media.js';
 import { getMapLayout, MAP_GRID_SIZE, getWallTiles } from './map_layouts.js';
 import { facilityActions } from './map_facilities.js';
 import { mapDirectory } from './map_directory.js';
@@ -844,7 +845,7 @@ function renderNearbyNpcs(view) {
         const item = document.createElement('span');
         item.className = 'visual-map-nearby-item';
         // 头像：有 avatar 数据时显示图片，否则用名字首字占位
-        if (npc.avatar) {
+        if (npc.avatar && imagesEnabled()) {
             const img = document.createElement('img');
             img.className = 'visual-map-nearby-avatar';
             img.src = npc.avatar;

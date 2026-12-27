@@ -29,6 +29,23 @@ PAIRED.update(work='work_together', claw_machine='claw_together', stroll='stroll
               cook='cook_together', brew_tea='brew_tea_together')
 SOLO_KEY = {joint: solo for solo, joint in PAIRED.items()}
 
+# 与原有主动邀请共用同一条指令。记录原活动，避免旧按钮把已结束的活动重新发起。
+JOIN_LABELS = {
+    'think': '询问在想什么', 'play': '一起玩', 'eat': '一起吃饭',
+    'clean_room': '帮忙打扫', 'relax': '一起放松', 'drink': '陪同喝酒',
+}
+
+
+def current_join(world, npc, command):
+    activity = world.activity_manager.activities.get(npc.id)
+    if not activity or not activity.duration:
+        return None
+    key = 'eat' if activity.id == 'home_eat' else activity.id
+    if key not in JOIN_LABELS or command != key + '_together':
+        return None
+    return {'target_id': npc.id, 'join_activity': activity.id, 'start': activity.start_time,
+            'remaining': activity.duration, 'name': JOIN_LABELS[key]}
+
 
 def participation_hint(world, npc) -> str:
     """角色面板使用真实指令条件，展示当前是否可参加及参与效果。"""

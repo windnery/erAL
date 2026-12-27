@@ -28,6 +28,7 @@ from . import (
     invite_date,
     invite_follow,
     kiss_i,
+    lift_skirt,
     oath,
     listen_to_complaints,
     pinching_cheeks,
@@ -42,6 +43,10 @@ from . import (
     rub_the_head,
     shiranui_shop,
     shopping,
+    sleep_tease,
     talk,
+    waist_caress,
+    wake_up,
+    whisper_tease,
     work_together,
 )

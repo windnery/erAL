@@ -225,13 +225,15 @@ def test_long_step_at_assignment_end_preserves_meal_and_cancels_only_return(
     single = sample([minutes_left])
     assert single == sample([1] * minutes_left)
     if minutes_left == 18:
-        assert single[-2:] == ('home_eat', 19)
-        world.advance_time_with_events(19)
+        # 从办公桌回秘书舰卧室比回铁血宿舍多走一分钟。
+        remaining = 20 if kind == 'secretary' else 19
+        assert single[-2:] == ('home_eat', remaining)
+        world.advance_time_with_events(remaining)
         who = world.npc_manager.shipgirls[npc.id]
         assert who.hungry == 0 and not who.meal_trip and not who.is_following()
         assert who.location == world.npc_manager.shipgirls_db[npc.id]['location']
     else:
-        assert single[0] != world.player.location and single[1] == 3
+        assert single[0] != world.player.location and single[1] == (2 if kind == 'secretary' else 3)
 
 
 def test_secretary_also_on_a_date_returns_while_date_is_valid(world, monkeypatch):

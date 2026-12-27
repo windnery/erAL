@@ -16,6 +16,7 @@ logs/
 /docs/*
 !/docs/requirements.md
 !/docs/completed.md
+!/docs/dialogue_contributing.md
 .pytest_cache/
 build/
 dist/

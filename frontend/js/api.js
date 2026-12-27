@@ -67,6 +67,26 @@ export async function toggleTarget(id) {
     return await call('train_manager', 'toggle_target', id);
 }
 
+export async function toggleLeader(id) {
+    return await call('train_manager', 'toggle_leader', id);
+}
+
+export async function setSoleActor(id) {
+    return await call('train_manager', 'set_sole_actor', id);
+}
+
+export async function setSoleTarget(id) {
+    return await call('train_manager', 'set_sole_target', id);
+}
+
+export async function swapTrainSides() {
+    return await call('train_manager', 'swap_sides');
+}
+
+export async function resetPlayerCommand() {
+    return await call('train_manager', 'reset_player_command');
+}
+
 export async function cancelContinuousCmd(cmdId) {
     return await call('train_manager', 'cancel_continuous_cmd', cmdId);
 }

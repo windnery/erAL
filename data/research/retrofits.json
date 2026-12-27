@@ -362,5 +362,11 @@
     "faction": "东煌",
     "ship_type": "轻巡",
     "rarity": "SSR"
+  },
+  "zhenhai": {
+    "name": "镇海",
+    "faction": "东煌",
+    "ship_type": "轻航",
+    "rarity": "SSR"
   }
 }

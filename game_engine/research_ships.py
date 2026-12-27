@@ -58,8 +58,10 @@ def install_research_room(world, ship_id, *, rebuild=True):
     manager = world.map_manager
     npc = world.npc_manager
     template = npc.shipgirls_db[ship_id]
-    region = template['location']['region']
-    node = template['location']['node']
+    # 现任秘书舰的睡眠地点在指挥官家，扩建时仍须保留原宿舍。
+    base = npc.original_home(ship_id)
+    region = base['region']
+    node = base['node']
     npc.home_owners[(region, node)] = ship_id
     rooms = manager.maps[region]
     if node in rooms:

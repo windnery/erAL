@@ -2,8 +2,9 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from game_engine.commands._common import global_can, get_attitude, add_attitude_mes
-from game_engine.commands._common import say_chara_line
+from config.time_config import FOLLOW_MINUTES
+from game_engine.commands._common import get_attitude, add_attitude_mes, say_chara_line
+from game_engine.models.social_scene import may_interact
 from ...models.shipgirl import ShipGirl
 
 if TYPE_CHECKING:
@@ -15,8 +16,8 @@ from .._context import CommandContext
 
 def can(world: World, npc: ShipGirl):
     """执行判定"""
-    # 睡眠中
-    if npc.is_sleeping():
+    if (npc.location != world.player.location or not may_interact(world, npc)
+            or npc.is_resting() or npc.id in world.activity_manager.scheduled):
         return False
     # 工作中
     if npc.is_working():
@@ -35,6 +36,16 @@ def can(world: World, npc: ShipGirl):
         return False
 
     return True
+
+
+def follow_options(world, target_id):
+    """同室且满足原有关系门槛的舰娘可一同受邀，每人单独判定。"""
+    loc = world.player.location
+    guests = [{'id': npc.id, 'name': npc.name}
+              for npc in world.npc_manager.get_npcs_at(loc['region'], loc['node']) if can(world, npc)]
+    if not any(row['id'] == target_id for row in guests):
+        return []
+    return [{'guests': guests, 'player_name': world.player.name, 'minutes': FOLLOW_MINUTES}]
 
 
 def able(world: World, npc: ShipGirl) -> tuple[bool, str]:
@@ -64,23 +75,31 @@ def able(world: World, npc: ShipGirl) -> tuple[bool, str]:
 
 
 @register_cmd("invite_follow", "邀请同行", "日常", can=can)
-def invite_follow(world: World, option: str):
-    """邀请同行
-    world: 游戏世界对象
-    option: 指令对象"""
-    ctx = CommandContext(world)
-    npc = world.npc_manager.get_npc_by_id(option)
-    ctx.say(f'尝试邀请{npc.name}同行……')
-
-    ok, detail = able(world, npc)
-    ctx.say(detail)
-    say_chara_line(npc, ctx, 'invite_follow', outcome="success" if ok else "fail")
-
-    if not ok:
-        ctx.say(f"{npc.name}拒绝了你的要求")
+def invite_follow(world: World, option: str | dict):
+    """提交时先复核整份名单，避免重复邀请或有人离场后只执行一半。"""
+    if isinstance(option, dict):
+        guests = option.get('guest_ids')
+        if not isinstance(guests, list):
+            return []
+        ids = [option.get('target_id'), *guests]
     else:
-        ctx.say(f"{npc.name}开始跟着{world.player.name}了")
-        # 进入同行状态
+        ids = [option]
+    roster = world.npc_manager.shipgirls
+    if (any(not isinstance(key, str) or key not in roster or not can(world, roster[key]) for key in ids)
+            or len(set(ids)) != len(ids)):
+        return []
+    ctx = CommandContext(world)
+    until = world.time_manager.get_total_minutes() + FOLLOW_MINUTES
+    for key in ids:
+        npc = roster[key]
+        ok, detail = able(world, npc)
+        ctx.say(f'邀请{npc.name}同行。', detail)
+        say_chara_line(npc, ctx, 'invite_follow', outcome="success" if ok else "fail")
+        if not ok:
+            ctx.say(f"{npc.name}拒绝了邀请。")
+            continue
         npc.cflag["following"] = True
+        npc.follow_until = until
+        ctx.say(f"{npc.name}同意同行 {FOLLOW_MINUTES} 分钟，预计到 {until // 60 % 24:02d}:{until % 60:02d}。")
 
     return ctx.result()

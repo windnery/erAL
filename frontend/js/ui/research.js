@@ -3,6 +3,8 @@ import { call } from '../api.js';
 import { action, confirmCost, node, tab } from './port_controls.js';
 import { renderWeaponTree } from './weapon_tree.js';
 import { gearArt } from './gear_art.js';
+import { gearStats } from './gear_stats.js';
+import { openBlueprints } from './blueprints.js';
 
 const sections = { ships: '科研船', training: '战斗训练', weapons: '武器研发', refits: '舰娘改造', boxes: '科技箱' };
 const phases = ['立项', '训练', '核心', '建造'];
@@ -12,17 +14,6 @@ const duration = minutes => {
 };
 const date = value => '第' + (Math.floor(value / 1440) + 1) + '天 ' +
     [Math.floor(value / 60) % 24, value % 60].map(v => String(v).padStart(2, '0')).join(':');
-
-// 这里只列基础资料，未强化、未计入实战修正。
-export function gearStats(item) {
-    const parts = Object.entries(item.stats).filter(([, value]) => value).map(([key, value]) => key + ' +' + value);
-    const weapon = item.weapon;
-    if (weapon['弹种']) parts.push(weapon['弹种']);
-    if (weapon['伤害']) parts.push('伤害 ' + weapon['伤害']);
-    if (weapon['飞机基础耐久']) parts.push('飞机耐久 ' + weapon['飞机基础耐久']);
-    if (weapon['飞机速度']) parts.push('航速 ' + weapon['飞机速度']);
-    return parts.join('　');
-}
 
 const variants = recipe => recipe ? [recipe, ...(recipe.alternatives || [])] : [];
 const hasDrop = (box, key) => Object.values(box.pools).some(ids => ids.includes(key));
@@ -69,6 +60,25 @@ export async function openResearch(refresh, faction = null, gearKey = null, init
     function say(text, error = false) {
         message.textContent = text;
         message.classList.toggle('lab-warn', error);
+    }
+
+    function blueprintButton(key, label = '图纸合成', style = 'port-link') {
+        const entry = action(label, async () => {
+            if (busy) return;
+            try {
+                if (!dialog.open || busy) return;
+                await openBlueprints(async () => {
+                    state = await call('research_manager', 'snapshot');
+                    say('');
+                    render();
+                    await refresh?.();
+                }, key);
+            } catch (err) {
+                say('无法打开装备图纸。' + err.message, true);
+            }
+        }, style);
+        entry.setAttribute('aria-haspopup', 'dialog');
+        return entry;
     }
 
     async function execute(name, args, prompt, label) {
@@ -144,7 +154,7 @@ export async function openResearch(refresh, faction = null, gearKey = null, init
     function render() {
         wallet.replaceChildren(node('span', '', date(state.now)), node('b', '', '资金 ' + state.money),
             node('span', '', '魔方 ' + state.cubes));
-        // 从舰装页进入只开放无耗时的研发与科技箱，避免训练推进时间让角色离开现场。
+        // 从舰装页进入只开放无耗时的图纸、研发与科技箱，避免训练推进时间让角色离开现场。
         const entries = source ? [] : Object.entries(sections).filter(([id]) =>
             !gearKey || ['weapons', 'boxes'].includes(id));
         nav.replaceChildren(...entries.map(([id, text]) => tab(text, id === page, () => {
@@ -152,6 +162,10 @@ export async function openResearch(refresh, faction = null, gearKey = null, init
             boxTarget = null;
             change(id);
         })));
+        if (!source) {
+            const key = state.items[gearKey]?.blueprint ? gearKey : null;
+            nav.insertBefore(blueprintButton(key, '装备图纸', 'port-btn'), nav.children[gearKey ? 0 : 1]);
+        }
         if (page === 'weapons') {
             const id = renderWeaponTree(list, {state, selected, variant, onSelect: selectWeapon});
             if (id !== selected) variant = 0;
@@ -294,25 +308,27 @@ export async function openResearch(refresh, faction = null, gearKey = null, init
 
     function needs(inputs) {
         let enough = true;
-        let stockOnly = '';
+        const missing = new Set();
         for (const [key, total] of Object.entries(inputs)) {
             const m = state.items[key];
             const row = line(m.name, m.owned + ' / ' + total, m.owned >= total);
             if (m.owned >= total) continue;
             enough = false;
             if (!m.category) {
-                if (!m.ship) stockOnly = key === 'gold_bulin' ? m.name : '研发原料';
+                if (m.sea_source) missing.add(m.sea_source);
+                else if (key === 'gold_bulin') missing.add(m.name + '只能使用背包存量，暂未开放补充途径。');
                 row.append(node('small', 'lab-warn', '还缺 ' + (total - m.owned)));
                 continue;
             }
             if (m.equipped.length) {
                 note(m.equipped.join('、') + ' 已装' + m.name + '，卸下后才可用作材料。');
             }
+            if (m.blueprint) row.append(blueprintButton(key));
             if (state.recipes[key]) row.append(action('去研发', () => selectWeapon(key), 'port-link'));
             if (m.boxes?.length) row.append(action('找科技箱', () => findBoxes(key), 'port-link'));
-            if (!state.recipes[key] && !m.boxes?.length) row.append(node('small', 'lab-warn', '暂无获取途径'));
+            if (!m.blueprint && !state.recipes[key] && !m.boxes?.length) row.append(node('small', 'lab-warn', '暂无获取途径'));
         }
-        if (stockOnly) note(stockOnly + '只能使用背包存量，暂未开放补充途径。');
+        for (const text of missing) note(text);
         return enough;
     }
 
@@ -324,6 +340,7 @@ export async function openResearch(refresh, faction = null, gearKey = null, init
         const options = variants(state.recipes[row.id]);
         showGear(row);
         detail.append(node('p', row.owned ? 'lab-owned' : '', '背包 ' + row.owned + ' 件　已装 ' + row.equipped.length + ' 件'));
+        if (row.blueprint) detail.append(blueprintButton(row.id, '图纸合成 · 每件 ' + row.blueprint + ' 张', 'port-btn'));
         if (row.boxes?.length) {
             detail.append(action('查看可开出此装备的科技箱', () => findBoxes(row.id), 'port-link'));
         }
@@ -343,14 +360,14 @@ export async function openResearch(refresh, faction = null, gearKey = null, init
             const recipe = options[variant];
             if (recipe.note) note(recipe.note);
             const again = row.owned || row.equipped.length;
-            note('背包持有 / 研发所需。前置舰装会随材料一起消耗。');
+            note('进阶研发 · 背包持有 / 研发所需。只消耗背包中未强化的前置舰装，已装和已强化的装备都会保留。');
             const enough = needs(recipe.inputs);
             line('研发费', state.money + ' / ' + recipe.money, state.money >= recipe.money);
             const inputs = Object.entries(recipe.inputs);
             button(again ? '再研发一件' : '研发一件', () => execute('craft', {id: row.id, variant},
                 '消耗' + describe(inputs) + '及 ' + recipe.money + ' 资金，获得' + row.name + '。', '研发'),
                 enough && state.money >= recipe.money);
-        } else {
+        } else if (!row.blueprint) {
             note(row.boxes?.length ? '起始舰装可从科技箱随机获得。' : '当前没有研发配方或科技箱来源。');
         }
         // 同一成品可能有多种前置。沿这条路线前进时同时选中对应配方。

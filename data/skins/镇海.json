@@ -1,0 +1,42 @@
+{
+  "zhenhai_default": {
+    "name": "原始皮肤",
+    "avatar": "frontend/assets/avatars/镇海/zhenhai_default.webp",
+    "portrait": "frontend/assets/portraits/镇海/zhenhai_default.webp",
+    "default": true
+  },
+  "zhenhai_2": {
+    "name": "奇奢华苑",
+    "avatar": "frontend/assets/avatars/镇海/zhenhai_2.webp",
+    "portrait": "frontend/assets/portraits/镇海/zhenhai_2.webp",
+    "is_sale": true,
+    "price": 800
+  },
+  "zhenhai_3": {
+    "name": "潋滟水色",
+    "avatar": "frontend/assets/avatars/镇海/zhenhai_3.webp",
+    "portrait": "frontend/assets/portraits/镇海/zhenhai_3.webp",
+    "is_sale": true,
+    "price": 800
+  },
+  "zhenhai_4": {
+    "name": "翠园佳绣",
+    "avatar": "frontend/assets/avatars/镇海/zhenhai_4.webp",
+    "portrait": "frontend/assets/portraits/镇海/zhenhai_4.webp",
+    "is_sale": true,
+    "price": 800
+  },
+  "zhenhai_oath": {
+    "name": "镇海·誓约",
+    "avatar": "frontend/assets/avatars/镇海/zhenhai_oath.webp",
+    "portrait": "frontend/assets/portraits/镇海/zhenhai_oath.webp",
+    "is_sale": false,
+    "oath": true
+  },
+  "zhenhai_retrofit": {
+    "name": "镇海·改",
+    "avatar": "frontend/assets/avatars/镇海/zhenhai_retrofit.webp",
+    "portrait": "frontend/assets/portraits/镇海/zhenhai_retrofit.webp",
+    "retrofit": true
+  }
+}

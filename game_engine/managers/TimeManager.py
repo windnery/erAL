@@ -1,6 +1,7 @@
 from game_engine.activities.outing import Cinema
 from game_engine.activities.gathering import meeting_schedule
 from game_engine.dialogue import get_scene
+from game_engine.events.visits import arrival_scene
 from game_engine.managers.MapManager import MapManager
 from game_engine.managers.NpcManager import NpcManager
 from game_engine.models.activity_progress import summarize_progress
@@ -28,6 +29,7 @@ class TimeManager:
         self.map_manager = map_manager
         # 离线活动报告按实际模拟分段采样，不改变游戏内的随机抽取和时间。
         self.step_observer = None
+        self.on_day_change = None
 
     def get_total_minutes(self) -> int:
         """获取从第1天0点开始的绝对游戏总分钟数"""
@@ -40,10 +42,13 @@ class TimeManager:
         while self.minute >= 60:
             self.minute -= 60
             self.hour += 1
+        previous_day = self.day
         while self.hour >= 24:
             # 处理跨天
             self.hour -= 24
             self.day += 1
+        if self.day != previous_day and self.on_day_change:
+            self.on_day_change(previous_day, self.day)
 
     def get_period(self):
         # 获取当前时间段
@@ -159,6 +164,12 @@ class TimeManager:
         while True:
             # 零分钟调度仍用于开局、移动抵达及日程切换。会话冻结期间沿用原有时钟处理。
             step = remaining if self.npc_manager.world.is_training() else min(remaining, self.NPC_STEP_MINUTES)
+            if step > 1 and not self.npc_manager.world.is_training():
+                # 按普通同行的结束时刻拆段，未满五分钟的尾段交回自由调度。
+                now = self.get_total_minutes()
+                for sg in self.npc_manager.shipgirls.values():
+                    if sg.follow_until is not None and now < sg.follow_until < now + step:
+                        step = sg.follow_until - now
             if self.step_observer is not None and step > 0:
                 self.step_observer(step)
             self.advance_time(step)
@@ -200,7 +211,8 @@ class TimeManager:
                     continue
                 events.append(f'{name}走了过来。')
 
-        # encounter 事件
+        # 先登记相遇。每次抵达至多接一场专属剧情，放在同室人员与行程消息之后。
+        visit = []
         for sg_id, name in after.items():
             sg = self.npc_manager.get_npc_by_id(sg_id)
             if not may_interact(self.npc_manager.world, sg):
@@ -211,11 +223,15 @@ class TimeManager:
                 # 未跟随
                 events.append(f'在目的地遇到了{c_chara(name, sg.color)}。')
 
-            if not sg.cflag['have_encountered']:
-                # 之前没见过
+            first = not sg.cflag['have_encountered']
+            if first:
                 sg.cflag['have_encountered'] = True
                 events.append(f'第一次遇到{name}。')
                 events.append(f'将{c_chara(name, sg.color)}加入到了通讯录中。')
+            replaces_intro = False
+            if player_move and not visit:
+                visit, replaces_intro = arrival_scene(self.npc_manager.world, sg, first)
+            if first and not replaces_intro:
                 scene = get_scene(sg, 'first_encounter', self.player.name)
                 if scene:
                     for msg in scene:
@@ -223,6 +239,8 @@ class TimeManager:
 
         if activity_events:
             events.extend(activity_events)
+        if visit:
+            events.extend(['', *visit])
 
         return events
 

@@ -74,7 +74,7 @@ def test_reference_and_actual_talk_use_identical_values(world, z23_nearby, monke
 
 
 def test_solo_activity_uses_real_duration_and_one_character_heading(world):
-    world.player.location = {'region': 'home', 'node': 'toilet'}
+    world.player.location = {'region': 'home', 'node': 'bathroom'}
     before = world.time_manager.get_total_minutes()
     base = _total(talk_source(world.player, world.player))
     result = world.command_manager.do_cmd('bathe')

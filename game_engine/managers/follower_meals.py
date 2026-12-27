@@ -26,10 +26,12 @@ class FollowerMeals:
         return all(npc.location[k] == destination[k] for k in ('region', 'node'))
 
     def expiry_during(self, npc, start, end):
-        """按仍有效的同行身份取最晚期限，普通同行没有固定结束时刻。"""
-        if npc.cflag.get('following'):
-            return None
+        """按仍有效的同行身份取最晚期限。"""
         deadlines = []
+        if npc.cflag.get('following'):
+            if npc.follow_until is None:
+                return None
+            deadlines.append(npc.follow_until)
         if npc is self.npcs.secretary_ship and npc.cflag.get('secretary_ship_following'):
             deadlines.append(start // 1440 * 1440 + SECRETARY_FOLLOWING_END_TIME)
         if npc.is_dating() and npc.cflag.get('dating_following'):

@@ -11,12 +11,12 @@ class TestJuusManager:
         return World()
 
     def test_juus_command_registered_in_ex_com(self, world_instance):
-        """啾信指令已注册且在 Ex_COM 中可见"""
+        """指挥终端指令已注册且在 Ex_COM 中可见"""
         ex_cmds = world_instance.command_manager.get_ex_com()
         keys = [c['key'] for c in ex_cmds]
         assert 'juus' in keys
         juus_cmd = next(c for c in ex_cmds if c['key'] == 'juus')
-        assert juus_cmd['name'] == '☆啾信☆'
+        assert juus_cmd['name'] == '指挥终端'
         assert juus_cmd['frontend'] is True
 
     def test_get_contacts_list_only_encountered(self, world_instance):

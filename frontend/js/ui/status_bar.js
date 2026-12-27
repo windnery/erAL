@@ -3,6 +3,7 @@ import { renderCalendarButton } from './calendar.js';
 export function renderCurrencies(player) {
     document.getElementById('money').textContent = `资金 ${player.money ?? 0}`;
     document.getElementById('diamonds').textContent = `钻石 ${player.diamonds ?? 0}`;
+    document.getElementById('oil').textContent = `石油 ${player.oil ?? 0}`;
 }
 
 export function renderStatusBar(location, time, player, cflagDefs) {

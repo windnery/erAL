@@ -6,9 +6,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>erAL</title>
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/ui/system_settings.css">
     <link rel="stylesheet" href="css/port_operations.css">
+    <link rel="stylesheet" href="css/ui/juus_phone.css">
     <link rel="stylesheet" href="css/research.css">
     <link rel="stylesheet" href="css/ship_gear.css">
+    <link rel="stylesheet" href="css/gear_upgrade.css">
+    <link rel="stylesheet" href="css/blueprints.css">
+    <link rel="stylesheet" href="css/fleet_drill.css">
+    <link rel="stylesheet" href="css/sea_chart.css">
+    <link rel="stylesheet" href="css/sea_fleet.css">
+    <link rel="stylesheet" href="css/sea_map.css">
+    <link rel="stylesheet" href="css/ui/character_summary.css">
     <link rel="stylesheet" href="css/wardrobe.css">
     <link rel="stylesheet" href="css/port_codex.css">
 </head>
@@ -26,7 +35,7 @@
                 <svg class="ui-icon" aria-hidden="true"><use href="#anchor"/></svg>
                 <span>er<b>AL</b></span>
             </h1>
-            <img class="title-art" src="assets/menu.webp" alt="">
+            <img class="title-art" data-game-src="assets/menu.webp" alt="">
             <div id="startup_status">
                 <span id="startup_message" role="status">正在加载游戏…</span>
                 <button type="button" id="startup_retry" class="menu-option" hidden>重新加载</button>
@@ -34,6 +43,7 @@
             <div id="menu_options" hidden>
                 <button type="button" id="new_game_btn" class="menu-option" title="新的游戏 · 选择开局、阵营与舰娘">初入港区</button>
                 <button type="button" id="continue_game_btn" class="menu-option">继续经营</button>
+                <button type="button" class="menu-option system-settings-open" aria-haspopup="dialog">游戏设置</button>
             </div>
         </div>
     </div>
@@ -44,6 +54,10 @@
     <!-- 共享状态条（游戏界面显示，主菜单与全屏幕隐藏） -->
     <div id="status_bar" style="display: none;">
         <div class="status-context">
+            <button type="button" id="open_phone" hidden aria-haspopup="dialog" aria-label="指挥终端" title="打开指挥终端">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M10 5h4M11 19h2"/></svg>指挥终端
+                <span class="phone-count" hidden></span>
+            </button>
             <span class="port-mark" aria-label="erAL"><svg class="ui-icon" aria-hidden="true"><use href="#anchor"/></svg>erAL</span>
             <button type="button" id="day" aria-haspopup="dialog"></button>
             <span class="status-clock"><span id="time"></span> <span id="period"></span></span>
@@ -72,6 +86,13 @@
                     </svg>
                     <span id="diamonds"></span>
                 </span>
+                <span class="status-currency">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12 1C9 6 4 11 4 15a8 8 0 0 0 16 0c0-4-5-9-8-14Z" fill="#327f83" stroke="#7ad6d4" stroke-width="1.5"/>
+                        <path d="M8 14q-1 4 3 5" fill="none" stroke="#c4f6ed" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                    <span id="oil"></span>
+                </span>
             </span>
         </div>
         <div class="status-resources">
@@ -90,12 +111,6 @@
             </div>
             <span id="player_flags"></span>
         </div>
-        <nav id="port_nav" aria-label="港区管理" hidden>
-            <button type="button" id="open_port" aria-haspopup="dialog">港区建设</button>
-            <button type="button" id="open_shipyard" aria-haspopup="dialog">造船</button>
-            <button type="button" id="open_research" aria-haspopup="dialog">科研区</button>
-            <button type="button" id="open_codex" aria-haspopup="dialog">图鉴</button>
-        </nav>
     </div>
 
     <!-- 缓冲菜单界面（每日开始） -->
@@ -170,9 +185,28 @@
     <!-- 秘书舰选择面板 -->
     <div id="secretary_selector_screen" style="display: none;"></div>
 
-    <!-- 港区战术终端（啾信平板） -->
+    <!-- 手机只承载入口，打开应用后仍使用各自的完整面板。 -->
+    <dialog id="juus_home" aria-label="指挥终端">
+        <div class="phone-cover">
+            <div class="phone-top">
+                <strong><svg class="ui-icon" aria-hidden="true"><use href="#anchor"/></svg> 指挥终端</strong>
+                <button type="button" id="phone_close" aria-label="关闭指挥终端" title="关闭指挥终端（Esc / X）" autofocus>×</button>
+            </div>
+            <div class="phone-clock"></div>
+            <div class="phone-date"></div>
+        </div>
+        <nav class="phone-apps" aria-label="应用"></nav>
+        <div class="phone-pages">
+            <button type="button" id="phone_prev" aria-label="上一页">‹</button>
+            <span id="phone_page" aria-live="polite"></span>
+            <button type="button" id="phone_next" aria-label="下一页">›</button>
+            <button type="button" id="phone_back">返回港区</button>
+        </div>
+    </dialog>
+    <!-- 啾信通讯 -->
     <div id="juus_screen" style="display: none;"></div>
 
+    <script type="module" src="js/ui/system_settings.js"></script>
     <script src="js/startup.js"></script>
     
 </body>

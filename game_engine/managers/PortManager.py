@@ -15,6 +15,9 @@ DORMS = {
     '铁血': 'ironblood_dorm', '东煌': 'dragon_empiry_dorm', '北方联合': 'northern_parliament_dorm',
 }
 SHOPKEEPER = 'akashi'
+STARTERS = {'白鹰': 'saratoga', '皇家': 'javelin', '重樱': 'ayanami',
+            '铁血': 'Z23', '东煌': 'zhenhai', '北方联合': 'avrora'}
+TERMINAL_APPS = ('port', 'shipyard', 'research', 'drill', 'sea', 'codex')
 STAFF_HOME = {'region': 'shop_street', 'node': 'akashi_quarters'}
 BUILDINGS = {
     # 建筑名称、资金、钻石、前置建筑和地图节点。
@@ -47,7 +50,7 @@ MINUTES = {
     'york': 105, 'renown': 250, 'repulse': 250, 'hood': 350, 'queen_elizabeth': 250,
     'warspite': 250, 'nelson': 280, 'hermes': 130, 'unicorn': 150, 'erebus': 60, 'terror': 60,
     'ayanami': 23, 'takao': 125, 'akashi': 95, 'Z23': 33, 'konigsberg': 70, 'karlsruhe': 70,
-    'koln': 70, 'leipzig': 80, 'prinz_eugen': 120, 'avrora': 77,
+    'koln': 70, 'leipzig': 80, 'prinz_eugen': 120, 'zhenhai': 120, 'avrora': 77,
 }
 
 
@@ -79,7 +82,10 @@ class PortManager:
         self.world = world
         self.mode = 'legacy'
         self.staff_quarters = False
+        self.initial_secretary = None
+        self.orientation_pending = False
         self.office_roster = {}
+        self.terminal_apps = []
         self.cubes = 0
         self.tickets = 0
         self.supply_day = 1
@@ -134,7 +140,9 @@ class PortManager:
         return ships
 
     def get_setup(self):
+        candidates = [self.catalog[uid] for uid in STARTERS.values()]
         return {'ships': self.starting_ships(), 'factions': self._districts(),
+                'secretaries': [dict(ship) for ship in candidates],
                 'ssr_limit': self.world.codex_manager.ssr_limit, 'guaranteed_id': SHOPKEEPER}
 
     def start_game(self, setup):
@@ -147,7 +155,12 @@ class PortManager:
                 or len(set(ids)) != len(ids)):
             return _result(False, '选中的舰娘重复或不可用。')
         # 兼容旧登记界面显式选择明石的情况。赠送的店主不占人数和 SSR 名额。
-        ids = [uid for uid in ids if uid != SHOPKEEPER]
+        # 旧版登记请求不带秘书字段，照原名单开局；当前登记页总会提交一位。
+        starter = setup.get('secretary_id')
+        if 'secretary_id' in setup and (mode == 'legacy' or starter not in STARTERS.values()
+                or (mode == 'new' and (not isinstance(faction, str) or STARTERS.get(faction) != starter))):
+            return _result(False, '请选择本次开局可用的秘书舰。')
+        ids = [uid for uid in ids if uid not in (SHOPKEEPER, starter)]
         if mode == 'new':
             if not isinstance(faction, str) or faction not in DORMS:
                 return _result(False, '请选择一个起始阵营。')
@@ -160,7 +173,10 @@ class PortManager:
         if sum(self.catalog[uid]['rarity'] == 'SSR' for uid in ids) > codex.ssr_limit:
             return _result(False, '超出图鉴已解锁的 SSR 自选名额。')
         directory = world.save_manager.sav_dir
-        world.__init__(None if mode == 'legacy' else [*ids, SHOPKEEPER])
+        roster = [*ids, SHOPKEEPER]
+        if starter:
+            roster.append(starter)
+        world.__init__(None if mode == 'legacy' else roster)
         world.save_manager.sav_dir = directory
         world.codex_manager = codex
         port = world.port_manager
@@ -177,6 +193,11 @@ class PortManager:
             port.staff_quarters = not port.is_open('重樱')
             port._assign_staff_home()
             port._refresh_map()
+            if starter:
+                port.initial_secretary = starter
+                port.orientation_pending = mode == 'new' or setup.get('orientation', True) is not False
+                world.npc_manager.set_secretary_ship_proc(starter, world.player)
+                world.npc_manager.set_loc(starter, 'home', 'secretary_room')
         return _result(True, '开局已确认。')
 
     def _assign_staff_home(self):
@@ -285,7 +306,7 @@ class PortManager:
             ship = self.catalog[order['ship_id']]
             orders.append({**ship, **order, 'remaining': remaining, 'ready': not remaining})
         return {
-            'mode': self.mode, 'money': player.money, 'diamonds': player.diamonds,
+            'mode': self.mode, 'money': player.money, 'diamonds': player.diamonds, 'oil': player.oil,
             'cubes': self.cubes, 'tickets': self.tickets,
             'can_claim_supply': self.supply_day < self.world.time_manager.day,
             'owned_count': len(self.world.npc_manager.shipgirls),
@@ -359,10 +380,30 @@ class PortManager:
         world.research_manager.sync_ship(ship_id)
         return True
 
+    def terminal_workshop(self, app=None):
+        """仅在茗实际值守超市时受理开发，首版免费即时安装。"""
+        from game_engine.commands.interact.akashi_shop import can
+        owner = self.world.npc_manager.shipgirls.get(SHOPKEEPER)
+        available = bool(owner and can(self.world, owner))
+        if not available and owner and owner is self.world.npc_manager.secretary_ship:
+            message = '茗正在担任秘书舰，暂停柜台工作。请在起床菜单更换秘书舰后再来。'
+        elif not available:
+            message = '茗尚未在柜台值班。请在 08:30–19:30 到茗的超市，等她到岗后再试。'
+        elif app is None:
+            message = '选择要开发的应用，免费即时安装到本局指挥终端。'
+        elif app not in TERMINAL_APPS or app in self.terminal_apps:
+            return _result(False, '应用不存在或已经安装。')
+        else:
+            self.terminal_apps.append(app)
+            message = '开发完成，已安装到指挥终端。'
+        return _result(available, message, installed=list(self.terminal_apps), catalog=list(TERMINAL_APPS))
+
     def save(self):
         return {
             'mode': self.mode, 'staff_quarters': self.staff_quarters,
             'cubes': self.cubes, 'tickets': self.tickets, 'supply_day': self.supply_day,
+            'initial_secretary': self.initial_secretary, 'orientation_pending': self.orientation_pending,
+            'terminal_apps': list(self.terminal_apps),
             'next_order': self.next_order, 'orders': deepcopy(self.orders),
             'buildings': {f: sorted(built) for f, built in self.buildings.items()},
         }
@@ -372,6 +413,7 @@ class PortManager:
         from game_engine.research_ships import research_projects
         if data is None:
             data = type(self)(self.world).save()
+            data.pop('terminal_apps')
         if not isinstance(data, dict) or data.get('mode') not in ('legacy', 'new', 'veteran'):
             raise ValueError('无法识别开局模式')
         if not isinstance(roster, dict) or not all(isinstance(uid, str) for uid in roster):
@@ -379,7 +421,18 @@ class PortManager:
         staff = data.get('staff_quarters', False)
         if type(staff) is not bool or (staff and (data['mode'] != 'new' or SHOPKEEPER not in roster)):
             raise ValueError('超市员工住所记录无效')
-        fields = {'mode': data['mode'], 'staff_quarters': staff}
+        # 旧存档已有六个快捷入口，保留原有访问能力。
+        apps = data.get('terminal_apps', list(TERMINAL_APPS))
+        if (not isinstance(apps, list) or any(app not in TERMINAL_APPS for app in apps)
+                or len(set(apps)) != len(apps)):
+            raise ValueError('指挥终端应用记录无效')
+        fields = {'mode': data['mode'], 'staff_quarters': staff, 'terminal_apps': list(apps)}
+        starter = data.get('initial_secretary')
+        pending = data.get('orientation_pending', False)
+        if ((starter is not None and (starter not in STARTERS.values() or starter not in roster))
+                or type(pending) is not bool or (pending and not starter)):
+            raise ValueError('初始秘书舰记录无效')
+        fields.update(initial_secretary=starter, orientation_pending=pending)
         for key in ('cubes', 'tickets', 'supply_day', 'next_order'):
             value = data[key]
             if type(value) is not int or value < (1 if key == 'next_order' else 0):

@@ -3,7 +3,7 @@
 用法：
     python tools/check_dialogue_coverage.py
 
-检查三件事：
+检查四件事：
 1. **契约漂移**：扫描代码中 ``say_chara_line`` / ``get_scene`` 的字面量 action，
    与 ``ACTION_CONTRACT`` 交叉比对。
    - 代码在用但契约未登记  -> ERROR（新增指令忘了登记 action）
@@ -13,6 +13,7 @@
    条目结构合法（``variants`` 为场景列表）。
 3. **角色覆盖率**：每个已有口上来源（json / Python 模块）的角色，对照契约列出
    缺失 action 与覆盖率；并报告目标角色是否已建立口上来源。
+4. **到访事件**：逐份检查角色、地点、对白、选项与时间条件，不计入指令覆盖率。
 
 退出码：存在 ERROR 时返回 1，否则 0。
 """
@@ -143,6 +144,45 @@ def check_json_files() -> tuple[list[str], list[str]]:
     return errors, warnings
 
 
+def check_visit_files(folder: Path | None = None) -> list[str]:
+    """采用与游戏相同的加载规则，另查普通舰、科研舰和静态区域的实际编号。"""
+    from data.data_loader import load_maps, load_shipgirls
+    from game_engine.events.visits import VISITS, VISIT_ERRORS, load_visits
+    from game_engine.research_ships import research_projects
+
+    events, invalid = (VISITS, VISIT_ERRORS) if folder is None else load_visits(folder)
+    errors = list(invalid)
+    actors = set(load_shipgirls()) | {row['id'] for row in research_projects()}
+    maps = load_maps()
+    for cls in events.values():
+        actor = cls.target_chara_id
+        key = cls.event_id.removeprefix(f'visit_{actor}_')
+        file = f'data/events/{actor}/{key}.json'
+        if actor not in actors:
+            errors.append(f'{file}：未找到角色编号 {actor}')
+        region, room = cls.locations[0]
+        if room not in maps.get(region, {}):
+            errors.append(f'{file}：未找到地点 {region}/{room}')
+    print(f"已读取 {len(events)} 份到访事件，发现 {len(errors)} 个问题。")
+    return errors
+
+
+def check_orientation_files(folder: Path | None = None) -> list[str]:
+    """检查初始秘书舰首次睁眼引导脚本是否齐全且符合文本格式约束。"""
+    from game_engine.events.orientation import ORIENTATIONS, ORIENTATION_ERRORS, load_orientations
+    from game_engine.managers.PortManager import STARTERS
+
+    events, invalid = (ORIENTATIONS, ORIENTATION_ERRORS) if folder is None else load_orientations(folder)
+    errors = list(invalid)
+    if folder is None:
+        present = {cls.target_chara_id for cls in events.values()}
+        for uid in STARTERS.values():
+            if uid not in present:
+                errors.append(f'data/orientation/{uid}.json：缺少初始秘书舰引导脚本')
+    print(f"已读取 {len(events)} 份初始秘书舰引导事件，发现 {len(errors)} 个问题。")
+    return errors
+
+
 def report_coverage() -> None:
     print("=" * 68)
     print("角色口上覆盖率（对照 ACTION_CONTRACT，共 %d 个 action）" % len(ACTION_CONTRACT))
@@ -176,6 +216,8 @@ def main() -> int:
     warnings.extend(json_warnings)
 
     report_coverage()
+    errors.extend(check_visit_files())
+    errors.extend(check_orientation_files())
 
     print("\n" + "=" * 68)
     print("契约漂移")

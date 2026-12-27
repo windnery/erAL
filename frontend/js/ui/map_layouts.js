@@ -846,8 +846,36 @@ function sportsAreaLayout() {
     };
 }
 
+// 住宅西侧为卫浴和玄关，两间卧室各自通向客厅，餐厨连通。
+function residenceLayout() {
+    return { defaultPage: 'home', pages: [{ id: 'home', title: '指挥官的家', panels: [{
+        title: '指挥官的家', theme: 'office', width: 672, height: 624,
+        rooms: [
+            room('bathroom', 1, 1, 15, 21, {right:door(17)}, {
+                label:'浴室', floor:'paving', decor:[shower(28,28), locker(110,24), bench(26,192)] }),
+            room('toilet', 1, 22, 15, 8, {right:door(4)}, {label:'厕所', floor:'paving'}),
+            room('foyer', 1, 30, 15, 21, {right:door(4), bottom:door(7)}, {
+                label:'玄关', floor:'wood', decor:[shelf(18,24), planter(130,158)] }),
+            room('bedroom', 16, 1, 19, 13, {bottom:door(9)}, {
+                label:'指挥官卧室', floor:'wood', decor:[bed(16,14), desk(142,17)] }),
+            room('secretary_room', 35, 1, 19, 13, {bottom:door(9)}, {
+                label:'秘书舰卧室', floor:'carpet', decor:[desk(18,17), bed(142,14)] }),
+            room('living_room', 16, 14, 38, 24, {
+                top:[...door(9),...door(28)], left:[...door(4),...door(12),...door(20)],
+                bottom:[...door(9),...door(28)] }, {
+                label:'客厅', floor:'carpet', decor:[sofa(182,44), table(190,91), shelf(360,220), planter(400,26), lamp(42,216)] }),
+            room('dining_room', 16, 38, 19, 13, {top:door(9),right:door(6)}, {
+                label:'餐厅', floor:'wood', decor:[table(28,20), bench(25,112)] }),
+            room('kitchen', 35, 38, 19, 13, {top:door(9),left:door(6)}, {
+                label:'厨房', floor:'paving', decor:[counter(30,22), shelf(88,111)] }),
+        ],
+        notes:[{x:74,y:550,text:'↓ 离开',exit:true}],
+    }] }] };
+}
+
 export function getMapLayout(view) {
     if (!view?.nodes) return null;
+    if (view.region === 'home') return residenceLayout();
     if (view.region === 'canteen') return canteenLayout();
     // 新增三个单页区域：指挥室、图书室与商店街。
     if (view.region === 'office') return officeLayout();

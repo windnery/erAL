@@ -1,19 +1,17 @@
 {
   "lines": [
-    "■■■■■■■■■■▣▣▣■■■■■■■■",
-    "■           ┃                ┃         ■",
-    "■   [02]    ┃                ┃   [04]  ■",
-    "■   卧室    ╂                ╂   厕所  ■",
-    "■           ┃                ┃         ■",
-    "▣           ┃                ┃         ■",
-    "▣           ┃                ■■■■■■",
-    "■           ┃      [01]      ┃         ▣",
-    "■■■■■■■      客厅      ╂   [03]  ▣",
-    "■                            ┃   厨房  ■",
-    "■                            ┃         ■",
-    "■■■■■■■■■▤▤▤■■■■■■■■■",
-    "                  ▤▤▤",
-    "                 ↓[离开]"
+    "┌────────────┬────────────┬────────────┐",
+    "│  [05]浴室  │[02]指挥官卧室│[06]秘书舰卧室│",
+    "│            ├─────╂──────┴─────╂──────┤",
+    "│            ╂                         │",
+    "├────────────┤                         │",
+    "│  [04]厕所  ╂        [01]客厅         │",
+    "├────────────┤                         │",
+    "│            ╂                         │",
+    "│  [07]玄关  ├─────╂──────┬─────╂──────┤",
+    "│            │  [08]餐厅  ╂  [03]厨房  │",
+    "└─────╂──────┴────────────┴────────────┘",
+    "   ↓[离开]"
   ],
   "tokens": {
     "01": {
@@ -28,6 +26,18 @@
     "04": {
       "node": "toilet"
     },
+    "05": {
+      "node": "bathroom"
+    },
+    "06": {
+      "node": "secretary_room"
+    },
+    "07": {
+      "node": "foyer"
+    },
+    "08": {
+      "node": "dining_room"
+    },
     "离开": {
       "exit": true
     }
@@ -40,27 +50,30 @@
     "links": {
       "bedroom": 1,
       "kitchen": 1,
-      "toilet": 1
+      "toilet": 1,
+      "bathroom": 1,
+      "secretary_room": 1,
+      "foyer": 1,
+      "dining_room": 1
     },
-    "tags": ["can_sit", "can_snack", "can_eat"]
+    "tags": [
+      "can_sit",
+      "can_snack",
+      "can_eat"
+    ]
   },
   "bedroom": {
-    "name": "卧室",
+    "name": "指挥官卧室",
     "actions": {
       "nap": "小憩",
       "sleep": "睡觉"
     },
     "links": {
-      "living_room": 1,
-      "kitchen": 1
+      "living_room": 1
     },
-    "tags": ["can_sit"]
-  },
-  "toilet": {
-    "name": "厕所",
-    "actions": {"bathe": "洗澡"},
-    "links": {"living_room": 1},
-    "tags": []
+    "tags": [
+      "can_sit"
+    ]
   },
   "kitchen": {
     "name": "厨房",
@@ -69,8 +82,60 @@
     },
     "links": {
       "living_room": 1,
-      "bedroom": 1
+      "dining_room": 1
     },
-    "tags": ["can_sit", "can_eat"]
+    "tags": [
+      "can_sit",
+      "can_eat"
+    ]
+  },
+  "toilet": {
+    "name": "厕所",
+    "actions": {},
+    "links": {
+      "living_room": 1
+    },
+    "tags": []
+  },
+  "bathroom": {
+    "name": "浴室",
+    "actions": {
+      "bathe": "洗澡"
+    },
+    "links": {
+      "living_room": 1
+    },
+    "tags": []
+  },
+  "secretary_room": {
+    "name": "秘书舰卧室",
+    "actions": {},
+    "links": {
+      "living_room": 1
+    },
+    "tags": [
+      "can_sit"
+    ]
+  },
+  "foyer": {
+    "name": "玄关",
+    "actions": {},
+    "links": {
+      "living_room": 1
+    },
+    "tags": []
+  },
+  "dining_room": {
+    "name": "餐厅",
+    "actions": {},
+    "links": {
+      "living_room": 1,
+      "kitchen": 1
+    },
+    "tags": [
+      "can_sit",
+      "can_snack",
+      "can_eat"
+    ]
   }
 }

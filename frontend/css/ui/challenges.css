@@ -1,4 +1,4 @@
-/* 游戏厅、桌游室、户外挑战共用的操作面板 */
+/* 游戏厅、桌游室、户外挑战共用的操作面板（方案 A 柔和暗灰 ERA 风格） */
 .challenge-game {
     margin: auto;
     width: min(670px, 96vw);
@@ -7,13 +7,14 @@
     max-height: 96dvh;
     overflow: auto;
     padding: 16px 24px 20px;
-    border: 1px solid #496881;
+    border: 1px solid var(--ui-dialog-border);
+    border-radius: var(--ui-radius-lg);
     color: var(--color-text-main);
-    background: var(--color-bg-black);
+    background: var(--ui-bg);
     line-height: 1.65;
     font-variant-numeric: tabular-nums;
 }
-.challenge-game::backdrop { background: rgb(0 0 0 / 76%); }
+.challenge-game::backdrop { background: var(--ui-backdrop); }
 .challenge-game header, .challenge-actions, .challenge-cards, .challenge-lights, .challenge-gauge {
     display: flex;
     align-items: center;
@@ -21,56 +22,80 @@
     gap: 8px;
     flex-wrap: wrap;
 }
-.challenge-game header { justify-content: space-between; padding-bottom: 6px; border-bottom: 3px double var(--color-border-blue); }
-.challenge-game h2 { font-size: 1.25em; margin: 0; }
+.challenge-game header {
+    justify-content: space-between;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--color-border-divider);
+}
+.challenge-game header button {
+    border: 1px solid var(--ui-button-border);
+    border-radius: var(--ui-radius);
+    background: var(--ui-surface);
+    color: var(--color-text-sub);
+    min-height: 34px;
+    padding: 4px 12px;
+}
+.challenge-game h2 { font-size: 1.2em; margin: 0; color: var(--ui-accent); }
 .challenge-game button, .challenge-rules summary {
-    color: #aad9ff;
+    color: var(--ui-accent);
     font: inherit;
     padding: 5px 10px;
     cursor: default;
 }
 .challenge-rules summary { width: fit-content; padding-left: 0; }
-.challenge-game button:hover, .challenge-rules summary:hover { color: var(--color-hover); }
-.challenge-game :focus-visible { outline: 2px solid var(--color-selected); outline-offset: 2px; }
+.challenge-game button:hover, .challenge-rules summary:hover {
+    color: var(--color-hover);
+    border-color: currentColor;
+}
+.challenge-game :focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 2px; }
 .challenge-rules p, .challenge-history, .challenge-info { color: var(--color-text-sub); margin: 8px 0; }
 .challenge-history { font-size: .92em; }
 .challenge-cost { color: #ff0000; margin-right: .75em; }
 .challenge-board {
     margin: 12px 0;
     padding: 16px 10px;
-    background: var(--color-bg-panel);
-    border-block: 1px solid #314156;
+    background: var(--ui-surface);
+    border: 1px solid var(--color-border-divider);
+    border-radius: var(--ui-radius);
     text-align: center;
 }
-.challenge-prompt { color: #ffda6a; margin: 4px 0 8px; }
-.challenge-confirm { color: #ffda6a; padding-block: 6px; }
-.challenge-actions button { min-height: 42px; min-width: 70px; border: 1px solid #496881; }
+.challenge-prompt { color: var(--color-gold); margin: 4px 0 8px; }
+.challenge-confirm { color: var(--color-gold); padding-block: 6px; }
+.challenge-actions button {
+    min-height: 40px;
+    min-width: 72px;
+    border: 1px solid var(--ui-button-border);
+    border-radius: var(--ui-radius);
+    background: var(--ui-surface);
+    color: var(--color-text-sub);
+}
 .challenge-cards, .challenge-lights { min-height: 56px; margin: 6px 0; }
 .challenge-card, .challenge-light, .challenge-gauge span {
     display: grid;
     place-items: center;
-    border: 1px solid #496881;
+    border: 1px solid var(--ui-button-border);
+    border-radius: var(--ui-radius);
     min-width: 44px;
     min-height: 52px;
-    background: #101c2c;
+    background: var(--ui-elevated);
     font-size: 1.15em;
 }
-.challenge-card { color: #e5efff; }
+.challenge-card { color: var(--color-text-main); }
 .challenge-game .light-1 { color: #ffb899; }
 .challenge-game .light-2 { color: #8cdfff; }
 .challenge-game .light-3 { color: #9adeaa; }
 .challenge-game .light-4 { color: #e0afff; }
 .challenge-gauge { flex-wrap: nowrap; gap: 4px; }
 .challenge-gauge span { min-width: 0; width: 10%; }
-.challenge-gauge .gauge-target { border: 2px solid #ffd44b; color: #ffd44b; }
-.challenge-gauge .gauge-current { color: #000; background: #8cdfff; }
-.challenge-gauge .gauge-target.gauge-current { background: #ffd44b; }
-.collection-goal { color: #9adeaa; margin: 10px 0; }
+.challenge-gauge .gauge-target { border: 2px solid var(--color-gold); color: var(--color-gold); }
+.challenge-gauge .gauge-current { color: #141517; background: var(--ui-accent); }
+.challenge-gauge .gauge-target.gauge-current { background: var(--color-gold); }
+.collection-goal { color: var(--color-stamina); margin: 10px 0; }
 .collection-goal button { margin-left: 12px; }
 .collection-filter { display: flex; gap: 6px; margin: 12px 0; flex-wrap: wrap; align-items: center; }
 .collection-table .collection-btn { white-space: nowrap; }
 @media (max-width: 600px), (max-height: 480px) {
-    .challenge-game { padding: 8px 12px; font-size: 14px; }
+    .challenge-game { padding: 8px 12px; font-size: 14px; border-radius: 0; }
     .challenge-board { padding: 6px; margin: 6px 0; }
     .challenge-light, .challenge-card { min-width: 38px; min-height: 44px; }
     .challenge-cards, .challenge-lights { min-height: 44px; gap: 4px; }

@@ -173,9 +173,9 @@ def test_find_path_cross_region():
     """跨区域寻路：leave_time + 目标区域入口到目标节点"""
     mm = MapManager()
     steps = mm.find_path('home', 'living_room', 'ironblood_dorm', 'z1_room')
-    # home -> ironblood_dorm 3 分钟 + corridor -> z1_room 1 分钟
-    assert sum(s['time'] for s in steps) == 4
-    assert [s['node'] for s in steps] == ['corridor', 'z1_room']
+    # 客厅到玄关 1 分钟 + home -> ironblood_dorm 3 分钟 + corridor -> z1_room 1 分钟
+    assert sum(s['time'] for s in steps) == 5
+    assert [s['node'] for s in steps] == ['foyer', 'corridor', 'z1_room']
 
 
 def test_find_path_unknown_node_raises():
@@ -277,7 +277,7 @@ def test_map_view_with_art():
     assert view['has_art'] is True
     assert len(view['lines']) > 0
     assert view['tokens']['01'] == {'node': 'living_room', 'label': '客厅'}
-    assert view['tokens']['02'] == {'node': 'bedroom', 'label': '卧室'}
+    assert view['tokens']['02'] == {'node': 'bedroom', 'label': '指挥官卧室'}
     assert view['tokens']['离开'] == {'exit': True, 'label': '离开'}
     assert view['region_name'] == '指挥官的家'
 
@@ -415,21 +415,21 @@ def test_floyd_path_reconstruction_matches_dist():
 def test_find_path_cross_region_includes_entry():
     """跨区寻路（查表）时耗正确，路径含目标区入口节点跳点"""
     mm = MapManager()
-    # home/living_room -> ironblood_dorm/z1_room：home 内 0 + leave 3 + corridor->z1 1 = 4
+    # home/living_room -> ironblood_dorm/z1_room：home 内 1 + leave 3 + corridor->z1 1 = 5
     steps = mm.find_path('home', 'living_room', 'ironblood_dorm', 'z1_room')
-    assert sum(s['time'] for s in steps) == 4
+    assert sum(s['time'] for s in steps) == 5
     # 目标区入口 corridor（ironblood_dorm）应在路径中
-    assert steps[0]['node'] == 'corridor'
+    assert steps[0]['node'] == 'foyer' and steps[1]['node'] == 'corridor'
     assert steps[-1]['node'] == 'z1_room'
 
 
 def test_find_path_cross_region_accounts_for_src_walk():
     """跨区时源区域内部走到入口节点的耗时计入总耗时"""
     mm = MapManager()
-    # home/bedroom -> bedroom->living(1) + leave home->ironblood(3) + corridor->z1(1) = 5
+    # home/bedroom -> bedroom->living->foyer(2) + leave home->ironblood(3) + corridor->z1(1) = 6
     steps = mm.find_path('home', 'bedroom', 'ironblood_dorm', 'z1_room')
-    assert sum(s['time'] for s in steps) == 5
-    assert [s['node'] for s in steps] == ['living_room', 'corridor', 'z1_room']
+    assert sum(s['time'] for s in steps) == 6
+    assert [s['node'] for s in steps] == ['living_room', 'foyer', 'corridor', 'z1_room']
 
 
 def test_floyd_build_time_reasonable():

@@ -1,0 +1,93 @@
+/* 出击编队沿用演习的行列、头像和操作按钮；仅让已入港名单滚动。 */
+.fleet-drill.sea-fleet {
+    width: min(1060px, 97vw);
+    height: min(760px, 94vh);
+    height: min(760px, 94dvh);
+    --sf-pad: clamp(10px, 2vw, 22px);
+}
+.fleet-drill.sea-fleet[open] {
+    display: grid;
+    grid-template-rows: auto auto auto minmax(58px, 1fr) auto;
+    overflow-y: auto;
+}
+.sea-fleet .fd-top, .sea-fleet .fd-foot { padding-inline: var(--sf-pad); }
+.sea-fleet .fd-title:focus { outline: none; }
+.sea-fleet .sf-budget { margin-left: auto; color: #83dbd4; }
+.sea-fleet .fd-fleet { margin: 12px var(--sf-pad) 0; }
+.sea-fleet .fd-slots .fd-pick {
+    color: var(--color-text-main);
+    border-color: var(--ui-selected-border);
+    background: var(--ui-selected-bg);
+}
+.sea-fleet .fd-slots .fd-pick:hover { color: var(--color-hover); border-color: currentColor; }
+.sea-fleet .fd-slots .fd-empty { display: grid; place-items: center; min-height: 54px; }
+.sea-fleet .sf-name { min-width: 0; overflow-wrap: anywhere; }
+.sea-fleet .sf-name .sf-detail {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 8px;
+    color: var(--color-text-sub);
+    font-size: 12px;
+}
+.sf-detail > span { white-space: nowrap; }
+.sea-fleet .fd-pick[aria-pressed=true] .sf-badge { color: #85dbb8; }
+.no-game-images .sea-fleet .fd-symbol { display: none; }
+.sea-fleet .sf-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px var(--fd-gap);
+    padding: 12px var(--sf-pad);
+}
+.sea-fleet .sf-tools .fd-tabs { gap: 4px; }
+.sea-fleet .sf-tools > .fd-tip { margin-right: auto; }
+.sea-fleet .fd-list {
+    margin: 0;
+    max-height: none;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 224px), 1fr));
+    align-content: start;
+    padding: 4px var(--sf-pad) 10px;
+    scroll-padding-block: 4px;
+    overscroll-behavior: contain;
+    border-top: 1px solid var(--fd-border);
+    border-bottom: 1px solid var(--fd-border);
+}
+.sea-fleet .fd-list [hidden] { display: none; }
+.sea-fleet .fd-list .fd-pick:disabled { opacity: .78; }
+.sea-fleet .fd-list .fd-pick:disabled .sf-name { color: var(--color-text-sub); }
+.sea-fleet .fd-list .fd-pick:disabled .fd-symbol { filter: saturate(.6); }
+.sea-fleet .fd-list .fd-pick:enabled:focus-visible { border-color: var(--ui-accent); }
+.sea-fleet .sf-empty { grid-column: 1 / -1; color: var(--color-text-dim); margin-block: 12px; }
+.sea-fleet .sf-hint { color: var(--color-text-sub); font-size: .93em; }
+.sea-fleet .sf-warning { color: #ffb389; }
+
+@media (max-width: 930px), (max-height: 620px) {
+    .fleet-drill.sea-fleet {
+        --sf-pad: 10px;
+        --fd-gap: 6px;
+        height: 96vh;
+        height: 96dvh;
+    }
+    .sea-fleet .fd-fleet { gap: 4px; margin-top: 6px; }
+    .sea-fleet .fd-slots .fd-empty { min-height: 42px; }
+    .sea-fleet .fd-list { grid-template-columns: repeat(auto-fill, minmax(192px, 1fr)); gap: 4px; }
+    .sea-fleet .fd-symbol { width: 32px; height: 32px; }
+    .sea-fleet .sf-name { line-height: 1.35; }
+    .sea-fleet .sf-tools { padding-block: 6px; gap: 4px 6px; }
+    .sea-fleet .sf-tools input { width: 145px; min-height: 32px; padding: 4px 7px; }
+    .sea-fleet .fd-pick { gap: 5px; }
+}
+@media (max-width: 650px) {
+    .sea-fleet .fd-top .fd-tip, .sea-fleet .fd-slots .sf-badge { display: none; }
+    .sea-fleet .fd-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .sea-fleet .fd-slots .fd-pick { text-align: center; justify-content: center; }
+    .sea-fleet .fd-slots .sf-name { font-size: 12px; }
+    .sea-fleet .fd-slots .sf-name .sf-detail { font-size: 11px; justify-content: center; gap: 0 4px; }
+    .sea-fleet .sf-hint { flex: 1 1 128px; }
+    .sea-fleet .sf-tools input { flex: 1 1 116px; min-width: 0; }
+}
+@media (max-height: 480px) {
+    .sea-fleet .fd-top, .sea-fleet .fd-foot { padding-block: 4px; }
+    .sea-fleet .sf-tools { padding-block: 4px; }
+    .sea-fleet .fd-list { padding-block: 3px; }
+}

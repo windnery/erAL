@@ -1,11 +1,13 @@
 import { openSecretarySelector } from './secretary_selector.js';
+import { openCallRoster } from './call_roster.js';
+import { openFleetLoadout } from './fleet_loadout.js';
 import { openClaw } from './claw.js';
 import { isChallenge, openChallenge } from './challenges.js';
 import { openLeaveSelector } from './map_panel.js';
 import { openCollections } from './collections.js';
 import { openClothingShop } from './wardrobe.js';
 import { hasKitchenMenu, openKitchenMenu } from './kitchen.js';
-import { openTabletopMenu } from './guest_picker.js';
+import { openFollowMenu, openTabletopMenu } from './guest_picker.js';
 
 const CAT_ORDER = ['日常', '亲昵', '性骚扰'];
 const TRAIN_CAT_ORDER = ['特殊', '爱抚', '交流', '性交', '道具'];
@@ -53,15 +55,17 @@ function makeCommand(cmd, callbacks, type) {
         return group;
     }
 
-    const span = commandButton('com-cmd', cmd.name);
+    const span = commandButton('com-cmd', cmd.join?.name ?? cmd.name);
     span.dataset.command = cmd.key;
     if (cmd.name.length > 8) span.classList.add('wide');
     const selected = callbacks.getSelectedNpc?.();
     span.onclick = async function () {
         // 切换头像后，在新指令列表返回前不执行旧指令。
         if (type === 'act' && selected !== callbacks.getSelectedNpc()) return;
+        if (cmd.key === 'call_ship') return openCallRoster(callbacks);
         // 纯前端指令优先（不分 needs_target）
         if (cmd.frontend) {
+            if (cmd.key === 'fleet_gear') return openFleetLoadout(callbacks.refresh);
             if (cmd.key === 'clothing_shop') return openClothingShop(callbacks.refresh);
             if (isChallenge(cmd.key)) return openChallenge(cmd, callbacks);
             if (cmd.key === 'collections') {
@@ -96,10 +100,15 @@ function makeCommand(cmd, callbacks, type) {
             }
             return;
         }
-        if (hasKitchenMenu(cmd.key) || cmd.key === 'tabletop') {
+        if (cmd.join || hasKitchenMenu(cmd.key) || cmd.key === 'tabletop' || cmd.key === 'invite_follow') {
             if (span.getAttribute('aria-busy') === 'true') return;
             span.setAttribute('aria-busy', 'true');
             try {
+                if (cmd.join) {
+                    if (cmd.join.target_id !== selected) return callbacks.refresh();
+                    return show_text_result(await callbacks.doCmd(cmd.key, cmd.join), callbacks);
+                }
+                if (cmd.key === 'invite_follow') return await openFollowMenu(cmd, callbacks);
                 const openMenu = cmd.key === 'tabletop' ? openTabletopMenu : openKitchenMenu;
                 return await openMenu(cmd, callbacks);
             } finally {
@@ -233,6 +242,12 @@ export function renderCommands(commands, type, callbacks, outingNotice = '') {
         }
     } else if (type === 'train') {
         trainDiv.innerHTML = '';
+        if (outingNotice) {
+            const prompt = document.createElement('div');
+            prompt.className = 'train-action-prompt';
+            prompt.textContent = outingNotice;
+            trainDiv.appendChild(prompt);
+        }
         renderActCommands(trainDiv, commands, callbacks, 'train');
     } else if (type === 'ex') {
         exDiv.innerHTML = '';

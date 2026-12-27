@@ -1,0 +1,123 @@
+/* 角色资料沿用 ERA 的文字行和分隔线，概览与详情使用相同的颜色。 */
+#fullscreen_charinfo .charinfo-tabbar {
+    position: sticky;
+    z-index: 1;
+    top: 0;
+    padding-top: 6px;
+    background: var(--ui-bg);
+    gap: 4px clamp(4px, 1vw, 14px);
+}
+#fullscreen_charinfo .charinfo-tab:not(.disabled):not(.active) { color: var(--color-text-sub); }
+#fullscreen_charinfo .charinfo-tab:not(.disabled):hover,
+#fullscreen_charinfo .sheet-link:is(:hover, :focus-visible) :is(.sheet-label, span),
+#fullscreen_charinfo summary:is(:hover, :focus-visible) { color: var(--color-hover); }
+#fullscreen_charinfo :is(.charinfo-tab, .sheet-link, summary):focus-visible {
+    outline: 2px solid var(--ui-accent);
+    outline-offset: -1px;
+}
+#fullscreen_charinfo .charinfo-tab.disabled { opacity: .55; }
+.sheet-links { border-top: 1px solid var(--color-border-divider); margin-top: 12px; }
+.sheet-link, .practice-row {
+    display: grid;
+    text-align: left;
+    align-items: baseline;
+    padding: 8px 2px;
+    column-gap: 14px;
+    border-bottom: 1px dashed var(--color-border-divider);
+    color: var(--color-text-sub);
+    font-variant-numeric: tabular-nums;
+}
+.sheet-link {
+    width: 100%;
+    font: inherit;
+    cursor: default;
+    grid-template-columns: 8em 1fr;
+    overflow-wrap: anywhere;
+}
+.sheet-label, .practice-level, .sheet-heading, .combat-details summary { color: var(--ui-accent); }
+.sheet-label::before, .sheet-label::after { color: var(--color-text-dim); }
+.sheet-label::before { content: '[ '; }
+.sheet-label::after { content: ' ]'; }
+.sheet-heading {
+    font-size: 16px;
+    margin: 10px 0 6px;
+    border-bottom: 1px solid var(--color-border-divider);
+    padding-bottom: 3px;
+}
+.sheet-activity { margin: 8px 0 0; color: var(--color-text-main); }
+.sheet-note, .combat-preview { color: var(--color-text-sub); margin: 6px 0 10px; }
+.sheet-note:empty { display: none; }
+.practice-row { grid-template-columns: 5em 6em 9em 12em 1fr; }
+.practice-row strong, .combat-preview strong { color: var(--color-text-main); }
+.practice-minutes { color: var(--color-text-dim); }
+
+.skill-group { margin-top: 14px; }
+.skill-group + .skill-group { margin-top: 24px; }
+.skill-heading, .skill-entry strong { display: flex; align-items: center; gap: 10px; }
+.skill-heading {
+    padding-bottom: 5px;
+    border-bottom: 1px solid var(--color-border-divider);
+}
+.skill-heading h3 { margin: 0; font-size: 16px; color: var(--ui-accent); }
+.skill-status, .skill-kind {
+    font-size: 13px;
+    font-weight: normal;
+    line-height: 1.6;
+    padding: 0 6px;
+    background: var(--ui-surface);
+    border: 1px solid var(--ui-button-border);
+    border-radius: 4px;
+    color: var(--color-text-sub);
+}
+.skill-kind { color: var(--ui-accent); }
+.skill-group .sheet-note { color: var(--color-text-dim); }
+.skill-entry {
+    display: grid;
+    grid-template-columns: 11em minmax(0, 1fr);
+    gap: 4px 14px;
+    padding: 10px 2px;
+    color: var(--color-text-sub);
+    overflow-wrap: anywhere;
+}
+.skill-entry + .skill-entry { border-top: 1px dashed var(--color-border-divider); }
+.skill-entry strong { color: var(--color-text-main); align-self: start; }
+
+.gear-pane .gear-head { padding-bottom: 0; }
+.combat-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 3px clamp(12px, 2.5vw, 36px);
+    font-variant-numeric: tabular-nums;
+}
+.combat-value { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
+.combat-value > span { color: var(--color-text-sub); }
+.combat-details summary { width: fit-content; cursor: default; padding-block: 6px; }
+.combat-scroll { overflow-x: auto; }
+.combat-breakdown { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+.combat-breakdown :is(th, td) {
+    padding: 3px 8px;
+    text-align: right;
+    white-space: nowrap;
+    border-bottom: 1px solid var(--color-border-divider);
+}
+.combat-breakdown th { color: var(--color-text-sub); font-weight: normal; }
+.combat-breakdown th:first-child { text-align: left; }
+.combat-breakdown td:last-child { color: var(--ui-accent); }
+.combat-preview { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 16px; }
+@media (max-width: 860px) {
+    #fullscreen_charinfo .charinfo-tabbar { gap: 4px 6px; }
+    #fullscreen_charinfo .charinfo-tab { padding: 4px 6px; font-size: 14px; }
+    .combat-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .practice-row { grid-template-columns: 4em 5em 8em 1fr; }
+    .practice-minutes { grid-column: 3 / -1; }
+}
+@media (max-width: 540px) {
+    #fullscreen_charinfo .charinfo-tabbar { gap: 4px; }
+    #fullscreen_charinfo .charinfo-tab { padding-inline: 4px; }
+    .sheet-link { grid-template-columns: 7em 1fr; column-gap: 6px; }
+    .practice-row { grid-template-columns: 4em 1fr 1.4fr; column-gap: 6px; }
+    .practice-next, .practice-minutes { grid-column: 2 / -1; }
+    .skill-entry { grid-template-columns: 1fr; padding-block: 7px; }
+    .combat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .combat-breakdown :is(th, td) { padding: 3px 5px; }
+}

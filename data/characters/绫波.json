@@ -3,6 +3,7 @@
   "name": "绫波",
   "armor_type": "light",
   "rarity": "SR",
+  "color": "#F09098",
   "location": {
     "region": "sakura_dorm",
     "node": "ayanami_room"

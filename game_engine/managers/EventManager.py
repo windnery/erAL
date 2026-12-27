@@ -21,6 +21,8 @@ class EventManager:
         self.world = world
         self.history: set[str] = set()
         self.last_days: dict[str, int] = {}
+        # 本机设置独立于剧情历史，读档时保留；未指定的事件仍用自身概率。
+        self.probability_overrides: dict[str, float] = {}
         self.pending_choice: PendingChoice | None = None
 
     def _make_key(self, event_id: str, target_id: str | None = None) -> str:
@@ -110,7 +112,7 @@ class EventManager:
                 if cls.event_id == choice.event_id:
                     event = cls()
                     event.on_choice(self.world, ctx, option_key, target=target, **choice.extra_data)
-                    return ctx.result()
+                    return ctx.result(split_narrative=event.trigger in (EventTrigger.MOVE_ENTER, EventTrigger.VISIT, EventTrigger.DAY_START))
 
         return ctx.result()
 
@@ -146,14 +148,15 @@ class EventManager:
 
         triggered_events: list[BaseEvent] = []
         for event in candidates:
-            if not self.matches(event, target, kwargs.get('outcome')):
+            probability = self.probability_overrides.get(event.event_id, event.probability)
+            if probability <= 0 or not self.matches(event, target, kwargs.get('outcome')):
                 continue
             try:
                 can = event.can_trigger(self.world, ctx, target=target, **kwargs)
             except Exception:
                 can = False
 
-            if can and (event.probability >= 1 or (event.probability > 0 and random.random() < event.probability)):
+            if can and (probability >= 1 or random.random() < probability):
                 try:
                     success = event.execute(self.world, ctx, target=target, **kwargs)
                 except Exception:

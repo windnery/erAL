@@ -80,7 +80,7 @@ def test_research_art_independent_fallbacks(world, tmp_path, monkeypatch):
 def test_reading_grayscale_gallery_does_not_unlock_or_award_points(world):
     codex = world.codex_manager
     initial = codex.get_state()
-    assert len(initial['ships']) == len({row['id'] for row in initial['ships']}) == 149
+    assert len(initial['ships']) == len({row['id'] for row in initial['ships']}) == 150
     assert not any(row['unlocked'] for row in initial['ships'])
     assert all(row['avatar'] for row in initial['ships'])
     assert codex.get_state() == initial and codex.points == 0

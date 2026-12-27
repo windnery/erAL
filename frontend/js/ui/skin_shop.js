@@ -1,4 +1,5 @@
 // 皮肤商店（明石商店）
+import { imagesEnabled, setGameImage } from './game_media.js';
 // 数据源：skin_manager.get_shop_skins() / skin_manager.buy_skin()
 // 交互：
 //   - 点击卡片 -> 选中（高亮），下方出现「购买」按钮
@@ -102,7 +103,7 @@ function makeSkinCard(skin) {
 
     const img = document.createElement('img');
     img.className = 'skin-card-img';
-    img.src = skin.avatar || '';
+    setGameImage(img, skin.avatar || '');
     img.alt = `${skin.chara_name}-${skin.skin_name}`;
     // 暂无真实图片时显示占位文字（占头像位置，插到最前面）
     img.onerror = function () {
@@ -142,6 +143,7 @@ function makeSkinCard(skin) {
 
 // 全屏立绘展示（点击任意处关闭回商店）
 function showSkinPortrait(skin) {
+    if (!imagesEnabled()) return;
     const portrait = document.getElementById('skin_shop_portrait');
     portrait.innerHTML = '';
 

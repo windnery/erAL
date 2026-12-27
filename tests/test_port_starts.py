@@ -38,7 +38,7 @@ def test_registration_validation_and_boundaries(world):
                if s['faction'] == '白鹰' and s['rarity'] != 'SSR']
     assert not start(world, *choices[:7], faction='白鹰')['success']
     assert not start(world, *choices[:19], mode='veteran')['success']
-    assert world.player is original and len(world.npc_manager.shipgirls) == 114
+    assert world.player is original and len(world.npc_manager.shipgirls) == 115
     assert start(world, *choices[:6], faction='白鹰')['success']
     assert set(world.npc_manager.shipgirls) == {'akashi', *choices[:6]}
     assert world.player.money == 1500 and world.port_manager.cubes == 2
@@ -100,7 +100,7 @@ def test_queued_ship_shared_pools_and_cross_slot(world):
     world.time_manager.advance_time(119)
     world.save_manager.save_game(2)
     assert world.save_manager.deserialize_world(legacy) is None
-    assert len(world.npc_manager.shipgirls) == 114 and not port.orders
+    assert len(world.npc_manager.shipgirls) == 115 and not port.orders
     assert 'royal_dorm' in world.map_manager.regions
     assert world.save_manager.load_game(2) is None
     assert set(world.npc_manager.shipgirls) == {'Z23', 'akashi'}
@@ -113,7 +113,7 @@ def test_queued_ship_shared_pools_and_cross_slot(world):
     assert world.npc_manager.get_npc_by_id('prinz_eugen').combat_level == 1
     assert set(world.npc_manager.shipgirls) == set(world.activity_manager.will_activities)
     assert world.save_manager.deserialize_world(legacy) is None
-    assert len(world.activity_manager.activities) == len(world.npc_manager.shipgirls) == 114
+    assert len(world.activity_manager.activities) == len(world.npc_manager.shipgirls) == 115
 
 
 def test_akashi_is_a_bonus_and_lives_near_the_shop_until_after_expansion(world):
@@ -253,7 +253,7 @@ def test_legacy_missing_items_and_skins_restore_defaults(world):
     assert world.skin_manager.ships_wear_skin['Z23'] == 'Z23_default'
     assert not world.item_manager.items
     assert not world.npc_manager.shipgirls['Z23'].retrofitted
-    assert len(world.npc_manager.shipgirls) == 114
+    assert len(world.npc_manager.shipgirls) == 115
 
 
 def test_api_rebind_and_profile_persistence(monkeypatch, tmp_path):
@@ -317,9 +317,9 @@ def test_research_recruit_does_not_mutate_other_worlds(world):
     assert not world.port_manager.recruit('research_001')
     assert 'research_001' not in NpcManager.shipgirls_db
     assert 'research_001' not in {s['id'] for s in world.port_manager.starting_ships()}
-    assert sum(f['count'] for f in world.port_manager.get_setup()['factions']) == 114
+    assert sum(f['count'] for f in world.port_manager.get_setup()['factions']) == 115
     regions = world.port_manager.get_state()['factions']
-    assert sum(f['count'] for f in regions) == 149
+    assert sum(f['count'] for f in regions) == 150
     assert next(f for f in regions if f['name'] == '皇家')['owned'] == 2
     assert 'research_001_room' in world.map_manager.maps['royal_dorm']
     world.save_manager.save_game(1)

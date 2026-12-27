@@ -23,3 +23,11 @@ ORGASM_INITIATIVE_MULT_NUM: dict[int, float] = {
     4: 2.5,
     5: 3.0,
 }
+
+# 主导权反夺（命令方切换）配置
+# 当活跃参与者的主导权高于当前命令方超过阈值时，每轮结算后有概率反夺命令权
+LEADER_STEAL_DIFF_THRESHOLD: int = 50      # 触发反夺判定的最小主导权差值
+LEADER_STEAL_BASE_CHANCE: float = 0.15     # 刚超过阈值时的基础反夺概率
+LEADER_STEAL_STEP_DIFF: int = 10           # 每额外超出该差值增加一次反夺概率
+LEADER_STEAL_STEP_CHANCE: float = 0.05     # 每步增加的反夺概率
+LEADER_STEAL_MAX_CHANCE: float = 0.60      # 单轮反夺概率上限

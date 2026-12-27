@@ -1,4 +1,4 @@
-// 聚餐和桌游共用邀请菜单。固定成员（包括指挥官）占位，其他人可勾选和取消。
+// 聚餐、桌游和同行共用邀请菜单。固定成员（包括指挥官）占位，其他人可勾选和取消。
 export function showGuestPicker(callbacks, {
     title, confirm, time, fixed, limit, guests, selected = [], onConfirm, onReturn,
 }) {
@@ -25,6 +25,32 @@ export function showGuestPicker(callbacks, {
             Math.min(remaining, guests.length - invited.size) + '人');
     }
     render();
+}
+
+export async function openFollowMenu(cmd, callbacks) {
+    const target = callbacks.getSelectedNpc();
+    if (!target || target !== cmd.npc_id) return callbacks.refresh();
+    const [row] = await callbacks.getCmdOptions(cmd.key, target);
+    if (callbacks.getSelectedNpc() !== target) return;
+    if (!row) return callbacks.refresh();
+    let submitted = false;
+    showGuestPicker(callbacks, {
+        title: `邀请同行 · 每人 ${row.minutes} 分钟，分别征询意愿`,
+        confirm: '确认邀请', fixed: [row.player_name], limit: row.guests.length + 1,
+        guests: row.guests, selected: [target], onReturn: callbacks.refresh,
+        onConfirm: async ([target_id, ...guest_ids]) => {
+            if (submitted || !target_id) return;
+            if (callbacks.getSelectedNpc() !== target) return callbacks.refresh();
+            submitted = true;
+            try {
+                const result = await callbacks.doCmd(cmd.key, { target_id, guest_ids });
+                if (!callbacks.showFullscreenText(result)) await callbacks.refresh();
+            } catch (error) {
+                await callbacks.refresh();
+                throw error;
+            }
+        },
+    });
 }
 
 export async function openTabletopMenu(cmd, callbacks) {

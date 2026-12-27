@@ -62,6 +62,29 @@ export async function renderPrivateChat(container, contact, callbacks) {
             text.style.color = contact.color;
         }
         row.append(meta, text);
+        if (message.office_route) {
+            const route = message.office_route;
+            const go = async () => {
+                if (row.inert) return;
+                row.inert = true;
+                try {
+                    await callbacks.onOfficeGuide(contact.id, message.id);
+                } finally {
+                    row.inert = false;
+                }
+            };
+            const index = message.text.lastIndexOf('指挥室');
+            if (index >= 0 && !route.disabled) {
+                const link = makeAction('指挥室', go);
+                link.className = 'juus-place-link';
+                link.setAttribute('aria-label', '指挥室，' + route.label);
+                text.replaceChildren(message.text.slice(0, index), link, message.text.slice(index + 3));
+            }
+            const note = document.createElement('div');
+            note.className = 'juus-guide-note';
+            note.append('到港指引 · 在指挥室处理今日工作', makeAction(route.label, go, route.disabled));
+            row.appendChild(note);
+        }
         if (message.invitation) {
             const valid = message.invitation_available;
             const label = !valid ? '邀约已结束' : thread.is_current_location ? '已在场' : '前往活动地点';

@@ -1,4 +1,5 @@
 // 全屏角色信息面板：分类 tab + 内容渲染
+import { imagesEnabled, setGameImage } from './game_media.js';
 // 数据来源：showCharacterInfo(npc) 传入的 nearby_npcs 单项（含 id/name/avatar/portrait/favor/trust/talent...）
 // 皮肤页数据：通过 api.call('skin_manager', 'get_owned_skins', npc.id) 异步拉取
 
@@ -7,10 +8,14 @@ import { call } from '../api.js';
 import { showToast } from './daily_shop.js';
 import { renderShipGearTab } from './ship_gear.js';
 import { renderWardrobeTab } from './wardrobe.js';
+import { renderOverviewLinks, renderPractice, renderSkills } from './character_summary.js';
+import { node } from './port_controls.js';
 
 const TABS = [
+    { key: 'overview', name: '总览', enabled: true },
     { key: 'ability', name: '能力&经验', enabled: true },
-    { key: 'gear', name: '舰装', enabled: true },
+    { key: 'skills', name: '技能', enabled: true },
+    { key: 'gear', name: '战斗与舰装', enabled: true },
     { key: 'wardrobe', name: '日常着装', enabled: true },
     { key: 'costume', name: '外观皮肤', enabled: true },
     { key: 'body', name: '身体情报', enabled: false },
@@ -18,7 +23,8 @@ const TABS = [
     { key: 'fallen', name: '堕落状态', enabled: false },
 ];
 
-let activeTab = 'ability';
+let activeTab = 'overview';
+let currentId = null;
 let ownedSkins = [];       // 当前舰娘已拥有皮肤列表
 let selectedSkinId = null; // 皮肤页当前选中（换装目标）
 let onChanged = null;      // 换装等变更后的刷新回调（由 main.js 注入）
@@ -27,6 +33,12 @@ let expDefsCache = {};     // 经验名称映射（含 group）
 
 export function showCharacterInfo(npc, changedCb, ablDefs, expDefs) {
     dismissTalentDetail();
+    if (currentId !== npc.id) {
+        currentId = npc.id;
+        activeTab = 'overview';
+        selectedSkinId = null;
+    }
+    ownedSkins = [];
     onChanged = changedCb || null;
     ablDefsCache = ablDefs || ablDefsCache;
     expDefsCache = expDefs || expDefsCache;
@@ -36,6 +48,13 @@ export function showCharacterInfo(npc, changedCb, ablDefs, expDefs) {
     // ---- 顶部 tab 栏 ----
     const tabBar = document.createElement('div');
     tabBar.className = 'charinfo-tabbar';
+    tabBar.setAttribute('aria-label', '角色资料分类');
+    function openTab(key) {
+        activeTab = key;
+        selectedSkinId = null;
+        showCharacterInfo(npc, onChanged);
+        el.querySelector('.charinfo-tab.active')?.focus({ preventScroll: true });
+    }
     for (const tab of TABS) {
         const t = document.createElement('button');
         t.type = 'button';
@@ -43,13 +62,7 @@ export function showCharacterInfo(npc, changedCb, ablDefs, expDefs) {
         t.setAttribute('aria-pressed', String(tab.key === activeTab));
         t.className = 'charinfo-tab' + (tab.key === activeTab ? ' active' : '') + (tab.enabled ? '' : ' disabled');
         t.textContent = tab.name;
-        if (tab.enabled) {
-            t.onclick = () => {
-                activeTab = tab.key;
-                selectedSkinId = null;
-                showCharacterInfo(npc, onChanged);
-            };
-        }
+        if (tab.enabled) t.onclick = () => openTab(tab.key);
         tabBar.appendChild(t);
     }
     el.appendChild(tabBar);
@@ -57,8 +70,19 @@ export function showCharacterInfo(npc, changedCb, ablDefs, expDefs) {
     // ---- 内容区 ----
     const content = document.createElement('div');
     content.className = 'charinfo-content';
-    if (activeTab === 'ability') {
-        renderAbilityTab(content, npc, ablDefsCache, expDefsCache);
+    el.appendChild(content);
+    if (['ability', 'skills', 'costume'].includes(activeTab)) {
+        content.append(node('strong', 'charinfo-name', npc.name));
+    }
+    if (activeTab === 'overview') {
+        renderProfile(content, npc);
+        renderOverviewLinks(content, npc, openTab);
+    } else if (activeTab === 'ability') {
+        appendStatsSection(content, '能力', npc.abl, ablDefsCache, true);
+        appendStatsSection(content, '经验', npc.exp, expDefsCache, false);
+        renderPractice(content, npc);
+    } else if (activeTab === 'skills') {
+        renderSkills(content, npc);
     } else if (activeTab === 'gear') {
         renderShipGearTab(content, npc, onChanged);
     } else if (activeTab === 'wardrobe') {
@@ -73,8 +97,6 @@ export function showCharacterInfo(npc, changedCb, ablDefs, expDefs) {
         hint.textContent = '该页面尚未开放';
         content.appendChild(hint);
     }
-    el.appendChild(content);
-
     // ---- 底部操作栏（分界线 + 返回 / 更换）----
     renderCharinfoBottomBar(el, npc);
 
@@ -105,9 +127,9 @@ export function renderSocialTab(content, npc) {
     for (const activity of social.activities || []) row(activity.name + '　' + activity.minutes + ' 分钟');
 }
 
-// ---------- 能力&经验页 ----------
+// ---------- 总览 ----------
 
-function renderAbilityTab(content, npc, ablDefs, expDefs) {
+function renderProfile(content, npc) {
     const base = npc.base || {};
 
     const profile = document.createElement('div');
@@ -129,10 +151,11 @@ function renderAbilityTab(content, npc, ablDefs, expDefs) {
     portraitButton.setAttribute('aria-label', '查看' + npc.name + '的立绘');
     const avatar = document.createElement('img');
     avatar.className = 'charinfo-avatar';
-    avatar.src = npc.avatar || `assets/avatars/${npc.name}/${npc.id}_default.webp`;
+    setGameImage(avatar, npc.avatar || `assets/avatars/${npc.name}/${npc.id}_default.webp`);
     avatar.alt = npc.name;
     portraitButton.onclick = function (e) {
         e.stopPropagation();
+        if (!imagesEnabled()) return;
         const portraitEl = document.getElementById('fullscreen_portrait');
         portraitEl.innerHTML = `<img src="${npc.portrait || `assets/portraits/${npc.name}/${npc.id}_default.webp`}" alt="${npc.name}">`;
         portraitEl.style.display = 'flex';
@@ -140,12 +163,6 @@ function renderAbilityTab(content, npc, ablDefs, expDefs) {
     portraitButton.append(avatar, '查看立绘');
     profile.append(portraitButton, summary);
     content.appendChild(profile);
-
-    // 能力（abl）块：带等级字母+变色，按分组渲染
-    appendStatsSection(content, '能力', npc.abl, ablDefs, true);
-
-    // 经验（exp）块：纯数字，按分组渲染
-    appendStatsSection(content, '经验', npc.exp, expDefs, false);
 }
 
 // 通用属性块：大标题 + 按 group 分组渲染（组间空行分隔，不显示组名）
@@ -233,23 +250,22 @@ function rankColor(value) {
 // ---------- 外观皮肤页 ----------
 
 async function renderCostumeTab(content, npc) {
-    content.textContent = '';
     const hint = document.createElement('div');
     hint.className = 'charinfo-hint';
-    hint.textContent = '加载中……';
+    hint.textContent = '正在读取皮肤……';
     content.appendChild(hint);
 
     let skins = [];
     try {
         skins = await call('skin_manager', 'get_owned_skins', npc.id) || [];
     } catch (e) {
-        content.textContent = '';
         hint.textContent = '皮肤数据加载失败';
-        content.appendChild(hint);
         return;
     }
+    if (!content.isConnected) return;
     ownedSkins = skins;
-    content.textContent = '';
+    hint.remove();
+    content.append(node('p', 'sheet-note', '更换外观会更新头像和立绘。衣物请在「日常着装」中穿戴。'));
 
     if (skins.length === 0) {
         const empty = document.createElement('div');
@@ -277,7 +293,7 @@ function makeOwnedSkinCard(skin, npc) {
 
     const img = document.createElement('img');
     img.className = 'skin-card-img';
-    img.src = skin.avatar || '';
+    setGameImage(img, skin.avatar || '');
     img.alt = `${skin.chara_name}-${skin.skin_name}`;
     img.onerror = function () {
         img.remove();
@@ -315,6 +331,7 @@ function makeOwnedSkinCard(skin, npc) {
 
 // 已拥有皮肤全屏立绘（点击任意处关闭回皮肤页）
 function showOwnedSkinPortrait(skin) {
+    if (!imagesEnabled()) return;
     const portrait = document.getElementById('skin_shop_portrait');
     portrait.innerHTML = '';
 
@@ -473,6 +490,8 @@ export function appendBar(row, label, value, max, kind, hint = '', badge = null)
 
 export function hideCharacterInfo() {
     dismissTalentDetail();
+    currentId = null;
+    activeTab = 'overview';
     const el = document.getElementById('fullscreen_charinfo');
     el.style.display = 'none';
     el.innerHTML = '';

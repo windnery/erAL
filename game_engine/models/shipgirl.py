@@ -24,6 +24,8 @@ class ShipGirl(Character):
     good_mood_days: int = 0  # 日终好心情累计，不要求连续
     mood_counted_day: int = 0
     meal_trip: str | None = None  # 临时离队用餐，保留原同行约定以便步行归队
+    follow_until: int | None = None  # 普通同行截止的绝对游戏分钟，不影响秘书舰和约会
+    awake_until: int | None = None  # 被主动叫醒后本次睡眠时段保持清醒的截止绝对游戏分钟
     schedule: dict[str, Any] = field(default_factory=dict)  # 作息时间表
     color: str = '#ffffff'
     armor_type: str | None = None  # 读取舰娘的基础装甲，独立于舰种与存档内的素质

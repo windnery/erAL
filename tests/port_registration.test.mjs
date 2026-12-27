@@ -27,7 +27,7 @@ class Element {
     click() { if (!this.disabled) return this.onclick(); }
 }
 
-async function setup(t) {
+async function setup(t, secretaries = []) {
     const ships = Array.from({length: 23}, (_, index) => ({
         id: 'id_' + index, name: '舰娘' + index,
         rarity: index < 2 ? 'SSR' : 'SR', ship_type: '轻巡', faction: index < 9 ? '白鹰' : '皇家',
@@ -38,7 +38,7 @@ async function setup(t) {
         name: id, id, count: ships.filter(ship => ship.faction === id).length,
     }));
     globalThis.window = { pywebview: { api: { call: async (manager, name) => {
-        if (manager === 'port_manager' && name === 'get_setup') return {ships, factions, guaranteed_id:'akashi'};
+        if (manager === 'port_manager' && name === 'get_setup') return {ships, factions, secretaries, guaranteed_id:'akashi'};
         if (manager === 'codex_manager' && name === 'get_state') return {ssr_limit:1, points:0, next_cost:20};
         throw new Error('非预期的桥接调用');
     } } } };
@@ -102,4 +102,21 @@ test('明石由港区赠送，不重复出现在自选列表，不影响不知�
     screen.find(el => el.dataset.id === 'shiranui').click();
     assert.deepEqual(draft.payload().ship_ids, ['shiranui']);
     assert.equal(finish.textContent, '确认入港 · 2 人');
+});
+
+test('新手随阵营赠送秘书舰，老手换人不重复收费或占用名额', async t => {
+    const {draft, button, ship, finish} = await setup(t, [
+        {id:'id_0', name:'甲', faction:'白鹰'}, {id:'id_10', name:'乙', faction:'皇家'},
+    ]);
+    assert.equal(draft.payload().secretary_id, 'id_0');
+    assert.equal(ship(0), undefined);
+    button('皇家 · 13').click();
+    assert.equal(draft.payload().secretary_id, 'id_10');
+    button('老手开荒').click();
+    ship(10).click();
+    button('乙').click();
+    assert.deepEqual(draft.payload().ship_ids, []);
+    assert.equal(draft.payload().secretary_id, 'id_10');
+    assert.equal(finish.textContent, '确认入港 · 2 人');
+    assert.ok(ship(0));
 });

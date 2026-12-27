@@ -1,0 +1,249 @@
+/* 双方后排各居一端，先锋隔中线对垒。每排最多三艘。 */
+.fleet-drill {
+    --fd-border: var(--color-border-divider);
+    --fd-gap: clamp(6px, 1vw, 14px);
+    width: min(1160px, 97vw);
+    max-width: 97vw;
+    max-height: 96vh;
+    max-height: 96dvh;
+    margin: auto;
+    padding: 0;
+    border: 1px solid var(--ui-dialog-border);
+    border-radius: var(--ui-radius-lg);
+    background: var(--ui-bg);
+    color: var(--color-text-main);
+    font-size: 15px;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+    overflow: hidden;
+}
+.fleet-drill[open] { display:flex; flex-direction:column; }
+.fleet-drill::backdrop { background: var(--ui-backdrop); }
+.fleet-drill :is(button, select) { cursor: default; font: inherit; }
+.fleet-drill :focus-visible { outline: 2px solid var(--ui-accent); outline-offset: -2px; }
+.fd-top, .fd-body, .fd-note, .fd-foot { padding-inline: clamp(10px, 2vw, 24px); }
+.fd-top, .fd-foot, .fd-tabs, .fd-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px var(--fd-gap);
+}
+.fd-top, .fd-foot { padding-block: 10px; border-bottom: 1px solid var(--fd-border); }
+.fd-top .fd-tabs { margin-left: auto; }
+.fd-title, .fleet-drill h3 { font-size: 18px; color: var(--ui-accent); }
+.fd-metric, .fd-tip, .fleet-drill small { color: var(--color-text-sub); font-size: .92em; }
+.fd-metric b { font-weight: normal; color: var(--color-text-main); }
+.fd-body { padding-block: 12px; overflow-y: auto; overscroll-behavior: contain; }
+.fd-note:not(:empty) { color: var(--color-hover); padding-block: 5px; }
+.fd-foot { justify-content: flex-end; border: none; border-top: 1px solid var(--fd-border); }
+.fd-foot > :first-child { margin-right: auto; }
+.fd-foot .port-btn[hidden] { display: none; }
+.port-panel.fd-save { width: 700px; padding-block: 12px; overflow: hidden; }
+.fd-save[open] { display: flex; flex-direction: column; }
+.fd-save-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.fd-save-slots {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: max-content; gap: 7px;
+    overflow-y: auto; overscroll-behavior: contain;
+}
+.fd-save-slot {
+    display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1px 12px;
+    text-align: left; min-height: 46px; cursor: default;
+}
+.fd-save-slot strong { grid-row: 1 / span 2; color: var(--ui-accent); }
+.fd-save-slot span:last-child { grid-row: 1 / span 2; }
+.fd-save-slot:disabled { opacity: .6; }
+.fd-save-slot:focus-visible { outline: 2px solid var(--ui-accent); outline-offset: -2px; }
+.fleet-drill h3 { margin: 16px 0 4px; }
+.fleet-drill p { margin: 8px 0; }
+.fleet-drill small { display: block; font-size: .86em; font-weight: normal; }
+.fleet-drill :is(select, input) {
+    font: inherit; color: inherit; background: var(--ui-surface);
+    border: 1px solid var(--ui-button-border); border-radius: 4px; padding: 6px 10px;
+}
+.fleet-drill input { width: min(200px, 100%); }
+.fleet-drill :is(.port-btn, .fd-pick):disabled { opacity: .55; }
+.fd-school { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--fd-gap); }
+.fd-fleet { display: grid; gap: 7px; margin-top: 10px; }
+.fd-group {
+    display: grid; grid-template-columns: 3.3em minmax(0, 1fr);
+    gap: var(--fd-gap); min-width: 0;
+}
+.fd-row-title {
+    font-size: .96em; font-weight: bold; color: var(--ui-accent);
+    display: grid; place-content: center; text-align: center;
+    background: #18293a; border-left: 2px solid currentColor;
+}
+.fd-foes .fd-row-title { color: #ff9389; background: #342226; }
+.fd-midline {
+    display: flex; gap: 12px; align-items: center; margin-block: 10px;
+    color: #91a3b7; height: 7px;
+    background: linear-gradient(45deg, #a7b2c4, #a7b2c4) center / 6px 6px no-repeat;
+}
+.fd-midline::before, .fd-midline::after { content: ''; flex: 1; border-top: 1px dashed #526172; }
+.fd-slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--fd-gap); }
+.fd-arena .fd-slots { display: flex; justify-content: center; }
+.fd-arena .fd-unit { flex: 0 1 calc((100% - 2 * var(--fd-gap)) / 3); }
+.fd-arena .fd-fleet { margin-top: 0; }
+.fd-status { margin-bottom: 8px; }
+.fd-fleet + .fd-line { margin-top: 15px; }
+.fd-list {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 236px), 1fr)); gap: 6px;
+    max-height: min(38vh, 380px); overflow-y: auto; margin-block: 10px;
+}
+.fd-pick, .fd-empty, .fd-unit {
+    border: 1px solid var(--fd-border); border-radius: 4px;
+    background: var(--ui-surface); color: var(--color-text-main); padding: 7px;
+    min-width: 0; overflow-wrap: anywhere;
+}
+.fd-empty { display: grid; place-items: center; color: var(--color-text-dim); border-style: dashed; }
+.fd-pick { display: flex; align-items: center; text-align: left; gap: 8px; }
+.fd-member { min-width: 0; display: flex; }
+.fd-member .fd-pick { border-radius: 4px 0 0 4px; flex: 1; }
+.fd-gear {
+    flex: none; color: var(--ui-accent); padding: 4px 8px; min-width: 42px; min-height: 36px;
+    border: 1px solid var(--ui-button-border); border-radius: 0 4px 4px 0;
+    border-left: none; background: var(--ui-surface); touch-action: manipulation;
+}
+.fd-gear:hover, .fd-gear:focus-visible { color: var(--color-hover); background: var(--ui-selected-bg); }
+.fd-pick > small { margin-left: auto; flex: none; }
+.fd-pick[aria-pressed=true], .fd-slots .fd-pick { border-color: var(--ui-selected-border); background: var(--ui-selected-bg); }
+.fd-pick[aria-pressed=true] > small { color: var(--ui-accent); }
+.fd-symbol {
+    display: grid; position: relative; place-items: center; width: 38px; height: 38px; flex: none;
+    font-size: .86em; color: var(--ui-accent); background: var(--ui-bg); border-radius: 3px;
+}
+.fd-symbol img { position: absolute; width: 100%; height: 100%; inset: 0; object-fit: cover; border-radius: 3px; }
+.fd-lesson { padding-block: 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 1px dashed var(--fd-border); }
+.fd-lesson button { flex: none; }
+.fd-school { row-gap: 0; column-gap: 26px; }
+.fd-unit { display: flex; align-items: center; gap: 12px; text-align: left; }
+.fd-unit .fd-symbol, .fd-enemy-symbol { height: 50px; width: 50px; flex: none; }
+.fd-enemy-symbol {
+    display: grid; place-items: center; background: #35272b;
+    color: #e9948e; border-radius: 3px;
+}
+.fd-enemy-symbol::before {
+    content: ''; width: 38px; height: 26px; background: currentColor;
+    clip-path: polygon(0 60%,19% 60%,22% 47%,35% 47%,35% 30%,45% 30%,45% 9%,51% 9%,51% 30%,60% 30%,60% 47%,75% 47%,78% 60%,100% 60%,80% 92%,16% 92%);
+}
+.no-game-images .fd-unit :is(.fd-enemy-symbol, .fd-symbol) { display: none; }
+.fd-unit:disabled .fd-vitals { color: var(--color-text-sub); }
+.fd-orders .port-btn:disabled { opacity: 1; }
+.fd-orders .port-btn:disabled strong { color: var(--color-text-dim); }
+.fd-vitals { min-width: 0; flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px; line-height: 1.3; }
+.fd-identity, .fd-values { display: flex; gap: 4px; align-items: baseline; justify-content: space-between; }
+.fd-identity small { flex: none; }
+.fd-unit strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fd-unit meter, .fd-unit progress { width: 100%; appearance: none; border: 0; background: #333b46; height: 6px; }
+.fd-unit meter::-webkit-meter-bar { background: #333b46; border: none; height: 6px; border-radius: 0; }
+.fd-unit meter::-webkit-meter-optimum-value { background: #59bc83; }
+.fd-foes meter::-webkit-meter-optimum-value { background: #e57978; }
+.fd-unit progress::-webkit-progress-bar { background: #333b46; }
+.fd-unit progress::-webkit-progress-value { background: #69adf5; }
+.fd-unit[aria-pressed=true] { border-color: #ffa06b; background: #38282b; }
+.fd-unit.fd-out { opacity: .46; }
+.fd-unit:enabled:hover, .fd-pick:enabled:hover { color: var(--color-hover); border-color: currentColor; }
+.fd-hp { font-size: .92em; }
+.fd-effect { min-height: 1.4em; color: #ff9992; font-size: .9em; }
+.fd-repaired { color: var(--color-active-green); }
+.fd-orders { display: flex; flex-wrap: wrap; gap: var(--fd-gap); margin: 12px 0 6px; }
+.fd-orders[hidden] { display: none; }
+.fd-orders button { flex-direction: column; align-items: center; min-width: 128px; }
+.fd-orders button:enabled strong { color: var(--ui-accent); }
+.fd-orders button:enabled:hover strong { color: var(--color-hover); }
+.fd-log {
+    height: clamp(82px, 12vh, 138px); overflow-y: auto; margin-top: 6px; padding: 6px 10px;
+    border-top: 1px solid var(--fd-border); background: #111316; color: var(--color-text-sub); font-size: .92em;
+}
+.fd-log > :first-child { color: var(--color-text-main); }
+.fd-flagship, .fd-boss strong { color: #ffc080; }
+.fd-boss { border-color: #b97f45; }
+.fd-boss strong::before { content: '旗舰 · '; }
+.fd-rewards {
+    padding: 6px 12px;
+    margin-bottom: 10px;
+    border-left: 2px solid var(--ui-accent);
+    background: var(--ui-surface);
+    overflow-wrap: anywhere;
+}
+.fd-rewards strong { color: var(--ui-accent); }
+.fd-waves { margin-block: 8px; border-block: 1px solid var(--fd-border); }
+.fd-waves summary { padding-block: 6px; color: var(--ui-accent); cursor: default; }
+.fd-waves summary:hover { color: var(--color-hover); }
+.fd-wave-scroll { overflow-x: auto; }
+.fd-waves table { width: 100%; border-collapse: collapse; white-space: nowrap; font-size: .92em; }
+.fd-waves :is(th, td) { text-align: right; font-weight: normal; padding: 4px 7px; }
+.fd-waves th:first-child { text-align: left; }
+.fd-waves thead { color: var(--color-text-sub); }
+.fd-waves tbody tr { border-top: 1px dashed var(--fd-border); }
+.fd-waves .fd-loss { color: #ff9992; }
+@media (max-width: 930px), (max-height: 620px) {
+    .fleet-drill { font-size: 13px; }
+    .fd-top, .fd-body, .fd-foot { padding-block: 6px; }
+    .fleet-drill .port-btn { padding: 4px 8px; min-height: 32px; }
+    .fd-unit, .fd-pick { padding: 4px; gap: 2px; }
+    .fd-gear { padding-inline: 5px; }
+    .fd-unit { line-height: 1.3; }
+    .fd-unit :is(.fd-symbol, .fd-enemy-symbol) { display: none; }
+    .fd-orders button { min-width: 104px; }
+    .fd-list { max-height: 45vh; }
+}
+@media (max-width: 650px) {
+    .fd-slots .fd-member { flex-direction: column; }
+    .fd-slots .fd-member .fd-pick { border-radius: 4px 4px 0 0; }
+    .fd-slots .fd-gear { border: 1px solid var(--ui-button-border); border-top: none; border-radius: 0 0 4px 4px; min-height: 32px; }
+    .fd-save-slots { grid-template-columns: minmax(0, 1fr); }
+    .fd-foot.fd-paused { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .fd-foot.fd-paused > :first-child { margin-right: 0; }
+    .fd-school { grid-template-columns: minmax(0, 1fr); }
+    .fd-group { grid-template-columns: 2.3em minmax(0, 1fr); }
+    .fd-identity { flex-direction: column; gap: 0; align-items: stretch; }
+    .fd-vitals { font-size: 12px; gap: 2px; }
+    .fd-values { display: block; font-size: 11px; }
+    .fd-effect { display: block; height: 1.4em; }
+    .fd-unit { padding-inline: 3px; }
+    .fd-slots .fd-symbol { display: none; }
+    .fd-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .fd-list .fd-symbol { display: none; }
+    .fd-top .fd-tabs { margin-left: 0; }
+    .fd-orders button { flex: 1 1 130px; }
+    .fd-foot { gap: 4px; }
+    .fd-foot .port-btn { padding-inline: 5px; }
+    /* 小屏将每波排成两行，无需横向拖动才能查看存活人数。 */
+    .fd-waves :is(table, tbody) { display: block; }
+    .fd-waves thead { position: absolute; clip-path: inset(50%); width: 1px; overflow: hidden; }
+    .fd-waves tbody tr {
+        display: grid;
+        grid-template-columns: 1fr auto auto 1fr;
+        gap: 1px 6px;
+        align-items: baseline;
+        padding-block: 4px;
+    }
+    .fd-waves :is(th, td) { padding: 0; }
+    .fd-waves tbody th { white-space: normal; }
+    .fd-waves td:nth-child(4) { grid-row: 2; text-align: left; }
+    .fd-waves td:nth-child(5) { grid-area: 2 / 2 / 3 / 4; }
+    .fd-waves td:nth-child(6) { grid-area: 2 / 4; }
+    .fd-waves td:nth-child(7) { grid-area: 1 / 4; }
+    .fd-waves td::before { color: var(--color-text-sub); }
+    .fd-waves td:nth-child(4)::before { content: '伤害 '; }
+    .fd-waves td:nth-child(5)::before { content: '承伤 '; }
+    .fd-waves td:nth-child(6)::before { content: '恢复 '; }
+    .fd-waves td:nth-child(7)::before { content: '存活 '; }
+    .fd-boss strong::before { content: '旗·'; }
+}
+@media (max-height: 500px) and (min-width: 651px) {
+    .port-panel.fd-save { padding-block: 7px; font-size: 14px; }
+    .fd-save .port-message { margin: 3px 0 7px; }
+    .fd-save-slots { gap: 4px; }
+    .fd-save .port-btn { padding-block: 2px; min-height: 38px; }
+    .fd-arena .fd-fleet { gap: 3px; }
+    .fd-status { margin-bottom: 3px; }
+    .fd-midline { margin-block: 3px; height: 4px; }
+    .fd-unit { padding: 2px 5px; }
+    .fd-vitals { gap: 1px; font-size: 12px; }
+    .fd-unit :is(progress, meter), .fd-unit meter::-webkit-meter-bar { height: 4px; }
+    .fd-orders { margin: 5px 0 0; }
+    .fd-orders .port-btn { flex-direction: row; gap: 5px; min-height: 28px; padding: 2px 5px; }
+    .fd-body { padding-block: 2px; }
+}

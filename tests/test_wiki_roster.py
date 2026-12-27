@@ -46,9 +46,9 @@ def test_reference_index_and_individual_files(roster):
 def test_local_characters_are_distinct_from_reference(roster):
     local = load_shipgirls()
     playable = [s for s in roster.values() if s['eral_id']]
-    assert len(playable) == len(local) == 114
+    assert len(playable) == len(local) == 115
     assert {s['eral_id'] for s in playable} == local.keys()
-    assert sum(bool(s['retrofit']) for s in playable) == 60
+    assert sum(bool(s['retrofit']) for s in playable) == 61
     assert roster['新月']['catalog_id'] == '089' and roster['新月JP']['catalog_id'] == '295'
     assert roster['新月']['faction'] == '皇家' and roster['新月JP']['eral_id'] is None
     for ship in playable:
@@ -147,8 +147,8 @@ def test_offline_browser(tmp_path, roster):
     research = {s['wiki_title']: s['research_id'] for s in ships if s.get('research_id')}
     assert research == {p['name']: p['id'] for p in projects}
     assert len(research) == 35
-    assert sum(bool(s['eral_id']) for s in ships) == 114
-    assert sum(bool(s['eral_id'] or s.get('research_id')) for s in ships) == 149
+    assert sum(bool(s['eral_id']) for s in ships) == 115
+    assert sum(bool(s['eral_id'] or s.get('research_id')) for s in ships) == 150
     assert all(s['eral_id'] == roster[s['wiki_title']]['eral_id'] for s in ships)
     assert '路易九世' not in research
     entries = {s['wiki_title']: s['file'] for s in read(ROOT / 'index.json')['ships']}

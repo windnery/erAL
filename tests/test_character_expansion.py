@@ -1,4 +1,4 @@
-"""测试舰娘扩充数据完整性（支持 114 位全量舰娘）"""
+"""测试舰娘扩充数据完整性（支持 115 位全量舰娘）"""
 import os
 from pathlib import Path
 from data.data_loader import load_shipgirls, load_maps, load_attr_defs
@@ -7,10 +7,10 @@ from world import World
 
 ROOT_DIR = Path(__file__).parent.parent
 
-def test_all_114_shipgirls_loaded():
-    """测试全部114位舰娘成功加载"""
+def test_all_115_shipgirls_loaded():
+    """测试全部115位舰娘成功加载"""
     shipgirls = load_shipgirls()
-    assert len(shipgirls) == 114, f"期望加载114位舰娘，实际加载了{len(shipgirls)}位"
+    assert len(shipgirls) == 115, f"期望加载115位舰娘，实际加载了{len(shipgirls)}位"
 
 
 def test_shipgirl_locations_and_maps():
@@ -54,9 +54,9 @@ def test_shipgirl_portrait_files_exist():
 
 
 def test_world_initializes_with_all_shipgirls():
-    """测试游戏世界初始化成功加载114位舰娘实体及差异化体力气力（>=1500保底）"""
+    """测试游戏世界初始化成功加载115位舰娘实体及差异化体力气力（>=1500保底）"""
     world = World()
-    assert len(world.npc_manager.shipgirls) == 114
+    assert len(world.npc_manager.shipgirls) == 115
     for sg_id, sg in world.npc_manager.shipgirls.items():
         assert sg.name
         assert sg.base["stamina"] >= 1500 and sg.base["stamina"] == sg.base["max_stamina"], f"{sg.name} 体力低于1500保底"
@@ -70,7 +70,7 @@ def test_set_secretary_ship_options_metadata():
     """测试设定秘书舰选项包含完整的阵营、舰种、头像与状态元数据"""
     world = World()
     options = world.command_manager.get_cmd_options("set_secretary_ship")
-    assert len(options) == 114
+    assert len(options) == 115
     for opt in options:
         assert "id" in opt and "name" in opt and "avatar" in opt
         assert "ship_type" in opt and "alignment" in opt

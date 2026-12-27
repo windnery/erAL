@@ -1,4 +1,5 @@
 // 秘书舰选择面板
+import { setGameImage } from './game_media.js';
 // 特性：多分类多选标签（黄字态）、6x5网格头像卡片、无滚轮分页（每页30位）、分界线与确认/返回/翻页交互
 
 let allOptions = [];
@@ -195,7 +196,7 @@ function renderSecretarySelector() {
             };
 
             const img = document.createElement('img');
-            img.src = opt.avatar || `assets/avatars/${opt.name}/${opt.id}_default.webp`;
+            setGameImage(img, opt.avatar || `assets/avatars/${opt.name}/${opt.id}_default.webp`);
             img.alt = opt.name;
             img.className = 'sec-avatar-img';
             card.appendChild(img);

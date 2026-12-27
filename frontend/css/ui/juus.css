@@ -1,9 +1,9 @@
-/* 啾信沿用角色资料页的蓝色页签与港区登记的按钮层次。 */
+/* 啾信沿用方案 A 暗灰弹窗、蓝色页签与统一选中态。 */
 #juus_screen {
     --juus-line: var(--color-border-divider);
-    --juus-blue: #a6d7ff;
-    --juus-selected: #1b3043;
-    --juus-edge: #5183aa;
+    --juus-blue: var(--ui-selected-ink);
+    --juus-selected: var(--ui-selected-bg);
+    --juus-edge: var(--ui-selected-border);
     --juus-pad: clamp(14px, 2vw, 24px);
     position: fixed;
     inset: 0;
@@ -11,8 +11,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: rgb(0 0 0 / .68);
-    backdrop-filter: blur(2px);
+    background: var(--ui-backdrop);
     font-size: 15px;
     line-height: 1.5;
 }
@@ -23,9 +22,9 @@
     display: flex;
     flex-direction: column;
     background: var(--ui-bg);
-    border: 1px solid #496881;
-    border-radius: 7px;
-    box-shadow: 0 18px 70px rgb(0 0 0 / .5);
+    border: 1px solid var(--ui-dialog-border);
+    border-radius: var(--ui-radius-lg);
+    box-shadow: 0 12px 36px rgb(0 0 0 / .45);
     overflow: hidden;
 }
 .juus-pad button, .juus-pad input, .juus-pad select {
@@ -42,7 +41,7 @@
     padding: 5px 8px;
 }
 .juus-pad input::placeholder { color: var(--color-text-dim); }
-.juus-pad button:enabled:hover:not(.active, .selected) { color: var(--color-hover); }
+.juus-pad button:enabled:hover:not(.active, .selected, .juus-place-link) { color: var(--color-hover); }
 .juus-pad :focus-visible { outline-offset: -2px; }
 .juus-header, .juus-title, .juus-tabs, .juus-tab-btn, .juus-close-btn,
 .juus-contact-item, .juus-contact-row-top, .juus-contact-tags,
@@ -91,12 +90,18 @@
 .juus-pad .juus-close-btn {
     flex: none;
     gap: 7px;
-    padding: 3px 7px;
+    padding: 4px 10px;
+    border: 1px solid var(--ui-button-border);
+    background: var(--ui-bg);
     color: var(--color-text-sub);
     font-size: 14px;
 }
-.juus-close-icon { font-size: 22px; line-height: 1.25; }
-.juus-pad .juus-close-btn:enabled:hover:not(.active) { color: #ff9292; background: #3a272a; }
+.juus-close-icon { font-size: 18px; line-height: 1.1; }
+.juus-pad .juus-close-btn:enabled:hover:not(.active) {
+    color: var(--color-hover);
+    border-color: currentColor;
+    background: var(--ui-elevated);
+}
 .juus-body, .juus-main, .juus-chat-panel {
     display: flex;
     flex: 1;
@@ -176,7 +181,7 @@
     text-align: left;
     border: 1px solid transparent;
 }
-.juus-contact-item:enabled:hover { background: #282e37; }
+.juus-contact-item:enabled:hover { background: var(--ui-elevated); color: var(--color-hover); }
 .juus-pad .juus-contact-item.selected {
     background: var(--juus-selected);
     border-color: #3e678a;
@@ -306,6 +311,28 @@
     white-space: pre-wrap;
     line-height: 1.6;
 }
+.juus-pad .juus-place-link {
+    appearance: none;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: inherit;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 0.16em;
+}
+.juus-pad .juus-place-link:focus-visible { outline-offset: 2px; }
+.juus-guide-note {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    margin-top: 6px;
+    color: var(--color-text-sub);
+    font-size: 14px;
+}
 .juus-outgoing { margin-left: auto; }
 .juus-outgoing .juus-chat-meta { text-align: right; }
 .juus-outgoing .juus-chat-text { background: var(--juus-selected); border-color: #345675; }
@@ -341,12 +368,14 @@
     .juus-pad .juus-goto-btn { min-width: 4.5em; padding: 4px 6px; }
 }
 @media (max-width: 700px) and (orientation: portrait) {
+    .juus-body { flex-direction: column; }
     .juus-pad .juus-sidebar {
         width: 100%;
         max-height: none;
         height: 40%;
         min-height: 140px;
         border-right: none;
+        border-bottom: 1px solid var(--juus-line);
         overflow-y: auto;
     }
     .juus-pad .juus-contacts-list { flex: 1 0 58px; }

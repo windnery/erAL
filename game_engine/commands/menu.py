@@ -13,6 +13,11 @@ def open_your_eyes(world: World, option=None):
     # 开局作息调度
     world.npc_manager.update_positions(0, world.map_manager, world.player)
     world.juus_manager.social.morning_report()
+    port = world.port_manager
+    if port.orientation_pending:
+        port.orientation_pending = False
+        from game_engine.events.orientation import run_orientation
+        return run_orientation(world)
     return []
 
 

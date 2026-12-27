@@ -10,7 +10,9 @@ from game_engine.commands._common import (
     source_proc,
 )
 from game_engine.data_pipeline.common_src_modify import command_source
+from game_engine.activities.companionship import Pastime
 from game_engine.managers.MapManager import MapManager
+from game_engine.models.activity_route import is_activity_location
 from game_engine.models.schedule import first_schedule_offset
 from game_engine.utils.text_color import c_resource_delta
 
@@ -120,3 +122,56 @@ def read_together(world: World, option: str):
     ctx.consume(energy=energy_cost)
     _finish(ctx, npc, minutes)
     return ctx.result()
+
+
+def _can_share(world, npc, key):
+    if not _joinable(world, npc, key) or npc.move_steps:
+        return False
+    activity = world.activity_manager.activities[npc.id]
+    if not isinstance(activity, Pastime) or not is_activity_location(npc, type(activity)):
+        return False
+    if key == 'drink' and npc.get_talent_value('wine_tolerance') <= -2:
+        return False
+    for chara in (world.player, npc):
+        elapsed = activity.total_duration - activity.duration if chara is npc else 0
+        _, energy = activity.resource_delta(chara, elapsed, activity.duration)
+        if chara.get_energy() < -energy:
+            return False
+    return True
+
+
+def _share(world, npc, text):
+    """指挥官只结算自己参加的时间，舰娘沿原有活动时钟继续。"""
+    activity = world.activity_manager.activities[npc.id]
+    minutes = activity.duration
+    ctx = CommandContext(world)
+    ctx.say(text)
+    _, energy = activity.resource_delta(world.player, 0, minutes)
+    ctx.consume(energy=-energy)
+    _finish(ctx, npc, minutes)
+    return ctx.result()
+
+
+@register_cmd('think_together', '询问在想什么', '日常', can=lambda w, n: _can_share(w, n, 'think'))
+def ask_thoughts(world, option):
+    npc = world.npc_manager.get_npc_by_id(option)
+    if npc.get_energy() * 2 < npc.get_max_energy():
+        topic = '最近的疲惫和休息安排'
+    elif npc.hungry >= 180:
+        topic = '下一餐想吃的东西'
+    else:
+        topic = '今天剩下的时间怎么安排'
+    return _share(world, npc, f'问了问{npc.name}在想什么，两人聊起了{topic}。')
+
+
+@register_cmd('play_together', '一起玩', '日常', can=lambda w, n: _can_share(w, n, 'play'))
+def play_together(world, option):
+    npc = world.npc_manager.get_npc_by_id(option)
+    return _share(world, npc, f'和{npc.name}轮流玩掌机，一起挑战游戏里的关卡。')
+
+
+@register_cmd('drink_together', '陪同喝酒', '日常', can=lambda w, n: _can_share(w, n, 'drink'))
+def drink_together(world, option):
+    npc = world.npc_manager.get_npc_by_id(option)
+    drink = '以茶代酒' if world.player.get_talent_value('wine_tolerance') <= -2 else '举杯'
+    return _share(world, npc, f'{world.player.name}{drink}，陪{npc.name}小酌了一会儿。')

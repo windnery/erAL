@@ -9,11 +9,13 @@ from game_engine.models.character import Character
 @dataclass
 class Player(Character):
     """玩家类"""
+    STARTING_OIL: ClassVar[int] = 6000
     player_data = load_player()
     id: str = player_data['id']
     name: str = player_data['name']
     money: int = 0
     diamonds: int = 0
+    oil: int = STARTING_OIL
     hungry: int = 300  # 饥饿度（开局醒来时即为饥饿状态）
 
     DEFAULT_BODY_SLOTS: ClassVar[dict[str, int]] = {
@@ -49,6 +51,7 @@ class Player(Character):
             'talent_details': self.get_talent_details(),
             'money': self.money,
             'diamonds': self.diamonds,
+            'oil': self.oil,
             'cflag': self.cflag,
             # 仅暴露布尔值，不暴露具体饥饿数值
             'can_eat': self.can_eat()
@@ -70,6 +73,15 @@ class Player(Character):
 
     def get_diamonds(self) -> int:
         return self.diamonds
+
+    def set_oil(self, value: int) -> None:
+        """全港共用一份石油，出击前由战斗管理器检查余额。"""
+        if type(value) is not int:
+            raise TypeError('石油数量必须是整数')
+        self.oil = max(0, value)
+
+    def get_oil(self) -> int:
+        return self.oil
 
     def can_eat(self) -> bool:
         """是否可以吃饭（饥饿度达到180及以上）"""

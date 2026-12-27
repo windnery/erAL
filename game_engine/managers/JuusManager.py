@@ -3,7 +3,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any
 
 from game_engine.models.presentation import MessageResult
-from game_engine.managers.contact_calls import ContactCalls
+from game_engine.managers.contact_calls import ContactCalls, WAIT_MINUTES
 from game_engine.managers.private_chats import PrivateChats
 from game_engine.managers.juus_social import JuusSocial
 
@@ -214,6 +214,28 @@ class JuusManager:
     def call_contact(self, shipgirl_id: str) -> dict:
         return self.contact_calls.call_contact(shipgirl_id)
 
+    def get_call_roster(self) -> dict:
+        """系统指令只提供本局已入港名单和赴约条件，不公开未相识者的位置与私人资料。"""
+        world = self.world
+        rows = []
+        for sg in world.npc_manager.get_all_npcs():
+            status = self.contact_calls.detail(sg, port=True)
+            if status['call_status'] == 'travel':
+                now = world.time_manager.get_total_minutes()
+                status['fatigue'] = world.player_fatigue_cost(now, status['call_eta'])
+            rows.append({
+                'id': sg.id, 'name': sg.name, 'faction': sg.get_talent_name('alignment'),
+                'ship_type': world.research_manager.effective_ship_type(sg.id),
+                'avatar': world.skin_manager.get_ship_skin_paths(sg.id)['avatar'],
+                **status,
+            })
+        return {
+            'destination': dict(world.player.location),
+            'location': world.map_manager.get_current_loc(world.player),
+            'wait_minutes': WAIT_MINUTES, 'stamina': world.player.get_stamina(),
+            'ships': rows,
+        }
+
     def cancel_call(self, shipgirl_id: str) -> dict:
         return self.contact_calls.cancel_call(shipgirl_id)
 
@@ -222,6 +244,16 @@ class JuusManager:
 
     def send_chat_message(self, shipgirl_id: str, topic: str) -> dict:
         return self.private_chats.send_message(shipgirl_id, topic)
+
+    def follow_office_guide(self, shipgirl_id: str, message_id: int) -> dict:
+        """只接受已发出的引导消息，目的地由游戏指定，沿用地图移动结算。"""
+        if not self.private_chats.has_office_guide(shipgirl_id, message_id):
+            return {'success': False, 'message': '这条消息没有到港指引。'}
+        route = self.private_chats.office_route()
+        if route['disabled']:
+            return {'success': False, 'message': route['label']}
+        messages = self.world.command_manager.do_cmd('leave', {'region': 'office', 'node': 'desk'})
+        return {'success': True, 'messages': messages}
 
     def navigate_chat_invitation(self, shipgirl_id: str, message_id: int) -> dict:
         if not self.private_chats.invitation_available(shipgirl_id, message_id):

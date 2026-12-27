@@ -1,5 +1,7 @@
-import { getState, getCmdOptions, doCmd, getSaveList, doLoad, toggleActor, toggleTarget, cancelContinuousCmd, chooseOption, reportFrontendError } from './api.js';
+import { getState, getCmdOptions, doCmd, getSaveList, doLoad, toggleActor, toggleTarget, toggleLeader, setSoleActor, setSoleTarget, swapTrainSides, resetPlayerCommand, cancelContinuousCmd, chooseOption, reportFrontendError } from './api.js';
 import { renderStatusBar } from './ui/status_bar.js';
+import { keepEventHistory } from './ui/system_settings.js';
+import { imagesEnabled } from './ui/game_media.js';
 import { renderCommands, updateCommandLine } from './ui/commands.js';
 import { renderPortrait, renderCharaPanel, renderActivitiesStatus } from './ui/chara_panel.js';
 import { renderTrainAvatars, renderTrainMembers, renderContinuousStatus } from './ui/train_panel.js';
@@ -8,14 +10,11 @@ import { openSkinShop } from './ui/skin_shop.js';
 import { openDailyShop } from './ui/daily_shop.js';
 import { openInventory } from './ui/inventory.js';
 import { showPlayerInfo } from './ui/player_info.js';
-import { openJuus } from './ui/juus.js';
+import { openJuus, updatePhone } from './ui/juus_phone.js';
 import { openMap } from './ui/map_panel.js';
-import { facilityActions } from './ui/map_facilities.js';
-import { normalizePresentation, createPresentationBlock, appendPresentationText } from './ui/presentation.js';
+import { facilityActions, openSea } from './ui/map_facilities.js';
+import { beginEventHistory, normalizePresentation, createPresentationBlock, appendPresentationText } from './ui/presentation.js';
 import { showNewGameSetup } from './ui/new_game_setup.js';
-import { openPort } from './ui/port_operations.js';
-import { openResearch } from './ui/research.js';
-import { openPortCodex } from './ui/port_codex.js';
 
 // 当前选中的舰娘 id（前端 UI 态，不进后端）
 let selectedNpcId = null;
@@ -61,14 +60,14 @@ function appendBlock(el, idx) {
 
     const hint = document.createElement('div');
     hint.className = 'fullscreen_text_hint';
-    hint.textContent = idx === textBlocks.length - 1
-        ? '点击或按 Enter 返回'
-        : '点击或按 Enter 继续';
+    // 末段之后可能还有事件选项，分界线仍表示当前正文已读完。
+    hint.textContent = '点击或按 Enter 继续';
     el.appendChild(hint);
     el.scrollTop = el.scrollHeight;
 }
 
-function showFullscreenText(result) {
+// 只在正文与紧接着的事件选择之间传递前文，普通刷新不会带入历史。
+function showFullscreenText(result, history = null) {
     const blocks = normalizePresentation(result);
     if (blocks.length === 0) return false;
     textBlocks = blocks;
@@ -76,21 +75,24 @@ function showFullscreenText(result) {
     const el = document.getElementById('fullscreen_text');
     const main_menu = document.getElementById('game_screen');
     document.getElementById('menu_screen').style.display = 'none';
-    el.innerHTML = '';
+    el.replaceChildren(...(history?.nodes ?? []));
+    el.dataset.eventId = history?.eventId ?? '';
     appendBlock(el, 0);
-    el.scrollTop = 0;
 
     main_menu.style.display = 'none';
     el.style.display = 'block';
+    // 短段落尽量保留上文，长段落从新增内容的开头读起。
+    const first = el.children[history?.nodes.length ?? 0];
+    el.scrollTop = history ? Math.max(0, first.offsetTop - 30) : 0;
     return true;
 }
 
 // 全屏选择幕：纯文字选项，悬停变黄，点空白无效（区别于叙事翻页幕）
-function showFullscreenOptions(options, onPick, promptText = null) {
+function showFullscreenOptions(options, onPick, promptText = null, history = null) {
     const el = document.getElementById('fullscreen_options');
     const main_menu = document.getElementById('game_screen');
     document.getElementById('menu_screen').style.display = 'none';
-    el.innerHTML = '';
+    el.replaceChildren(...(history?.nodes ?? []));
 
     if (promptText) {
         const prompt = document.createElement('div');
@@ -111,10 +113,21 @@ function showFullscreenOptions(options, onPick, promptText = null) {
             span.disabled = true;
             span.setAttribute('aria-disabled', 'true');
         } else {
-            span.onclick = function () {
+            span.onclick = async function () {
+                if (list.inert) return;
+                if (history) {
+                    // 等待分支结果期间保留原画面，禁止重复提交。
+                    list.inert = true;
+                    try {
+                        await onPick(option);
+                    } finally {
+                        list.inert = false;
+                    }
+                    if (list.parentNode !== el) return;
+                }
                 el.style.display = 'none';
                 el.innerHTML = '';
-                onPick(option);
+                if (!history) onPick(option);
             };
         }
         span.textContent = option.name + (option.time ? ` (${option.time}分钟)` : '');
@@ -137,10 +150,11 @@ function showFullscreenOptions(options, onPick, promptText = null) {
     main_menu.style.display = 'none';
     el.style.display = 'block';
     el.focus({ preventScroll: true });
-    el.scrollTop = 0;
+    el.scrollTop = history?.nodes.length ? Math.max(0, el.children[history.nodes.length].offsetTop - 30) : 0;
 }
 
-function showEventChoice(pendingChoice, callbacks) {
+function showEventChoice(pendingChoice, previous) {
+    const history = beginEventHistory(keepEventHistory(), pendingChoice.event_id, previous);
     const options = pendingChoice.options.map(opt => ({
         key: opt.key,
         name: opt.text.startsWith('- ') ? opt.text : `- ${opt.text}`,
@@ -149,10 +163,14 @@ function showEventChoice(pendingChoice, callbacks) {
 
     showFullscreenOptions(options, async (selectedOpt) => {
         const result = await chooseOption(selectedOpt.key);
-        if (!showFullscreenText(result)) {
-            refresh();
+        if (history) {
+            const lines = [pendingChoice.title, '已选回答　' + selectedOpt.name.slice(2)].filter(Boolean);
+            history.nodes.push(createPresentationBlock({ kind: 'choice', lines }));
         }
-    }, pendingChoice.title || null);
+        if (!showFullscreenText(result, history)) {
+            await refresh(history);
+        }
+    }, pendingChoice.title || null, history);
 }
 
 async function selectNpc(npcId) {
@@ -216,6 +234,7 @@ async function refreshCharacterInfo(npcId, keepTab = false) {
 }
 
 function showFullscreenPortrait(npc) {
+    if (!imagesEnabled()) return;
     const el = document.getElementById('fullscreen_portrait');
     // 优先用后端下发的当前穿戴皮肤立绘；无则按约定拼接默认皮肤
     const portraitPath = npc.portrait || `assets/portraits/${npc.name}/${npc.id}_default.webp`;
@@ -255,7 +274,7 @@ let currentTrainMode = false;
 let currentTrainParticipants = [];
 
 let refreshRevision = 0;
-async function refresh() {
+async function refresh(history = null) {
     const revision = ++refreshRevision;
     const state = await getState(selectedNpcId);
     if (revision !== refreshRevision) return;
@@ -276,23 +295,20 @@ async function refresh() {
     if (selectedNpcId && !validIds.includes(selectedNpcId)) {
         selectedNpcId = null;
     }
-    const callbacks = { doCmd, getCmdOptions, refresh, showFullscreenText, showFullscreenOptions, getSelectedNpc: () => selectedNpcId, getSelectedTarget: () => { const npc = currentNearby.find(n => n.id === selectedNpcId); return npc ? { id: npc.id, name: npc.name } : null; }, showCharaInfo, showPlayerInfo: showPlayerInfoPanel, openSkinShop, openDailyShop, openInventory, openJuus, openMap, toggleActor, toggleTarget, cancelContinuousCmd };
+    const callbacks = { doCmd, getCmdOptions, refresh, showFullscreenText, showFullscreenOptions, getSelectedNpc: () => selectedNpcId, getSelectedTarget: () => { const npc = currentNearby.find(n => n.id === selectedNpcId); return npc ? { id: npc.id, name: npc.name } : null; }, showCharaInfo, showPlayerInfo: showPlayerInfoPanel, openSkinShop, openDailyShop, openInventory, openJuus, openMap, toggleActor, toggleTarget, toggleLeader, setSoleActor, setSoleTarget, swapTrainSides, resetPlayerCommand, cancelContinuousCmd };
     callbacks.clearSelection = () => selectNpc(null);
     callbacks.updateCommandLine = () => updateCommandLine(document.getElementById('game_screen'));
     renderStatusBar(state.location, state.time, state.player, state.cflag_defs);
-    document.getElementById('port_nav').hidden = currentTrainMode || Boolean(state.pending_choice);
+    updatePhone(state, callbacks);
 
-    // 若有挂起的事件选择，直接展示选项幕
-    if (state.pending_choice) {
-        showEventChoice(state.pending_choice, callbacks);
+    // 出海期间约会等事件可能到期。先续完已付费海战，返港后再交给玩家选择。
+    if (state.pending_choice && !state.sea_underway) {
+        showEventChoice(state.pending_choice, history);
         return;
     }
 
     const menu_screen = document.getElementById('menu_screen');
     const main_menu = document.getElementById('game_screen');
-    // 工具栏跟随指令区隐藏，商店只保留原有状态栏。
-    (state.menu_active ? menu_screen : main_menu).prepend(document.getElementById('port_nav'));
-
     if (state.menu_active) {
         // 缓冲菜单：状态区 + 菜单指令区
         menu_screen.style.display = 'block';
@@ -312,8 +328,8 @@ async function refresh() {
         if (currentTrainMode) {
             document.getElementById('command_line').hidden = true;
             renderTrainAvatars(currentTrainParticipants, selectedNpcId, selectNpc);
-            renderCommands(state.train_com || [], 'train', callbacks);
-            renderTrainMembers(currentTrainParticipants, callbacks);
+            renderCommands(state.train_com || [], 'train', callbacks, state.train_action_prompt || '');
+            renderTrainMembers(currentTrainParticipants, callbacks, state.train_leader || '');
             renderContinuousStatus(state.continuous_commands || [], callbacks);
             renderActivitiesStatus([]);
         } else {
@@ -329,6 +345,7 @@ async function refresh() {
         }
         renderCharaPanel(currentNearby, selectedNpcId, currentPalamDefs, currentPalamLvMap, currentCflagDefs);
     }
+    if (state.sea_underway) await openSea(refresh);
 }
 
 function showStatusBar() {
@@ -404,16 +421,29 @@ async function load_game() {
 }
 
 // 全屏文字区追加：每触发一次展示下一个语义分区，到底后关闭。
-function advanceFullscreenText() {
+async function advanceFullscreenText() {
     const el = document.getElementById('fullscreen_text');
-    if (el.style.display !== 'block') return;
+    if (el.style.display !== 'block' || el.inert) return;
     if (currentBlock + 1 < textBlocks.length) {
         currentBlock++;
         appendBlock(el, currentBlock);
     } else {
+        const history = keepEventHistory() ? {
+            eventId: el.dataset.eventId,
+            nodes: Array.from(el.querySelectorAll(':scope > .presentation-block')),
+        } : null;
+        if (history) {
+            el.inert = true;
+            try {
+                await refresh(history);
+            } finally {
+                el.inert = false;
+            }
+        }
         el.style.display = 'none';
         el.innerHTML = '';
-        refresh();
+        textBlocks = [];
+        if (!history) refresh();
     }
 }
 
@@ -449,7 +479,3 @@ document.getElementById('skin_shop_portrait').addEventListener('click', function
 // 绑定新游戏和继续游戏按钮的点击事件
 document.getElementById('new_game_btn').addEventListener('click', new_game);
 document.getElementById('continue_game_btn').addEventListener('click', load_game);
-document.getElementById('open_port').onclick = () => openPort('buildings', refresh);
-document.getElementById('open_shipyard').onclick = () => openPort('shipyard', refresh);
-document.getElementById('open_research').onclick = () => openResearch(refresh);
-document.getElementById('open_codex').onclick = () => openPortCodex();

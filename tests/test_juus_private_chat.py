@@ -37,8 +37,11 @@ def test_private_chat_reads_activity_and_does_not_advance_time(world):
     assert '{status}' not in thread['messages'][1]['text']
     assert manager.private_chats.unread_count(npc.id) == 1
     assert any('1条未读' in cmd['name'] for cmd in world.command_manager.get_ex_com() if cmd['key'] == 'juus')
+    phone = next(cmd for cmd in world.command_manager.get_ex_com() if cmd['key'] == 'juus')
+    assert phone['unread'] == {'chat': 1, 'group': 0, 'moments': 0, 'briefing': 0}
     assert manager.get_chat_thread(npc.id)['messages']
     assert manager.private_chats.unread_count() == 0
+    assert next(cmd for cmd in world.command_manager.get_ex_com() if cmd['key'] == 'juus')['unread']['chat'] == 0
 
 
 def test_message_cooldown_is_per_contact_and_validates_topics(world):

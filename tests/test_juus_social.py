@@ -33,6 +33,8 @@ def test_secretary_briefing_uses_real_calendar_once_per_day(world, z23):
     assert not z23.cflag.get('have_encountered') and tm.get_total_minutes() == before
     assert manager.get_social_unread() == {'briefing': 1, 'group': 0, 'moments': 0}
     assert any('1条未读' in cmd['name'] for cmd in commands.get_ex_com() if cmd['key'] == 'juus')
+    phone = next(cmd for cmd in commands.get_ex_com() if cmd['key'] == 'juus')
+    assert phone['unread'] == {'chat': 0, 'briefing': 1, 'group': 0, 'moments': 0}
     report, = manager.get_social_feed('briefing')['items']
     assert z23.name in report['text'] and '到图书馆 <借书>' in report['text']
     assert tm.get_state()['calendar']['date'] in report['text']

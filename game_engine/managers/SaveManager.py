@@ -1,9 +1,12 @@
 import json
+import random
+from copy import deepcopy
 from datetime import datetime
 from pathlib import Path
 from typing import TYPE_CHECKING
 
 from config.abl_config import EXP2ABL, PRACTICE_MINUTES_PER_EXP
+from config.time_config import FOLLOW_MINUTES
 from game_engine.logging_config import get_app_root
 
 if TYPE_CHECKING:
@@ -13,6 +16,117 @@ if TYPE_CHECKING:
 SAVE_VERSION = 3
 SLOT_COUNT = 10
 MAX_SLOTS = 10
+
+
+def _load_memo(world):
+    """恢复期间这些资料只读。重建道路时另建整张矩阵，调度观察者则始终属于当前客户端。"""
+    shared = (
+        world.map_manager._dist, world.map_manager._nxt, world.npc_manager.shipgirls_db,
+        world.item_manager.items_db, world.skin_manager.skin_db, world.port_manager.catalog,
+        world.research_manager.projects, world.research_manager.products,
+        world.time_manager.step_observer, world.activity_manager.roll_observer,
+        world.npc_manager._room_observer,
+    )
+    return {id(value): value for value in shared if value is not None}
+
+
+def _load_draft(world):
+    """隔离本次恢复。名单会从存档重建，跳过旧舰娘、旧会话及本机图鉴的锁和磁盘路径。"""
+    memo = _load_memo(world)
+    # 港区会用旧名单的编号判断是否需要拆掉原来的科研舰宿舍。
+    memo[id(world.npc_manager.shipgirls)] = dict.fromkeys(world.npc_manager.shipgirls)
+    for old in (world.codex_manager, world.npc_manager.secretary_ship, world.train_manager.train,
+                world.command_manager.claw_round, world.command_manager.challenge_round,
+                world.battle_manager.battle, world.sea_manager.sortie):
+        if old is not None:
+            memo[id(old)] = None
+    draft = deepcopy(world, memo)
+    draft.codex_manager = type(world.codex_manager)(draft)
+    return draft
+
+
+def _adopt_draft(world, draft):
+    """所有可能失败的恢复与复制先完成。前端、指令和调度持有的管理器引用继续有效。"""
+    pairs = [(world, draft)]
+    for name, owner in vars(world).items():
+        if name in ('save_manager', 'codex_manager'):
+            continue
+        if name.endswith('_manager') or name in ('player', 'collection', 'errands', 'home_life'):
+            pairs.append((owner, getattr(draft, name)))
+    memo = _load_memo(draft)
+    memo[id(draft.save_manager)] = world.save_manager
+    memo[id(draft.codex_manager)] = world.codex_manager
+    memo.update({id(new): old for old, new in pairs})
+    # 新名单中的对象只存角色数据，秘书舰、活动参与者等必须继续引用同一个人。
+    memo.update({id(ship): ship for ship in draft.npc_manager.shipgirls.values()})
+    states = deepcopy([vars(new) for _, new in pairs], memo)
+    originals = [(owner, vars(owner)) for owner, _ in pairs]
+    try:
+        for (owner, _), state in zip(originals, states):
+            owner.__dict__ = state
+    except Exception:
+        # 管理器将来若增加赋值检查，切换一半失败也要把前面换过的对象一起恢复。
+        for owner, original in originals:
+            object.__setattr__(owner, '__dict__', original)
+        raise
+
+
+def _require_fields(record, expected, *keys):
+    """只检查恢复时直接读取的字段。旧档缺少的可选项仍由各自模块补齐。"""
+    if not isinstance(record, dict):
+        raise ValueError('存档记录格式无效')
+    for key in keys:
+        value = record[key]
+        if not isinstance(value, expected) or (expected is int and isinstance(value, bool)):
+            raise ValueError(f'字段 {key} 格式无效')
+
+
+def _check_before_load(data, ship_ids):
+    """在解除当前会话、改变余额或重建名单前核对本次恢复的必填结构。"""
+    _require_fields(data, dict, 'time', 'work', 'player')
+    _require_fields(data, bool, 'menu_active')
+    _require_fields(data, (str, type(None)), 'secretary_ship_id')
+    _require_fields(data['work'], int, 'works', 'works_done')
+    _require_fields(data['time'], int, 'day')
+    if data['time']['day'] < 1:
+        raise ValueError('游戏日期无效')
+    player = data['player']
+    _require_fields(player, int, 'money')
+    for clock in (data['time'], player['wake_time']):
+        _require_fields(clock, int, 'hour', 'minute')
+        if not 0 <= clock['hour'] < 24 or not 0 <= clock['minute'] < 60:
+            raise ValueError('游戏时刻无效')
+
+    # 旧档可能含有现已移除的舰娘，沿用下方恢复逻辑，只核对本次实际载入的角色。
+    ships = data['shipgirls']
+    for key in [None, *ship_ids]:
+        if key is not None and key not in ships:
+            continue
+        record = player if key is None else ships[key]
+        _require_fields(record, dict, 'location', 'base', 'abl', 'exp', 'juel', 'palam', 'talent')
+        _require_fields(record['location'], str, 'region', 'node')
+        if any(type(v) not in (int, float) for v in record['palam'].values()):
+            raise ValueError('角色参数格式无效')
+        if key is not None:
+            _require_fields(record, dict, 'cflag')
+            _require_fields(record, int, 'favor', 'trust')
+
+    # 只有存了待处理事件，恢复时才会直接读取事件编号和选项。
+    events = data.get('events')
+    choice = events.get('pending_choice') if isinstance(events, dict) else None
+    if choice:
+        _require_fields(choice, str, 'event_id')
+        for option in choice.get('options', []):
+            _require_fields(option, str, 'key', 'text')
+
+    train = data.get('train')
+    if train is not None:
+        _require_fields(train, dict, 'location', 'initiative')
+        _require_fields(train, list, 'actors', 'targets', 'participants')
+        _require_fields(train, str, 'leader')
+        for command in train.get('continuous_commands', []):
+            _require_fields(command, str, 'command_key')
+            _require_fields(command, list, 'actor_ids', 'target_ids')
 
 
 def _restore_skills(chara: 'Character', state: dict) -> None:
@@ -61,6 +175,8 @@ class SaveManager:
                 'mark': sg.mark,
                 'talk_fatigue': sg.talk_fatigue,
                 'is_talk_fatigue': sg.is_talk_fatigue,
+                'follow_until': sg.follow_until if sg.cflag.get('following') else None,
+                'awake_until': sg.awake_until,
                 'body_slots': dict(sg.body_slots),
                 'cmd_cooldowns': dict(sg.cmd_cooldowns),
                 'hungry': sg.hungry,
@@ -89,6 +205,7 @@ class SaveManager:
                     'base': player.base,
                     'money': player.money,
                     'diamonds': player.diamonds,
+                    'oil': player.oil,
                     'wake_time': player.wake_time,
                     'abl': player.abl,
                     'exp': player.exp,
@@ -105,6 +222,8 @@ class SaveManager:
                 'port': world.port_manager.save(),
                 'research': world.research_manager.save(),
                 'wardrobe': world.wardrobe_manager.save(),
+                'battle': world.battle_manager.save(),
+                'sea': world.sea_manager.save(),
                 'work': {
                     'works': world.work_manager.works,
                     'works_done': world.work_manager.works_done,
@@ -159,8 +278,36 @@ class SaveManager:
         }
 
     def deserialize_world(self, data: dict) -> str | None:
-        """把存档数据还原到 world。成功返回 None，失败返回错误信息"""
+        """内存存档可能直接引用局内字典，先复制以免旧档补字段改到原件。"""
+        return self._load_isolated(data, copy_input=True)
+
+    def _load_isolated(self, data: dict, *, copy_input: bool) -> str | None:
+        """整体恢复成功后才更换当前局状态。失败时保留战斗、会话及尚未提交的报价。"""
+        world = self.world
+        npc_type = type(world.npc_manager)
+        previous, rng = npc_type.shipgirls, random.getstate()
+        loaded = False
         try:
+            draft = _load_draft(world)
+            npc_type.shipgirls = draft.npc_manager.shipgirls
+            error = draft.save_manager._restore(deepcopy(data) if copy_input else data)
+            if error is not None:
+                return error
+            _adopt_draft(world, draft)
+            loaded = True
+            return None
+        except Exception as error:
+            return f'存档恢复失败：{error}'
+        finally:
+            # 旧指令按类属性读取当前名单。恢复活动时还可能消耗随机数。
+            npc_type.shipgirls = world.npc_manager.shipgirls if loaded else previous
+            if not loaded:
+                random.setstate(rng)
+
+    def _restore(self, data: dict) -> str | None:
+        """只在临时世界中应用存档，保持各模块现有的旧档缺省规则。"""
+        try:
+            _require_fields(data, dict, 'data')
             version = data.get('version', 1)
             d = data['data']
             if version > SAVE_VERSION:
@@ -169,13 +316,7 @@ class SaveManager:
             # 订单引用已入港角色、未建成宿舍等问题须在清理当前局之前发现。
             port_state = self.world.port_manager.prepare_load(d.get('port'), d['shipgirls'])
             wardrobe_state = self.world.wardrobe_manager.prepare_load(d.get('wardrobe'), d['shipgirls'])
-
-            # 读档可能发生在当前调教过程中，先清理旧会话占用的槽位，避免
-            # 当前世界的玩家对象残留旧状态。
-            self.world.train_manager.clear_all_continuous_cmds()
-            self.world.player.reset_body_slots()
-            for sg in self.world.npc_manager.get_all_npcs():
-                sg.reset_body_slots()
+            _check_before_load(d, port_state[1])
 
             tm = d['time']
             self.world.time_manager.day = tm['day']
@@ -199,6 +340,9 @@ class SaveManager:
             # 读取旧档时清空上一份存档的钻石余额，保留本档原有资金。
             diamonds = p.get('diamonds', 0)
             self.world.player.set_diamonds(diamonds if type(diamonds) is int else 0)
+            # 仅缺少石油字段的旧档使用开局值。余额为零的存档不能借读档补油。
+            oil = p.get('oil', self.world.player.STARTING_OIL)
+            self.world.player.set_oil(oil if type(oil) is int else 0)
             self.world.player.wake_time = p['wake_time']
             _restore_skills(self.world.player, p)
             self.world.player.juel = p['juel']
@@ -228,6 +372,20 @@ class SaveManager:
                 sg.juel = st['juel']
                 sg.palam = st['palam']
                 sg.cflag = st['cflag']
+                # 恢复主动叫醒的清醒期，旧档或已过期值按无豁免处理。
+                now = self.world.time_manager.get_total_minutes()
+                awake_until = st.get('awake_until')
+                sg.awake_until = (
+                    awake_until if type(awake_until) is int and awake_until > now else None
+                )
+                # 旧档中未计时的约定沿用原规则，新邀请只恢复原截止时间，绝不因读档续期。
+                sg.follow_until = None
+                until = st.get('follow_until')
+                if sg.cflag.get('following') and until is not None:
+                    if type(until) is int and now < until <= now + FOLLOW_MINUTES:
+                        sg.follow_until = until
+                    else:
+                        sg.cflag['following'] = False
                 # 旧版拉菲的午睡被写成工作，删除班次后旧档应立即恢复自由状态。
                 if sg.id == 'laffey' and not sg.schedule.get('works'):
                     sg.cflag['working'] = False
@@ -260,6 +418,8 @@ class SaveManager:
                 self.world.npc_manager.shipgirls[sec_id]
                 if sec_id and sec_id in self.world.npc_manager.shipgirls else None
             )
+            if self.world.npc_manager.secretary_ship:
+                self.world.npc_manager.assign_secretary_room(sec_id)
             self.world.player.update_palam_level()
 
             skins = d.get('skins')
@@ -289,6 +449,7 @@ class SaveManager:
             self.world.npc_manager.social.restore(d.get('npc_social'))
             self.world.research_manager.load(d.get('research'))
             self.world.wardrobe_manager.load(wardrobe_state)
+            self.world.battle_manager.load(d.get('battle'))
 
             self.world.collection.deserialize(d.get('collection'))
             self.world.errands.load(d.get('errands'), self.world)
@@ -328,12 +489,22 @@ class SaveManager:
             self.world.juus_manager.deserialize(d.get('juus'))
             self.world.command_manager.claw_round = None
             self.world.command_manager.challenge_round = None
+            # 舰装、在港名单和战术全部恢复后，才能重演未结束的海战。
+            self.world.sea_manager.load(d.get('sea'))
             return None
         except (KeyError, TypeError, ValueError) as e:
             return f'存档数据损坏：{e}'
 
     def _slot_path(self, slot: int) -> Path:
         return self.sav_dir / f'slot_{slot}.json'
+
+    def slot_version(self, slot: int) -> str:
+        """标记玩家看到的槽位。空槽与有文件但无法解析的槽位必须区分。"""
+        try:
+            stat = self._slot_path(slot).stat()
+        except FileNotFoundError:
+            return ''
+        return f'{stat.st_ino}:{stat.st_mtime_ns}:{stat.st_size}'
 
     def save_game(self, slot: int) -> dict:
         """保存到槽位，返回 meta（供前端提示）"""
@@ -358,23 +529,28 @@ class SaveManager:
         try:
             with open(path, 'r', encoding='utf-8') as f:
                 data = json.load(f)
-        except (json.JSONDecodeError, OSError) as e:
+        except (ValueError, OSError, RecursionError) as e:
             return f'存档读取失败：{e}'
-        error = self.deserialize_world(data)
-        if error is not None:
-            return error
-        return None
+        # 刚从文档解析出的数据不共享局内对象，无需再完整复制一份。
+        return self._load_isolated(data, copy_input=False)
 
     def get_save_list(self) -> list[dict]:
         """返回 10 个槽位信息：{slot, has_save, day, hour, minute, player_name, saved_at}"""
         result = []
         for slot in range(1, SLOT_COUNT + 1):
             entry = {'slot': slot, 'has_save': False}
+            try:
+                entry['version'] = self.slot_version(slot)
+            except OSError:
+                # 无法确定现有文件状态时，界面不得将它作为空槽覆盖。
+                entry['version'] = None
             path = self._slot_path(slot)
             if path.exists():
                 try:
                     with open(path, 'r', encoding='utf-8') as f:
-                        meta = json.load(f).get('meta', {})
+                        data = json.load(f)
+                    _require_fields(data, dict, 'data')
+                    meta = data.get('meta') if isinstance(data.get('meta'), dict) else {}
                     entry.update({
                         'has_save': True,
                         'day': meta.get('day'),
@@ -383,7 +559,7 @@ class SaveManager:
                         'player_name': meta.get('player_name', ''),
                         'saved_at': meta.get('saved_at', ''),
                     })
-                except (json.JSONDecodeError, OSError):
+                except (KeyError, ValueError, OSError, RecursionError):
                     entry['has_save'] = False
             result.append(entry)
         return result

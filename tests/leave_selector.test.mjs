@@ -127,7 +127,7 @@ test('跨区预览全部目的地，切页只读，取消不移动', async t => 
         assert.equal(trip.textContent, region === 'office' ? '办公桌 · 当前位置' : button.textContent + ' · 12分钟');
         assert.equal(go.disabled, region === 'office');
         const preview = el.querySelector('.leave-preview');
-        assert.ok(preview.querySelector(region === 'home' ? '.map-art' : '.visual-map-board'));
+        assert.ok(preview.querySelector('.visual-map-board'));
         for (const page of preview.querySelectorAll('.visual-map-page-tab')) {
             page.click();
             assert.ok(page.className.includes('is-active'));
@@ -279,7 +279,7 @@ for (const region of ['home', 'eagle_union_dorm']) {
         const { el, callbacks, calls } = setup(t, region);
         await openMap(callbacks);
         const map = el.firstElementChild;
-        const exit = el.querySelectorAll(region === 'home' ? '.map-token' : '.visual-map-note-action')
+        const exit = el.querySelectorAll('.visual-map-note-action')
             .find(btn => btn.textContent.includes('离开'));
         el.scrollTop = 31;
         await exit.click();
@@ -287,6 +287,6 @@ for (const region of ['home', 'eagle_union_dorm']) {
         assert.equal(el.firstElementChild, map);
         assert.equal(el.scrollTop, 31);
         assert.deepEqual(calls, []);
-        el.querySelector(region === 'home' ? '.map-close' : '.visual-map-action').click();
+        el.querySelector('.visual-map-action').click();
     });
 }

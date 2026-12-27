@@ -20,6 +20,8 @@ from game_engine.managers.PortManager import PortManager
 from game_engine.managers.CodexManager import CodexManager
 from game_engine.managers.ResearchManager import ResearchManager
 from game_engine.managers.WardrobeManager import WardrobeManager
+from game_engine.managers.BattleManager import BattleManager
+from game_engine.managers.SeaManager import SeaManager
 from game_engine.managers.SaveManager import SaveManager
 from game_engine.managers.SkinManager import SkinManager
 from game_engine.managers.TimeManager import TimeManager
@@ -30,6 +32,7 @@ from game_engine.models.collection import Collection
 from game_engine.commands.interact.errands import Errands
 from game_engine.models.home_life import HomeLife
 from game_engine.models.presentation import MessageResult
+from game_engine.character_sheet import character_summary
 from game_engine.utils.text_color import c_resource_delta
 
 
@@ -62,6 +65,9 @@ class World:
         self.codex_manager = CodexManager(self)
         self.research_manager = ResearchManager(self)
         self.wardrobe_manager = WardrobeManager(self)
+        self.battle_manager = BattleManager(self)
+        self.sea_manager = SeaManager(self)
+        self.time_manager.on_day_change = self.sea_manager.on_day_change
 
     def get_collections(self):
         """返回收藏状态"""
@@ -70,6 +76,10 @@ class World:
     def set_collection_goal(self, kind: str, item_id: str) -> bool:
         """设置收藏页的自选目标，不推进游戏时间。"""
         return self.collection.set_goal(kind, item_id)
+
+    def get_character_summary(self, ship_id: str):
+        """按需获取角色总览和技能页的最新内容。"""
+        return character_summary(self, ship_id)
 
     def get_state(self, selected_npc_id: str | None = None):
         """一次性返回前端需要的全部状态"""
@@ -83,16 +93,20 @@ class World:
             st['activity_desc'] = self.activity_manager.get_description(sg)
             st['social'] = self.npc_manager.social.view(sg)
             st['participation'] = participation_hint(self, sg)
+            if sg.cflag.get('following') and sg.follow_until is not None:
+                st['follow_remaining'] = max(0, sg.follow_until - self.time_manager.get_total_minutes())
             nearby.append(st)
         return {
             'player': self.player.get_state(),
             'location': self.map_manager.get_current_loc(self.player),
             'office_duty': self.port_manager.office_duty(),
+            'terminal_apps': list(self.port_manager.terminal_apps),
             'act_com': self.command_manager.get_act_com(selected_npc_id),
             'outing_notice': outing_notice(self.player, self.time_manager),
             'ex_com': self.command_manager.get_ex_com(),
             'menu_com': self.command_manager.get_menu_com(),
             'menu_active': self.menu_active,
+            'sea_underway': self.sea_manager.underway,
             'time': self.time_manager.get_state(),
             'nearby_npcs': nearby,
             'cflag_defs': ATTR_DEFS.get('cflag', {}),
@@ -103,8 +117,11 @@ class World:
             'train_mode': self.train_mode,
             'train_com': self.train_manager.get_train_commands(),
             'train_participants': self._get_train_participants(),
+            'train_action_prompt': self.train_manager.get_action_prompt() if self.train_mode else '',
+            'train_leader': self.train_manager.train.leader if (self.train_mode and self.train_manager.train) else '',
             'continuous_commands': self.train_manager.get_continuous_state() if self.train_mode else [],
             'pending_choice': {
+                'event_id': self.event_manager.pending_choice.event_id,
                 'title': self.event_manager.pending_choice.title,
                 'options': [
                     {'key': o.key, 'text': o.text, 'desc': o.desc}
@@ -118,6 +135,7 @@ class World:
         train = self.train_manager.train
         if not train:
             return []
+        self.train_manager.sync_leader()
         participants = []
         for chara_id in train.participants:
             is_player = chara_id == self.player.id
@@ -135,6 +153,8 @@ class World:
                 'initiative': train.initiative.get(chara_id, 0),
                 'is_actor': chara_id in train.actors,
                 'is_target': chara_id in train.targets,
+                'is_leader': chara_id == train.leader,
+                'unconscious': bool(chara.cflag.get('unconscious', False)),
             })
         return participants
 
@@ -223,16 +243,32 @@ class World:
         elapsed = (now - self._wake_minute_of(chara)) % (24 * 60)
         chara.cflag['tired'] = elapsed >= self.TIRED_THRESHOLD_MINUTES
 
+    def player_fatigue_cost(self, start: int, minutes: int) -> int:
+        """只计算行动与每个疲倦时段重叠的分钟。凌晨跨过起床点也应结算前一晚。"""
+        if self.player.cflag.get('sleeping') or self.player.cflag.get('resting'):
+            return 0
+        wake = self._wake_minute_of(self.player)
+
+        def elapsed(at):
+            days, since_wake = divmod(at - wake, 1440)
+            return days * (1440 - self.TIRED_THRESHOLD_MINUTES) + max(0, since_wake - self.TIRED_THRESHOLD_MINUTES)
+
+        divisor = 2 if self.player.cflag.get('caffeine') else 1
+        return elapsed(start + minutes) // divisor - elapsed(start) // divisor
+
     def _drain_tired(self, chara, minutes: int):
         """疲倦时每分钟消耗一点体力和气力，睡眠或休养时豁免。"""
         self._update_tired_flag(chara)
-        if not chara.cflag.get('tired') or chara.cflag.get('resting'):
+        if chara is self.player:
+            drain = self.player_fatigue_cost(self.time_manager.get_total_minutes() - minutes, minutes)
+        elif not chara.cflag.get('tired') or chara.cflag.get('resting'):
             return
-        drain = minutes
-        if chara.cflag.get('caffeine'):
-            # 指挥官保留原指令取整方式。舰娘按时间差计算，避免每个奇数分段都少扣半点。
-            end = minutes if chara is self.player else self.time_manager.get_total_minutes()
+        elif chara.cflag.get('caffeine'):
+            # 舰娘按时间差计算，避免每个奇数分段都少扣半点。
+            end = self.time_manager.get_total_minutes()
             drain = end // 2 - (end - minutes) // 2
+        else:
+            drain = minutes
         chara.set_stamina(chara.get_stamina() - drain)
         chara.set_energy(chara.get_energy() - drain)
 
@@ -254,12 +290,16 @@ class World:
             pages.append(f'{sg.name}体力耗尽，无法继续……')
             self.train_manager.end_train()
             pages.append('本次调教被迫结束……')
+        if self.juus_manager.contact_calls.is_reserved(sg.id):
+            pages.append(f'{sg.name}的赴约已取消（体力耗尽）。')
         pages.append(f'{sg.name}回家休息了')
         self._start_rest(sg)
         return pages
 
     def _start_rest(self, sg):
         """舰娘进入休息中：回家，等待体力气力恢复"""
+        # 疲倦扣减发生在移动之后，赶路和已到达的约定都要在回家时立即解除。
+        self.juus_manager.cancel_call(sg.id)
         self.npc_manager.follower_meals.cancel(sg, interrupt=True)
         self.activity_manager.work_meals.pop(sg.id, None)
         sleep_loc = self.npc_manager.shipgirls_db[sg.id]['location']
@@ -362,6 +402,7 @@ class World:
                 self.activity_manager.work_meals.pop(sg_id, None)
                 sleep_loc = self.npc_manager.shipgirls_db[sg_id]['location']
                 self.npc_manager.set_loc(sg_id, sleep_loc['region'], sleep_loc['node'])
+                sg.awake_until = None
                 self.activity_manager.reset_activity(sg_id)
                 self.activity_manager.reset_will_activity(sg_id)
 

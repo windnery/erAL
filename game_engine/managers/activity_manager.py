@@ -272,7 +272,10 @@ class ActivityManager:
     def update_schedule(self, sg: ShipGirl) -> ScheduleEntry | None:
         """统一解析当前时刻的日程并缓存结果。"""
         home = self.npc_manager.shipgirls_db[sg.id]["location"]
-        entry = current_schedule(sg, home, self.time_manager.hour, self.time_manager.minute)
+        entry = current_schedule(
+            sg, home, self.time_manager.hour, self.time_manager.minute,
+            now=self.time_manager.get_total_minutes(),
+        )
         if entry is None:
             self.scheduled.pop(sg.id, None)
         else:

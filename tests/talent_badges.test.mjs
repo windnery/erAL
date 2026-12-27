@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { appendBar, relationshipGrade, showCharacterInfo } from '../frontend/js/ui/chara_info.js';
+import { appendBar, hideCharacterInfo, relationshipGrade, showCharacterInfo } from '../frontend/js/ui/chara_info.js';
 import { appendTalents, dismissTalentDetail } from '../frontend/js/ui/talent_badges.js';
 
 class Element {
@@ -337,6 +337,54 @@ test('舰娘体力气力在素质上方，好感信赖在下方，评级提示�
     assert.equal(detail.hidden, true);
     const tabs = panel.children[0].children;
     assert.deepEqual(tabs.filter(tab => tab.disabled).map(tab => tab.textContent), ['身体情报', '堕落状态']);
+});
+
+test('总览的技能入口仅展示战斗和生活示例，能力与经验保留练习进度，退出后回到总览', async t => {
+    useDocument(t);
+    const panel = new Element();
+    Object.defineProperty(panel, 'innerHTML', { set() { this.replaceChildren(); } });
+    document.getElementById = id => id === 'fullscreen_charinfo' ? panel : new Element();
+    document.createElement = () => Object.assign(new Element(), { isConnected: true });
+    window.pywebview = { api: { call: async (manager, method, id) => {
+        assert.deepEqual([manager, method, id], ['world', 'get_character_summary', 'javelin']);
+        return { skills: [{ name: '钓鱼', level: 2, exp: 18, next: 20, max_level: 6, minutes: 6, per_exp: 10 }],
+            combat_skills: [
+                { name: '编队协同', kind: '被动', status: '设计示例', description: '同阵营编队加成' },
+                { name: '集中火力', kind: '主动', status: '设计示例', description: '短时提升伤害' },
+            ],
+            life_skills: [
+                { name: '八面玲珑', kind: '', status: '待开放', description: '好感增长加快' },
+                { name: '天资聪慧', kind: '', status: '待开放', description: '获得更多经验' },
+            ],
+            equipment: ['76mm火炮T3'], slot_count: 5, clothes: ['纯白短袖'], skin: '原始皮肤' };
+    } } };
+    const npc = { id: 'javelin', name: '标枪', abl: { fishing_abl: 2 }, exp: { fishing_exp: 18 } };
+    showCharacterInfo(npc);
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(panel.children[0].children[0].textContent, '总览');
+    assert.equal(panel.children[0].children[0]['aria-pressed'], 'true');
+    assert.equal(panel.querySelectorAll('.charinfo-stats-grid').length, 0);
+    const links = panel.querySelectorAll('.sheet-link');
+    assert.equal(links.length, 6);
+    assert.match(links.map(el => el.textContent).join(''), /已装 1 \/ 5.*76mm火炮T3.*纯白短袖.*原始皮肤/);
+    const skills = links.find(el => el.textContent.startsWith('技能'));
+    assert.match(skills.textContent, /战斗技能.*通用示例.*生活技能.*待开放/);
+    assert.doesNotMatch(skills.textContent, /钓鱼|已习得|已掌握/);
+    skills.onclick();
+    await new Promise(resolve => setImmediate(resolve));
+    const groups = panel.querySelectorAll('.skill-group');
+    assert.equal(groups.length, 2);
+    assert.match(groups[0].textContent, /战斗技能.*设计示例.*未分配给本舰.*暂不参与战斗结算.*编队协同被动.*集中火力主动/);
+    assert.match(groups[1].textContent, /生活技能.*待开放.*暂不生效.*八面玲珑.*好感增长加快.*天资聪慧.*获得更多经验/);
+    assert.doesNotMatch(panel.querySelector('.charinfo-content').textContent, /钓鱼|升级还需|练习进度|76mm火炮T3/);
+    panel.children[0].children.find(tab => tab.textContent === '能力&经验').onclick();
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(panel.querySelectorAll('.skill-group').length, 0);
+    assert.match(panel.querySelector('.practice-row').textContent, /钓鱼.*升级还需 2 经验.*6 \/ 10 分钟/);
+    hideCharacterInfo();
+    showCharacterInfo(npc);
+    assert.equal(panel.children[0].children[0]['aria-pressed'], 'true');
+    hideCharacterInfo();
 });
 
 test('临时素质留在所属分组，角标显示简写，详情保留完整时长和来源', t => {

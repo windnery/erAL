@@ -24,7 +24,7 @@ def test_shipgirl_locations_and_colors_are_migrated():
         "javelin": ("royal_dorm", "javelin_room", "#DDA0DD"),
         "ayanami": ("sakura_dorm", "ayanami_room", "#ffffff"),
         "shiranui": ("sakura_dorm", "shiranui_room", "#ffffff"),
-        "akashi": ("sakura_dorm", "akashi_room", "#ffffff"),
+        "akashi": ("sakura_dorm", "akashi_room", "#8CDDB1"),
     }
     for shipgirl_id, (region, node, color) in expected.items():
         npc = world.npc_manager.shipgirls[shipgirl_id]
@@ -63,4 +63,4 @@ def test_old_location_still_loads_in_memory():
     world = World()
     npc = world.npc_manager.shipgirls["Z23"]
     npc.location = {"region": "home", "node": "bedroom"}
-    assert world.map_manager.get_current_loc(npc) == "指挥官的家 · 卧室"
+    assert world.map_manager.get_current_loc(npc) == "指挥官的家 · 指挥官卧室"

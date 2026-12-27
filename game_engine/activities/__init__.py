@@ -12,3 +12,4 @@ from . import nature
 from . import bathing
 from . import home_life
 from . import gathering
+from . import companionship

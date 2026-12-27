@@ -1,4 +1,5 @@
 // 港区战术终端 (Juus Pad) 交互模块
+import { setGameImage } from './game_media.js';
 
 import { call } from '../api.js';
 import { showToast } from './daily_shop.js';
@@ -51,17 +52,18 @@ function updateTab(tab, label, unread) {
 
 function closeKey(event) {
     if (event.isComposing || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
-    if (event.target.closest?.('input, select, textarea')) return;
+    if (event.key !== 'Escape' && event.target.closest?.('input, select, textarea')) return;
     if (event.key === 'Escape' || event.key.toLowerCase() === 'x') {
         event.preventDefault();
-        closeJuus();
+        returnToPhone();
     }
 }
 
-export async function openJuus(callbacks) {
+export async function openMessages(callbacks) {
     callbacksRef = callbacks;
     filters = emptyFilters();
     viewMode = 'detail';
+    selectedContactId = null;
 
     const el = document.getElementById('juus_screen');
     const game = document.getElementById('game_screen');
@@ -77,14 +79,19 @@ export async function openJuus(callbacks) {
     await fetchAndRenderContacts();
 }
 
-export function closeJuus() {
+function returnToPhone() {
+    closeJuus();
+    callbacksRef.openJuus(callbacksRef);
+}
+
+function closeJuus(refresh = true) {
     document.removeEventListener('keydown', closeKey);
     fetchRevision++;
     viewRevision++;
     const el = document.getElementById('juus_screen');
     el.style.display = 'none';
     el.innerHTML = '';
-    if (callbacksRef && callbacksRef.refresh) {
+    if (refresh && callbacksRef?.refresh) {
         callbacksRef.refresh();
     }
 }
@@ -150,7 +157,11 @@ function renderJuusPad() {
     tabs.className = 'juus-tabs';
 
     for (const [key, label] of Object.entries({detail: '通讯录', chat: '私聊', ...socialTabs})) {
-        const tab = button('juus-tab-btn', label, () => changeView(key));
+        const tab = button('juus-tab-btn', label, () => {
+            // 从页签进入私聊时不读取通讯录默认选中的联系人，名片上的私聊按钮仍直达本人。
+            if (key === 'chat' && viewMode !== 'chat') selectedContactId = null;
+            changeView(key);
+        });
         tab.classList.toggle('active', key === viewMode);
         tab.setAttribute('aria-pressed', String(key === viewMode));
         if (key === 'chat') {
@@ -165,9 +176,8 @@ function renderJuusPad() {
 
     header.appendChild(tabs);
 
-    const closeBtn = button('juus-close-btn', '关闭', closeJuus);
-    closeBtn.title = '关闭啾信（Esc / X）';
-    closeBtn.appendChild(textNode('juus-close-icon', '×'));
+    const closeBtn = button('juus-close-btn', '返回', returnToPhone);
+    closeBtn.title = '返回指挥终端（Esc / X）';
     header.appendChild(closeBtn);
 
     pad.appendChild(header);
@@ -177,7 +187,7 @@ function renderJuusPad() {
     body.className = 'juus-body';
     pad.appendChild(body);
     container.appendChild(pad);
-    if (restoreFocus) tabs.querySelector('.active').focus({preventScroll:true});
+    if (restoreFocus || !lastScroll) tabs.querySelector('.active').focus({preventScroll:true});
     if (Object.hasOwn(socialTabs, viewMode)) {
         const revision = ++viewRevision;
         renderSocialFeed(body, viewMode, {
@@ -251,6 +261,21 @@ function renderCurrentView(container) {
         onRead: markContactRead,
         onBack: () => changeView('detail'),
         refresh: fetchAndRenderContacts,
+        onOfficeGuide: async (id, messageId) => {
+            try {
+                const result = await call('juus_manager', 'follow_office_guide', id, messageId);
+                if (!result?.success) {
+                    showToast(result?.message || '暂时无法出发');
+                    await fetchAndRenderContacts();
+                    return;
+                }
+                closeJuus(false);
+                // 途中偶遇可能只返回待选项，等正文读完再刷新，避免盖住选择。
+                if (!callbacksRef.showFullscreenText(result.messages)) await callbacksRef.refresh();
+            } catch (error) {
+                showToast('前往指挥室失败');
+            }
+        },
         onNavigate: async (id, messageId) => {
             try {
                 const result = await call('juus_manager', 'navigate_chat_invitation', id, messageId);
@@ -390,7 +415,7 @@ function renderContactList(list, filtered) {
             };
 
             const img = document.createElement('img');
-            img.src = c.avatar || `assets/avatars/${c.name}/${c.id}_default.webp`;
+            setGameImage(img, c.avatar || `assets/avatars/${c.name}/${c.id}_default.webp`);
             img.alt = c.name;
             img.className = 'juus-contact-avatar';
             item.appendChild(img);

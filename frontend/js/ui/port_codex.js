@@ -1,4 +1,5 @@
 // 图鉴记录属于本机档案，档案的成就点仅在登记新开局时消费。
+import { imagesEnabled } from './game_media.js';
 import { call } from '../api.js';
 import { node, action, tab } from './port_controls.js';
 
@@ -52,7 +53,7 @@ export async function openPortCodex() {
         const state = row.unlocked ? '已解锁' : '未解锁';
         const frame = node('div', 'codex-frame');
         const flag = node('span', 'codex-flag', state);
-        if (row.avatar) {
+        if (row.avatar && imagesEnabled()) {
             const img = node('img');
             img.alt = '';
             img.loading = 'lazy';

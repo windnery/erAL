@@ -3,6 +3,7 @@
 // 选中态由 main.js 维护并传入，本模块只负责渲染。
 
 import { parseColoredMessage } from './colored_text.js';
+import { imagesEnabled, setGameImage } from './game_media.js';
 
 export function renderPortrait(npcs, selectedId, onSelect) {
     const el = document.getElementById('charaPortrait');
@@ -25,13 +26,13 @@ export function renderPortrait(npcs, selectedId, onSelect) {
         avatar.type = 'button';
         avatar.className = 'npc-avatar' + (selected ? ' selected' : '');
         avatar.dataset.npcId = npc.id;
-        avatar.title = selected ? `查看${npc.name}的立绘` : `选择${npc.name}`;
+        avatar.title = selected && imagesEnabled() ? `查看${npc.name}的立绘` : `选择${npc.name}`;
         avatar.setAttribute('aria-pressed', String(selected));
         if (focusedId === npc.id) focusedAvatar = avatar;
 
         const img = document.createElement('img');
         // 优先用后端下发的当前穿戴皮肤头像路径；无则按约定拼接默认皮肤
-        img.src = npc.avatar || `assets/avatars/${npc.name}/${npc.id}_default.webp`;
+        setGameImage(img, npc.avatar || `assets/avatars/${npc.name}/${npc.id}_default.webp`);
         img.alt = '';
         img.className = 'npc-avatar-img';
         avatar.appendChild(img);
@@ -77,6 +78,7 @@ export function renderCharaPanel(npcs, selectedId, palamDefs, palamLvMap, cflagD
             return true;
         })
         .map(([k]) => {
+            if (k === 'following' && npc.follow_remaining != null) return `同行剩余${npc.follow_remaining}分钟`;
             const def = cflagDefs && cflagDefs[k];
             if (def && typeof def === 'object') {
                 return def.name || k;

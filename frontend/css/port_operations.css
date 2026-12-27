@@ -1,24 +1,17 @@
 /* 港区登记、造船和建设沿用日常指令的文字颜色与键盘交互。 */
-#port_nav, .port-inline, .port-wallet, .port-top, .port-facility, .port-roster-head,
+.port-inline, .port-wallet, .port-top, .port-facility, .port-roster-head,
 .port-budget, .port-picked {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 8px 14px;
 }
-#port_nav {
-    border-bottom: 1px solid var(--color-border-divider);
-    gap: 6px clamp(14px, 2.4vw, 32px);
-    padding: 4px 0;
-}
-#port_nav[hidden], .port-factions[hidden] { display: none; }
-#port_nav button, .port-link {
+.port-factions[hidden] { display: none; }
+.port-link {
     color: var(--ui-accent);
     font: inherit;
     min-height: 34px;
 }
-#port_nav button::before { content: '['; color: var(--color-text-dim); margin-right: 3px; }
-#port_nav button::after { content: ']'; color: var(--color-text-dim); margin-left: 3px; }
 .port-btn, .port-chip, .port-ship {
     display: inline-flex;
     align-items: center;
@@ -33,11 +26,11 @@
     background: var(--ui-surface);
 }
 .port-primary, .port-btn[aria-pressed=true], .port-ship[aria-pressed=true], .port-chip {
-    color: #a6d7ff;
-    background: #1b3043;
-    border-color: #5898c6;
+    color: var(--ui-selected-ink);
+    background: var(--ui-selected-bg);
+    border-color: var(--ui-selected-border);
 }
-:is(#port_nav button,.port-btn,.port-chip,.port-link,.port-ship):enabled:is(:hover,:focus-visible),
+:is(.port-btn,.port-chip,.port-link,.port-ship):enabled:is(:hover,:focus-visible),
 .port-candidates summary:is(:hover,:focus-visible) {
     color: var(--color-hover);
     border-color: currentColor;
@@ -45,8 +38,8 @@
 .port-confirm, .port-panel {
     margin: auto;
     padding: 0 clamp(14px, 2vw, 26px) 22px;
-    border: 1px solid #496881;
-    border-radius: 6px;
+    border: 1px solid var(--ui-dialog-border);
+    border-radius: var(--ui-radius-lg);
     background: var(--ui-bg);
     color: var(--color-text-main);
     max-width: 96vw;
@@ -62,7 +55,7 @@
 .port-confirm { width: 440px; }
 .port-confirm .port-inline { justify-content: flex-end; }
 .port-panel { width: 920px; }
-.port-confirm::backdrop, .port-panel::backdrop { background: rgb(0 0 0 / 70%); }
+.port-confirm::backdrop, .port-panel::backdrop { background: var(--ui-backdrop); }
 .port-setup h2, .port-content h2 {
     font-size: 1.08em;
     color: #b4daff;
@@ -114,6 +107,8 @@ p.port-help { margin: 6px 0 10px; }
 .port-factions { grid-template-columns: repeat(3,minmax(0,1fr)); }
 .port-factions .port-btn { font-size: .9em; padding-inline: 2px; }
 .port-budget, .port-roster-head { justify-content: space-between; }
+.port-secretary:not(:empty) { margin: 12px 0 8px; color: var(--ui-accent); }
+.port-secretary .port-factions { margin-top: 6px; }
 .port-budget { margin-top: 16px; font-size: .9em; }
 .port-crew { display: flex; flex-direction: column; min-width: 0; gap: 8px; }
 .port-roster-head input {
@@ -161,10 +156,10 @@ p.port-help { margin: 6px 0 10px; }
 .port-ship small { font-size: .78em; }
 .port-grade { font-size: .85em; font-weight: 600; margin-right: 8px; }
 .port-ship .port-grade { margin-left: auto; margin-right: 0; }
-.port-N { color: #bed1e5; }
-.port-R { color: #7eb8ff; }
-.port-SR { color: #c9a2f1; }
-.port-SSR, .port-cash { color: #ffcf68; }
+.port-N { color: var(--rarity-n); }
+.port-R { color: var(--rarity-r); }
+.port-SR { color: var(--rarity-sr); }
+.port-SSR, .port-cash { color: var(--rarity-ssr); }
 .port-gems { color: #ff8192; }
 .port-cubes { color: #91caff; }
 .port-built { color: var(--color-stamina); }
@@ -225,11 +220,9 @@ p.port-help { margin: 6px 0 10px; }
     .port-top,.port-inline { gap: 5px 8px; }
     .port-panel .port-btn { padding-inline: 7px; }
     .port-top { padding-block: 8px; }
-    #port_nav { justify-content: space-between; gap: 3px; font-size: .91em; }
 }
 @media(max-width: 355px) {
     .port-setup .port-ship { font-size: .9em; }
     .port-ship img { width: 28px; height: 28px; }
     .port-factions { grid-template-columns: repeat(2,minmax(0,1fr)); }
-    #port_nav button::before, #port_nav button::after { display:none; }
 }

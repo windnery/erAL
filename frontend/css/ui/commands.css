@@ -86,16 +86,17 @@
     grid-column: span 2;
 }
 
-/* 系统区通常为八项。宽屏横排，窄一些时等分两行。 */
-@media (min-width: 735px) {
+/* 系统区十项。宽屏按指令长度分配列宽，窄一些时等分两行。 */
+#Ex_COM .com-cmd.wide { grid-column: auto; }
+@media (min-width: 700px) {
     #Ex_COM .ex-command-list {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-columns: repeat(5, minmax(0, 1fr));
     }
 }
 
 @media (min-width: 1140px) {
     #Ex_COM .ex-command-list {
-        grid-template-columns: repeat(8, minmax(0, 1fr));
+        grid-template-columns: repeat(10, auto);
         column-gap: 8px;
     }
     #Ex_COM .com-cmd {
@@ -240,4 +241,73 @@
 
 .continuous-cmd-cancel:hover {
     color: var(--color-hover);
+}
+
+/* 赴约名单与全港舰装面板共用港区弹窗和控件。只有名单本身随人数滚动。 */
+.port-panel.call-roster {
+    width: 800px;
+    height: min(610px, 92vh);
+    height: min(610px, 92dvh);
+    padding: 14px 18px;
+    overflow: hidden;
+}
+.call-roster[open] { display: flex; flex-direction: column; gap: 10px; }
+.call-header, .call-tools, .call-filters, .call-identity, .call-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+.call-header { border-bottom: 1px solid var(--color-border-divider); padding-bottom: 8px; gap: 16px; }
+.call-header strong { color: var(--ui-accent); font-size: 1.15em; white-space: nowrap; }
+.call-header span { color: var(--color-text-sub); font-size: .93em; }
+.call-header button { flex: none; margin-left: auto; }
+.call-tools input {
+    background: var(--ui-surface);
+    color: var(--color-text-main);
+    font: inherit;
+    min-height: 38px;
+    padding: 4px 10px;
+    border-radius: 5px;
+    border: 1px solid var(--ui-button-border);
+    color-scheme: dark;
+    flex: 1;
+    min-width: 0;
+}
+.call-message { color: #ffd27f; font-size: .93em; }
+.call-message:empty { display: none; }
+.call-list { min-height: 0; overflow-y: auto; overscroll-behavior: contain; border-top: 1px solid var(--color-border-divider); }
+.call-empty { color: var(--color-text-sub); padding: 16px; text-align: center; }
+.call-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid var(--color-border-divider);
+    padding: 10px 6px;
+}
+.call-row[data-state=active] { background: #172634; }
+.call-row[data-state=active] .call-state { color: var(--ui-accent); }
+.call-row[data-state=ready] .call-state { color: #8ac9ac; }
+.call-identity { gap: 12px; }
+.call-identity div { min-width: 0; }
+.call-state { color: var(--color-text-dim); font-size: .93em; }
+.call-state small { display: block; color: #ffd27f; }
+.call-actions { justify-content: flex-end; }
+.call-actions .port-btn { min-width: 5em; white-space: nowrap; }
+.call-actions .port-btn:disabled { opacity: .5; }
+@media (max-width: 800px), (max-height: 480px) {
+    .port-panel.call-roster { font-size: 14px; padding: 8px 10px; gap: 6px; line-height: 1.4; }
+    .call-roster .port-btn, .call-tools input { min-height: 33px; padding: 4px 7px; }
+    .call-header { padding-bottom: 4px; gap: 8px; }
+    .call-row { padding: 6px 4px; grid-template-columns: 1fr 1.25fr 1.1fr; }
+    .call-filters, .call-identity, .call-actions { gap: 5px; }
+}
+@media (max-width: 580px) {
+    .call-tools { flex-wrap: wrap; gap: 5px; }
+    .call-tools input { flex-basis: 100%; }
+    .call-filters { width: 100%; }
+    .call-filters button { flex: 1; padding-inline: 3px; }
+    .call-row { grid-template-columns: 1fr auto; column-gap: 6px; row-gap: 3px; }
+    .call-state { grid-row: 2; }
+    .call-actions { grid-column: 2; grid-row: 1 / 3; flex-direction: column; }
 }

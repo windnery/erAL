@@ -14,10 +14,10 @@ from game_engine.commands._commands import (
 from game_engine.logging_config import set_runtime_context
 from game_engine.models.presentation import MessageResult
 from game_engine.models.social_scene import interaction_scene, may_interact
-from game_engine.commands.interact.participation import PAIRED, SOLO_KEY, can_invite, invited_activity
+from game_engine.commands.interact.participation import PAIRED, SOLO_KEY, can_invite, current_join, invited_activity
 
-# 以下操作本身不需要对方醒来或中断独处。
-PASSIVE_ACTIONS = frozenset({'show_chara_info', 'cancel_follow'})
+# 以下操作在目标未醒来或处于独处活动时仍允许通过外层过滤，再由各指令的 can 细判资格。
+PASSIVE_ACTIONS = frozenset({'show_chara_info', 'cancel_follow', 'wake_up', 'sleep_tease'})
 
 if TYPE_CHECKING:
     from world import World
@@ -102,6 +102,9 @@ class CommandManager:
             return shopping_options(self.world, command, target_id)
         if command in HOME_MENUS:
             return home_options(self.world, command, target_id)
+        if command == 'invite_follow':
+            from game_engine.commands.interact.invite_follow import follow_options
+            return follow_options(self.world, target_id)
         # 根据指令名 返回这个指令所需的选项列表
         if command == 'errands':
             return self.world.errands.options(self.world)
@@ -296,11 +299,12 @@ class CommandManager:
                 return ''
             # 带商品或小游戏操作的选项从字典中提取目标，统一校验资格。
             target_id = option
-            if command in ('window_shop_together', 'feed_snack', 'care_guest',
+            joining = isinstance(option, dict) and 'join_activity' in option
+            if isinstance(option, dict) and (joining or command in ('invite_follow', 'window_shop_together', 'feed_snack', 'care_guest',
                            'clean_room_together', 'garden_together', 'animal_care_together',
                            'reading_together', 'stroll_together', 'treat_refreshment', 'give_gift', 'claw_together', 'cook_together',
                            'brew_tea_together', 'eat_together', 'tabletop', 'ring_toss_together',
-                           'stone_stack_together') and isinstance(option, dict):
+                           'stone_stack_together')):
                 target_id = option.get('target_id')
             if not isinstance(target_id, str) or not target_id:
                 return ''
@@ -311,6 +315,16 @@ class CommandManager:
                     return ''
             except KeyError:
                 return ''
+            if joining:
+                if (option != current_join(self.world, npc, command)
+                        or npc.location != self.world.player.location or not can(self.world, npc)):
+                    return ''
+                option = npc.id
+                if command == 'clean_room_together':
+                    option = next((row['value'] for row in self.get_cmd_options(command, npc.id)
+                                   if row.get('value', {}).get('joining') and not row.get('disabled')), None)
+                    if not option:
+                        return ''
 
         # 冷却判定：如果处于冷却中，直接拒绝执行
         if self.is_cmd_cooling_down(command, target_chara):
@@ -352,13 +366,15 @@ class CommandManager:
         sys_com = [{'key': k, 'name': REGISTER_CMD_NAME[k], 'cat': REGISTER_CAT[k],
                     'frontend': REGISTER_FRONTEND.get(k, False)}
                    for k in REGISTER_CMD if REGISTER_CAT.get(k) == '系统']
-        unread = self.world.juus_manager.private_chats.unread_count()
-        unread += sum(self.world.juus_manager.social.unread().values())
-        if unread:
-            for cmd in sys_com:
-                if cmd['key'] == 'juus':
+        counts = {'chat': self.world.juus_manager.private_chats.unread_count(),
+                  **self.world.juus_manager.social.unread()}
+        unread = sum(counts.values())
+        for cmd in sys_com:
+            if cmd['key'] == 'juus':
+                cmd['unread'] = counts
+                if unread:
                     cmd['name'] += f' [{unread}条未读]'
-                    break
+                break
         return sys_com
 
     def _get_location_commands(self):
@@ -429,6 +445,11 @@ class CommandManager:
             joining = not can or can(self.world, npc)
             if not joining and not (solo and can_invite(self.world, npc, solo)):
                 continue
+            join = current_join(self.world, npc, key) if joining else None
+            if join and key == 'clean_room_together' and not any(
+                    row.get('value', {}).get('joining') and not row.get('disabled')
+                    for row in self.get_cmd_options(key, npc.id)):
+                continue
             name = REGISTER_CMD_NAME[solo or key]
             if solo in ('cinema', 'karaoke', 'instrument'):
                 from game_engine.activities.outing import OUTINGS
@@ -440,6 +461,7 @@ class CommandManager:
                 'name': name,
                 'needs_target': True,
                 'npc_id': npc.id,
+                **({'join': join} if join else {}),
                 'cat': REGISTER_CAT[key],
                 'frontend': REGISTER_FRONTEND.get(key, False),
             })

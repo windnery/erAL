@@ -75,6 +75,7 @@ class NpcManager:
         self.shipgirls = {uid: ShipGirl(**deepcopy(self.shipgirls_db[uid])) for uid in names}
         NpcManager.shipgirls = self.shipgirls
         self.secretary_ship: ShipGirl | None = None
+        self._secretary_origin = None
         self.home_owners = {
             (data['location']['region'], data['location']['node']): sg_id
             for sg_id, data in self.shipgirls_db.items()
@@ -113,7 +114,7 @@ class NpcManager:
         if check_schedule:
             # 同轮日程尚未处理到房主时，也不能提前进入她即将睡觉的房间。
             tm = self.world.time_manager
-            entry = current_schedule(owner, home, tm.hour, tm.minute)
+            entry = current_schedule(owner, home, tm.hour, tm.minute, now=tm.get_total_minutes())
             if entry is not None and entry.kind == 'sleep':
                 return owner
         return None
@@ -221,6 +222,21 @@ class NpcManager:
                     return path
         return maps.find_path(location["region"], location["node"], region, entry)
 
+    def original_home(self, sg_id):
+        if self._secretary_origin and self._secretary_origin[0] == sg_id:
+            return self._secretary_origin[1]
+        return self.shipgirls_db[sg_id]['location']
+
+    def assign_secretary_room(self, sg_id):
+        """只替换本局的作息住所。保留原宿舍和当前所在位置，换任后可自然返回。"""
+        if self._secretary_origin:
+            previous, location = self._secretary_origin
+            self.shipgirls_db[previous] = {**self.shipgirls_db[previous], 'location': location}
+        template = self.shipgirls_db[sg_id]
+        self._secretary_origin = (sg_id, template['location'])
+        self.shipgirls_db[sg_id] = {**template, 'location': {'region': 'home', 'node': 'secretary_room'}}
+        self.home_owners[('home', 'secretary_room')] = sg_id
+
     def set_secretary_ship_proc(self, sg_id: str, player: Player):
         """设置秘书舰处理"""
         if self.secretary_ship:
@@ -231,9 +247,23 @@ class NpcManager:
             if not self.secretary_ship.has_follow_assignment():
                 self.follower_meals.cancel(self.secretary_ship)
 
+        self.assign_secretary_room(sg_id)
         self.secretary_ship = self.shipgirls[sg_id]
         self.secretary_ship.cflag["secretary_ship"] = True
         self.secretary_ship.cflag_set_attach("secretary_ship")
+
+    def _expire_follow(self, sg, now, messages):
+        """只结束普通同行。已经开吃的饭可以吃完，失去所有同行身份后不再归队。"""
+        if sg.follow_until is None:
+            return
+        if not sg.cflag.get('following'):
+            sg.follow_until = None
+        elif now >= sg.follow_until:
+            sg.cflag['following'] = False
+            sg.follow_until = None
+            if not sg.has_follow_assignment():
+                self.follower_meals.cancel(sg)
+            messages.append(f'{sg.name}的同行时间到了。')
 
     def update_positions(
         self, elapsed_minutes: int, map_manager: MapManager, player: Player
@@ -254,6 +284,12 @@ class NpcManager:
 
         # 先清理不再存在的节点和无效耗时，避免赴约、选址或候选活动复核读取损坏路线。
         for sg in self.shipgirls.values():
+            # 睡眠时段结束后自动解除主动叫醒的清醒豁免。
+            if sg.awake_until is not None and current >= sg.awake_until:
+                sg.awake_until = None
+            # 睡眠、跨日或零分钟调度也须在移动前复核过期的同行。
+            if sg.follow_until is not None:
+                self._expire_follow(sg, current - elapsed_minutes, activity_msgs)
             if sg.move_steps and not all(
                 isinstance(step, dict) and isinstance(step.get('region'), str)
                 and isinstance(step.get('node'), str)
@@ -322,6 +358,8 @@ class NpcManager:
                         sg.cflag[flag] = False
                 elif expiry is not None:
                     activity_msgs.extend(self.follower_meals.advance(sg, elapsed_minutes, deadline=expiry))
+                    # 到期后在本段 tick_all 前交还用餐，避免跳过下一段的实际进食时间。
+                    self._expire_follow(sg, current, activity_msgs)
                     # 过期后交回普通活动调度。本轮时间已经支付，不能重复移动或进食。
                     meal_settled = True
                     if activities.activities[sg.id].id in self.follower_meals.FOOD:
@@ -595,6 +633,8 @@ class NpcManager:
 
         # 多人活动在全部位置调度及时间结算后再激活，避免新加入者获得此前的时间效果。
         for sg in self.shipgirls.values():
+            if sg.follow_until is not None:
+                self._expire_follow(sg, current, activity_msgs)
             if (
                 not self.world.is_training()
                 and activities.will_activities[sg.id] in ("canteen_chat", "tabletop")

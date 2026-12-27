@@ -69,9 +69,14 @@
    视觉地图（坐标由 JS 按固定像素绘制，不依赖字体度量，避免错位）
    ========================================================================== */
 
-/* 外层容器：黑底 */
+/* 外层容器：沿用方案 A 中性暗灰底，画板内部保留各区域主题底色 */
+#fullscreen_options:has(> .visual-map),
+#fullscreen_options:has(> .map-art) {
+    background-color: var(--ui-bg);
+}
+
 .visual-map {
-    background-color: #000;
+    background-color: var(--ui-bg);
     color: var(--color-text-main);
     font-family: 'Sarasa Mono SC', monospace;
     box-sizing: border-box;
@@ -329,7 +334,7 @@
     padding: 2px 0;
     font: inherit;
     font-size: 16px;
-    color: #9ab8e8; /* 蓝白链接色 */
+    color: var(--ui-accent);
     cursor: default;
 }
 
@@ -338,7 +343,7 @@
 }
 
 .visual-map-page-tab:focus-visible {
-    outline: 1px solid var(--color-hover);
+    outline: 2px solid var(--ui-accent);
     outline-offset: 2px;
 }
 
@@ -353,7 +358,7 @@
     padding: 0;
     font: inherit;
     font-size: 16px;
-    color: #9ab8e8;
+    color: var(--ui-accent);
     cursor: default;
 }
 
@@ -362,7 +367,7 @@
 }
 
 .visual-map-action:focus-visible {
-    outline: 1px solid var(--color-hover);
+    outline: 2px solid var(--ui-accent);
     outline-offset: 2px;
 }
 
@@ -712,7 +717,7 @@
 }
 
 .visual-map-destination:focus-visible {
-    outline: 1px solid var(--color-hover);
+    outline: 2px solid var(--ui-accent);
     outline-offset: 2px;
 }
 

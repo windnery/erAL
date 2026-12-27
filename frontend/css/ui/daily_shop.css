@@ -1,5 +1,5 @@
 /* ==========================================================================
-   道具商店与背包
+   道具商店与背包（方案 A 柔和暗灰 ERA 风格）
    ========================================================================== */
 #daily_shop_screen,
 #inventory_screen {
@@ -9,44 +9,51 @@
     left: 0;
     width: 100%;
     height: 100%;
-    background: var(--color-bg-dark);
+    background: var(--ui-bg);
     color: var(--color-text-main);
     flex-direction: column;
     align-items: stretch;
     overflow-y: auto;
     z-index: 900;
-    padding: 24px 28px 140px;
+    padding: 20px var(--ui-gutter) 140px;
     box-sizing: border-box;
-    border-top: 3px double var(--color-border-blue);
 }
 
 /* 商品名、价格和份数作为一个整体换行，便当等长名称也不能撑出横屏。 */
 .daily-shop-list,
 .inv-list {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr));
-    gap: 10px 8px;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr));
+    gap: 8px 10px;
     width: 100%;
+    max-width: calc(var(--ui-width) - 2 * var(--ui-gutter));
+    margin-inline: auto;
     align-content: start;
-    justify-items: start;
+    justify-items: stretch;
 }
 
 .daily-shop-item,
 .inv-item {
     color: var(--color-text-main);
+    background: var(--ui-surface);
+    border: 1px solid var(--color-border-divider);
+    border-radius: var(--ui-radius);
+    padding: 6px 10px;
+    width: 100%;
     cursor: default;
     user-select: none;
-    font-size: 16px;
-    line-height: 1.8;
+    font-size: 15px;
+    line-height: 1.5;
     text-align: left;
     max-width: 100%;
     overflow-wrap: anywhere;
-    transition: color 0.15s ease;
+    transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
 }
 
 .daily-shop-item:hover,
 .inv-item:hover {
     color: var(--color-hover);
+    border-color: currentColor;
 }
 
 .daily-shop-stock {
@@ -54,6 +61,40 @@
     margin-left: 0.45em;
     font-size: 0.875em;
     white-space: nowrap;
+}
+
+.daily-shop-offer-title,
+.daily-shop-offers {
+    grid-column: 1 / -1;
+    width: 100%;
+    gap: 8px 12px;
+}
+
+.daily-shop-offer-title {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    color: var(--ui-accent);
+    line-height: 1.6;
+}
+
+.daily-shop-offer-title span {
+    color: var(--color-text-dim);
+    font-size: 14px;
+}
+
+.daily-shop-offers {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    max-width: 1020px;
+    align-items: stretch;
+}
+
+.daily-shop-saving {
+    display: block;
+    color: var(--color-gold);
+    font-size: 14px;
+    line-height: 1.5;
 }
 
 .daily-shop-factions {
@@ -70,7 +111,16 @@
 .daily-shop-item.selected,
 .daily-shop-item.has-count,
 .inv-item.selected {
-    color: var(--color-selected);
+    background: var(--ui-selected-bg);
+    border-color: var(--ui-selected-border);
+    color: var(--ui-selected-ink);
+}
+
+.daily-shop-item.selected:hover,
+.daily-shop-item.has-count:hover,
+.inv-item.selected:hover {
+    color: var(--color-hover);
+    border-color: currentColor;
 }
 
 .daily-shop-empty,
@@ -84,12 +134,15 @@
 /* 描述区：列表下方的固定展示框，占满剩余空间 */
 .daily-shop-desc,
 .inv-desc {
-    margin-top: 24px;
+    margin: 18px auto 0;
     flex: 1 1 auto;
-    min-height: 120px;
+    min-height: 110px;
     width: 100%;
-    padding: 10px 14px;
-    border: 1px solid var(--color-border-dark);
+    max-width: calc(var(--ui-width) - 2 * var(--ui-gutter));
+    padding: 12px 14px;
+    background: var(--ui-surface);
+    border: 1px solid var(--color-border-divider);
+    border-radius: var(--ui-radius);
     color: var(--color-text-sub);
     font-size: 14px;
     line-height: 1.6;
@@ -106,9 +159,10 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 6px;
-    padding: 8px 0 10px;
-    background: var(--color-bg-dark);
+    gap: 8px;
+    padding: 10px var(--ui-gutter) 12px;
+    background: var(--ui-bg);
+    border-top: 1px solid var(--color-border-divider);
     box-sizing: border-box;
     z-index: 901;
 }
@@ -116,7 +170,7 @@
 .daily-shop-countrow {
     display: flex;
     justify-content: center;
-    gap: 18px;
+    gap: 10px;
 }
 
 .daily-shop-actionrow,
@@ -124,28 +178,40 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    gap: 28px;
+    gap: 14px;
 }
 
 .daily-shop-divider,
 .inv-divider {
     width: 100%;
+    max-width: calc(var(--ui-width) - 2 * var(--ui-gutter));
     border-top: 1px solid var(--color-border-divider);
 }
 
 .daily-shop-action,
 .inv-action {
-    color: var(--color-text-main);
+    color: var(--color-text-sub);
+    background: var(--ui-surface);
+    border: 1px solid var(--ui-button-border);
+    border-radius: var(--ui-radius);
+    padding: 4px 12px;
     cursor: default;
     user-select: none;
-    transition: color 0.15s ease;
-    font-size: 16px;
-    line-height: 1.8;
+    transition: color 0.15s ease, border-color 0.15s ease;
+    font-size: 15px;
+    line-height: 1.5;
 }
 
 .daily-shop-action:hover:not(.disabled),
 .inv-action:hover:not(.disabled) {
     color: var(--color-hover);
+    border-color: currentColor;
+}
+
+.daily-shop-action.disabled,
+.inv-action.disabled {
+    background: transparent;
+    border-color: var(--color-border-divider);
 }
 
 .daily-shop-total {
@@ -153,18 +219,41 @@
     font-size: 14px;
 }
 
+.daily-shop-total:empty {
+    display: none;
+}
+
+.daily-shop-actionrow,
+.daily-shop-countrow {
+    max-width: 100%;
+    flex-wrap: wrap;
+    row-gap: 6px;
+}
+
+.daily-shop-action,
+.inv-action {
+    min-width: 40px;
+    min-height: 36px;
+    touch-action: manipulation;
+}
+
+.daily-shop-item {
+    min-height: 38px;
+    scroll-margin-bottom: 122px;
+}
+
 .shop-toast {
     display: none;
     position: fixed;
-    bottom: 90px;
+    bottom: 96px;
     left: 50%;
     transform: translateX(-50%);
-    background: rgba(40, 40, 40, 0.95);
+    background: var(--ui-elevated);
     color: var(--color-hover);
-    border: 1px solid #666;
+    border: 1px solid var(--ui-dialog-border);
     padding: 8px 18px;
     font-size: 14px;
-    border-radius: 4px;
+    border-radius: var(--ui-radius);
     z-index: 2000;
     opacity: 0;
     transition: opacity 0.3s ease;
@@ -182,12 +271,44 @@
 @media (max-width: 1000px), (max-height: 600px) {
     #daily_shop_screen,
     #inventory_screen {
-        padding: 12px 12px 108px;
+        padding: 12px 12px 118px;
     }
 
     #daily_shop_screen .daily-shop-list,
     #inventory_screen .inv-list {
         grid-template-columns: repeat(auto-fill, minmax(min(100%, 162px), 1fr));
         gap: 6px 8px;
+    }
+
+    .daily-shop-offers {
+        gap: 6px 8px;
+    }
+
+    .daily-shop-actionrow,
+    .daily-shop-countrow {
+        column-gap: clamp(6px, 2vw, 12px);
+    }
+
+    .daily-shop-desc,
+    .inv-desc {
+        margin-top: 12px;
+        min-height: 80px;
+    }
+}
+
+@media (max-width: 660px) {
+    .daily-shop-offers {
+        grid-template-columns: 1fr;
+    }
+
+    .daily-shop-offers .daily-shop-item {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+    .daily-shop-saving {
+        margin-left: auto;
+        padding-left: 6px;
     }
 }

@@ -317,27 +317,27 @@
 
 .charinfo-facts [data-rarity="N"] {
     --badge-line: #626b76;
-    --badge-ink: #d2d9e2;
+    --badge-ink: var(--rarity-n);
 }
 .charinfo-facts [data-rarity="R"] {
     --badge-bg: #182b40;
     --badge-line: #497faa;
-    --badge-ink: #94ccff;
+    --badge-ink: var(--rarity-r);
 }
 .charinfo-facts [data-rarity="SR"] {
     --badge-bg: #30243f;
     --badge-line: #8865a5;
-    --badge-ink: #dbafff;
+    --badge-ink: var(--rarity-sr);
 }
 .charinfo-facts :is([data-rarity="SSR"], [data-rarity="PR"]) {
     --badge-bg: #342b1d;
     --badge-line: #a18245;
-    --badge-ink: #ffda83;
+    --badge-ink: var(--rarity-ssr);
 }
 .charinfo-facts :is([data-rarity="UR"], [data-rarity="DR"]) {
     --badge-pattern: linear-gradient(115deg, #17343a, #29294c, #442d42);
     --badge-line: #80afbb;
-    --badge-ink: #bcfaff;
+    --badge-ink: var(--rarity-ur);
 }
 
 .charinfo-talent-item.is-temporary { padding-right: 36px; }
@@ -514,20 +514,32 @@
 .charinfo-bottom-actions {
     display: flex;
     justify-content: center;
-    gap: 48px;
+    flex-wrap: wrap;
+    gap: 12px 18px;
     padding: 8px 0 4px;
 }
 
 .charinfo-bottom-action {
-    color: var(--color-text-main);
+    color: var(--color-text-sub);
+    background: var(--ui-surface);
+    border: 1px solid var(--ui-button-border);
+    border-radius: var(--ui-radius);
+    padding: 5px 16px;
+    min-height: 36px;
     font-size: 14px;
     cursor: default;
     user-select: none;
-    transition: color 0.15s ease;
+    transition: color 0.15s ease, border-color 0.15s ease;
 }
 
 .charinfo-bottom-action:hover:not(.disabled) {
     color: var(--color-hover);
+    border-color: currentColor;
+}
+
+.charinfo-bottom-action.disabled {
+    background: transparent;
+    border-color: var(--color-border-divider);
 }
 
 .charinfo-skin-grid {

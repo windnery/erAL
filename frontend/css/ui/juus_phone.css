@@ -1,0 +1,111 @@
+/* 仅在港区或每日菜单显示手机入口，商店、背包等整页界面保留原状态栏。 */
+#open_phone {
+    position:relative; align-items:center; gap:5px; padding:5px 11px; min-height:34px;
+    border:1px solid #345977; border-radius:7px; background:#152635; color:var(--ui-accent);
+    font:600 16px/1.3 'Microsoft YaHei',sans-serif; cursor:default;
+}
+#open_phone:not([hidden]) { display:inline-flex; }
+#open_phone:not([hidden]) + .port-mark { display:none; }
+body:not(:has(:is(#game_screen,#menu_screen)[style*="display: block"])) #open_phone { display:none; }
+#open_phone:hover, #open_phone:focus-visible { border-color:var(--ui-accent); color:white; }
+#open_phone svg { width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; }
+.phone-count:not([hidden]) {
+    position:absolute; top:-6px; right:-8px; z-index:1; min-width:19px; padding:2px 5px;
+    font:bold 12px/15px Arial,sans-serif; border-radius:12px; background:#ef576b; color:#fff;
+    box-shadow:0 0 0 2px #102037; text-align:center;
+}
+#juus_home {
+    --sky:#4486ad; --horizon:#e8b599; --lamp:#fff4bf; --water:#397895;
+    --case:#0c1b2c; --size:clamp(42px,7.6dvh,54px); width:min(354px,96vw);
+    max-width:96vw; max-height:96vh; max-height:96dvh; margin:auto; padding:0;
+    border:5px solid #08111a; border-radius:30px; overflow:auto; overscroll-behavior:contain;
+    color:#f3f8ff; background:var(--case); font:14px/1.45 'Microsoft YaHei',sans-serif;
+    box-shadow:0 0 0 1px #69849a,0 0 0 3px #243446,0 18px 60px #0009;
+}
+#juus_home.night { --sky:#152455; --horizon:#977f9d; --water:#284569; --lamp:#fff8dc; }
+#juus_home::backdrop { background:#030911ab; backdrop-filter:blur(3px); }
+body:has(dialog[open]:not(#juus_home)) #juus_home { opacity:0; }
+#juus_home button { cursor:default; color:inherit; font:inherit; background:none; border:0; }
+#juus_home button:focus-visible { outline:2px solid #b4eaff; outline-offset:-2px; }
+.phone-cover {
+    position:relative; isolation:isolate; height:clamp(132px,25dvh,175px); padding:6px 18px;
+    background:linear-gradient(175deg,var(--sky),var(--horizon) 78%,var(--water) 78%);
+    text-shadow:0 1px 4px #0b2b4c80;
+}
+.phone-cover::before {
+    content:""; position:absolute; inset:0; z-index:-1;
+    background:linear-gradient(100deg,#10274c80,transparent 80%),url('juus_harbor.svg') right bottom/cover no-repeat;
+}
+.phone-top, .phone-top strong { display:flex; align-items:center; }
+.phone-top { justify-content:space-between; }
+.phone-top strong { gap:6px; font-size:13px; letter-spacing:1px; }
+.phone-top svg { width:18px; height:18px; }
+#juus_home #phone_close {
+    width:34px; height:34px; margin-right:-8px; border-radius:50%; font:25px/1 Arial;
+    text-shadow:inherit;
+}
+#juus_home #phone_close:hover { background:#ffffff28; }
+.phone-clock { font:500 clamp(38px,7dvh,50px)/1.13 Arial,sans-serif; letter-spacing:-1.5px; margin-top:4px; }
+.phone-date { font-size:13px; font-weight:500; margin-top:3px; }
+.phone-apps {
+    display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(4px,1dvh,10px) 5px;
+    grid-template-rows:repeat(4,calc(var(--size) + 39px));
+    position:relative; touch-action:pan-y;
+    padding:14px 9px 8px;
+    background:linear-gradient(160deg,#172f48,transparent 70%);
+}
+#juus_home .phone-app {
+    display:flex; flex-direction:column; align-items:center; gap:6px; padding:6px 2px;
+    border-radius:12px; min-width:0; letter-spacing:.4px; font-size:14px;
+}
+.phone-art {
+    position:relative; display:grid; place-items:center; width:var(--size,52px); aspect-ratio:1;
+    border-radius:26%; color:white; background:linear-gradient(145deg,#fff3,transparent 50%,#0002),var(--tile);
+    box-shadow:inset 0 1px 1px #fff6,inset 0 -1px 2px #0017,0 3px 6px #04111f55;
+}
+.phone-art svg { width:66%; fill:none; stroke:currentColor; stroke-width:1.85; stroke-linecap:round; stroke-linejoin:round; }
+#juus_home .phone-app:is(:hover,:focus-visible) { color:#b4eaff; background:#b2e0ff0e; }
+.phone-app:hover .phone-art { filter:brightness(1.16); }
+.phone-app:active .phone-art { transform:scale(.95); }
+#juus_home #phone_back {
+    margin-left:10px; padding-inline:14px; min-height:34px; border-radius:18px;
+    color:#b0c7df; font-size:13px; letter-spacing:1px;
+}
+#juus_home #phone_back:hover { color:white; background:#b2e0ff12; }
+@media (max-width:350px) {
+    #juus_home .phone-app { font-size:13px; padding-inline:0; }
+}
+@media (max-height:660px) {
+    #juus_home { --size:43px; }
+    .phone-apps { gap:4px; padding-block:7px; }
+    #juus_home .phone-app { padding-block:5px; gap:4px; }
+    .phone-cover { height:134px; }
+}
+@media (max-height:540px) and (min-width:550px) {
+    #juus_home[open] { width:min(664px,96vw); display:grid; grid-template-columns:30% 1fr; --size:clamp(36px,11dvh,48px); }
+    .phone-cover { height:auto; min-height:100%; padding:7px 12px; grid-column:1; grid-row:1; }
+    .phone-cover::before { background-size:100% 100%,auto 59%; }
+    .phone-clock { margin-top:9px; }
+    .phone-date { font-size:12px; }
+    .phone-apps { padding:8px; gap:4px; grid-template-rows:repeat(4,calc(var(--size) + 6px)); }
+    #juus_home .phone-app { flex-direction:row; justify-content:center; gap:6px; padding:2px; }
+    .phone-app .phone-art { flex:none; }
+    #juus_home .phone-pages { grid-column:1 / -1; }
+    #juus_home .phone-guide { font-size:12px; }
+
+    #juus_home .phone-app { font-size:13px; }
+}
+@media (max-width:940px), (max-height:600px) {
+    #open_phone { padding:3px 6px; font-size:14px; gap:2px; min-height:31px; }
+    #open_phone svg { width:16px; }
+}
+#juus_home .phone-app[hidden] { display:none; }
+.phone-pages { display:flex; justify-content:center; align-items:center; gap:5px; padding-bottom:6px; color:#b0c7df; }
+#juus_home .phone-pages button { min-width:36px; min-height:34px; font-size:23px; border-radius:16px; }
+#juus_home .phone-pages button:disabled { opacity:.35; }
+#juus_home .phone-pages button:enabled:hover { background:#b2e0ff12; color:white; }
+.phone-guide { position:absolute; bottom:15%; left:0; width:100%; text-align:center; font-size:13px; color:#9eb9d0; }
+.port-confirm.terminal-workshop { padding-top:18px; }
+.terminal-catalog { display:grid; grid-template-columns:repeat(2,1fr); gap:9px; margin:12px 0 16px; }
+.terminal-workshop .port-btn:disabled { opacity:.55; }
+.no-game-images .phone-cover::before { background:#0c243c45; }
