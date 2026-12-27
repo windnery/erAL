@@ -29,12 +29,16 @@ class ContactCalls:
     def _busy_reason(self, sg: ShipGirl) -> str:
         activities = self.world.activity_manager
         nm = self.world.npc_manager
-        if not sg.cflag.get('have_encountered', False):
-            return '尚未相识'
         if self.world.is_training():
             return '当前正在会话中'
         if sg is nm.secretary_ship or sg.has_follow_assignment() or sg.is_dating():
             return '当前已有同行或约会安排'
+        if sg.is_sleeping():
+            return '正在睡觉'
+        if sg.is_working():
+            return '正在工作'
+        if sg.is_resting():
+            return '正在休养'
         if sg.cflag.get('unconscious', False) or any(sg.cflag.get(flag, False) for flag in NOT_MAPPING['activity']):
             return '当前无法赴约'
         if (
@@ -55,7 +59,10 @@ class ContactCalls:
             for step in path
         ) and all(path[-1][key] == destination[key] for key in ('region', 'node'))
 
-    def _plan(self, sg: ShipGirl) -> tuple[str, list[dict]]:
+    def _plan(self, sg: ShipGirl, *, port: bool = False) -> tuple[str, list[dict]]:
+        # 啾信仅联系已相识的舰娘。港区名单允许初次呼叫，相识仍需实际见面。
+        if not port and not sg.cflag.get('have_encountered', False):
+            return '尚未相识', []
         if sg.id in self.calls:
             return '已有赴约安排', []
         reason = self._busy_reason(sg)
@@ -75,27 +82,42 @@ class ContactCalls:
             return '已有固定日程，暂时无法赴约', []
         return '', path
 
-    def detail(self, sg: ShipGirl) -> dict:
+    def detail(self, sg: ShipGirl, *, port: bool = False) -> dict:
         record = self.calls.get(sg.id)
-        reason, _ = self._plan(sg) if record is None else ('已有赴约安排', [])
+        reason, path = self._plan(sg, port=port) if record is None else ('已有赴约安排', [])
+        until = record['arrived_until'] if record else 0
+        eta = self._eta(sg) if record and not until else sum(step['time'] for step in path)
         return {
-            'call_status': 'idle' if record is None else ('arrived' if record['arrived_until'] else 'travel'),
+            'call_status': 'idle' if record is None else ('arrived' if until else 'travel'),
             'call_available': not reason,
             'call_reason': reason,
-            'call_eta': self._eta(sg) if record and not record['arrived_until'] else 0,
+            'call_eta': eta,
+            'call_remaining': max(0, until - self.world.time_manager.get_total_minutes()),
         }
 
-    def call_contact(self, sg_id: str) -> dict:
+    def call_contact(self, sg_id: str, *, port: bool = False) -> dict:
         sg = self.world.npc_manager.shipgirls.get(sg_id) if isinstance(sg_id, str) else None
         if sg is None:
             return {'success': False, 'message': '联系人不存在'}
-        reason, path = self._plan(sg)
+        reason, path = self._plan(sg, port=port)
         if reason:
             return {'success': False, 'message': reason}
         self.calls[sg.id] = {'destination': dict(self.world.player.location), 'arrived_until': 0}
         sg.move_steps = path
         minutes = self._eta(sg)
         return {'success': True, 'message': f'{sg.name}已接受呼叫，预计{minutes}分钟后到达。', 'minutes': minutes}
+
+    def wait_minutes(self, sg: ShipGirl) -> int:
+        """按实际剩余路径复核约定，防止已撤销或过时的等候按钮推进时间。"""
+        record = self.calls.get(sg.id)
+        if not record or record['arrived_until'] or record['destination'] != self.world.player.location:
+            return 0
+        if self._busy_reason(sg) or not self._path_valid(sg, sg.move_steps, record['destination']):
+            return 0
+        minutes = self._eta(sg)
+        if self._schedule_conflict(sg, self.world.time_manager.get_total_minutes(), minutes + WAIT_MINUTES):
+            return 0
+        return minutes
 
     def _cancel(self, sg_id: str):
         record = self.calls.pop(sg_id, None)

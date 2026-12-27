@@ -1,6 +1,7 @@
 // 出击编队只维护本次选择。确认后由海域面板带上原来的版本号提交，避免误改其他存档。
 import { action, node } from './port_controls.js';
 import { setGameImage } from './game_media.js';
+import { openFleetLoadout, withLoadoutButton } from './fleet_loadout.js';
 
 const hasOil = ship => Number.isInteger(ship.oil) && ship.oil > 0;
 
@@ -69,9 +70,9 @@ function shipButton(ship, inSlot, toggle) {
     return { button, badge };
 }
 
-export function pickSeaFleet(state) {
+export function pickSeaFleet(state, reloadFleet) {
     if (document.querySelector('.sea-fleet[open]')) return Promise.resolve(null);
-    const draft = seaFleetDraft(state);
+    let draft = seaFleetDraft(state), reloading = false;
     const dialog = node('dialog', 'fleet-drill sea-fleet');
     dialog.setAttribute('aria-label', '出击编队');
     const header = node('header', 'fd-top');
@@ -109,21 +110,26 @@ export function pickSeaFleet(state) {
     }
     search.oninput = filterShips;
     // 搜索与增减成员时保留同一组候选按钮，不重载头像或丢失键盘焦点、滚动位置。
-    for (const ship of draft.ships.values()) {
-        const entry = shipButton(ship, false, () => {
-            draft.toggle(ship.id);
-            refresh();
-        });
-        candidates.set(ship.id, entry);
-        list.append(entry.button);
+    function buildCandidates() {
+        candidates.clear();
+        list.replaceChildren();
+        for (const ship of draft.ships.values()) {
+            const entry = shipButton(ship, false, () => {
+                draft.toggle(ship.id);
+                refresh();
+            });
+            entry.card = withLoadoutButton(entry.button, ship, editGear);
+            candidates.set(ship.id, entry);
+            list.append(entry.card);
+        }
+        list.append(empty);
     }
-    list.append(empty);
     function filterShips() {
         let shown = 0;
         for (const tab of filters.children) tab.setAttribute('aria-pressed', String(tab.dataset.row === filter));
-        for (const [id, { button }] of candidates) {
-            button.hidden = !draft.matches(draft.ships.get(id), filter, search.value);
-            if (!button.hidden) shown++;
+        for (const [id, { card }] of candidates) {
+            card.hidden = !draft.matches(draft.ships.get(id), filter, search.value);
+            if (!card.hidden) shown++;
         }
         count.textContent = shown + ' 艘';
         empty.hidden = shown > 0;
@@ -142,15 +148,48 @@ export function pickSeaFleet(state) {
         dialog.remove();
         finish(ids);
     }
-    dialog.oncancel = event => { event.preventDefault(); close(); };
+    dialog.oncancel = event => { event.preventDefault(); if (!reloading) close(); };
     const cancel = action('取消', () => close());
+    const retry = action('重新读取', reload);
+    retry.hidden = true;
     const confirm = action('确认编队', () => {
         const choice = draft.summary();
         if (!choice.valid || !dialog.open) return;
         close(choice.ids);
     }, 'port-btn port-primary');
-    footer.append(hint, cancel, confirm);
+    footer.append(hint, retry, cancel, confirm);
     dialog.append(header, slots, tools, list, footer);
+
+    async function editGear(ship) {
+        if (reloading || !await openFleetLoadout(null, ship.id) || !dialog.open) return;
+        await reload();
+    }
+    async function reload() {
+        const scroll = list.scrollTop;
+        const ids = draft.summary().ids;
+        reloading = dialog.inert = true;
+        try {
+            // 装备立即生效。重算最新名单和油耗，仍用本窗口的选人次序，确认前不写回编队。
+            const latest = await reloadFleet();
+            if (!latest || latest.battle || latest.port_choice) return close();
+            state = latest;
+            draft = seaFleetDraft({...state, formation: ids});
+            retry.hidden = true;
+            slots.inert = tools.inert = list.inert = false;
+            buildCandidates();
+            filterShips();
+            refresh();
+            list.scrollTop = scroll;
+        } catch (error) {
+            // 未能核对最新油耗时，保留草稿供重试，禁止用旧报价强行提交。
+            slots.inert = tools.inert = list.inert = confirm.disabled = true;
+            retry.hidden = false;
+            hint.textContent = '未能更新编队，请重新读取。' + error.message;
+            hint.classList.add('sf-warning');
+        } finally {
+            reloading = dialog.inert = false;
+        }
+    }
 
     function refresh() {
         const { ids, cost, valid, hint: message } = draft.summary();
@@ -170,11 +209,11 @@ export function pickSeaFleet(state) {
                 const { button } = shipButton(ship, true, () => {
                     draft.toggle(ship.id);
                     refresh();
-                    const candidate = candidates.get(ship.id).button;
+                    const candidate = candidates.get(ship.id);
                     // 筛选隐藏了对应候选时回到当前分类，避免手机误弹出搜索键盘。
-                    (candidate.hidden ? filters.querySelector('[aria-pressed="true"]') : candidate).focus();
+                    (candidate.card.hidden ? filters.querySelector('[aria-pressed="true"]') : candidate.button).focus();
                 });
-                line.append(button);
+                line.append(withLoadoutButton(button, ship, editGear));
             }
             group.append(heading, line);
             slots.append(group);
@@ -195,6 +234,7 @@ export function pickSeaFleet(state) {
         clear.disabled = !ids.length;
         confirm.disabled = !valid;
     }
+    buildCandidates();
     filterShips();
     refresh();
     dialog.onkeydown = event => {

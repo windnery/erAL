@@ -6,6 +6,7 @@ import { appendPresentationText } from './presentation.js';
 import { seaChart } from './sea_chart.js';
 import { openSeaBattle } from './fleet_drill.js';
 import { openBlueprints } from './blueprints.js';
+import { openFleetLoadout } from './fleet_loadout.js';
 
 const btn = (label, fn, primary = false) => action(label, fn, 'port-btn' + (primary ? ' port-primary' : ''));
 const heading = text => node('h3', '', text);
@@ -47,11 +48,11 @@ function gauge(label, amount, max, tone) {
     return track;
 }
 
-function fleetLine(state, change) {
+function fleetLine(state, change, editGear) {
     const team = node('section', 'sr-team');
     const title = node('div', 'sr-team-title');
     title.append(heading('出击编队'),
-        node('span', 'sr-hint', state.quote.cost ? state.formation.length + ' 艘　每次 ' + state.quote.cost + ' 石油' : '编队待补齐'),
+        node('span', 'sr-hint', state.quote.cost ? state.formation.length + ' 艘 · ' + state.quote.cost + ' 石油 · 点舰娘换装' : '编队待补齐'),
         btn('调整编队', change));
     team.append(title);
     for (const row of state.rows) {
@@ -60,7 +61,7 @@ function fleetLine(state, change) {
         const ships = state.formation.map(k => state.roster.find(s => s.id === k)).filter(s => s?.row === row);
         for (let i = 0; i < state.capacity; i++) {
             const ship = ships[i];
-            const card = action('', change, 'sr-unit');
+            const card = action('', ship ? () => editGear(ship.id) : change, 'sr-unit');
             if (ship) {
                 const image = node('span', 'fd-symbol', ship.type);
                 if (ship.avatar) {
@@ -73,7 +74,9 @@ function fleetLine(state, change) {
                 const desc = node('span', 'sr-unit-name', ship.name);
                 desc.append(node('small', '', ship.type + ' · Lv.' + ship.level));
                 card.append(image, desc);
-                card.title = ship.name + ' · ' + ship.type + ' Lv.' + ship.level + ' · 油耗 ' + ship.oil;
+                card.title = ship.name + ' · ' + ship.type + ' Lv.' + ship.level + ' · 油耗 ' + ship.oil + ' · 更换舰装';
+                card.setAttribute('aria-label', card.title);
+                card.setAttribute('aria-haspopup', 'dialog');
             } else {
                 card.classList.add('sr-empty');
                 card.textContent = '＋';
@@ -190,8 +193,22 @@ export async function openSeaMap(refresh, initialTab = 'sortie') {
     async function changeFleet() {
         if (busy) return;
         const {pickSeaFleet} = await import('./sea_fleet.js');
-        const ids = await pickSeaFleet(state);
+        let latest;
+        const ids = await pickSeaFleet(state, async () => {
+            edited = true;
+            latest = null;
+            latest = await call('sea_manager', 'snapshot', state.stage.id);
+            return latest;
+        });
+        // 即使取消编队，也要刷新已换上的舰装和护航判定。没有换装时仍用打开时的版本号。
+        if (latest === null) return load(state.stage.id);
+        if (latest) await sync(() => latest);
         if (ids) await send('formation', {ids});
+    }
+    async function editGear(shipId) {
+        if (busy || !await openFleetLoadout(null, shipId)) return;
+        edited = true;
+        await load(state.stage.id);
     }
     async function confirm(op, label, text, minutes, args = {}) {
         if (busy) return;
@@ -203,6 +220,8 @@ export async function openSeaMap(refresh, initialTab = 'sortie') {
                 text += '\n其中' + target.name + '图纸至少 ' + target.target_yield + ' 张。';
             }
             if (state.first_clear) text += '\n首通额外　' + firstClearLoot(state.first_clear);
+            if (state.upgrade_parts) text += '\n强化部件　' + state.upgrade_parts.regular;
+            if (state.upgrade_parts?.daily) text += '\n今日首胜　' + state.upgrade_parts.daily;
         }
         const tired = state.fatigue[minutes] || 0;
         if (tired) {
@@ -296,7 +315,7 @@ export async function openSeaMap(refresh, initialTab = 'sortie') {
                 rewards.append(item);
             }
             panel.append(heading('今日首胜 · 研发原料'), rewards);
-        } else if (state.supplies_claimed) panel.append(hint('本关今日首胜原料已领，胜利仍可获得资金和图纸。'));
+        } else if (state.supplies_claimed) panel.append(hint('本关今日首胜已领，胜利仍可获得资金、图纸和常规强化部件。'));
     }
 
     function intelligence(panel) {
@@ -308,6 +327,8 @@ export async function openSeaMap(refresh, initialTab = 'sortie') {
             return;
         }
         panel.append(stat('每次胜利', victoryLoot(state), 'sr-mint sr-loot'));
+        if (state.upgrade_parts) panel.append(stat('强化部件', state.upgrade_parts.regular, 'sr-mint sr-loot'));
+        if (state.upgrade_parts?.daily) panel.append(stat('今日首胜', state.upgrade_parts.daily, 'sr-amber sr-loot'));
         if (state.first_clear) panel.append(stat('首通额外', firstClearLoot(state.first_clear), 'sr-amber sr-loot'));
         const waves = node('div', 'sr-waves');
         for (let i = 1; i <= s.waves; i++) {
@@ -464,7 +485,7 @@ export async function openSeaMap(refresh, initialTab = 'sortie') {
             resource('钻石', 'diamonds', state.diamonds), btn('返回港区', close));
         chart.replaceChildren(seaChart(state.zones, state.stage.id, id => select(id)));
         left.querySelector('.sr-team')?.remove();
-        left.append(fleetLine(state, changeFleet));
+        left.append(fleetLine(state, changeFleet, editGear));
         left.inert = state.port_choice;
         renderInfo();
         tools.replaceChildren();

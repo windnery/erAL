@@ -32,6 +32,8 @@
 
 ## 维护
 
+游戏当前可装的 594 款舰装另有[逐级强化表](../../../data/research/gear_enhancement.json)。按固定版本的 `equip_data_template` 从当前型号逐步读取资金、部件和下一级编号，再从目标级记录还原属性和武器数据。共 5,038 次升级，保留同一稀有度下的不同上限。用 [BWIKI 装备强化](https://wiki.biligame.com/blhx/装备强化)核对部件种类、阶段和消耗。关卡投放数量、6-4 每日首胜高阶部件及整舰齐射换算属于 [erAL 规则](../../../docs/port_life.md#舰装管理与装备强化)。
+
 本地查询只需运行上面的浏览器生成命令。要更新数据再按下列顺序执行。首次导出时需要联网获取公开汇总表和固定版本的参数文件。已有 BWIKI 缓存默认复用，明确更新时给第一条加 `--refresh`。若新条目和固定版参数发生冲突，先统一来源版本，再更新测试与档案。
 
 ```powershell
@@ -41,3 +43,5 @@ python tools/export_wiki_equipment.py
 python tools/wiki_equipment_browser.py
 python -m pytest -q tests/test_wiki_equipment.py
 ```
+
+更新游戏内 `ship_gear.json` 后，保留上述工具使用的同版参数缓存，运行 `python tools/build_gear_enhancement.py` 生成逐级表，再运行 `python -m pytest -q tests/test_gear_enhancement_data.py tests/test_gear_upgrades.py` 核对上限、消耗、属性、战斗与存档。玩家运行游戏无需下载参数文件。

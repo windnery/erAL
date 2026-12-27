@@ -93,13 +93,13 @@ class ResearchManager:
             if 'sea_source' in info:
                 desc += info['sea_source']
             elif item in GEAR['items']:
-                desc = info['category'] + '，在角色信息的「舰装」页安装。'
+                desc = info['category'] + '，可在「舰装管理」中安装。强化后不能作为研发前置。'
             elif item in BOXES:
                 desc = f"在科研区开启，随机获得一件{info['box_faction']}或通用舰装。"
             world.item_manager.items_db[item] = {
                 'name': info['name'], 'price': info.get('price', 0), 'is_usable': False,
                 'is_consumable': False, 'research_only': True,
-                'desc': desc, 'is_tech_box': item in BOXES,
+                'desc': desc, 'is_tech_box': item in BOXES, 'is_gear': item in GEAR['items'],
             }
         self._register_retrofit_items()
         self.load({})
@@ -229,6 +229,26 @@ class ResearchManager:
     def blueprint_catalog(self):
         return self.blueprints.catalog(self.world)
 
+    def upgrade_preview(self, ship_id, slot, item):
+        return self.gear.upgrade_preview(ship_id, slot, item)
+
+    def gear_roster(self):
+        """只列本局已入港舰娘。远程管理不需要见过本人，也不会触发初遇或改变同行。"""
+        result = []
+        for key, ship in self._ships.items():
+            profile = self.gear.profile(key)
+            if not profile:
+                continue
+            result.append({
+                'id': key, 'name': ship.name, 'type': self.effective_ship_type(key),
+                'level': ship.combat_level, 'rarity': self.effective_rarity(key),
+                'faction': self.world.port_manager.faction_of(key),
+                'avatar': self.world.skin_manager.get_ship_skin_paths(key).get('avatar', ''),
+                'equipped': sum(bool(item) for item in self.gear.loadouts.get(key, ())),
+                'capacity': len(profile['slots']),
+            })
+        return result
+
     def snapshot(self, ship_id=None):
         if ship_id is not None:
             return self.gear.snapshot(ship_id)
@@ -243,7 +263,7 @@ class ResearchManager:
                 'level': self.combat_level.get(key, 1), 'ship_type': self.effective_ship_type(key),
                 'rarity': self.effective_rarity(key), 'step': step,
                 'refit': {**refit, **_retrofit_cost(key, ship.rarity, step + 1)} if refit else None,
-                'returns': [self.products[item]['name'] for item in self.gear.conflicts(key).values()]
+                'returns': [self.world.item_manager.get_item_name_by_id(item) for item in self.gear.conflicts(key).values()]
                 if refit and step == len(RETROFIT_STEPS) - 1 else [],
             })
         strength = self._strength()
@@ -355,6 +375,11 @@ class ResearchManager:
 
     def execute(self, action, payload):
         """只接受对象编号和选择。阶段、资格、价格和到期时间都在当前世界重新核验。"""
+        if action in ('change_gear', 'enhance_gear'):
+            if self.world.battle_manager.battle or self.world.sea_manager.underway:
+                return {'ok': False, 'message': '请结束当前战斗再调整舰装。'}
+            if action == 'enhance_gear':
+                return self.gear.enhance(payload)
         if action == 'compose':
             ok, message = self.blueprints.compose(self.world, payload if isinstance(payload, dict) else {})
             return {'ok': ok, 'message': message, 'state': self.blueprint_catalog()}

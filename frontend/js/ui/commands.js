@@ -1,4 +1,6 @@
 import { openSecretarySelector } from './secretary_selector.js';
+import { openCallRoster } from './call_roster.js';
+import { openFleetLoadout } from './fleet_loadout.js';
 import { openClaw } from './claw.js';
 import { isChallenge, openChallenge } from './challenges.js';
 import { openLeaveSelector } from './map_panel.js';
@@ -60,8 +62,10 @@ function makeCommand(cmd, callbacks, type) {
     span.onclick = async function () {
         // 切换头像后，在新指令列表返回前不执行旧指令。
         if (type === 'act' && selected !== callbacks.getSelectedNpc()) return;
+        if (cmd.key === 'call_ship') return openCallRoster(callbacks);
         // 纯前端指令优先（不分 needs_target）
         if (cmd.frontend) {
+            if (cmd.key === 'fleet_gear') return openFleetLoadout(callbacks.refresh);
             if (cmd.key === 'clothing_shop') return openClothingShop(callbacks.refresh);
             if (isChallenge(cmd.key)) return openChallenge(cmd, callbacks);
             if (cmd.key === 'collections') {

@@ -3,7 +3,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any
 
 from game_engine.models.presentation import MessageResult
-from game_engine.managers.contact_calls import ContactCalls
+from game_engine.managers.contact_calls import ContactCalls, WAIT_MINUTES
 from game_engine.managers.private_chats import PrivateChats
 from game_engine.managers.juus_social import JuusSocial
 
@@ -213,6 +213,28 @@ class JuusManager:
 
     def call_contact(self, shipgirl_id: str) -> dict:
         return self.contact_calls.call_contact(shipgirl_id)
+
+    def get_call_roster(self) -> dict:
+        """系统指令只提供本局已入港名单和赴约条件，不公开未相识者的位置与私人资料。"""
+        world = self.world
+        rows = []
+        for sg in world.npc_manager.get_all_npcs():
+            status = self.contact_calls.detail(sg, port=True)
+            if status['call_status'] == 'travel':
+                now = world.time_manager.get_total_minutes()
+                status['fatigue'] = world.player_fatigue_cost(now, status['call_eta'])
+            rows.append({
+                'id': sg.id, 'name': sg.name, 'faction': sg.get_talent_name('alignment'),
+                'ship_type': world.research_manager.effective_ship_type(sg.id),
+                'avatar': world.skin_manager.get_ship_skin_paths(sg.id)['avatar'],
+                **status,
+            })
+        return {
+            'destination': dict(world.player.location),
+            'location': world.map_manager.get_current_loc(world.player),
+            'wait_minutes': WAIT_MINUTES, 'stamina': world.player.get_stamina(),
+            'ships': rows,
+        }
 
     def cancel_call(self, shipgirl_id: str) -> dict:
         return self.contact_calls.cancel_call(shipgirl_id)

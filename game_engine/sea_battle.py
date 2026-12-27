@@ -42,8 +42,9 @@ def _allies(world, ids):
     for row in ROWS:
         for key in ids:
             if roster[key]['row'] == row:
-                stats = world.research_manager.gear.battle_panel(key)
-                allies.append(unit(roster[key], stats, len(allies)))
+                gear = world.research_manager.gear
+                stats = gear.battle_panel(key)
+                allies.append(unit(roster[key], stats, len(allies), enhancement=gear.combat_effects(key)))
     return allies
 
 

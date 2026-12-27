@@ -18,7 +18,7 @@ _PUBLIC_OPERATIONS = {
     'time_manager': {'get_state', 'get_calendar', 'set_calendar_note'},
     'port_manager': {'get_setup', 'get_state', 'construct', 'claim', 'claim_supply', 'build'},
     'codex_manager': {'get_state', 'unlock_slot'},
-    'research_manager': {'snapshot', 'execute', 'blueprint_catalog'},
+    'research_manager': {'snapshot', 'execute', 'blueprint_catalog', 'gear_roster', 'upgrade_preview'},
     # 获得、扣除材料由结算代码负责，保留原商店、背包及只读查询接口。
     'item_manager': {'get_shop_items', 'get_shop_quote', 'buy_items', 'buy_cart', 'get_state',
                      'use_items', 'has_item', 'get_item_name_by_id'},
@@ -35,7 +35,7 @@ _DURING_SORTIE = {
     'time_manager': {'get_state', 'get_calendar'},
     'port_manager': {'get_state'},
     'item_manager': {'get_state', 'has_item', 'get_item_name_by_id'},
-    'research_manager': {'snapshot'},
+    'research_manager': {'snapshot', 'gear_roster'},
     'battle_manager': {'snapshot', 'commander'},
     'sea_manager': _PUBLIC_OPERATIONS['sea_manager'],
     'save_manager': _PUBLIC_OPERATIONS['save_manager'],

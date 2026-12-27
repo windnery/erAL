@@ -5,15 +5,17 @@ from copy import deepcopy
 from config.battle_config import ARMOR_FACTOR, RANK_BONUS, SKILLS, TIME_LIMIT
 
 
-def unit(info, attributes, index, factor=1):
-    """把舰装、改造和等级已合计的属性换算一次，不再单独追加舰装。"""
+def unit(info, attributes, index, factor=1, *, enhancement=(0, 0)):
+    """面板已含设备的逐级属性，武器强化仅对整舰齐射和作战防空额外换算一次。"""
     stats = {row['name']: row['estimate'] for row in attributes}
     kind = max(ARMOR_FACTOR, key=lambda k: stats[k])
     power = 65 + stats[kind] * .92 + sum(stats[k] for k in ARMOR_FACTOR if k != kind) * .25
+    salvo, aa = enhancement
+    power *= 1 + salvo / 100
     hp = max(1, round(stats['耐久'] * factor))
     return {**info, 'hp': hp, 'max_hp': hp, 'kind': kind,
             'power': round(power * factor), 'rate': min(34, 12 + stats['装填'] / 10),
-            'accuracy': stats['命中'], 'agility': stats['机动'], 'aa': stats['防空'],
+            'accuracy': stats['命中'], 'agility': stats['机动'], 'aa': stats['防空'] + aa,
             'meter': index * 13, 'damage': 0, 'hit': 0, 'healed': 0}
 
 

@@ -262,7 +262,9 @@ def test_normal_wins_compose_a_gun_and_equip_it_without_research_supplies(game):
         gain = won['money'] - initial['money'] - 300
         assert 0 < initial['victory_money']['min'] <= gain <= initial['victory_money']['max']
         assert sum(world.research_manager.blueprints.pieces.values()) == before + 1
-    assert not world.item_manager.items and sum(world.research_manager.blueprints.pieces.values()) == 3
+    # 强化部件独立入库，前三关不产出六种武器研发原料或完整枪炮。
+    parts = {'plate_17001': 4, 'plate_17011': 2, 'plate_17021': 2, 'plate_17031': 2, 'plate_17041': 2}
+    assert world.item_manager.items == parts and sum(world.research_manager.blueprints.pieces.values()) == 3
     preview = view(game, '1-4')
     # 两艘旗舰同属一支旗舰队，章末奖励也只收一份。
     assert preview['victory_money'] == {'min': 88, 'max': 133}
@@ -285,21 +287,29 @@ def test_normal_wins_compose_a_gun_and_equip_it_without_research_supplies(game):
     after = sweep(game, '1-4')
     assert after['stage']['danger'] == 0
     assert sum(row['pieces'] for row in after['designs']) == sum(row['pieces'] for row in preview['designs']) + 9
-    assert not world.item_manager.items
+    parts.update(plate_17011=8, plate_17031=8)
+    assert world.item_manager.items == parts
     value = next(c['current'] for c in after['contracts'] if c['stat'] == 'firepower')
     catalog = game.call('research_manager', 'blueprint_catalog')
     count = next(row['pieces'] for row in catalog['items'] if row['id'] == target)
     assert count >= 6
     made = game.call('research_manager', 'execute', 'compose',
                      {'id': target, 'count': 1, 'revision': catalog['revision']})
-    assert made['ok'] and world.item_manager.items == {target: 1}
+    assert made['ok'] and world.item_manager.items == {**parts, target: 1}
     assert world.research_manager.blueprints.pieces[target] == count - 5
     assert game.call('research_manager', 'execute', 'change_gear',
                      {'id': 'Z23', 'slot': 0, 'item': target, 'expected': None})['ok']
     current = view(game, '1-4')
     assert current['money'] == after['money'] - 60 and current['now'] == after['now']
     assert next(c['current'] for c in current['contracts'] if c['stat'] == 'firepower') == value + 12
-    assert not world.item_manager.items
+    assert world.item_manager.items == parts
+    upgrade = game.call('research_manager', 'upgrade_preview', 'Z23', 0, target)['state']
+    assert upgrade['steps'][2]['affordable'] and not upgrade['steps'][3]['affordable']
+    result = game.call('research_manager', 'execute', 'enhance_gear',
+                       {'id': 'Z23', 'slot': 0, 'item': target, 'target': 2, 'revision': upgrade['revision']})
+    assert result['ok'] and result['state']['item'] == target + '+2'
+    assert world.item_manager.items == {**parts, 'plate_17011': 4}
+    assert view(game, '1-4')['money'] == current['money'] - 80
 
 
 def test_target_and_draw_sequence_survive_reload_sweep_and_retreat(game):

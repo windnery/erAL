@@ -360,7 +360,7 @@ export async function openResearch(refresh, faction = null, gearKey = null, init
             const recipe = options[variant];
             if (recipe.note) note(recipe.note);
             const again = row.owned || row.equipped.length;
-            note('进阶研发 · 背包持有 / 研发所需。前置舰装会随材料一起消耗。');
+            note('进阶研发 · 背包持有 / 研发所需。只消耗背包中未强化的前置舰装，已装和已强化的装备都会保留。');
             const enough = needs(recipe.inputs);
             line('研发费', state.money + ' / ' + recipe.money, state.money >= recipe.money);
             const inputs = Object.entries(recipe.inputs);

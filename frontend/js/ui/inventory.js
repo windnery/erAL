@@ -11,6 +11,7 @@ import { call } from '../api.js';
 import { showToast } from './daily_shop.js';
 import { openTechBoxes } from './research.js';
 import { openBlueprints } from './blueprints.js';
+import { openGearUpgrade } from './gear_upgrade.js';
 
 let inventoryItems = [];   // [{item_id, name, num, desc, is_consumable, is_usable, price}]
 let selectedItemId = null; // 当前选中的道具 id
@@ -52,6 +53,7 @@ async function loadInventory() {
             num: info.num,
             desc: info.desc,
             is_tech_box: !!info.is_tech_box,
+            is_gear: !!info.is_gear,
             is_consumable: !!info.is_consumable,
             is_usable: !!info.is_usable,
             price: info.price,
@@ -167,10 +169,16 @@ function renderBottomBar(el) {
     // 使用：对自己使用，仅选中、is_usable=true 且数量 > 0 可点
     const useBtn = document.createElement('button');
     const canUse = selected && selected.is_usable && selected.num > 0;
-    useBtn.disabled = !canUse && !selected?.is_tech_box;
+    useBtn.disabled = !canUse && !selected?.is_tech_box && !selected?.is_gear;
     useBtn.className = 'inv-action' + (useBtn.disabled ? ' disabled' : '');
-    useBtn.textContent = selected?.is_tech_box ? '开箱' : '使用';
-    if (selected?.is_tech_box) {
+    useBtn.textContent = selected?.is_gear ? '装备强化' : selected?.is_tech_box ? '开箱' : '使用';
+    if (selected?.is_gear) {
+        useBtn.onclick = () => openGearUpgrade({shipId: null, slot: null, item: selected.item_id}, async key => {
+            selectedItemId = key;
+            await loadInventory();
+            await invCallbacks?.refresh?.();
+        });
+    } else if (selected?.is_tech_box) {
         useBtn.onclick = () => openTechBoxes(async () => {
             await loadInventory();
             await invCallbacks?.refresh?.();

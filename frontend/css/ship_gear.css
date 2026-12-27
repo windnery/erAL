@@ -29,10 +29,109 @@
 .gear-message { min-height:1.8em; padding-top:4px; }
 .gear-error { color:var(--color-hover); }
 .gear-choices p { margin:9px 0 0; }
+.gear-effects { width:100%; color:#ffda84; }
+.gear-effect { color:#ffda84; font-size:.94em; }
+.gear-installed-art { display:flex; align-items:center; gap:8px; }
+.gear-installed-art .gear-art { width:42px; height:42px; flex:none; }
+.no-game-images .gear-installed-art .gear-art { display:none; }
 @media (max-width:660px) {
     .gear-layout { grid-template-columns:minmax(0,1fr); gap:12px; }
     .gear-slot { grid-template-columns:1.5em 1fr 1fr; line-height:1.5; padding:6px 3px; min-height:38px; align-items:center; }
     .gear-number { grid-row:auto; }
     .gear-head, .gear-option { gap:4px 8px; }
     .gear-option > div:first-child { flex-basis:180px; }
+}
+
+/* 全港名单、逐舰栏位和可用装备分别滚动。窄横屏也能留出两个可操作的装备栏。 */
+.port-panel.fleet-loadout {
+    --fl-gap:clamp(12px,1.35vw,20px);
+    width:min(1210px,96vw); height:min(748px,94vh); height:min(748px,94dvh);
+    margin:auto; padding:0 var(--fl-gap) var(--fl-gap); overflow:hidden;
+    font-size:15px; line-height:1.45;
+}
+.fleet-loadout[open] { display:flex; flex-direction:column; }
+.fleet-loadout :is(button, select, summary) { cursor:default; touch-action:manipulation; }
+.fleet-loadout :is(button, input, select, summary):focus-visible { outline:1px solid var(--ui-accent); outline-offset:-2px; }
+.fl-header { display:flex; gap:6px var(--fl-gap); align-items:center; padding:9px 0; }
+.fl-header strong { color:var(--ui-accent); font-size:1.25em; }
+.fl-header .port-link { margin-left:auto; }
+.fl-count, .fl-hint, .fl-worn, .fl-identity small { color:var(--color-text-sub); font-size:.93em; }
+.fl-body {
+    min-height:0; flex:1; display:grid; gap:var(--fl-gap); border-top:1px solid var(--color-border-divider);
+    padding-top:var(--fl-gap); grid-template-columns:minmax(226px,23%) minmax(0,1fr); grid-template-rows:minmax(0,1fr);
+}
+.fl-side { min-height:0; display:flex; flex-direction:column; padding-right:var(--fl-gap); border-right:1px solid var(--color-border-divider); }
+.fl-fields { display:flex; gap:6px; padding-bottom:8px; }
+.fl-fields :is(input, select) {
+    min-width:0; min-height:36px; color:inherit; background:var(--ui-surface);
+    font:inherit; border:1px solid var(--ui-button-border); border-radius:4px; padding:4px 6px;
+}
+.fl-fields input { flex:1; }
+.fl-fields select { max-width:48%; }
+.fl-list, .fl-detail, .fl-detail :is(.gear-slots, .gear-results) { overflow:auto; overscroll-behavior:contain; }
+.fl-member {
+    display:flex; align-items:center; gap:9px; width:100%; border-left:2px solid transparent;
+    padding:10px 7px; border-bottom:1px solid var(--color-border-divider);
+    font:inherit; color:inherit; text-align:left;
+}
+.fl-member[hidden] { display:none; }
+.fl-member[aria-pressed=true] { background:#192b3b; border-left-color:var(--ui-accent); }
+.fl-member[aria-pressed=true] .fl-worn { color:var(--ui-accent); }
+.fl-member:hover { color:var(--color-hover); background:var(--ui-surface); }
+.fl-identity { min-width:0; flex:1; }
+.fl-identity small { display:block; margin-top:2px; font-size:.86em; }
+.fl-worn { white-space:nowrap; }
+.no-game-images .fl-member .fd-symbol { display:none; }
+.fl-detail .gear-pane { display:flex; height:100%; flex-direction:column; gap:7px; }
+.fl-detail .gear-head { padding:0; }
+.fl-detail .gear-head .charinfo-name { font-size:1.18em; }
+.fl-stats > summary { color:var(--ui-accent); padding-block:4px; width:fit-content; }
+.fl-stats > summary:hover { color:var(--color-hover); }
+.fl-detail .gear-layout {
+    min-height:194px; flex:1; grid-template-columns:minmax(180px,31%) minmax(0,1fr);
+    grid-template-rows:minmax(0,1fr); gap:var(--fl-gap);
+}
+.fl-detail .gear-slot { min-height:62px; }
+.fl-detail .gear-choices { min-width:0; min-height:0; display:flex; flex-direction:column; }
+.fl-detail .gear-results { min-height:80px; max-height:none; flex:1; }
+.fl-detail .gear-message { padding:0; min-height:0; }
+.fl-detail .gear-message:empty { display:none; }
+.fl-detail .gear-option { gap:4px 8px; }
+.fl-detail .gear-option > div:first-child { flex-basis:185px; }
+.fl-detail .gear-controls { gap:4px; }
+.fl-detail .port-btn { padding:5px 10px; }
+
+@media (max-width:950px), (max-height:570px) {
+    .port-panel.fleet-loadout { --fl-gap:9px; font-size:13px; width:98vw; max-width:98vw; height:96dvh; max-height:96dvh; }
+    .fl-header { padding:3px 0; }
+    .fl-body { grid-template-columns:minmax(170px,24%) minmax(0,1fr); }
+    .fl-member { gap:6px; padding:7px 3px; }
+    .fl-member .fd-symbol { width:32px; height:32px; }
+    .fl-fields { gap:4px; padding-bottom:5px; }
+    .fl-fields :is(input, select) { min-height:32px; padding:3px; font-size:12px; }
+    .fl-detail .gear-pane { gap:3px; }
+    .fl-detail .gear-head { gap:2px 8px; }
+    .fl-detail .gear-layout { grid-template-columns:minmax(136px,30%) minmax(0,1fr); min-height:166px; }
+    .fl-detail .gear-slot { min-height:46px; padding:5px 2px; grid-template-columns:1.4em minmax(0,1fr); gap:0 4px; }
+    .fl-detail .gear-number { grid-row:span 2; }
+    .fl-detail .gear-choice-head { padding:2px 0 4px; }
+    .fl-detail .gear-filter { padding:5px 0; gap:4px; }
+    .fl-detail .gear-option { padding:6px 0; }
+    .fl-detail .gear-option > div:first-child { flex-basis:165px; }
+    .fl-detail .gear-installed-art .gear-art { width:32px; height:32px; }
+    .fl-detail .port-btn { padding:4px 7px; min-height:32px; }
+}
+@media (max-height:500px) {
+    .fl-detail .gear-choices > p { display:none; }
+    .fl-detail .gear-slot { padding-block:2px; min-height:40px; }
+}
+@media (max-width:610px) {
+    .fl-hint { display:none; }
+    .fl-body { grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr); }
+    .fl-side { padding:0; border:none; }
+    .fl-list, .fl-detail .gear-slots { display:flex; }
+    .fl-member { flex:0 0 164px; }
+    .fl-detail .gear-layout { grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr); min-height:264px; }
+    .fl-detail .gear-slot { flex:0 0 144px; }
+    .fl-detail .gear-choices > p { display:none; }
 }

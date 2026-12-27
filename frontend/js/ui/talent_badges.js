@@ -1,7 +1,7 @@
 const PROFILE = new Map([
     ['alignment', '阵营'], ['ship_type', '舰种'], ['armor_type', '装甲'], ['rarity', '稀有度'],
 ]);
-const ARMOR = { light: '轻甲', medium: '中甲', heavy: '重甲' };
+export const ARMOR = { light: '轻甲', medium: '中甲', heavy: '重甲' };
 const RARITIES = new Map([
     ['N', '普通'], ['R', '稀有'], ['SR', '精锐'], ['SSR', '超稀有'],
     ['UR', '海上传奇'], ['PR', '最高方案'], ['DR', '决战方案'],

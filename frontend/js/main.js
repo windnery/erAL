@@ -15,6 +15,7 @@ import { normalizePresentation, createPresentationBlock, appendPresentationText 
 import { showNewGameSetup } from './ui/new_game_setup.js';
 import { openPort } from './ui/port_operations.js';
 import { openResearch } from './ui/research.js';
+import { openFleetDrill } from './ui/fleet_drill.js';
 import { openPortCodex } from './ui/port_codex.js';
 
 // 当前选中的舰娘 id（前端 UI 态，不进后端）
@@ -452,5 +453,6 @@ document.getElementById('continue_game_btn').addEventListener('click', load_game
 document.getElementById('open_port').onclick = () => openPort('buildings', refresh);
 document.getElementById('open_shipyard').onclick = () => openPort('shipyard', refresh);
 document.getElementById('open_research').onclick = () => openResearch(refresh);
+document.getElementById('open_drill').onclick = () => openFleetDrill(refresh);
 document.getElementById('open_sea').onclick = () => openSea(refresh);
 document.getElementById('open_codex').onclick = () => openPortCodex();

@@ -1,0 +1,29 @@
+.gear-pane .gear-head { padding-bottom: 0; }
+.combat-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 3px clamp(12px, 2.5vw, 36px);
+    font-variant-numeric: tabular-nums;
+}
+.combat-value { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
+.combat-value > span { color: var(--color-text-sub); }
+.combat-details summary { width: fit-content; cursor: default; padding-block: 6px; }
+.combat-scroll { overflow-x: auto; }
+.combat-breakdown { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+.combat-breakdown :is(th, td) {
+    padding: 3px 8px;
+    text-align: right;
+    white-space: nowrap;
+    border-bottom: 1px solid var(--color-border-divider);
+}
+.combat-breakdown th { color: var(--color-text-sub); font-weight: normal; }
+.combat-breakdown th:first-child { text-align: left; }
+.combat-breakdown td:last-child { color: var(--ui-accent); }
+.combat-preview { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 16px; }
+@media (max-width: 860px) {
+    .combat-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 540px) {
+    .combat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .combat-breakdown :is(th, td) { padding: 3px 5px; }
+}

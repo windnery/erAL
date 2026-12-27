@@ -3,6 +3,7 @@ import { call } from '../api.js';
 import { action, node } from './port_controls.js';
 import { setGameImage } from './game_media.js';
 import { savePausedBattle } from './sea_save.js';
+import { openFleetLoadout, withLoadoutButton } from './fleet_loadout.js';
 
 const button = (text, fn, primary = false) => action(text, fn, primary ? 'port-btn port-primary' : 'port-btn');
 const metric = (label, value) => {
@@ -75,7 +76,11 @@ export function openSeaBattle(state, {auto = false, notice = ''} = {}) {
     return state?.battle ? openFleetDialog(state, auto, notice) : Promise.resolve(state ?? null);
 }
 
-async function openFleetDialog(initialState = null, startAuto = false, notice = '') {
+export function openFleetDrill(refresh) {
+    return openFleetDialog(null, false, '', refresh);
+}
+
+async function openFleetDialog(initialState = null, startAuto = false, notice = '', refreshPort = null) {
     if (document.querySelector('.fleet-drill')) return null;
     const sea = Boolean(initialState);
     const manager = sea ? 'sea_manager' : 'battle_manager';
@@ -92,13 +97,14 @@ async function openFleetDialog(initialState = null, startAuto = false, notice = 
     dialog.showModal();
     let state, ids = [], drill, roster, section = 'fleet', keyword = '', filter = '全部';
     let timer, auto = false, speed = 2, busy = false, confirmLeave = false;
-    let arena;
+    let arena, edited = false;
     const finished = new Promise(resolve => {
         dialog.onclose = () => {
             dialog.onclose = null;
             stop();
             dialog.remove();
             resolve(state ?? null);
+            if (edited) refreshPort?.();
         };
     });
 
@@ -206,11 +212,20 @@ async function openFleetDialog(initialState = null, startAuto = false, notice = 
             schedule();
         }
     }
-    async function load() {
+    async function load({keepDraft = false} = {}) {
         if (busy) return;
         busy = true;
         try {
-            readState(await call(manager, 'snapshot'));
+            readState(await call(manager, 'snapshot'), keepDraft);
+            // 改造或入港后，个别舰娘的站位或借用教练舰可能发生变化。
+            if (keepDraft && !state.battle) {
+                const kept = [];
+                for (const id of ids) {
+                    const ship = roster.get(id);
+                    if (ship && kept.filter(k => roster.get(k).row === ship.row).length < state.capacity) kept.push(id);
+                }
+                ids = kept;
+            }
             if (sea && !state.battle) return close();
             note.textContent = '';
             arena = null;
@@ -218,9 +233,19 @@ async function openFleetDialog(initialState = null, startAuto = false, notice = 
             render();
         } catch (err) {
             body.textContent = '暂时无法读取' + title + '。' + err.message;
-            foot.replaceChildren(button('重试', load));
+            foot.replaceChildren(button('重试', () => load({keepDraft})));
             if (!sea) foot.append(button('返回港区', close));
         } finally { busy = false; }
+    }
+
+    async function editGear(ship) {
+        if (busy || state.battle) return;
+        const scroll = body.querySelector('.fd-list').scrollTop;
+        if (!await openFleetLoadout(null, ship.id) || !dialog.open) return;
+        edited = true;
+        await load({keepDraft: true});
+        const list = body.querySelector('.fd-list');
+        if (list) list.scrollTop = scroll;
     }
 
     function render() {
@@ -327,7 +352,7 @@ async function openFleetDialog(initialState = null, startAuto = false, notice = 
                     const slot = action('', () => assign(ids.filter(id => id !== ship.id)), 'fd-pick');
                     slot.title = '移除' + ship.name;
                     slot.append(portrait(ship), shipLabel(ship));
-                    slots.append(slot);
+                    slots.append(withLoadoutButton(slot, ship, editGear));
                 }
                 group.append(slots);
                 formation.append(group);
@@ -349,7 +374,7 @@ async function openFleetDialog(initialState = null, startAuto = false, notice = 
                 btn.disabled = !picked && rowIds(ship.row).length >= state.capacity;
                 btn.title = btn.disabled ? ship.row + '已满，请先移除一艘' : ship.name;
                 btn.append(portrait(ship, true), shipLabel(ship), node('small', '', picked ? '已选' : ship.row));
-                list.append(btn);
+                list.append(withLoadoutButton(btn, ship, editGear));
             }
             if (!shown.length) list.append(node('span', 'fd-tip', '没有匹配的舰娘。'));
             list.scrollTop = scroll;
@@ -535,5 +560,3 @@ async function openFleetDialog(initialState = null, startAuto = false, notice = 
     } else await load();
     return finished;
 }
-
-document.getElementById('open_drill').addEventListener('click', () => openFleetDialog());

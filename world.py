@@ -281,12 +281,16 @@ class World:
             pages.append(f'{sg.name}体力耗尽，无法继续……')
             self.train_manager.end_train()
             pages.append('本次调教被迫结束……')
+        if self.juus_manager.contact_calls.is_reserved(sg.id):
+            pages.append(f'{sg.name}的赴约已取消（体力耗尽）。')
         pages.append(f'{sg.name}回家休息了')
         self._start_rest(sg)
         return pages
 
     def _start_rest(self, sg):
         """舰娘进入休息中：回家，等待体力气力恢复"""
+        # 疲倦扣减发生在移动之后，赶路和已到达的约定都要在回家时立即解除。
+        self.juus_manager.cancel_call(sg.id)
         self.npc_manager.follower_meals.cancel(sg, interrupt=True)
         self.activity_manager.work_meals.pop(sg.id, None)
         sleep_loc = self.npc_manager.shipgirls_db[sg.id]['location']

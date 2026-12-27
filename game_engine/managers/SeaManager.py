@@ -10,6 +10,7 @@ from config.sea_config import (
 )
 from game_engine.character_sheet import sortie_oil
 from game_engine.blueprints import POOLS
+from game_engine.gear_enhancement import drop_text, enhancement_drops
 from game_engine.models.port_calendar import port_date
 from game_engine.models.sea_chart import ORDER, SeaChart, next_month, victory_money_range
 from game_engine.sea_battle import STAGES
@@ -162,6 +163,7 @@ class SeaManager:
             'quote': quote, 'can_rescue': self._can_rescue(key, quote),
             'notices': list(self.notices),
             'drops': self._stock({k: stock.get(k, 0) for k in MATERIALS}),
+            'upgrade_parts': drop_text(key, enhancement_drops(key, bool(stock))) if stage['known'] else None,
             'victory_money': victory_money_range(key) if stage['known'] else None,
             'first_clear': self.chart.first_clear(key),
             'random_design': stage['known'] and key in STARTER_DESIGNS,
@@ -221,12 +223,20 @@ class SeaManager:
             lines.append(f"首通额外　资金 +{first['money']}　石油 +{first['oil']}　心智魔方 +{first['cubes']}")
         lines.append(f'资金余额 {player.money}　剩余石油 {player.oil}')
         lines.extend(self.world.research_manager.blueprints.gain(designs))
+        # 高阶部件与章末原料使用同一次首胜判定，避免跨日返港时提前领到下一天的奖励。
+        parts = enhancement_drops(key, bool(rewards))
+        for item, amount in parts.items():
+            self.world.item_manager.gain_items(item, amount)
+        description = drop_text(key, parts)
+        lines.append('强化部件　' + description['regular'])
         # 次日返港或回看旧战报时，明确是哪一天的首胜，避免和海图的新额度混淆。
         day_label = f'出发日第 {sortie.departure_day} 天'
         if rewards:
             for item, amount in rewards.items():
                 self.world.item_manager.gain_items(item, amount)
             lines.append(f'{day_label} · 首胜　' + '　'.join(f"{r['name']} +{r['count']}" for r in self._stock(rewards)))
+            if description['daily']:
+                lines.append('首胜强化部件　' + description['daily'])
         elif key in FLAGSHIP_SUPPLIES:
             lines.append(f'{day_label} · 本关研发原料已领取。')
         if first:
@@ -236,7 +246,8 @@ class SeaManager:
             lines.append(f'{OIL_FIELDS[key][0]}已安全，可占领资源岛。')
         self._report(key, '海域首通' if first else '清剿胜利', *lines,
                      outcome=f'资金 +{money}　图纸 +{sum(designs.values())}')
-        self.summary.update(victory_money=money, battle_money=battle_money, first_clear=first, designs=designs)
+        self.summary.update(victory_money=money, battle_money=battle_money, first_clear=first, designs=designs,
+                            upgrade_parts=parts)
 
     def _battle_action(self, action, key):
         if action == 'leave':

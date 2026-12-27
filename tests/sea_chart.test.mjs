@@ -246,7 +246,7 @@ test('翻章优先定位可进且未通关的海域，采油岛按当前状态�
 });
 
 // 通过海图弹窗与确认框检查实际提交的操作。战斗内的界面另由 sea_battle.test.mjs 覆盖。
-async function openMap(t, id, {cleared = false, open = true, oil = 6000} = {}) {
+async function openMap(t, id, {cleared = false, open = true, oil = 6000, claimed = false} = {}) {
     scene(t);
     const body = document.body;
     document.querySelector = selector => body.querySelector(selector);
@@ -262,8 +262,10 @@ async function openMap(t, id, {cleared = false, open = true, oil = 6000} = {}) {
         '1-1': {id: 'equip_41040', name: '单装127mm主炮T3', rarity: '稀有', pieces: 0, count: 5, target_yield: 0},
         '1-4': {id: 'equip_21340', name: '120mm单装炮(皇家)T3', rarity: '稀有', pieces: 0, count: 5, target_yield: 2},
         '2-4': {id: 'equip_42040', name: '单装SKC28式150mm主炮T3', rarity: '精锐', pieces: 0, count: 10, target_yield: 2},
+        '6-4': {id: 'equip_35220', name: '四联装610mm鱼雷T2', rarity: '精锐', pieces: 0, count: 10, target_yield: 2},
     }[id];
-    const ranges = {'1-1': {min: 65, max: 93}, '1-4': {min: 88, max: 133}, '2-4': {min: 91, max: 137}};
+    const ranges = {'1-1': {min: 65, max: 93}, '1-4': {min: 88, max: 133}, '2-4': {min: 91, max: 137},
+        '6-4': {min: 117, max: 181}};
     const bonus = id.endsWith('-4') ? {money: 1000, oil: 150, cubes: 2} : {money: 300, oil: 50, cubes: 1};
     const state = {
         revision: 9, stage, zones: zones.map(row => row.id === id ? stage : row),
@@ -276,6 +278,11 @@ async function openMap(t, id, {cleared = false, open = true, oil = 6000} = {}) {
         designs: open ? [design] : [], design_target: open && design.target_yield ? design.id : null,
         random_design: open && !design.target_yield,
         drops: id === '2-4' ? [{name: '普通钢材', count: 2, owned: 0}] : [],
+        supplies_claimed: claimed,
+        upgrade_parts: id === '6-4' ? {
+            regular: '主炮、防空炮　T1 各 2　T2 各 4　T3 各 8',
+            daily: claimed ? '' : '五类 T4 各 10，试作型突破部件 1，特装型突破部件 1',
+        } : null,
         rate: 0, stored: 0, monthly: 0,
     };
     const requests = [];
@@ -354,6 +361,23 @@ test('已通关的 1-4 重打和扫荡不再显示首通奖，确认时保留所
     assert.equal(requests[0][0], 'sweep');
     assert.equal(requests[0][1].design_target, 'equip_21340');
 });
+
+for (const claimed of [false, true]) {
+    test('6-4 海图和扫荡确认按领取状态预览强化部件，今日首胜' + (claimed ? '已领' : '未领'), async t => {
+        const {body, button, requests} = await openMap(t, '6-4', {cleared: true, claimed});
+        const panel = body.text;
+        const launch = button('扫荡').click();
+        for (const text of [panel, body.children.at(-1).text]) {
+            assert.match(text, /强化部件.*主炮、防空炮.*T1 各 2.*T2 各 4.*T3 各 8/);
+            if (claimed) assert.doesNotMatch(text, /五类 T4|突破部件/);
+            else assert.match(text, /今日首胜.*五类 T4 各 10.*特装型突破部件 1/);
+        }
+        button('确认扫荡').click();
+        await launch;
+        assert.equal(requests[0][0], 'sweep');
+        assert.ok(!('upgrade_parts' in requests[0][1]));
+    });
+}
 
 test('尚未开放的海域只提示前置关卡，不显示战利品或作战按钮', async t => {
     const {body, button, requests} = await openMap(t, '1-2', {open: false});

@@ -148,10 +148,13 @@ class BattleManager:
                 source, kind, armor = DRILL_SHIPS[row][i]
                 if ship['id'].startswith('drill_'):
                     attributes = panel_rows(source, 1, False, {})
+                    enhancement = (0, 0)
                 else:
-                    attributes = self.world.research_manager.gear.battle_panel(ship['id'])
+                    gear = self.world.research_manager.gear
+                    attributes = gear.battle_panel(ship['id'])
+                    enhancement = gear.combat_effects(ship['id'])
                 index = len(allies)
-                allies.append(unit(ship, attributes, index))
+                allies.append(unit(ship, attributes, index, enhancement=enhancement))
                 foe = {'id': f'enemy_{index}', 'name': f'敌{kind} {index + 1}', 'type': kind,
                        'row': row, 'armor': armor, 'level': level}
                 enemies.append(unit(foe, panel_rows(source, level, False, {}), index, DRILLS[self.drill]['factor']))
